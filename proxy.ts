@@ -1,8 +1,9 @@
 // =============================================================================
-// proxy.ts — Edge middleware (Next.js 16 runs ONE `proxy` file). Two disjoint concerns:
-//   1. User/Team hard gate on the `/app/*` surface (flag-gated; default OFF = pass-through).
-//   2. Edge rate limiting for sensitive API endpoints.
-// The two operate on disjoint path sets, so they compose in a single dispatch.
+// proxy.ts — Edge middleware (Next.js 16 runs ONE `proxy` file). Three concerns:
+//   1. Per-request CSP nonce on every page (script-src allows only nonced scripts).
+//   2. User/Team hard gate on the `/app/*` surface (flag-gated; default OFF = pass-through).
+//   3. Edge rate limiting for sensitive API endpoints.
+// Pages and rate-limited API paths are disjoint, so they compose in a single dispatch.
 //
 // Protects:
 //   POST /api/campaigns/swap-event      — 10 req/min per IP
@@ -24,6 +25,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { evaluateGate, type GateSession } from '@/lib/auth/gate'
 import { isTeamRole, type TeamRole } from '@/lib/auth/rbac'
 import { PRIVY_TOKEN_COOKIE, MW_ROLE_COOKIE } from '@/lib/auth/cookies'
+import { buildPageCsp, createNonce, isFrameablePath } from '@/lib/security/csp'
 
 interface RuleConfig { limit: number; windowMs: number; method?: string }
 
@@ -106,9 +108,9 @@ function checkMemory(key: string, rule: RuleConfig): boolean {
 // behind `TEAM_HARD_GATE`; unset/`false` is a pass-through so the soft-gated showcase is unaffected. The
 // authoritative check is server-side (lib/auth/session.ts#verifyPrivySession re-verifies the Privy token +
 // role before any org data is returned) — never rely on this edge redirect alone.
-function gateAppSurface(req: NextRequest): NextResponse {
+function gateAppSurface(req: NextRequest): NextResponse | null {
   const hardGateEnabled = process.env.TEAM_HARD_GATE === 'true'
-  if (!hardGateEnabled) return NextResponse.next()
+  if (!hardGateEnabled) return null
 
   const pathname = req.nextUrl.pathname
   const token = req.cookies.get(PRIVY_TOKEN_COOKIE)?.value
@@ -124,19 +126,40 @@ function gateAppSurface(req: NextRequest): NextResponse {
     if (result.reason === 'unauthenticated') url.searchParams.set('next', pathname)
     return NextResponse.redirect(url)
   }
-  return NextResponse.next()
+  return null
+}
+
+// Page response with a fresh nonce. Next.js reads the nonce from the request's CSP header and
+// attaches it to its own scripts; `x-nonce` lets server components nonce their inline scripts.
+function withPageCsp(req: NextRequest): NextResponse {
+  const nonce = createNonce()
+  const csp = buildPageCsp({
+    nonce,
+    isDev: process.env.NODE_ENV === 'development',
+    frameable: isFrameablePath(req.nextUrl.pathname),
+  })
+  const requestHeaders = new Headers(req.headers)
+  requestHeaders.set('x-nonce', nonce)
+  requestHeaders.set('Content-Security-Policy', csp)
+  const response = NextResponse.next({ request: { headers: requestHeaders } })
+  response.headers.set('Content-Security-Policy', csp)
+  return response
 }
 
 export async function proxy(req: NextRequest) {
   const pathname = req.nextUrl.pathname
 
-  // 1. User/Team hard gate on the app surface (marketing pages never reach here — see matcher).
-  if (pathname.startsWith('/app/')) return gateAppSurface(req)
-
-  // 2. Edge rate limiting on sensitive API endpoints.
+  // 1. Edge rate limiting on sensitive API endpoints.
   const rule = RATE_LIMITS[pathname]
-
-  if (!rule) return NextResponse.next()
+  if (!rule) {
+    if (pathname.startsWith('/api/')) return NextResponse.next()
+    // 2. User/Team hard gate on the app surface, then 3. the page CSP nonce.
+    if (pathname.startsWith('/app/')) {
+      const redirect = gateAppSurface(req)
+      if (redirect) return redirect
+    }
+    return withPageCsp(req)
+  }
 
   const targetMethod = rule.method ?? 'POST'
   if (targetMethod !== 'ANY' && req.method !== targetMethod) return NextResponse.next()
@@ -172,8 +195,15 @@ export async function proxy(req: NextRequest) {
 
 export const config = {
   matcher: [
-    // User/Team hard gate (flag-gated) — only the app surface; marketing pages stay public.
-    '/app/:path*',
+    // Every page (CSP nonce + the flag-gated /app hard gate). Skips API routes, static assets and
+    // link prefetches, which don't render HTML.
+    {
+      source: '/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml|json|webmanifest|html|js|css|woff2?)$).*)',
+      missing: [
+        { type: 'header', key: 'next-router-prefetch' },
+        { type: 'header', key: 'purpose', value: 'prefetch' },
+      ],
+    },
     // Edge rate-limited API endpoints.
     '/api/campaigns/swap-event',
     '/api/campaigns/sol-swap-event',

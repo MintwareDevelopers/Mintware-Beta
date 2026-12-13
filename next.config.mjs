@@ -4,14 +4,11 @@ import { fileURLToPath } from 'node:url'
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
-// Content-Security-Policy — now ENFORCED (was report-only; promoted after validating the
-// allowlist against wallet-connect + swap flows — no connect/frame/img violations). Server-side
-// hosts (li.quest, coingecko, zerion, nansen, pyth, easscan) are intentionally EXCLUDED — they're
-// API-route calls, not browser calls. RPC hosts are pinned in lib/web3/wagmi.ts to match.
-// Note: `script-src` still allows 'unsafe-inline' (Next/wallet inline attrs) — a follow-up can
-// tighten it to nonces. 'unsafe-eval' is deliberately NOT allowed (the dev-only HMR eval
-// violations don't occur in a production build).
-const CSP_ENFORCED = [
+// Content-Security-Policy. App pages get a per-request NONCE policy from proxy.ts
+// (lib/security/csp.ts) — no 'unsafe-inline' for scripts. This static policy applies ONLY to the
+// legacy static `.html` files in /public, which cannot carry a nonce; it is unchanged from the
+// previous site-wide policy so those pages keep working. API responses get API_CSP.
+const CSP_STATIC_HTML = [
   "default-src 'self'",
   "connect-src 'self' blob: data: https://attribution-scorer.ceo-1f9.workers.dev " +
     'https://mainnet.base.org https://sepolia.base.org https://base-sepolia-rpc.publicnode.com https://arb1.arbitrum.io https://ethereum-rpc.publicnode.com ' +
@@ -39,6 +36,9 @@ const CSP_ENFORCED = [
 const nextConfig = {
   // Never expose source maps in production — prevents reverse-engineering
   productionBrowserSourceMaps: false,
+
+  // Don't advertise the framework/version in an X-Powered-By header (internal audit T32-INFO-04).
+  poweredByHeader: false,
 
   // Disable Turbopack for production builds (use webpack) — Turbopack panics on 16.1.6 prod build
   bundlePagesRouterDependencies: true,
@@ -113,13 +113,18 @@ const nextConfig = {
           // happens in the wallet app, not our page) + opt out of Topics/FLoC. Deliberately does
           // NOT set Cross-Origin-Opener-Policy: that would break Privy's popup login flow.
           { key: 'Permissions-Policy', value: 'geolocation=(), microphone=(), camera=(), browsing-topics=()' },
-          // Full CSP now ENFORCED (promoted from report-only). Validated against wallet-connect
-          // + swap flows: no connect-src/frame-src/img-src violations. The only report-only
-          // violations were dev-only `unsafe-eval` from HMR/Fast Refresh (not emitted by a prod
-          // build) — deliberately NOT allowed, so eval-based XSS stays blocked. This policy
-          // includes `frame-ancestors 'none'`, so the separate frame-only header is now redundant.
-          { key: 'Content-Security-Policy', value: CSP_ENFORCED },
+          // Page CSP (with nonce) is set per request in proxy.ts, not here.
         ],
+      },
+      {
+        // Legacy static HTML in /public cannot carry a nonce: keep the previous policy for it.
+        source: '/:file(.*\\.html)',
+        headers: [{ key: 'Content-Security-Policy', value: CSP_STATIC_HTML }],
+      },
+      {
+        // JSON/API responses never run script or render in a frame.
+        source: '/api/:path*',
+        headers: [{ key: 'Content-Security-Policy', value: "default-src 'none'; frame-ancestors 'none';" }],
       },
       {
         // The embeddable treasury badge (#6): read-only public data, no auth, no actions → safe to frame

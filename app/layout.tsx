@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { headers } from 'next/headers'
 import { Plus_Jakarta_Sans, Space_Grotesk, JetBrains_Mono, Geist, Geist_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { Providers } from '@/components/web2/providers'
@@ -66,12 +67,15 @@ export const metadata: Metadata = {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Per-request CSP nonce from proxy.ts. Reading request headers also renders every page on
+  // demand, which nonce-based CSP requires (a prerendered page cannot carry a fresh nonce).
+  const nonce = (await headers()).get('x-nonce') ?? undefined
   return (
     <html lang="en">
       <body className={`${jakarta.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} ${geist.variable} ${geistMono.variable} antialiased`}>
         {/* Enable motion before paint so scroll-reveal never flashes hidden and
             degrades to fully-visible content when JS is off. */}
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js-motion')" }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js-motion')" }} />
         <ScrollProgress />
         <RevealObserver />
         <Providers>
