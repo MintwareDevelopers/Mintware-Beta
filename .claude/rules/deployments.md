@@ -56,3 +56,11 @@ related cron; it refreshes candidate discovery. There are no current deploy, har
 A deployed address belongs in [`config/deployments.json`](../../config/deployments.json). Record full addresses only
 when supported by a broadcast or an on-chain read; `eth_getCode` confirms code presence, not constructor state or
 product readiness. Do not treat a source file as proof of deployment.
+
+## Build type check (2026-12-14)
+
+Vercel's 2-core / 8 GB build container ran out of memory during Next.js's built-in TypeScript step once
+the agent layer landed (SIGKILL in "Running TypeScript"). `next.config.mjs` sets
+`typescript.ignoreBuildErrors` only when `VERCEL === '1'`; the full `tsc --noEmit` runs as the
+**Typecheck** job in `.github/workflows/ci.yml` on every PR and push to main. Keep that job a required
+check. Local and CI `next build` still type-check.
