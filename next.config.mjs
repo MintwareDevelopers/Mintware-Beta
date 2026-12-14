@@ -40,6 +40,12 @@ const nextConfig = {
   // Don't advertise the framework/version in an X-Powered-By header (internal audit T32-INFO-04).
   poweredByHeader: false,
 
+  // Vercel's 2-core / 8 GB build container ran out of memory in Next's built-in type check
+  // (SIGKILL during "Running TypeScript", 2026-12-14). On Vercel only, that step is skipped;
+  // the full `tsc --noEmit` runs instead as the "Typecheck" job in .github/workflows/ci.yml,
+  // which must stay green (make it a required check). Local and CI `next build` still type-check.
+  typescript: { ignoreBuildErrors: process.env.VERCEL === '1' },
+
   // Disable Turbopack for production builds (use webpack) — Turbopack panics on 16.1.6 prod build
   bundlePagesRouterDependencies: true,
 
