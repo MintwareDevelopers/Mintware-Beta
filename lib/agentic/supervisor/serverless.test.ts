@@ -99,7 +99,7 @@ it('summary contains only the T47 allowlist, never raw fields', async () => {
   }
 })
 
-it('route static runtime import graph contains no process-spawning module', async () => {
+it('route lazily loads a runtime import graph that contains no process-spawning module', async () => {
   const visited = new Set<string>()
   async function walk(file: string) {
     if (visited.has(file)) return
@@ -119,7 +119,11 @@ it('route static runtime import graph contains no process-spawning module', asyn
       }
     }
   }
-  await walk(resolve('app/api/(rewards)/cron/agentic-supervisor/route.ts'))
+  // The route lazy-loads the supervisor inside the handler (build memory); walk what it loads at run time.
+  const route = await readFile(resolve('app/api/(rewards)/cron/agentic-supervisor/route.ts'), 'utf8')
+  expect(route).not.toMatch(/^import [^\n]*@\/lib\/agentic/m)
+  expect(route).toContain("await import('@/lib/agentic/supervisor/serverless')")
+  await walk(resolve('lib/agentic/supervisor/serverless.ts'))
   expect(visited.size).toBeGreaterThan(40)
   expect([...visited].some(f => f.endsWith('/adapters.ts'))).toBe(true)
 })
