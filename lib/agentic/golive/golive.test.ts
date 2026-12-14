@@ -73,3 +73,21 @@ it('accepts nullable Forge call names but validates the whole plan before replay
   expect(result[0].nonce).toBe('2')
   await expect(marketBundles({transactions:[...plan.transactions,{transaction:{from:to}}]},84532,Date.now()+900000)).rejects.toThrow('unexpected_market_sender')
 })
+
+it('completes launched prerequisites with engine and receipt evidence, without bundles',async()=>{
+  const {launchedMarketSteps, markdown}=await import('./model')
+  const {registry}=await import('../supervisor/registry')
+  const base=registry.find(e=>e.id==='base-engine')!
+  const steps=launchedMarketSteps(base)
+  expect(steps.map(s=>s.id)).toEqual(['fund-owner','wrap','new-market'])
+  for(const step of steps) {
+    expect(step.status).toBe('satisfied')
+    expect(step.bundleIds).toEqual([])
+    expect(step.detail).toContain(base.address)
+    if(base.newMarket?.status==='launched') expect(step.detail).toContain(base.newMarket.deployTx)
+    expect(step.evidence).toHaveLength(2)
+  }
+  expect(ordered(steps)).toEqual(steps)
+  expect(launchedMarketSteps({...base,newMarket:{status:'pending'}})).toEqual([])
+  expect(markdown({version:1,createdAt:new Date().toISOString(),mode:'public-read-only',steps,bundles:[],inbox:[],funding:null,errors:[]})).toContain('Market launched; no launch funding required.')
+})

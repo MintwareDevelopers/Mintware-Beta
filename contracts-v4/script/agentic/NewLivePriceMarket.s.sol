@@ -169,11 +169,13 @@ contract NewLivePriceMarket is Script {
         // adapters/config/activate 3M, exit/deposit/approvals 3M. Conservative budget,
         // deliberately available even when token preflight refuses before simulation.
         uint256 gasCost = GAS_ESTIMATE * block.basefee;
-        uint256 gasFunding = GAS_ESTIMATE * (block.basefee * 2 + 1 gwei);
+        // Priority margin defaults to 1 gwei; NEW_MARKET_GAS_TIP_WEI may lower it on cheap testnets.
+        uint256 gasTip = vm.envOr("NEW_MARKET_GAS_TIP_WEI", uint256(1 gwei));
+        uint256 gasFunding = GAS_ESTIMATE * (block.basefee * 2 + gasTip);
         console2.log("Whole sequence gas estimate (conservative units)", GAS_ESTIMATE);
         console2.log("Current base fee wei", block.basefee);
         console2.log("Estimated execution ETH at current base fee", units(gasCost, 18));
-        console2.log("Recommended execution ETH (2x base fee + 1 gwei)", units(gasFunding, 18));
+        console2.log("Recommended execution ETH (2x base fee + priority margin)", units(gasFunding, 18));
         console2.log("Owner ETH balance", units(owner.balance, 18));
         uint256 wrap = bal1 < need1 ? need1 - bal1 : 0;
         console2.log(string.concat("Circle testnet faucet: ", units(bal0 < need0 ? need0 - bal0 : 0, 6), " USDC to ", vm.toString(owner)));

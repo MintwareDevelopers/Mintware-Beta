@@ -5,7 +5,7 @@ import { computePoolId, type ReadClient, type MarketPoolKey } from '@/lib/gatewa
 import { MARKET_CHAINS } from '@/lib/chains/marketChains'
 
 type SupabaseClient = ReturnType<typeof getServiceClient>
-export const BASE_SEPOLIA_MARKET_ENGINE = '0xc8d6d490da6fa4451311464d154a32d876a3679b' as const
+export const BASE_SEPOLIA_MARKET_ENGINE = '0x582eb19e98e6efa732c1d8065984df5a8baf2ff6' as const
 export type MarketEngineConfig = { chainId: number; rpcUrl: string; defaultEngine: `0x${string}` | null }
 export type MarketEngineInstance = { id: string; poolAddress: string; chainId: number; pairLabel: string | null; engineAddress: `0x${string}`; quoteAsset: `0x${string}`; token0: `0x${string}`; token1: `0x${string}`; status: 'active' | 'inactive'; verified: boolean }
 

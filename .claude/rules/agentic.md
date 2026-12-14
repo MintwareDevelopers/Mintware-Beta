@@ -51,3 +51,5 @@ appraisal hook) are **internal-audit-only and testnet-only**. No new deployment 
   missing and fail on a hash mismatch.
 - Build check: `pnpm build --webpack` with all agentic flags unset, then
   `node scripts/agentic/smoke-default-off.mjs`.
+
+**Base Sepolia live-price market (2026-12-14).** Owner broadcast T15.2/T15.3 succeeded (20/20 transactions): engine `0x582eB19E98E6EfA732C1D8065984dF5a8baF2ff6`, live Chainlink ratio mark, fee-200 / spacing-4 USDC/WETH pool `0x19f6446b131e273224f1ab9ade160960c47e174a3ef7ad1e00276717a377d45f`, seeded with `NEW_MARKET_SEED_USDC=10000000` and ~0.00695 WETH over ±1200 ticks. `NEW_MARKET_GAS_TIP_WEI=50000000` was used for the gas-funding priority margin (default remains 1 gwei). T44 records receipt provenance and read-only runtime verification in `config/deployments.json` and points agent trust/operations at this engine; the old engine has supply 0 and remains superseded, exit-available. Testnet, internal-audit-only; production Supabase registration remains an owner decision.

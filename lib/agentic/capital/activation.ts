@@ -1,7 +1,9 @@
-/** Activation receipts already recorded in config/deployments.json (2026-10-31).
+/** Activation receipts already recorded in config/deployments.json (including T44, 2026-12-14).
  * harvest requires activation, so these verified event blocks bound all harvests.
  * No RPC-discovered address becomes an admission. */
 export const activationTransactions: Record<string, `0x${string}`> = {
+  '0x582eb19e98e6efa732c1d8065984df5a8baf2ff6':
+    '0xdbdaa0e7868f377a1f278e2833f27939d2a22e49a53d761b12c020222280e01b',
   '0xc8d6d490da6fa4451311464d154a32d876a3679b':
     '0x8d4e0dcf10e73b4d572586d5cb7aa8edc6afc229fd6b48f901acbb3a8800b2d9',
   '0xc5d44829a719fc4a87bd29a32839c4d92610d8d8':

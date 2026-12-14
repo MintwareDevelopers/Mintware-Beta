@@ -15,28 +15,59 @@
   "testnet": {
     "base-sepolia": {
       "MintwareMarketEngine": {
-        "address": "0xC8D6D490Da6Fa4451311464d154A32D876a3679B",
+        "address": "0x582eB19E98E6EfA732C1D8065984dF5a8baF2ff6",
         "chainId": 84532,
-        "status": "testnet",
-        "note": "USDC/WETH MarketEngine on pool 0x033f9c6a…2937 (fee 2500, spacing 50). PR #551 audit fixes (MW-01 exit fairness, MW-02 4626 rounding). Activated; owner/guardian 0x9c64…33AD; runtime codehash 0xf5528888715bf1c5bf524fca3f3bd2037548f45b5449591cb45fe8c678770f02; idle-custody adapters; same fixed test mark, lifecycle module and config as the engine it replaced. Deploy/migrate: activate 0x8d4e0dcf10e73b4d572586d5cb7aa8edc6afc229fd6b48f901acbb3a8800b2d9, deposit 0x2cbf47a22a0aea491072e6c6ae1d78292089335d68cf4d410ae87ae594c07393.",
-        "verified": "2026-10-31",
-        "source": "scripts/ops/redeploy-engines.sh output + register-market-engine.mjs on-chain verification"
+        "status": "testnet, internal-audit-only",
+        "runtimeCodeHash": "0x8cc7f27ce99abf45456a24e61ffdd567b702aae0f601b2d6dc5cb05e05339b2f",
+        "deployBlock": 71771113,
+        "deployTx": "0xc14c193720d20c7501676384509e72ac685862a8d98951525fd6e7cc056473b8",
+        "verified": "2026-12-14",
+        "source": "base-sepolia-launch-receipts.json (owner Foundry broadcast, 20/20 successful); read-only https://base-sepolia-rpc.publicnode.com eth_getCode/eth_call/eth_getLogs",
+        "note": "Live Chainlink ETH/USD ÷ USDC/USD mark; hookless USDC/WETH pool. Owner migrated all 3e18 shares from the superseded fixed-mark engine. Internal audit only; production Supabase registration not applied.",
+        "owner": "0x9c646C48a302f4725450669f1218d3FDb3e933AD",
+        "quoteAsset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+        "activated": true,
+        "totalSupply": "3000000000000000000",
+        "ownerShareBalance": "3000000000000000000",
+        "mark": "0x3Ab6A69593B161Dc6aD460e7a03eeEc3E132C42d",
+        "lifecycleModule": "0xE7A2fB7C41Ce37bb9c178af43207468f6780B758",
+        "policy": "0xEf8bf7aa674074150C7547b215D74951bF611239",
+        "adapter0": "0xc1B02e2c90c2226dDC0424a8DFb7E79ca9eB1F5d",
+        "adapter1": "0x099d68317fb1ceaFAcd3DED9b0C159fDd72535C0",
+        "poolManager": "0x05E73354cFDd6745C338b50BcFDfA3Aa6fA03408",
+        "poolKey": {
+          "currency0": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "currency1": "0x4200000000000000000000000000000000000006",
+          "fee": 200,
+          "tickSpacing": 4,
+          "hooks": "0x0000000000000000000000000000000000000000"
+        },
+        "poolId": "0x19f6446b131e273224f1ab9ade160960c47e174a3ef7ad1e00276717a377d45f",
+        "activationTx": "0xdbdaa0e7868f377a1f278e2833f27939d2a22e49a53d761b12c020222280e01b",
+        "activationBlock": 71771124,
+        "migrationDepositTx": "0x68eeb5a556046622ea23ef221bb81c034d234fd456c709f215892a11e6df4ad5"
       },
       "MintwareMarketAdapter_USDC": {
-        "address": "0x1a9268554b41E1fa3f6539d547cB0c8782B23585",
+        "address": "0xc1B02e2c90c2226dDC0424a8DFb7E79ca9eB1F5d",
         "chainId": 84532,
-        "status": "testnet",
-        "note": "Token-0 idle-custody adapter bound to 0xC8D6D490Da6Fa4451311464d154A32D876a3679B.",
-        "verified": "2026-10-31",
-        "source": "scripts/ops/redeploy-engines.sh"
+        "status": "testnet, internal-audit-only",
+        "runtimeCodeHash": "0xe6f61ed4c52ebf277c6d772ec88c150432354e7ce7a2f34f236b0dfc4000d5ae",
+        "deployBlock": 71771115,
+        "deployTx": "0xdf6c9f29bbf46f38bc6dddd5a8c49569b40a6c754f0e38afbd5f39640c01e7e8",
+        "verified": "2026-12-14",
+        "source": "base-sepolia-launch-receipts.json (owner Foundry broadcast, 20/20 successful); read-only https://base-sepolia-rpc.publicnode.com eth_getCode/eth_call/eth_getLogs",
+        "note": "Idle custody adapter bound to 0x582eB19E98E6EfA732C1D8065984dF5a8baF2ff6."
       },
       "MintwareMarketAdapter_WETH": {
-        "address": "0x3A437C7B803DB46470A29bb391d600eC3cC152b3",
+        "address": "0x099d68317fb1ceaFAcd3DED9b0C159fDd72535C0",
         "chainId": 84532,
-        "status": "testnet",
-        "note": "Token-1 idle-custody adapter bound to 0xC8D6D490Da6Fa4451311464d154A32D876a3679B.",
-        "verified": "2026-10-31",
-        "source": "scripts/ops/redeploy-engines.sh"
+        "status": "testnet, internal-audit-only",
+        "runtimeCodeHash": "0x71f6c7115d070744d19288a05430ebcacfa36e5f04121b04d81f069b024890e8",
+        "deployBlock": 71771117,
+        "deployTx": "0x8dd123f6b596495ff0e375f76ae3ba085be7fba2c077517b9668cf8e48f35345",
+        "verified": "2026-12-14",
+        "source": "base-sepolia-launch-receipts.json (owner Foundry broadcast, 20/20 successful); read-only https://base-sepolia-rpc.publicnode.com eth_getCode/eth_call/eth_getLogs",
+        "note": "Idle custody adapter bound to 0x582eB19E98E6EfA732C1D8065984dF5a8baF2ff6."
       },
       "MintwareMarketEngine_v2_superseded": {
         "address": "0x961534db8C0EbB7cEb729E74CaB698A83A9c827e",
@@ -321,6 +352,86 @@
         "note": "Idle custody adapter for engine token1.",
         "verified": "2026-10-31",
         "source": "scripts/ops/deploy-rwa-owned-pool.sh --broadcast (2026-10-31); rehearsed on an anvil fork first"
+      },
+      "MintwareMarketEngine_v3_superseded": {
+        "address": "0xC8D6D490Da6Fa4451311464d154A32D876a3679B",
+        "chainId": 84532,
+        "status": "superseded",
+        "note": "USDC/WETH MarketEngine on pool 0x033f9c6a…2937 (fee 2500, spacing 50). PR #551 audit fixes (MW-01 exit fairness, MW-02 4626 rounding). Activated; owner/guardian 0x9c64…33AD; runtime codehash 0xf5528888715bf1c5bf524fca3f3bd2037548f45b5449591cb45fe8c678770f02; idle-custody adapters; same fixed test mark, lifecycle module and config as the engine it replaced. Deploy/migrate: activate 0x8d4e0dcf10e73b4d572586d5cb7aa8edc6afc229fd6b48f901acbb3a8800b2d9, deposit 0x2cbf47a22a0aea491072e6c6ae1d78292089335d68cf4d410ae87ae594c07393. Superseded 2026-12-14 by the live-price engine; owner withdrew all 3e18 shares and migrated. Supply 0 verified read-only; exit-available. Production registry update remains an owner decision.",
+        "verified": "2026-12-14",
+        "source": "scripts/ops/redeploy-engines.sh output + register-market-engine.mjs on-chain verification; T44 base-sepolia-launch-receipts.json withdrawal and read-only totalSupply verification (2026-12-14)",
+        "totalSupply": "0",
+        "supersededBy": "0x582eB19E98E6EfA732C1D8065984dF5a8baF2ff6",
+        "withdrawTx": "0x8fa28089c00061e6ad395981eeeef99e2d968b600b7598faa94eb280d0c9ceb8"
+      },
+      "MintwareMarketAdapter_USDC_v3_superseded": {
+        "address": "0x1a9268554b41E1fa3f6539d547cB0c8782B23585",
+        "chainId": 84532,
+        "status": "superseded",
+        "note": "Token-0 idle-custody adapter bound to 0xC8D6D490Da6Fa4451311464d154A32D876a3679B. Superseded with its engine; retained for historical exits.",
+        "verified": "2026-10-31",
+        "source": "scripts/ops/redeploy-engines.sh"
+      },
+      "MintwareMarketAdapter_WETH_v3_superseded": {
+        "address": "0x3A437C7B803DB46470A29bb391d600eC3cC152b3",
+        "chainId": 84532,
+        "status": "superseded",
+        "note": "Token-1 idle-custody adapter bound to 0xC8D6D490Da6Fa4451311464d154A32D876a3679B. Superseded with its engine; retained for historical exits.",
+        "verified": "2026-10-31",
+        "source": "scripts/ops/redeploy-engines.sh"
+      },
+      "AgenticLivePriceSeed": {
+        "address": "0x488F29B534492b368634488C4Ef2f20bF1E9079a",
+        "chainId": 84532,
+        "status": "testnet, internal-audit-only",
+        "runtimeCodeHash": "0xe32ac092a7190dedd0eb46e5ad67fe308efa90da8502abe7a2bedfc2844d1f8a",
+        "deployBlock": 71771087,
+        "deployTx": "0x251282c339fca629b12d07c1ca61310633e44d5027c9a13eb46ce13d44d1ad44",
+        "verified": "2026-12-14",
+        "source": "base-sepolia-launch-receipts.json (owner Foundry broadcast, 20/20 successful); read-only https://base-sepolia-rpc.publicnode.com eth_getCode/eth_call/eth_getLogs",
+        "note": "T15.2/T15.3 owner broadcast; T44 verified deployment record.",
+        "poolId": "0x19f6446b131e273224f1ab9ade160960c47e174a3ef7ad1e00276717a377d45f",
+        "seedUsdcRaw": "10000000",
+        "seedWethRaw": "6945045263886244",
+        "tickLower": 202344,
+        "tickUpper": 204744,
+        "halfWidthTicks": 1200,
+        "liquidity": "4525561819854",
+        "seedTx": "0xfba24034258ef3909b6b12104c8a68c949bec7603f69450a50d4676eb485c645",
+        "poolInitializeTx": "0x19c644067fa9af2b825e3dde47a49d277ee2e85f7f10acebbe36290f0734ab2f"
+      },
+      "MintwareMarketLifecycleModule": {
+        "address": "0xE7A2fB7C41Ce37bb9c178af43207468f6780B758",
+        "chainId": 84532,
+        "status": "testnet, internal-audit-only",
+        "runtimeCodeHash": "0x28815e2fe14cdfdbb34859daa3d34dcb34f1e09ab48c8ab6f9449c5c10e42172",
+        "deployBlock": 71771107,
+        "deployTx": "0x812cabec7e82d2b33f049787a57622437d42a951e17fe2cf31a7ef7921f06cbe",
+        "verified": "2026-12-14",
+        "source": "base-sepolia-launch-receipts.json (owner Foundry broadcast, 20/20 successful); read-only https://base-sepolia-rpc.publicnode.com eth_getCode/eth_call/eth_getLogs",
+        "note": "T15.2/T15.3 owner broadcast; T44 verified deployment record."
+      },
+      "ChainlinkUsdRatioMarketMark": {
+        "address": "0x3Ab6A69593B161Dc6aD460e7a03eeEc3E132C42d",
+        "chainId": 84532,
+        "status": "testnet, internal-audit-only",
+        "runtimeCodeHash": "0xd243bbc54b40fc1d3c463342d35e03cfe6772744628156debe5cb9a034f86a27",
+        "deployBlock": 71771109,
+        "deployTx": "0x19a51d23d623660c72e0b98fc3cf101d344cc827ab7a1675fb4977d807905e26",
+        "verified": "2026-12-14",
+        "source": "base-sepolia-launch-receipts.json (owner Foundry broadcast, 20/20 successful); read-only https://base-sepolia-rpc.publicnode.com eth_getCode/eth_call/eth_getLogs",
+        "note": "T15.2/T15.3 owner broadcast; T44 verified deployment record."
+      },
+      "MintwareMarketPolicy": {
+        "address": "0xEf8bf7aa674074150C7547b215D74951bF611239",
+        "chainId": 84532,
+        "status": "testnet, internal-audit-only",
+        "runtimeCodeHash": "0xd5c9ece414f7db12426abb7b90d5b6b1f2805267664014173db0de9159c824bf",
+        "deployBlock": 71771111,
+        "deployTx": "0x406a5c31011b23ee8da6ba94fa3e16f1720b7f41699e1126b15dcb9325ca72bd",
+        "verified": "2026-12-14",
+        "source": "base-sepolia-launch-receipts.json (owner Foundry broadcast, 20/20 successful); read-only https://base-sepolia-rpc.publicnode.com eth_getCode/eth_call/eth_getLogs",
+        "note": "T15.2/T15.3 owner broadcast; T44 verified deployment record."
       }
     },
     "robinhood-testnet": {

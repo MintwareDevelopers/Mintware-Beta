@@ -305,7 +305,7 @@ export const runSkill: Runner = async (entry, skill, options) => {
         ['docs/agentic/card-ops.md'],
       ),
     )
-  if (entry.id === 'base-engine' && skill === 'ops') {
+  if (entry.id === 'base-engine' && skill === 'ops' && entry.newMarket?.status !== 'launched') {
     // A necessary funding floor from the new-market runbook, not an estimate of current seed cost.
     // Exact WETH and gas requirements still require the existing dry-run preflight.
     try {
