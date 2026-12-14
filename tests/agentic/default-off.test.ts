@@ -20,7 +20,18 @@ it('imports all routes/pages against an empty database and refuses all default-p
     state.db.mockImplementation(() => { throw Error('Unexpected DB access: agentic migrations are absent') })
     const network = vi.fn(() => { throw Error('Unexpected network access') }); vi.stubGlobal('fetch', network)
     const routes = [...globSync('app/api/agentic/**/route.ts')]
-    expect(routes.length).toBe(7)
+    // Exact inventory: a new agentic API route must be added here deliberately (and is then
+    // exercised below with every method, flags off, expecting 404 before any DB/network access).
+    expect(routes.map(r => r.replace(/\\/g, '/')).sort()).toEqual([
+      'app/api/agentic/console/ack/route.ts',
+      'app/api/agentic/dossier/[assetId]/route.ts',
+      'app/api/agentic/journey/[taskId]/route.ts',
+      'app/api/agentic/launch/[taskId]/route.ts',
+      'app/api/agentic/monitor/route.ts',
+      'app/api/agentic/monitor/run/route.ts',
+      'app/api/agentic/onboarding/[assetId]/route.ts',
+      'app/api/agentic/review/[assetId]/route.ts',
+    ])
     for (const file of routes) {
       const route = await import(resolve(file))
       for (const method of ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']) {
