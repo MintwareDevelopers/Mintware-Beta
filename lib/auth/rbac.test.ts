@@ -99,7 +99,12 @@ describe('activeRole from Privy metadata', () => {
   })
 
   it('active org present but membership role invalid → null (fail closed)', () => {
-    const m = { activeOrgId: 'org_a', memberships: [{ orgId: 'org_a', role: 'owner' as unknown as 'admin' }] }
+    const m = { activeOrgId: 'org_a', memberships: [{ orgId: 'org_a', role: 'root' as unknown as 'admin' }] }
     expect(activeRole(m)).toBeNull()
   })
+})
+
+it('recognizes owner metadata with admin permissions', () => {
+  expect(activeRole({ memberships: [{ orgId: 'org', role: 'owner' }] })).toBe('owner')
+  expect(permissionsFor('owner')).toEqual(permissionsFor('admin'))
 })

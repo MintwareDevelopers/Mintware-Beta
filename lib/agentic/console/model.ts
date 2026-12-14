@@ -17,7 +17,7 @@ export type Decision = {
 export type Market = { id: string; readings: Reading[]; source: string }
 export const stages = ['Documents', 'Dossier', 'Review', 'Wrap/list screen', 'Launch package', 'Live', 'Servicing'] as const
 export type Pipeline = { id: string; stage: typeof stages[number]; waiting: string; time: string; source: string }
-export type ConsoleData = { decisions: Decision[]; markets: Market[]; pipeline: Pipeline[]; evidence: Evidence[]; notices: string[]
+export type ConsoleData = { mode?: 'hosted'; decisions: Decision[]; markets: Market[]; pipeline: Pipeline[]; evidence: Evidence[]; notices: string[]
   roster?: ReturnType<typeof roster>; scorecards?: ReturnType<typeof scorecards>
   corrections?: Candidate[]; correctionRates?: { week: string; rate: ReturnType<typeof correctionRate> }[]
   governance?: ReturnType<typeof governanceQueue>; roles?: Record<string, unknown>

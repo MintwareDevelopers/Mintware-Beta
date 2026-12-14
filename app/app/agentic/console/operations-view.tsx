@@ -51,7 +51,7 @@ export function OperationsViews({ data, area, runs }: { data: ConsoleData; area:
       {data.governance?.pending.map(({ item, eta, remainingMs }) => <div key={item.id}><p>{item.title}</p><p>{eta === null ? 'ETA unavailable.' : `${new Date(eta).toISOString()} · ${remainingMs === 0 ? 'ETA reached; explicit confirmation still required' : `${Math.ceil(remainingMs! / 60000)} minutes remaining`}`}</p><Source evidence={data.evidence} id="governance" /></div>)}
     </article>
     <article className={card}><h3 className="text-xl font-semibold">Role holders</h3><p>Current role holders are unverified. Below are historical observations; intended Safe/operator identities remain unassigned where null.</p>
-      {data.roles ? <><Source evidence={data.evidence} id="roles">Intended assignments and limits</Source>{json(data.roles.identities)}</> : <p>Role configuration unavailable.</p>}
+      {data.roles ? <><Source evidence={data.evidence} id="roles">Intended assignments and limits</Source>{json(data.roles.identities)}</> : <p>{data.mode === 'hosted' ? 'Governance local files are available in local review.' : 'Role configuration unavailable.'}</p>}
       {data.roleAudit?.map((row, i) => <details key={i}><summary className="cursor-pointer text-[#5B5BE6]">{row.name} · chain {row.chainId} · block {row.block ?? 'unavailable'}</summary>{json(row.observed)}<Source evidence={data.evidence} id="role-audit" /></details>)}
     </article>
     <article className={card}><h3 className="text-xl font-semibold">Last key-rotation drill</h3><p>Internal record. No public drill evidence available.</p></article>

@@ -8,9 +8,9 @@
 
 /** Roles on a treasury organization, most→least privileged. Mirrors the Phase-2 spec's Admin/Manager/
  *  Member/Cardholder ladder (a crypto-native flavor of the Brex/Ramp Admin→…→Viewer convention). */
-export type TeamRole = 'admin' | 'manager' | 'member' | 'cardholder'
+export type TeamRole = 'owner' | 'admin' | 'manager' | 'member' | 'cardholder'
 
-export const TEAM_ROLES: readonly TeamRole[] = ['admin', 'manager', 'member', 'cardholder'] as const
+export const TEAM_ROLES: readonly TeamRole[] = ['owner', 'admin', 'manager', 'member', 'cardholder'] as const
 
 /** Fine-grained capabilities the terminal gates on. `<resource>:<action>`. */
 export type Permission =
@@ -25,6 +25,7 @@ export type Permission =
 /** Role → granted permissions. Additive only (a role's set is explicit, no inheritance magic — easier to
  *  audit). Admin is the superset; Cardholder is the minimal spender. */
 const MATRIX: Record<TeamRole, readonly Permission[]> = {
+  owner: ['treasury:view', 'vaults:manage', 'cards:issue', 'spend:initiate', 'spend:approve', 'roles:manage', 'developers:manage'],
   admin: [
     'treasury:view',
     'vaults:manage',
