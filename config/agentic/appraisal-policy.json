@@ -8,5 +8,11 @@
   "expectedKeeper": "0x9c646C48a302f4725450669f1218d3FDb3e933AD",
   "warnWindowSecs": 259200,
   "maxPathSecs": 259200,
-  "appraisers": []
+  "appraisers": [
+    {
+      "id": "Mintware testnet appraiser (sample)",
+      "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAQ7ZJJOAiL+t2c4hvYKN2APo3uOUy5aZjaw1mDZ5Spng=\n-----END PUBLIC KEY-----\n",
+      "validFrom": 1797278000
+    }
+  ]
 }

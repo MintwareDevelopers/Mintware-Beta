@@ -53,3 +53,12 @@ appraisal hook) are **internal-audit-only and testnet-only**. No new deployment 
   `node scripts/agentic/smoke-default-off.mjs`.
 
 **Base Sepolia live-price market (2026-12-14).** Owner broadcast T15.2/T15.3 succeeded (20/20 transactions): engine `0x582eB19E98E6EfA732C1D8065984dF5a8baF2ff6`, live Chainlink ratio mark, fee-200 / spacing-4 USDC/WETH pool `0x19f6446b131e273224f1ab9ade160960c47e174a3ef7ad1e00276717a377d45f`, seeded with `NEW_MARKET_SEED_USDC=10000000` and ~0.00695 WETH over ±1200 ticks. `NEW_MARKET_GAS_TIP_WEI=50000000` was used for the gas-funding priority margin (default remains 1 gwei). T44 records receipt provenance and read-only runtime verification in `config/deployments.json` and points agent trust/operations at this engine; the old engine has supply 0 and remains superseded, exit-available. Testnet, internal-audit-only; production Supabase registration remains an owner decision.
+
+## RWA appraisal (2026-12-14)
+
+The Base Sepolia RWA engine's fictional test property `wcp7-fixture` was re-appraised at 100.00 USDC per unit
+(tick 230280 → 230270, keeper tx `0xe10d78f6682588537537574e7481909f416a13d773aa98f84b6652beafe35f7b`), from a
+**synthetic testnet valuation** signed by the testnet appraiser key now listed in
+`config/agentic/appraisal-policy.json` (`Mintware testnet appraiser (sample)`, validFrom 1797278000). The private
+key lives outside the repo; `scripts/agentic/sign-appraisal.mjs` creates keys and signs reports. A real asset
+needs its own real appraiser key; never reuse this sample key for one.
