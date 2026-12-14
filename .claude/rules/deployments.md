@@ -62,7 +62,7 @@ T47 allowlisted summary is returned/logged; errors use a fixed message.
 | `/api/cron/vault-weighted-epoch-close` | `0 1 * * 1` |
 | `/api/cron/farcaster-weekly-cast` | `0 2 * * 1` |
 | `/api/cron/gateway-discover` | `0 5 * * *` |
-| `/api/cron/agentic-supervisor` | `*/15 * * * *` |
+| `/api/cron/agentic-supervisor` | `45 5 * * *` |
 <!-- /AUTO:crons -->
 
 ## Scheduled agent runner (T47)
