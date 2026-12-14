@@ -29,10 +29,54 @@ handle real value. No paid model calls: evals run on recorded fixtures.
 
 ## Database
 
-Seven `supabase/migrations/*_agentic_*.sql` files (twelve relations: asset versions/reviewers,
+Eight `supabase/migrations/*_agentic_*.sql` files (thirteen relations: asset versions/reviewers,
 preparation tasks/plans/approvals/attempts/events, fact decisions, monitoring operators/runs/findings/
-events). **Committed, unapplied in production.** Order when enabling: ship code first, then apply
+events, ops journal). **Committed, unapplied in production.** Order when enabling: ship code first, then apply
 migrations, then set flags.
+
+## Hosted supervisor journal (T46)
+
+- Local JSONL remains the default. Server-only `AGENTIC_STORE=supabase` or
+  `pnpm exec tsx scripts/agentic-supervisor.ts --once --store supabase` selects the existing
+  Supabase service client. `--store local` overrides the environment. `--state-dir` still selects
+  scratch/cache storage; it does not override the backend. Invalid flags and hosted errors fail
+  explicitly, with no local fallback. No new browser/anon/authenticated access.
+- `public.agentic_ops_events` stores JSON payloads with canonical SHA-256 digest deduplication,
+  UUID identity, database insertion time, and a monotonic sequence for replay (including equal-time
+  events). Payloads are capped at 256 KiB of PostgreSQL JSONB text. Client preflight also rejects
+  JSON above 256 KiB; PostgreSQL's representation is authoritative near the boundary.
+  Metadata indexes cover `(entry, created_at)` and `run_id`. Deny-all RLS, revoked direct grants,
+  service-only append/read/lock RPCs, and an UPDATE/DELETE refusal trigger protect the journal.
+- `entries({latestRuns: 100})` includes the latest runs (including interrupted runs), non-run
+  history from the last 14 days, and latest inbox items, source conditions, per-entry/skill cadence,
+  weekly delivery state, and human action identities regardless of age. First inbox/source records
+  preserve the local projection’s insertion order. `entries({since: ISO})`
+  selects history by **database insertion time** plus those projection inputs. Limits: 1–500 runs,
+  5,000 returned events, 8 MiB payload text. Overflow throws `agentic_read_window_exceeded`; it
+  never silently truncates inbox state. Measures describe the available window, not lifetime totals.
+  Weekly workers receive the selected backend and read from the previous week's start; their
+  reports label the bounded history and window-relative citations.
+- Locks use append-only acquire/release records serialized by a transaction advisory lock. They
+  do not expire or silently transfer ownership. If a process dies, first prove it stopped, then an
+  operator can inspect the latest `_journal_lock` row for its scope and release it using
+  `agentic_ops_lock(key, recorded_token, true)` with service authority. Never delete journal rows
+  or force-unlock a live writer. Internal lock rows are excluded from projections.
+- Import with writers stopped and a stable source copy:
+  `pnpm exec tsx scripts/agentic-import-journal.ts --journal /path/to/cycles.jsonl` validates only
+  (default dry-run; no service client/network). Add `--apply` to copy rows in order. The entire
+  file is validated before the first write; interrupted imports can be rerun because digests
+  deduplicate. A missing/malformed/oversized source fails. Do not import secrets. Scripts do not
+  load `.env` files; supply existing server credentials through the process environment.
+- Rollout remains **code → owner-applied migration → flag**. Migration
+  `20261214203006_agentic_ops_journal.sql` is committed, **not remotely applied**. This adds no paid
+  service, model call, scheduler, cron, contract change, or public status surface. Existing Supabase
+  storage quotas still apply; append-only history grows and capacity must be monitored. Local skill
+  task artifacts/caches remain local. The local console loader remains unchanged; hosted console
+  work is T48, scheduling T47, public status T49.
+- Tests: `lib/agentic/ops/supabase-store.postgres.test.ts` applies all eight agentic migrations
+  against embedded Postgres and PGlite; each skips only unavailable engine startup. SQL and
+  assertion failures fail. It covers privileges/RLS, immutability, idempotency, import replay,
+  inbox/acknowledgement parity, distributed lock exclusion, bounded reads, and payload refusal.
 
 ## Contracts
 

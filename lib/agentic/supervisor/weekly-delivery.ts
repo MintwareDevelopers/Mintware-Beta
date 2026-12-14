@@ -1,7 +1,7 @@
 import { withServicingBudget } from './servicing-worker'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
-import type { OpsStore } from '../ops/store'
+import type { SupervisorStore } from '../ops/journal'
 import type { Entry } from './registry'
 import { reconcile } from './inbox'
 import { lastClosedWeek, weekBounds, weeklyMarkdown, type WeeklyReport } from './weekly'
@@ -17,11 +17,11 @@ export async function weeklyProcess(args: string[], budget: number): Promise<Wee
     throw error
   }
 }
-export const weeklyWorker = (week: string, root: string, budget: number) =>
-  weeklyProcess(['--import', 'tsx', 'scripts/agentic-measures-worker.ts', JSON.stringify({week, root})], budget)
+export const weeklyWorker = (week: string, root: string, budget: number, backend: 'local' | 'supabase' = 'local') =>
+  weeklyProcess(['--import', 'tsx', 'scripts/agentic-measures-worker.ts', JSON.stringify({week, root, backend})], budget)
 
 /** Latest closed week on the next manual pass. Independent lock; no outbound transport. */
-export async function postWeeklyMeasures(store: OpsStore, entries: Entry[], now: number,
+export async function postWeeklyMeasures(store: SupervisorStore, entries: Entry[], now: number,
   worker = weeklyWorker, budget = WEEKLY_BUDGET_MS) {
   const week = lastClosedWeek(now)
   const history = await store.entries()
@@ -37,7 +37,7 @@ export async function postWeeklyMeasures(store: OpsStore, entries: Entry[], now:
     if (latest?.status === 'ok' || latest?.status === 'error' && now - Number(latest.at) < 60000) return
     try {
       const report = worker === weeklyWorker
-        ? await worker(week, store.root, budget)
+        ? await worker(week, store.root, budget, store.backend ?? 'local')
         : await withServicingBudget(() => worker(week, store.root, budget), budget, 'weekly_measures_timeout')
       if (report.week !== week || report.version !== 'weekly-measures-v1') throw Error('weekly_report_mismatch')
       const recipients = [...new Set(entries.map(e => e.owners.operations))].sort()

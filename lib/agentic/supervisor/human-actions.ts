@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { OpsStore } from '../ops/store'
+import type { SupervisorStore } from '../ops/journal'
 import { humanActionTypes } from './weekly'
 
 export const HumanActionSchema = z.object({
@@ -9,7 +9,7 @@ export const HumanActionSchema = z.object({
 /** Record an already observed human step, never authorize/sign/answer on their behalf.
  * Callers supply a stable action ID so retries do not inflate counts.
  */
-export async function recordHumanAction(store: OpsStore, input: z.infer<typeof HumanActionSchema>) {
+export async function recordHumanAction(store: SupervisorStore, input: z.infer<typeof HumanActionSchema>) {
   const action = HumanActionSchema.parse(input)
   const release = await store.lock('human-actions')
   try {

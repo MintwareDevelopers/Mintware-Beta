@@ -151,3 +151,22 @@ events are receipt-verified and idempotent. See migration `20261028000003_remove
   functions over them, and the `campaigns.linked_deal_id` FK (column kept). No CASCADE: any outside dependency
   aborts the whole migration. Sections above describing these tables are historical. `campaigns`, `activity`,
   `distributions`, `pending_rewards` and the vault reward tables stay until their code is deleted.
+
+
+## Agentic hosted ops journal (T46 — committed, unapplied)
+
+`20261214203006_agentic_ops_journal.sql` adds **`public.agentic_ops_events`**:
+UUID `id` primary key, monotonic identity `sequence`, `created_at` database insertion timestamp,
+generated text `entry` / `skill` / `kind` / `run_id`, unique SHA-256 `digest`, and object `payload`
+JSONB capped at 262,144 bytes of JSONB text. Indexes include `(entry, created_at)`, `run_id`,
+insertion time, and projection keys. Replay uses sequence, not payload timestamps.
+
+Append-only: UPDATE/DELETE refusal trigger, no direct table or sequence grants, deny-all RLS.
+Only service role may execute `agentic_ops_append`, `agentic_ops_entries`, `agentic_ops_lock`;
+all use a fixed empty search path. No anon/authenticated reads or RPC grants. Lock state is also
+append-only in this table, excluded from application projections. Reads preserve latest projection
+inputs with bounded history and refuse results over 5,000 events / 8 MiB rather than truncate.
+
+Default stays local JSONL. Owner rollout: **code → migration → `AGENTIC_STORE=supabase`**.
+No remote migration application is part of this ticket. See [agentic.md](agentic.md) for import,
+read-window semantics, limits, recovery, and test commands.
