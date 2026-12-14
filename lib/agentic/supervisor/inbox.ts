@@ -145,12 +145,12 @@ export async function reconcile(
     await release()
   }
 }
-export async function acknowledge(store: SupervisorStore, id: string, now = Date.now()) {
+export async function acknowledge(store: SupervisorStore, id: string, now = Date.now(), actor?: string) {
   const release = await store.lock('inbox-projection')
   try {
     const item = project(await store.entries(), now).find((item) => item.id === id)
     if (!item || !['open', 'acknowledged'].includes(item.state)) throw Error('active_item_required')
-    await store.append({ kind: 'inbox', humanAction: 'acknowledgement', item: { ...item, state: 'acknowledged', updatedAt: now } })
+    await store.append({ kind: 'inbox', humanAction: 'acknowledgement', ...(actor ? { actor } : {}), item: { ...item, state: 'acknowledged', updatedAt: now } })
   } finally {
     await release()
   }

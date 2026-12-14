@@ -72,8 +72,8 @@ migrations, then set flags.
   `20261214203006_agentic_ops_journal.sql` is committed, **not remotely applied**. This adds no paid
   service, model call, scheduler, cron, contract change, or public status surface. Existing Supabase
   storage quotas still apply; append-only history grows and capacity must be monitored. Local skill
-  task artifacts/caches remain local. The local console loader remains unchanged; hosted console
-  work is T48, public status T49.
+  task artifacts/caches remain local. The local console loader remains unchanged; scheduling is T47, hosted
+  console T48, public status T49.
 - Tests: `lib/agentic/ops/supabase-store.postgres.test.ts` applies all eight agentic migrations
   against embedded Postgres and PGlite; each skips only unavailable engine startup. SQL and
   assertion failures fail. It covers privileges/RLS, immutability, idempotency, import replay,
@@ -101,6 +101,25 @@ migrations, then set flags.
   Supabase quotas still apply. This commit does not configure credentials, apply migrations
   or activate the schedule before merge to main. Timed-out writers may leave journal locks;
   follow the T46 stopped-writer recovery procedure above before releasing one.
+
+## Hosted team console (T48)
+
+- `/app/agentic/console` requires exact `AGENTIC_UI_ENABLED=true`,
+  `AGENTIC_CONSOLE_ENABLED=true`, and `AGENTIC_STORE=supabase`, plus a verified Privy
+  bearer token or existing `privy-token` cookie with authoritative admin membership.
+  Flags, missing/invalid sessions and other roles return 404 before any store calls. Role cookies
+  grant no access. Only the existing admin team role is accepted; the shared RBAC ladder is unchanged (no owner role).
+- The verified development local-review gate and its original file loader are unchanged.
+  Hosted loading never falls back to local artifacts. One `entries({latestRuns: 100})` read supplies
+  inbox, recorded market measures, roster, T35 scorecards and journal governance observations.
+  Onboarding packages, demo, local governance files and corrections are available in local review.
+  Missing observations stay unavailable; displayed totals describe the bounded journal window.
+- `/api/agentic/console/ack` repeats the hosted gate, requires same-origin POST and a bounded,
+  strict item-ID body, and reuses the supervisor inbox projection lock. It appends one inbox
+  acknowledgement event with the verified actor; the blocker remains active. Lock acquire/release
+  records are separate internal journal records. No approval, signing or transaction sending.
+- Uses only the existing server-side Supabase service client; no new keys or browser store access.
+  Deployment and flag activation remain operator work; T48 does not apply remote migrations.
 
 ## Contracts
 

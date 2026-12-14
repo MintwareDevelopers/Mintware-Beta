@@ -1,5 +1,6 @@
 import { Source } from './source'
 import { OperationsViews } from './operations-view'
+import { AcknowledgeAction } from './AcknowledgeAction'
 import { FactActions } from './FactActions'
 import { stages, type ConsoleData } from '@/lib/agentic/console/model'
 const areas = [['inbox', 'Decisions inbox'], ['markets', 'Markets'], ['pipeline', 'Issuer pipeline'], ['roster', 'Agent roster'], ['scorecard', 'Weekly scorecard'], ['governance', 'Governance'], ['golive', 'Go-live owner pack']] as const
@@ -12,7 +13,7 @@ export function ConsoleView({ data, area, runs }: { data: ConsoleData; area: str
       <header className="space-y-3">
         <p className="text-sm font-semibold uppercase tracking-widest text-[#5B5BE6]">Mintware / Operations</p>
         <h1 className="text-4xl font-semibold tracking-tight">Operator console</h1>
-        <p className="max-w-3xl text-slate-600">Decisions that need you. Recorded fixtures and local review only. Signing stays in the Safe; this console sends no transactions.</p>
+        <p className="max-w-3xl text-slate-600">Decisions that need you. {data.mode === 'hosted' ? 'Recorded hosted observations.' : 'Recorded fixtures and local review only.'} Signing stays in the Safe; this console sends no transactions.</p>
         <p className="inline-block rounded-full bg-[#FFF0EB] px-4 py-2 text-sm text-[#9B4933]">Historical observations · Refresh evidence before acting</p>
       </header>
       <nav aria-label="Console areas" className="flex flex-wrap gap-2">
@@ -29,6 +30,7 @@ export function ConsoleView({ data, area, runs }: { data: ConsoleData; area: str
           <dl className="grid gap-4 md:grid-cols-3">{[['What the agent saw', item.saw], ['Rule that stopped it', item.rule], ['Recommendation', item.recommendation]].map(([label, value]) => <div key={label}><dt className="text-sm font-medium text-slate-500">{label}</dt><dd className="mt-1 break-words">{value} <Source evidence={data.evidence} id={item.source}>Evidence</Source></dd></div>)}</dl>
           {item.transaction !== undefined && <details className="mt-4 rounded-xl bg-[#F8F8FC] p-4"><summary className="cursor-pointer text-[#5B5BE6]">Unsigned transaction and recorded simulation</summary><pre className="mt-3 overflow-auto whitespace-pre-wrap break-all text-xs">{JSON.stringify(item.transaction, null, 2)}</pre><p className="mt-3 text-sm">A missing simulation is unavailable, never success. Refresh and simulate before signing in the Safe.</p></details>}
           {item.packHref && data.golive?.steps.some(step => item.packHref === `?area=golive#pack-${step.id}`) && <a href={item.packHref} className="mt-4 inline-block text-[#5B5BE6] underline">View owner pack step</a>}
+          {data.mode === 'hosted' && item.id.startsWith('inbox-') && <AcknowledgeAction id={item.id.slice(6)} />}
           {item.factFingerprint && <FactActions fingerprint={item.factFingerprint} />}
           {item.reviewHref && <a href={item.reviewHref} className="mt-5 inline-block rounded-lg border border-[#5B5BE6] bg-[#EEEEFF] px-4 py-2 text-[#5B5BE6]">Open scoped review</a>}
         </article>)}
@@ -37,11 +39,12 @@ export function ConsoleView({ data, area, runs }: { data: ConsoleData; area: str
         {!data.markets.length && <p className={card}>Market observations missing. Supply a recorded capital snapshot or complete the local demo.</p>}
         <div className="grid items-start gap-5 lg:grid-cols-2">{data.markets.map(m => <article key={m.id} className={card}><h3 className="mb-5 text-xl font-semibold">{m.id}</h3><dl className="space-y-4">{m.readings.map((r, i) => <div key={`${r.label}-${i}`}><dt className="text-sm text-slate-500">{r.label}</dt><dd className="mt-1 break-words"><Source evidence={data.evidence} id={r.source}>{r.text}</Source></dd></div>)}</dl><p className="mt-5 border-t border-[#E4E4F2] pt-4"><Source evidence={data.evidence} id={m.source === 'demo-report' ? m.source : `log-${m.id}`}>Engine decision log</Source></p></article>)}</div>
       </section>}
-      {selected === 'pipeline' && <section className="space-y-5" aria-label="Issuer pipeline"><h2 className="text-2xl font-semibold">Issuer pipeline</h2><p className="text-slate-600">Stage reflects saved evidence. Fixture sign-off never means public launch.</p><ol className="flex flex-wrap gap-2" aria-label="Pipeline stages">{stages.map(s => <li key={s} className="rounded-full bg-[#EEEEFF] px-3 py-2 text-sm text-[#5B5BE6]">{s}</li>)}</ol>
+      {data.mode === 'hosted' && ['pipeline', 'golive'].includes(selected) && <p>Available in local review.</p>}
+      {data.mode !== 'hosted' && selected === 'pipeline' && <section className="space-y-5" aria-label="Issuer pipeline"><h2 className="text-2xl font-semibold">Issuer pipeline</h2><p className="text-slate-600">Stage reflects saved evidence. Fixture sign-off never means public launch.</p><ol className="flex flex-wrap gap-2" aria-label="Pipeline stages">{stages.map(s => <li key={s} className="rounded-full bg-[#EEEEFF] px-3 py-2 text-sm text-[#5B5BE6]">{s}</li>)}</ol>
         {!data.pipeline.length && <p className={card}>Asset intake and stage history missing. Load onboarding fixtures or the local review session.</p>}
         {data.pipeline.map(p => <article key={p.id} className={card}><div className="flex flex-wrap justify-between gap-3"><h3 className="text-xl font-semibold">{p.id}</h3><span className="text-[#5B5BE6]">{p.stage}</span></div><p className="mt-3"><strong>Waiting on:</strong> {p.waiting}</p><p className="my-3 text-slate-500"><strong>Time in stage:</strong> {p.time}</p><Source evidence={data.evidence} id={p.source}>Stage evidence</Source></article>)}
       </section>}
-      {selected === 'golive' && <section aria-label="Go-live owner pack" className="space-y-5">
+      {data.mode !== 'hosted' && selected === 'golive' && <section aria-label="Go-live owner pack" className="space-y-5">
         <h2 className="text-2xl font-semibold">Go-live owner pack</h2>
         <p>Recorded {data.golive?.createdAt ?? 'preflight unavailable'}. Refresh before signing. Dependencies must be satisfied in order.</p>
         <ol className="space-y-4">{data.golive?.steps.map(step => <li id={`pack-${step.id}`} key={step.id} className={card}>
