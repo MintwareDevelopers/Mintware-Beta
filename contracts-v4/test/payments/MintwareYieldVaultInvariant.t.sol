@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.26;
+import {MintwareMarketPolicy} from "../../src/vaults/MintwareMarketPolicy.sol";
 import {Test} from "forge-std/Test.sol";
 import {StdInvariant} from "forge-std/StdInvariant.sol";
 import {MintwareYieldVault} from "../../src/payments/MintwareYieldVault.sol";
@@ -81,17 +82,25 @@ contract MintwareYieldVaultInvariantTest is StdInvariant, Test {
         token = new MockERC20("USD", "USD", 6);
         adapter = new EarnInvariantAdapter(token);
         vault = new MintwareYieldVault(address(token), address(adapter), address(this));
+        MintwareMarketPolicy policy = new MintwareMarketPolicy(address(this));
+        vault.setFeePolicy(policy);
+        policy.configure(address(vault), 0, 1500, 0);
+        policy.configure(address(vault), 1, uint160(address(0xFEE)), 0);
+        vm.warp(block.timestamp + 48 hours);
+        policy.configure(address(vault), 0, 0, 1);
+        policy.configure(address(vault), 1, 0, 1);
         handler = new EarnHandler(vault, token, adapter);
         targetContract(address(handler));
     }
     function invariant_claims_backed() public view {
         uint256 claims;
         for (uint256 i; i < 4; ++i) claims += vault.convertToAssets(vault.balanceOf(handler.users(i)));
+        claims += vault.convertToAssets(vault.balanceOf(address(0xFEE)));
         assertLe(claims, vault.totalAssets() + 1);
     }
     function invariant_other_holder_claim_never_falls_on_exit() public view { assertFalse(handler.claimDroppedOnExit()); }
     function invariant_supply_matches_holder_balances() public view {
         uint256 sum; for (uint256 i; i < 4; ++i) sum += vault.balanceOf(handler.users(i));
-        assertEq(sum, vault.totalSupply());
+        assertEq(sum + vault.balanceOf(address(0xFEE)), vault.totalSupply());
     }
 }

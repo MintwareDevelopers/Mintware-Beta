@@ -1,0 +1,19 @@
+[
+{"fieldIds":["claim"],"status":"stated","plain":"Per the cautionary statement, MMMEUR is a tracker certificate issued as an ERC-3643 token. It tracks the price of the HSBC Euro Liquidity Fund. One fund share is represented by one MMMEUR token."},
+{"fieldIds":["claim"],"status":"stated","plain":"It is described as offering monthly coupon payments and an evergreen maturity."},
+{"fieldIds":["claim"],"status":"stated","plain":"It is not stated to be a direct holding of HSBC fund shares. HSBC is not responsible for MMMEUR. Moreliquid Management is not affiliated with HSBC."},
+{"fieldIds":["claim"],"status":"stated","plain":"Marketing text describes this as 'tokenizing' the fund. But the specific contractual rights of holders and the obligor are not documented."},
+{"fieldIds":["backing"],"status":"stated","plain":"The reference asset is the HSBC Euro Liquidity Fund (a portfolio of short-term securities). One fund share is stated to be represented by one token."},
+{"fieldIds":["backing"],"status":"stated","plain":"Whether and by whom fund shares are actually held to support the certificate is not documented."},
+{"fieldIds":["eligibility"],"status":"stated","plain":"Documented restrictions: qualified professional investors; minimum investment EUR 100,000; investors must be residents of the EEA."},
+{"fieldIds":["eligibility"],"status":"stated","plain":"Subscription is in fiat or crypto. This is not an eligibility decision."},
+{"fieldIds":["redemption"],"status":"unknown","plain":"Redemption: Not stated."},
+{"fieldIds":["issuer"],"status":"unknown","plain":"Issuer: Not stated."},
+{"fieldIds":["custodian"],"status":"unknown","plain":"Custodian: Not stated."},
+{"fieldIds":["markOrNavSource"],"status":"stated","plain":"The token tracks the price of the HSBC Euro Liquidity Fund. No further valuation source or methodology is documented."},
+{"fieldIds":["marketHours"],"status":"unknown","plain":"Market hours: Not stated."},
+{"fieldIds":["transferRestrictions"],"status":"stated","plain":"It is issued using the ERC-3643 permissioned token standard. This is described as ensuring securities regulations are met."},
+{"fieldIds":["transferRestrictions"],"status":"stated","plain":"Specific allowlist/identity registry, pause, freeze or forced-transfer powers are not detailed."},
+{"fieldIds":["transferRestrictions"],"status":"stated","plain":"The token is stated to be transferable and usable as loan collateral via moreliquid's platform."},
+{"fieldIds":["jurisdiction"],"status":"stated","plain":"It is stated to be regulated under the jurisdiction of the Grand Duchy of Luxembourg."}
+]

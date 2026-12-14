@@ -1,0 +1,12 @@
+{
+  "sourceId": "synthetic-gold-identity",
+  "url": "https://example.org/synthetic-gold",
+  "fetchedAt": "2026-12-10T00:00:00Z",
+  "contentHash": "0x565efa77861e61bdb07e8ca47d9f8d568bb1943afaf72f609b4ee22979bdf001",
+  "sections": [
+    {
+      "page": 1,
+      "text": "Synthetic issuer specification for a gold token. Decimals: 18. Contract address: 0x1111111111111111111111111111111111111111. Total supply: 250,000 tokens."
+    }
+  ]
+}

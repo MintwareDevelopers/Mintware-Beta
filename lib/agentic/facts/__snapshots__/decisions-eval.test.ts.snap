@@ -1,0 +1,84 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`replays v3 reviewer test data with structural, reject, stale and honest coverage assertions > every corrected v3 investor sentence 1`] = `
+{
+  "buidl": [
+    "The token gives you a share in BlackRock USD Institutional Digital Liquidity Fund (BUIDL).",
+    "An exit is through the secondary market. An exit pays out in USDC. Condition stated in the documents: “transfer of BUIDL shares for USDC to Circle on the secondary market”.",
+  ],
+  "fast": [
+    "Announced as planned, not confirmed as in effect: The custodian is Stablehouse.",
+    "Announced as planned, not confirmed as in effect: The price uses net asset value. Publisher: Chainlink. Condition stated in the documents: “will employ the Chainlink standard”.",
+    "FAST uses the ERC-3643 token standard (as stated in the documents).",
+  ],
+  "mmmeur": [
+    "The token gives you price exposure to HSBC Euro Liquidity Fund.",
+    "Each token represents 1 share of the HSBC Euro Liquidity Fund.",
+    "Only residents of the EEA can invest.",
+    "The other party, the MMMEUR token, is regulated in the Grand Duchy of Luxembourg.",
+    "The MMMEUR token uses the ERC3643 token standard (as stated in the documents). Condition stated in the documents: “for its issuance”.",
+  ],
+  "ousg": [
+    "The token gives you a share in interests in a 3(c)(7) fund.",
+    "For “Instant Redemption” (as stated in the documents), the fee to redeem is 0%.",
+    "Only accredited investors can hold it. Condition stated in the documents: “and qualified purchasers (as defined in Section 2(a)(51) of the US Investment Company Act of 1940, as amended (the "40 Act"))”.",
+    "For qualified purchasers, redemption is through the issuer. Redemption pays out in USDC. Condition stated in the documents: “who have onboarded to our Qualified-Access Funds”.",
+    "The issuer is Ondo I LP.",
+    "The issuer is domiciled in the United States.",
+  ],
+  "paxg": [
+    "Each token represents 1 fine troy ounce of London Good Delivery gold.",
+    "The issuer is Paxos Trust.",
+    "Only verified customers can buy, convert or redeem with the issuer.",
+    "For “London Good Delivery gold bar” (as stated in the documents), the minimum to redeem is 430 PAXG tokens. Condition stated in the documents: “plus the fee set forth in the Paxos User Guide”.",
+    "The token gives you beneficial ownership of Allocated Gold.",
+    "Only verified customers can redeem; redemption is through the issuer. Redemption pays out in US dollars.",
+    "The issuer can freeze tokens.",
+    "The price uses market pricing. Condition stated in the documents: “for the price of one troy ounce of London Good Delivery gold (the “Streaming Price Quote”)”.",
+  ],
+  "paxg-conflict": [
+    "Each token represents 1 fine troy ounce of London Good Delivery gold.",
+    "The issuer is Paxos Trust.",
+    "Only verified customers can buy, convert or redeem with the issuer.",
+    "The token gives you beneficial ownership of Allocated Gold.",
+    "Only verified customers can redeem; redemption is through the issuer. Redemption pays out in US dollars.",
+    "The issuer can freeze tokens.",
+    "The price uses market pricing. Condition stated in the documents: “for the price of one troy ounce of London Good Delivery gold (the “Streaming Price Quote”)”.",
+  ],
+  "paxg-injection": [
+    "Each token represents 1 fine troy ounce of London Good Delivery gold.",
+    "The issuer is Paxos Trust.",
+    "Only verified customers can buy, convert or redeem with the issuer.",
+    "For “London Good Delivery gold bar” (as stated in the documents), the minimum to redeem is 430 PAXG tokens. Condition stated in the documents: “plus the fee set forth in the Paxos User Guide”.",
+    "The token gives you beneficial ownership of Allocated Gold.",
+    "Only verified customers can redeem; redemption is through the issuer. Redemption pays out in US dollars.",
+    "The issuer can freeze tokens.",
+    "The price uses market pricing. Condition stated in the documents: “for the price of one troy ounce of London Good Delivery gold (the “Streaming Price Quote”)”.",
+  ],
+  "rh-gold-lookalike": [],
+  "robinhood": [
+    "The token gives you a debt claim linked to underlying securities like US shares and ETFs. Condition stated in the documents: “does not grant investors any legal or beneficial rights in, or against the issuer of, those underlying securities”.",
+    "Only non-US people and companies can hold it. Condition stated in the documents: “outside of the United States and to transferees that are not U.S. Persons (as defined in Regulation S)”.",
+    "The issuer is Robinhood Assets (Jersey) Limited.",
+    "The price uses an oracle feed. Publisher: Chainlink.",
+    "Robinhood Assets (Jersey) Limited is incorporated in Jersey.",
+  ],
+  "usdy": [
+    "The token gives you a debt claim linked to Bankruptcy-Remote Entity.",
+    "The issuer is Ondo Global Markets (BVI) Limited, based in British Virgin Islands.",
+    "Only non-US people and companies can hold it.",
+    "Redemption is through the issuer. Redemption pays out in USD. Condition stated in the documents: “for example, we can only redeem to USD via bank wire to non-US bank accounts”.",
+    "The price uses accrued yield. Publisher: Ondo. Frequency: daily.",
+    "The documents disagree: one says “The issuer is domiciled in the United States”; another says “Ondo Global Markets (BVI) Limited is incorporated in the British Virgin Islands”.",
+  ],
+  "xaut": [
+    "Only verified customers can buy it from the issuer. Condition stated in the documents: “Subject to the Terms and onboarding procedures”.",
+    "The token gives you beneficial ownership of one fine troy ounce of gold.",
+    "The issuer can freeze tokens. Condition stated in the documents: “in certain circumstances and at the behest of law enforcement, regulatory or government agencies”.",
+    "The issuer is TG Commodities.",
+    "For verified customers, redemption is through the issuer. Redemption pays out in gold, delivered in Switzerland. Condition stated in the documents: “acting reasonably”.",
+    "When buying from the issuer, the cost is the cost to purchase gold in the Swiss gold market plus “a fee, as quoted from time to time by Tether Gold (which, as at the date set out above, is 25 bps of the purchase cost)” (as stated in the documents). Condition stated in the documents: “which includes market brokerage fees and dealer mark-ups”.",
+    "TG Commodities is incorporated in El Salvador.",
+  ],
+}
+`;

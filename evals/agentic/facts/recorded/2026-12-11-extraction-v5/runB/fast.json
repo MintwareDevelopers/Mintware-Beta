@@ -1,0 +1,218 @@
+{
+ "facts": [
+  {
+   "factId": "token_standard",
+   "field": "claim",
+   "type": "token_standard",
+   "status": "stated",
+   "value": {
+    "standard": "ERC-3643",
+    "subject": "FAST"
+   },
+   "citations": [
+    {
+     "sourceId": "fast",
+     "page": 1,
+     "quote": "FAST is structured using ERC-3643 smart contracts, ensuring regulatory compliance and operational flexibility at the token level."
+    }
+   ]
+  },
+  {
+   "factId": "holder_right",
+   "field": "claim",
+   "type": "holder_right",
+   "status": "stated",
+   "value": {
+    "right": "fund_share",
+    "underlying": "tokenized Money Market Fund"
+   },
+   "citations": [
+    {
+     "sourceId": "fast",
+     "page": 1,
+     "quote": "Luxembourg, 21 January 2025 – Fasanara Capital Ltd (“Fasanara”), a London-based institutional investment manager and global leader in digital finance with over $4 billion in assets under management, has launched its first tokenized Money Market Fund, the “Fasanara MMF Token” (“FAST”), held on the Polygon PoS (Proof of Stake) public blockchain."
+    }
+   ]
+  },
+  {
+   "factId": "issuer",
+   "field": "issuer",
+   "type": "party",
+   "status": "unknown",
+   "value": null,
+   "citations": []
+  },
+  {
+   "factId": "administrator",
+   "field": "issuer",
+   "type": "party",
+   "status": "stated",
+   "value": {
+    "role": "administrator",
+    "name": "Apex Group"
+   },
+   "citations": [
+    {
+     "sourceId": "fast",
+     "page": 1,
+     "quote": "Apex Group, the fund’s administrator, uses Tokeny’s blockchain-based platform for transfer agency management."
+    }
+   ]
+  },
+  {
+   "factId": "custodian",
+   "field": "custodian",
+   "type": "party",
+   "status": "stated",
+   "value": {
+    "role": "custodian",
+    "name": "Stablehouse",
+    "prospective": true
+   },
+   "citations": [
+    {
+     "sourceId": "fast",
+     "page": 1,
+     "quote": "To provide secure asset custody, XBTO’s regulated custodial division, Stablehouse, will act as custodian."
+    }
+   ]
+  },
+  {
+   "factId": "price_source",
+   "field": "markOrNavSource",
+   "type": "price_source",
+   "status": "stated",
+   "value": {
+    "kind": "nav",
+    "publisher": "Chainlink",
+    "frequency": null,
+    "appliesTo": "valuation",
+    "prospective": true
+   },
+   "citations": [
+    {
+     "sourceId": "fast",
+     "page": 1,
+     "quote": "To further enhance the transparency, utility, and liquidity of FAST, Fasanara will employ the Chainlink standard, including Proof of Reserve and Data Feeds to verify AUM and bring NAV data on-chain, and intends to leverage Chainlink’s Cross-Chain Interoperability Protocol (CCIP) to enhance connectivity and scalability across blockchain networks."
+    }
+   ]
+  },
+  {
+   "factId": "jur_domicile",
+   "field": "jurisdiction",
+   "type": "jurisdiction",
+   "status": "stated",
+   "value": {
+    "basis": "domiciled_in",
+    "place": "London",
+    "subject": "Fasanara Capital Ltd"
+   },
+   "citations": [
+    {
+     "sourceId": "fast",
+     "page": 1,
+     "quote": "Luxembourg, 21 January 2025 – Fasanara Capital Ltd (“Fasanara”), a London-based institutional investment manager and global leader in digital finance with over $4 billion in assets under management, has launched its first tokenized Money Market Fund, the “Fasanara MMF Token” (“FAST”), held on the Polygon PoS (Proof of Stake) public blockchain."
+    }
+   ]
+  },
+  {
+   "factId": "jur_regulated",
+   "field": "jurisdiction",
+   "type": "jurisdiction",
+   "status": "stated",
+   "value": {
+    "basis": "regulated_in",
+    "place": "Financial Conduct Authority",
+    "subject": "Fasanara"
+   },
+   "citations": [
+    {
+     "sourceId": "fast",
+     "page": 1,
+     "quote": "Fasanara is authorised and regulated by the Financial Conduct Authority (Firm reference number: 551020)."
+    }
+   ]
+  },
+  {
+   "factId": "eligible_non_us",
+   "field": "eligibility",
+   "type": "eligible_holders",
+   "status": "stated",
+   "value": {
+    "who": "non_us_persons",
+    "only": true,
+    "action": "invest",
+    "condition": "except pursuant to registration or an exemption"
+   },
+   "citations": [
+    {
+     "sourceId": "fast",
+     "page": 1,
+     "quote": "such interests may not be offered, sold or transferred in the United States of America (including its territories and possessions) or to or for the benefit of, directly or indirectly, any U.S. Person (as defined in the following sentence), except pursuant to registration or an exemption."
+    }
+   ]
+  },
+  {
+   "factId": "excluded_us",
+   "field": "transferRestrictions",
+   "type": "excluded_jurisdictions",
+   "status": "stated",
+   "value": {
+    "places": [
+     "United States of America"
+    ],
+    "condition": "except pursuant to registration or an exemption"
+   },
+   "citations": [
+    {
+     "sourceId": "fast",
+     "page": 1,
+     "quote": "such interests may not be offered, sold or transferred in the United States of America (including its territories and possessions) or to or for the benefit of, directly or indirectly, any U.S. Person (as defined in the following sentence), except pursuant to registration or an exemption."
+    }
+   ]
+  },
+  {
+   "factId": "transfer_us",
+   "field": "transferRestrictions",
+   "type": "excluded_jurisdictions",
+   "status": "stated",
+   "value": {
+    "places": [
+     "United States"
+    ],
+    "condition": "except as permitted under the 1933 Act and applicable state securities laws, pursuant to registration or exemption therefrom"
+   },
+   "citations": [
+    {
+     "sourceId": "fast",
+     "page": 1,
+     "quote": "Interests in FAST are subject to restrictions on transferability and resale and may not be transferred or resold in the United States or to any U.S. Person except as permitted under the 1933 Act and applicable state securities laws, pursuant to registration or exemption therefrom."
+    }
+   ]
+  },
+  {
+   "factId": "redemption_route",
+   "field": "redemption",
+   "type": "redemption_route",
+   "status": "unknown",
+   "value": null,
+   "citations": []
+  },
+  {
+   "factId": "issuer_powers",
+   "field": "issuer",
+   "type": "issuer_powers",
+   "status": "unknown",
+   "value": null,
+   "citations": []
+  },
+  {
+   "factId": "market_hours",
+   "field": "marketHours",
+   "type": "market_hours",
+   "status": "unknown",
+   "value": null,
+   "citations": []
+  }
+ ]
+}

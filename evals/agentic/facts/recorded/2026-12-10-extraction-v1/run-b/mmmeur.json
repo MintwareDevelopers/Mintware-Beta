@@ -1,0 +1,185 @@
+{
+ "facts": [
+  {
+   "factId": "mmmeur-holder-right",
+   "field": "claim",
+   "type": "holder_right",
+   "status": "stated",
+   "value": {
+    "right": "price_tracker",
+    "underlying": "HSBC Euro Liquidity Fund",
+    "condition": "MMMEUR is a tracker certificate issued as an ERC-3643 token which tracks the price of the HSBC Euro Liquidity Fund; Moreliquid Management is not an affiliate of or licensed by HSBC Asset Management, and HSBC is not responsible in any way for MMMEUR."
+   },
+   "citations": [
+    {
+     "sourceId": "mmmeur",
+     "page": 1,
+     "quote": "CAUTIONARY STATEMENT: The Moreliquid Money Market Fund (MMMEUR) is a tracker certificate issued as an ERC-3643 token, which tracks the price of the HSBC Euro Liquidity Fund.",
+     "span": {
+      "sourceId": "mmmeur",
+      "start": 5735,
+      "end": 5908
+     }
+    },
+    {
+     "sourceId": "mmmeur",
+     "page": 1,
+     "quote": "Moreliquid Management is not an affiliate of or licensed by HSBC Asset Management, HSBC Global Liquidity Funds Plc and any of its affiliates. HSBC is not responsible in any way for MMMEUR or any Moreliquid Management products.",
+     "span": {
+      "sourceId": "mmmeur",
+      "start": 5987,
+      "end": 6213
+     }
+    }
+   ]
+  },
+  {
+   "factId": "mmmeur-representation-ratio",
+   "field": "backing",
+   "type": "reserve_ratio",
+   "status": "stated",
+   "value": {
+    "units": 1,
+    "of": "share of the HSBC Euro Liquidity Fund",
+    "condition": "Per MMMEUR token, as stated in the cautionary statement; the token is a tracker certificate that tracks the fund's price."
+   },
+   "citations": [
+    {
+     "sourceId": "mmmeur",
+     "page": 1,
+     "quote": "One share of the HSBC Euro Liquidity Fund is represented by one MMMEUR token.",
+     "span": {
+      "sourceId": "mmmeur",
+      "start": 5909,
+      "end": 5986
+     }
+    }
+   ]
+  },
+  {
+   "factId": "mmmeur-issuer",
+   "field": "issuer",
+   "type": "party",
+   "status": "unknown",
+   "value": null,
+   "citations": []
+  },
+  {
+   "factId": "mmmeur-subscription-eligibility",
+   "field": "eligibility",
+   "type": "eligible_holders",
+   "status": "stated",
+   "value": {
+    "who": "qualified_purchasers",
+    "only": false,
+    "condition": "Source wording: Qualified professional investors can subscribe to moreliquid's money market token in either fiat or crypto currencies. Applies to subscription; the source does not use the term qualified purchasers."
+   },
+   "citations": [
+    {
+     "sourceId": "mmmeur",
+     "page": 1,
+     "quote": "Qualified professional investors can subscribe to moreliquid’s money market token in either fiat or crypto currencies.",
+     "span": {
+      "sourceId": "mmmeur",
+      "start": 776,
+      "end": 894
+     }
+    }
+   ]
+  },
+  {
+   "factId": "mmmeur-eea-residency",
+   "field": "eligibility",
+   "type": "jurisdiction",
+   "status": "stated",
+   "value": {
+    "place": "EEA",
+    "condition": "Investor residency requirement: the token requires investors to be residents of the EEA."
+   },
+   "citations": [
+    {
+     "sourceId": "mmmeur",
+     "page": 1,
+     "quote": "It requires investors to be residents of the EEA, targeting primarily institutional and high-net-worth investors interested in the Euro liquidity market.",
+     "span": {
+      "sourceId": "mmmeur",
+      "start": 2267,
+      "end": 2420
+     }
+    }
+   ]
+  },
+  {
+   "factId": "mmmeur-minimum-investment",
+   "field": "eligibility",
+   "type": "minimum",
+   "status": "stated",
+   "value": {
+    "action": "subscribe",
+    "amount": "100,000",
+    "unit": "€",
+    "bound": "min",
+    "appliesTo": "investment in the MMMEUR token (payment method not specified)",
+    "condition": "Stated as the minimum investment."
+   },
+   "citations": [
+    {
+     "sourceId": "mmmeur",
+     "page": 1,
+     "quote": "Issued on the Polygon network, the MMMEUR token sets its minimum investment at €100,000.",
+     "span": {
+      "sourceId": "mmmeur",
+      "start": 2178,
+      "end": 2266
+     }
+    }
+   ]
+  },
+  {
+   "factId": "mmmeur-regulatory-jurisdiction",
+   "field": "jurisdiction",
+   "type": "jurisdiction",
+   "status": "stated",
+   "value": {
+    "place": "Grand Duchy of Luxembourg",
+    "condition": "The MMMEUR token is regulated under the jurisdiction of the Grand Duchy of Luxembourg; the issuer's own place of incorporation is not stated."
+   },
+   "citations": [
+    {
+     "sourceId": "mmmeur",
+     "page": 1,
+     "quote": "Regulated under the jurisdiction of the Grand Duchy of Luxembourg, the MMMEUR token offers monthly coupon payments, providing a steady and predictable income stream for institutional and high-net-worth investors.",
+     "span": {
+      "sourceId": "mmmeur",
+      "start": 1504,
+      "end": 1716
+     }
+    }
+   ]
+  },
+  {
+   "factId": "mmmeur-redemption",
+   "field": "redemption",
+   "type": "redemption_route",
+   "status": "unknown",
+   "value": null,
+   "citations": []
+  },
+  {
+   "factId": "mmmeur-issuer-powers",
+   "field": "issuer",
+   "type": "issuer_powers",
+   "status": "unknown",
+   "value": null,
+   "citations": []
+  },
+  {
+   "factId": "mmmeur-price-source",
+   "field": "markOrNavSource",
+   "type": "price_source",
+   "status": "unknown",
+   "value": null,
+   "citations": []
+  }
+ ]
+}

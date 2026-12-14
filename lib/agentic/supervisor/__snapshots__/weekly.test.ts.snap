@@ -1,0 +1,234 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`computes exact two-week figures, repeated questions, ranked/new reasons and cited changes 1`] = `
+"# Weekly measures — 2026-W50
+## Summary
+- Automatic: 40.0% (+6.7 pp vs 2026-W49).
+- Escalated decisions: 2; top reasons: Stale data (2).
+- Time to action or escalation: median 4.0 s; worst 4.0 s.
+- Idle capital: 40.0% average (base-engine).
+- Human actions: 1; estimated minutes: 2.
+- Model cost: $0.00 / 0 calls; per decision $0.00.
+
+Compared with 2026-W49. No data means unobserved or unknown. Changes in share are percentage points.
+
+## Automatic share by skill
+
+| Skill | Auto | Ask | Escalate | Total | Automatic | Change |
+| --- | --- | --- | --- | --- | --- | --- |
+| appraisal | No data | No data | No data | No data | No data | No data |
+| cardops | No data | No data | No data | No data | No data | No data |
+| credit | No data | No data | No data | No data | No data | No data |
+| monitor | No data | No data | No data | No data | No data | No data |
+| ops | 2 | 1 | 2 | 5 | 40.0% | +6.7 pp |
+| servicing | No data | No data | No data | No data | No data | No data |
+
+## Automatic share by engine
+
+| Engine | Auto | Ask | Escalate | Total | Automatic | Change |
+| --- | --- | --- | --- | --- | --- | --- |
+| base-engine | 2 | 1 | 2 | 5 | 40.0% | +6.7 pp |
+| card-fixture | No data | No data | No data | No data | No data | No data |
+| robinhood-engine | No data | No data | No data | No data | No data | No data |
+| rwa-engine | No data | No data | No data | No data | No data | No data |
+
+Historical unknown routing can leave ask/escalate unknown even when total and automatic share are known.
+
+## Escalation reasons
+
+| Reason | Count | Skills | Engines | New this week |
+| --- | --- | --- | --- | --- |
+| Stale data | 2 | ops | base-engine | Yes |
+| Paused | 0 | ops | base-engine | No |
+
+Reason counts include guard/read failures; one decision may have several reasons.
+Skills/engines cover both compared weeks. New means absent in the previous observed week.
+
+## Time to action or escalation
+
+| Skill | Median | Worst | Median change | Worst change |
+| --- | --- | --- | --- | --- |
+| appraisal | No data | No data | No data | No data |
+| cardops | No data | No data | No data | No data |
+| credit | No data | No data | No data | No data |
+| monitor | No data | No data | No data | No data |
+| ops | 4.0 s | 4.0 s | No data | No data |
+| servicing | No data | No data | No data | No data |
+| unknown | No data | No data | No data | No data |
+| all | 4.0 s | 4.0 s | No data | No data |
+
+## Idle capital
+
+| Engine | Start | End | Average | Average change |
+| --- | --- | --- | --- | --- |
+| base-engine | 60.0% | 20.0% | 40.0% | -40.0 pp |
+| card-fixture | No data | No data | No data | No data |
+| robinhood-engine | No data | No data | No data | No data |
+| rwa-engine | No data | No data | No data | No data |
+
+## Human actions
+
+| Scope | Count | Change | Estimated minutes | Minutes change |
+| --- | --- | --- | --- | --- |
+| all | 1 | No data | 2 | No data |
+| base-engine | 1 | No data | 2 | No data |
+| card-fixture | No data | No data | No data | No data |
+| robinhood-engine | No data | No data | No data | No data |
+| rwa-engine | No data | No data | No data | No data |
+
+Estimated minutes per action (not measured time):
+- acknowledgement: 1
+- signature: 2
+- reviewer decision: 5
+- answered question: 5
+
+## Model cost
+
+| Scope | Cost / calls | Per decision | Cost change |
+| --- | --- | --- | --- |
+| all | $0.00 / 0 calls | $0.00 | $0.00 |
+| Skill: appraisal | No data | No data | No data |
+| Skill: cardops | No data | No data | No data |
+| Skill: credit | No data | No data | No data |
+| Skill: monitor | No data | No data | No data |
+| Skill: ops | $0.00 / 0 calls | $0.00 | $0.00 |
+| Skill: servicing | No data | No data | No data |
+| Engine: base-engine | $0.00 / 0 calls | $0.00 | $0.00 |
+| Engine: card-fixture | No data | No data | No data |
+| Engine: robinhood-engine | No data | No data | No data |
+| Engine: rwa-engine | No data | No data | No data |
+
+## Servicing questions
+
+| Scope | Answered | Routed | Total | Answered share | Change |
+| --- | --- | --- | --- | --- | --- |
+| all | 1 | 2 | 3 | 33.3% | -66.7 pp |
+| base-engine | 1 | 2 | 3 | 33.3% | -66.7 pp |
+| card-fixture | No data | No data | No data | No data | No data |
+| robinhood-engine | No data | No data | No data | No data | No data |
+| rwa-engine | No data | No data | No data | No data | No data |
+
+## Question routing reasons
+
+| Reason | Count | Change |
+| --- | --- | --- |
+| advice | 2 | 2 |
+
+## Limits
+
+Observed supervisor journal only; absent observations are null, not zero. Changes are absolute differences, shares in fractions and idle in
+basis points.
+Historical aggregate-only nonautomatic decisions retain their total/auto counts but have unknown ask/escalate routing. Decision routing is
+not transaction execution. Monitor checks count once globally; per-engine routing uses their subject address. Chain-wide/unmapped checks are
+excluded from per-engine shares. Costs remain attributed to the invoking entry.
+Response samples use first local detection and recorded response, grouped in the response week. Reopened conditions restart; missing
+historical skill attribution is unknown.
+Idle start/end are first/last ops samples, not boundary balances. Average is unweighted over available samples.
+Human minutes are an estimate: recorded count times displayed configuration. No time is inferred from gaps. Signatures/reviews/answered
+routed questions require explicit human_action records; automatic answers and prepared transactions are not human steps.
+Model cost requires explicit modelUsage on every included cycle. Historical missing usage is unknown; rules-only cycles record zero. Gas,
+subscription allocation and unrecorded costs are excluded.
+
+## Appendix — journal citations
+
+Grouped by table row; includes both weeks for comparisons. Format: first 10 hash characters [zero-based journal index].
+Full hashes and all numeric figures remain unchanged in JSON output.
+
+Summary: automatic: ef81f82c9f [2], 94bf888008 [3], 52327338d7 [0]
+
+Summary: response: 584339457b [9]
+
+Automatic skill: appraisal: No data
+
+Automatic skill: cardops: No data
+
+Automatic skill: credit: No data
+
+Automatic skill: monitor: No data
+
+Automatic skill: ops: ef81f82c9f [2], 94bf888008 [3], 52327338d7 [0]
+
+Automatic skill: servicing: No data
+
+Automatic engine: base-engine: ef81f82c9f [2], 94bf888008 [3], 52327338d7 [0]
+
+Automatic engine: card-fixture: No data
+
+Automatic engine: robinhood-engine: No data
+
+Automatic engine: rwa-engine: No data
+
+Escalation: Stale data (stale); skills: ops; engines: base-engine: 94bf888008 [3], 52327338d7 [0]
+
+Escalation: Paused (paused); skills: ops; engines: base-engine: ef81f82c9f [2], 94bf888008 [3], 52327338d7 [0]
+
+Response: appraisal: No data
+
+Response: cardops: No data
+
+Response: credit: No data
+
+Response: monitor: No data
+
+Response: ops: 584339457b [9]
+
+Response: servicing: No data
+
+Response: unknown: No data
+
+Response: all: 584339457b [9]
+
+Idle: base-engine: ef81f82c9f [2], 52327338d7 [0], 94bf888008 [3]
+
+Idle: card-fixture: No data
+
+Idle: robinhood-engine: No data
+
+Idle: rwa-engine: No data
+
+Human actions: all: 4cec97ab1e [8]
+
+Human actions: engine.base-engine: 4cec97ab1e [8]
+
+Human actions: engine.card-fixture: No data
+
+Human actions: engine.robinhood-engine: No data
+
+Human actions: engine.rwa-engine: No data
+
+Cost: all: ef81f82c9f [2], 94bf888008 [3], 52327338d7 [0]
+
+Cost: skill.appraisal: No data
+
+Cost: skill.cardops: No data
+
+Cost: skill.credit: No data
+
+Cost: skill.monitor: No data
+
+Cost: skill.ops: ef81f82c9f [2], 94bf888008 [3], 52327338d7 [0]
+
+Cost: skill.servicing: No data
+
+Cost: engine.base-engine: ef81f82c9f [2], 94bf888008 [3], 52327338d7 [0]
+
+Cost: engine.card-fixture: No data
+
+Cost: engine.robinhood-engine: No data
+
+Cost: engine.rwa-engine: No data
+
+Questions: all: 7d917e0d85 [4], 312551accc [5], 421f2a84c9 [6], 3516e69591 [1]
+
+Questions: engine.base-engine: 7d917e0d85 [4], 312551accc [5], 421f2a84c9 [6], 3516e69591 [1]
+
+Questions: engine.card-fixture: No data
+
+Questions: engine.robinhood-engine: No data
+
+Questions: engine.rwa-engine: No data
+
+Question reason: advice: 312551accc [5], 421f2a84c9 [6], 3516e69591 [1]
+
+"
+`;

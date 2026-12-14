@@ -1,0 +1,27 @@
+rules:
+  - id: agentic-no-eval
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Dynamic evaluation requires manual review.
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+  - id: agentic-no-shell-exec
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: Shell execution requires input-boundary review; execFile is preferred.
+    pattern-either:
+      - pattern: exec($CMD, ...)
+      - pattern: execSync($CMD, ...)
+  - id: agentic-no-direct-anthropic-in-routes
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Agentic routes must use fixture/disabled model gateway.
+    paths:
+      include: [app/api/agentic/**]
+    pattern: import $X from '@anthropic-ai/sdk'
+  - id: agentic-no-disabled-tls
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: TLS certificate validation must remain enabled.
+    pattern: '{rejectUnauthorized: false}'

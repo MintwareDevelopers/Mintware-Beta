@@ -1,0 +1,337 @@
+{
+ "facts": [
+  {
+   "factId": "issuer_party",
+   "field": "issuer",
+   "type": "party",
+   "status": "stated",
+   "value": {
+    "role": "issuer",
+    "name": "MARTELINVEST 1 LLC"
+   },
+   "citations": [
+    {
+     "sourceId": "martelinvest",
+     "page": 1,
+     "quote": "Issuer: MARTELINVEST 1 LLC, a limited liability company organized under the laws of the State of Wyoming on October 19, 2021 (the “Company”)."
+    }
+   ]
+  },
+  {
+   "factId": "issuer_jurisdiction",
+   "field": "jurisdiction",
+   "type": "jurisdiction",
+   "status": "stated",
+   "value": {
+    "role": "issuer",
+    "basis": "incorporated_in",
+    "place": "the State of Wyoming",
+    "subject": "MARTELINVEST 1 LLC"
+   },
+   "citations": [
+    {
+     "sourceId": "martelinvest",
+     "page": 1,
+     "quote": "Issuer: MARTELINVEST 1 LLC, a limited liability company organized under the laws of the State of Wyoming on October 19, 2021 (the “Company”)."
+    }
+   ]
+  },
+  {
+   "factId": "holder_right",
+   "field": "claim",
+   "type": "holder_right",
+   "status": "stated",
+   "value": {
+    "right": "llc_membership",
+    "underlying": "an ownership interest in the Company",
+    "condition": "not, for the avoidance of doubt, directly in any property owned by the Company",
+    "prospective": true
+   },
+   "citations": [
+    {
+     "sourceId": "martelinvest",
+     "page": 1,
+     "quote": "An investor in the Offering will acquire an ownership interest in the Company and not, for the avoidance of doubt, directly in any property owned by the Company.",
+     "normalized": true
+    }
+   ]
+  },
+  {
+   "factId": "token_standard",
+   "field": "claim",
+   "type": "token_standard",
+   "status": "stated",
+   "value": {
+    "standard": "ERC-20 standard",
+    "subject": "MartelInvest 1 Tokens",
+    "prospective": true
+   },
+   "citations": [
+    {
+     "sourceId": "martelinvest",
+     "page": 1,
+     "quote": "The Units will be represented by ERC-20 standard digital tokens referred to as MartelInvest 1 Tokens with token symbol MIFT1."
+    }
+   ]
+  },
+  {
+   "factId": "redemption_none",
+   "field": "redemption",
+   "type": "redemption_route",
+   "status": "stated",
+   "value": {
+    "via": "none",
+    "who": null,
+    "payoutAsset": null,
+    "only": true
+   },
+   "citations": [
+    {
+     "sourceId": "martelinvest",
+     "page": 1,
+     "quote": "Redemption Rights The Units are not redeemable.",
+     "normalized": true
+    }
+   ]
+  },
+  {
+   "factId": "refuse_transfer",
+   "field": "transferRestrictions",
+   "type": "issuer_powers",
+   "status": "stated",
+   "value": {
+    "power": "refuse_transfer",
+    "present": true
+   },
+   "citations": [
+    {
+     "sourceId": "martelinvest",
+     "page": 1,
+     "quote": "Our Managing Members may refuse a transfer for any number of reasons.",
+     "normalized": true
+    },
+    {
+     "sourceId": "martelinvest",
+     "page": 1,
+     "quote": "In addition, there are significant transfer restrictions contained in our operating agreement that prohibit transfers unless approved by our Managing Members, in its sole discretion, and the transferee and transferor have met other conditions established by our operating agreement.",
+     "normalized": true
+    }
+   ]
+  },
+  {
+   "factId": "eligible_subscribe",
+   "field": "eligibility",
+   "type": "eligible_holders",
+   "status": "stated",
+   "value": {
+    "who": "verified_customers",
+    "only": true,
+    "action": "subscribe",
+    "condition": "complete anti-money laundering and know-your-customer processes"
+   },
+   "citations": [
+    {
+     "sourceId": "martelinvest",
+     "page": 1,
+     "quote": "Prospective investors must also indicate and provide information supporting their accreditation status and complete anti-money laundering and know-your-customer processes.",
+     "normalized": true
+    }
+   ]
+  },
+  {
+   "factId": "min_usd",
+   "field": "eligibility",
+   "type": "minimum",
+   "status": "stated",
+   "value": {
+    "action": "subscribe",
+    "bound": "min",
+    "amount": "50",
+    "unit": "$",
+    "appliesTo": "investment"
+   },
+   "citations": [
+    {
+     "sourceId": "martelinvest",
+     "page": 1,
+     "quote": "The minimum investment amount for any investor is one (1) Unit or $50."
+    }
+   ]
+  },
+  {
+   "factId": "min_unit",
+   "field": "eligibility",
+   "type": "minimum",
+   "status": "stated",
+   "value": {
+    "action": "subscribe",
+    "bound": "min",
+    "amount": "1",
+    "unit": "Unit",
+    "appliesTo": "investment"
+   },
+   "citations": [
+    {
+     "sourceId": "martelinvest",
+     "page": 1,
+     "quote": "The minimum investment amount for any investor is one (1) Unit or $50."
+    }
+   ]
+  },
+  {
+   "factId": "price_purchase",
+   "field": "markOrNavSource",
+   "type": "price_source",
+   "status": "stated",
+   "value": {
+    "kind": "fixed_offering",
+    "publisher": "Our Managing Members",
+    "frequency": null,
+    "appliesTo": "purchase",
+    "condition": "the offering price for the Units is fixed and will not vary based on the underlying value of our assets at any time"
+   },
+   "citations": [
+    {
+     "sourceId": "martelinvest",
+     "page": 1,
+     "quote": "This is a fixed-price offering, which means that the offering price for the Units is fixed and will not vary based on the underlying value of our assets at any time.",
+     "normalized": true
+    },
+    {
+     "sourceId": "martelinvest",
+     "page": 1,
+     "quote": "Our Managing Members have determined the offering price at their sole discretion without the input of an investment bank or other third party.",
+     "normalized": true
+    }
+   ]
+  },
+  {
+   "factId": "price_valuation",
+   "field": "markOrNavSource",
+   "type": "price_source",
+   "status": "stated",
+   "value": {
+    "kind": "manager_valuation",
+    "publisher": "the Managing Members",
+    "frequency": "as of the end of each quarter",
+    "appliesTo": "valuation",
+    "condition": "generally",
+    "prospective": true
+   },
+   "citations": [
+    {
+     "sourceId": "martelinvest",
+     "page": 1,
+     "quote": "The assets of the Company will generally be valued by the Managing Members as of the end of each quarter as determined by the Managing Member or required by the Operating Agreement, including immediately before any subsequent investment if the Managing Member determines that there has been a material change or significant event relating specifically to an investment."
+    }
+   ]
+  },
+  {
+   "factId": "fee_acquisition",
+   "field": "claim",
+   "type": "fee",
+   "status": "stated",
+   "value": {
+    "action": "acquisition",
+    "rate": "one percent (1%)",
+    "appliesTo": "the purchase price of each Investment acquired by the Company",
+    "condition": "The Company shall pay the Managing Members the following fees:"
+   },
+   "citations": [
+    {
+     "sourceId": "martelinvest",
+     "page": 1,
+     "quote": "Management and Transaction Fees: The Company shall pay the Managing Members the following fees:"
+    },
+    {
+     "sourceId": "martelinvest",
+     "page": 1,
+     "quote": "Acquisition Fee: A fee of one percent (1%) of the purchase price of each Investment acquired by the Company"
+    }
+   ]
+  },
+  {
+   "factId": "fee_asset_mgmt",
+   "field": "claim",
+   "type": "fee",
+   "status": "stated",
+   "value": {
+    "action": "asset_management",
+    "rate": "one percent (1%)",
+    "appliesTo": "the total value of the Investments under management of the Company",
+    "condition": "per annum of the total value of the Investments under management of the Company, calculated pursuant to the “Valuations and Appraisals” section below and payable when a distribution to the Members is made"
+   },
+   "citations": [
+    {
+     "sourceId": "martelinvest",
+     "page": 1,
+     "quote": "Management and Transaction Fees: The Company shall pay the Managing Members the following fees:"
+    },
+    {
+     "sourceId": "martelinvest",
+     "page": 1,
+     "quote": "Asset Management Fee: A fee of one percent (1%) per annum of the total value of the Investments under management of the Company, calculated pursuant to the “Valuations and Appraisals” section below and payable when a distribution to the Members is made."
+    }
+   ]
+  },
+  {
+   "factId": "fee_disposition",
+   "field": "claim",
+   "type": "fee",
+   "status": "stated",
+   "value": {
+    "action": "disposition",
+    "rate": "one percent (1%)",
+    "appliesTo": "the sale price of each Investment sold by the Company",
+    "condition": "The Company shall pay the Managing Members the following fees:"
+   },
+   "citations": [
+    {
+     "sourceId": "martelinvest",
+     "page": 1,
+     "quote": "Management and Transaction Fees: The Company shall pay the Managing Members the following fees:"
+    },
+    {
+     "sourceId": "martelinvest",
+     "page": 1,
+     "quote": "Disposition Fee: A fee of one percent (1%) of the sale price of each Investment sold by the Company"
+    }
+   ]
+  },
+  {
+   "factId": "fee_royalty",
+   "field": "claim",
+   "type": "fee",
+   "status": "stated",
+   "value": {
+    "action": "transfer",
+    "rate": "ten percent (10%)",
+    "appliesTo": "the transaction value of the Tokens resold by the Investor",
+    "condition": "The Investor shall pay the Managing Members a royalty fee"
+   },
+   "citations": [
+    {
+     "sourceId": "martelinvest",
+     "page": 1,
+     "quote": "Royalty Fee: The Investor shall pay the Managing Members a royalty fee of ten percent (10%) of the transaction value of the Tokens resold by the Investor."
+    }
+   ]
+  },
+  {
+   "factId": "backing",
+   "field": "backing",
+   "type": "backing_asset",
+   "status": "stated",
+   "value": {
+    "description": "We currently own one real property at 5333 Von Phul St, St Louis, MO 63107."
+   },
+   "citations": [
+    {
+     "sourceId": "martelinvest",
+     "page": 1,
+     "quote": "We currently own one real property at 5333 Von Phul St, St Louis, MO 63107."
+    }
+   ]
+  }
+ ]
+}

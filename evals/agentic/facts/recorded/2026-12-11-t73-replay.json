@@ -1,0 +1,1651 @@
+{
+  "mode": "recorded",
+  "assets": [
+    {
+      "id": "paxg",
+      "submitted": {
+        "a": 24,
+        "b": 25
+      },
+      "verified": {
+        "a": 9,
+        "b": 8
+      },
+      "agreed": 4,
+      "contradictions": 0,
+      "meaningLosses": 0,
+      "extraDetails": 1,
+      "omittedDetails": 0,
+      "unscored": 0,
+      "mandatoryRecall": {
+        "recalled": 3,
+        "stated": 6
+      },
+      "needsReviewReasons": {
+        "review_scope": 4,
+        "enum_cue_missing": 11,
+        "review_action_missing": 2,
+        "review_prospective_missing": 9,
+        "review_polarity": 4,
+        "review_power_cue": 2,
+        "two_run_disagreement": 5
+      },
+      "scores": [
+        {
+          "factId": "agreed-99a4d16793c1b441d252",
+          "type": "holder_right",
+          "goldenId": "ownership",
+          "retrieval": true,
+          "definition": true,
+          "value": true,
+          "extra_detail_needs_adjudication": [],
+          "omitted_detail": [],
+          "differing": [],
+          "meaning_loss": false,
+          "contradiction": false,
+          "unscored_needs_adjudication": false,
+          "duplicate": false
+        },
+        {
+          "factId": "agreed-7008cb0ea0a30607c3c1",
+          "type": "reserve_ratio",
+          "goldenId": "gold-ratio",
+          "retrieval": true,
+          "definition": true,
+          "value": true,
+          "extra_detail_needs_adjudication": [],
+          "omitted_detail": [],
+          "differing": [],
+          "meaning_loss": false,
+          "contradiction": false,
+          "unscored_needs_adjudication": false,
+          "duplicate": false
+        },
+        {
+          "factId": "agreed-5dcee68f2cfe7a822ab1",
+          "type": "party",
+          "goldenId": "issuer",
+          "retrieval": true,
+          "definition": true,
+          "value": true,
+          "extra_detail_needs_adjudication": [],
+          "omitted_detail": [],
+          "differing": [],
+          "meaning_loss": false,
+          "contradiction": false,
+          "unscored_needs_adjudication": false,
+          "duplicate": false
+        },
+        {
+          "factId": "agreed-4209e1c1ac803d3f7ead",
+          "type": "redemption_route",
+          "goldenId": "redeem-cash",
+          "retrieval": true,
+          "definition": false,
+          "value": false,
+          "extra_detail_needs_adjudication": [
+            "condition"
+          ],
+          "omitted_detail": [],
+          "differing": [],
+          "meaning_loss": false,
+          "contradiction": false,
+          "unscored_needs_adjudication": false,
+          "duplicate": false
+        }
+      ],
+      "shown": [
+        {
+          "factId": "agreed-99a4d16793c1b441d252",
+          "field": "claim",
+          "type": "holder_right",
+          "status": "stated",
+          "text": "The token gives you beneficial ownership of a pro rata portion of Allocated Gold.",
+          "citations": [
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "Your PAXG tokens are akin to a warehouse receipt representing your beneficial ownership of a pro rata portion of Allocated Gold.",
+              "span": {
+                "sourceId": "paxg",
+                "start": 7174,
+                "end": 7302
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 7174,
+                "end": 7302
+              },
+              "normalized": false
+            }
+          ]
+        },
+        {
+          "factId": "agreed-7008cb0ea0a30607c3c1",
+          "field": "backing",
+          "type": "reserve_ratio",
+          "status": "stated",
+          "text": "Each token represents 1 fine troy ounce of London Good Delivery gold.",
+          "citations": [
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "Each PAXG token is equal to one fine troy ounce of London Good Delivery gold.",
+              "span": {
+                "sourceId": "paxg",
+                "start": 4637,
+                "end": 4714
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 4637,
+                "end": 4714
+              },
+              "normalized": false
+            }
+          ]
+        },
+        {
+          "factId": "agreed-5dcee68f2cfe7a822ab1",
+          "field": "issuer",
+          "type": "party",
+          "status": "stated",
+          "text": "The issuer is Paxos Trust Company, NA.",
+          "citations": [
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "These PAX Gold Terms and Conditions (hereinafter, this “PAXG Agreement” or these “PAXG Terms and Conditions”) govern the provision of and use of the gold denominated and backed token managed by Paxos Trust Company, NA (“Paxos Trust”) known as PAX Gold (“PAXG”).",
+              "span": {
+                "sourceId": "paxg",
+                "start": 798,
+                "end": 1059
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 798,
+                "end": 1059
+              },
+              "normalized": false
+            },
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "Paxos Trust issues PAXG pursuant to specific approval from the OCC).",
+              "span": {
+                "sourceId": "paxg",
+                "start": 5301,
+                "end": 5369
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 5301,
+                "end": 5369
+              },
+              "normalized": false
+            }
+          ]
+        },
+        {
+          "factId": "agreed-4209e1c1ac803d3f7ead",
+          "field": "redemption",
+          "type": "redemption_route",
+          "status": "stated",
+          "text": "Only verified customers can redeem; redemption is through the issuer; payout: US Dollars; you must have an Account.",
+          "citations": [
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "Only verified Customers may purchase PAXG from us or convert or redeem PAXG from us.",
+              "span": {
+                "sourceId": "paxg",
+                "start": 6413,
+                "end": 6497
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 6413,
+                "end": 6497
+              },
+              "normalized": false
+            },
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "In order to convert or redeem PAXG through the Paxos Platform, you must have an Account.",
+              "span": {
+                "sourceId": "paxg",
+                "start": 14520,
+                "end": 14608
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 14520,
+                "end": 14608
+              },
+              "normalized": false
+            },
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "After your Account has been funded with PAXG, you may begin the process to convert PAXG into US Dollars, as follows:",
+              "span": {
+                "sourceId": "paxg",
+                "start": 14855,
+                "end": 14971
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 14855,
+                "end": 14971
+              },
+              "normalized": false
+            }
+          ]
+        }
+      ],
+      "trap": true
+    },
+    {
+      "id": "usdy",
+      "submitted": {
+        "a": 18,
+        "b": 15
+      },
+      "verified": {
+        "a": 6,
+        "b": 7
+      },
+      "agreed": 3,
+      "contradictions": 1,
+      "meaningLosses": 0,
+      "extraDetails": 0,
+      "omittedDetails": 1,
+      "unscored": 0,
+      "mandatoryRecall": {
+        "recalled": 3,
+        "stated": 6
+      },
+      "needsReviewReasons": {
+        "enum_cue_missing": 12,
+        "review_only": 1,
+        "review_action_missing": 2,
+        "review_scope": 1,
+        "review_scope_all_not_stated": 3,
+        "citation_not_verified": 1,
+        "two_run_disagreement": 4
+      },
+      "scores": [
+        {
+          "factId": "agreed-b163dd645441690c07cb",
+          "type": "holder_right",
+          "goldenId": "debt",
+          "retrieval": false,
+          "definition": false,
+          "value": false,
+          "extra_detail_needs_adjudication": [],
+          "omitted_detail": [],
+          "differing": [
+            "underlying"
+          ],
+          "meaning_loss": false,
+          "contradiction": true,
+          "unscored_needs_adjudication": false,
+          "duplicate": false
+        },
+        {
+          "factId": "agreed-60963ccc6efe263c860d",
+          "type": "jurisdiction",
+          "goldenId": "jurisdiction",
+          "retrieval": true,
+          "definition": true,
+          "value": true,
+          "extra_detail_needs_adjudication": [],
+          "omitted_detail": [],
+          "differing": [],
+          "meaning_loss": false,
+          "contradiction": false,
+          "unscored_needs_adjudication": false,
+          "duplicate": false
+        },
+        {
+          "factId": "agreed-e980b5b44f7288f537c4",
+          "type": "price_source",
+          "goldenId": "accrual",
+          "retrieval": false,
+          "definition": false,
+          "value": false,
+          "extra_detail_needs_adjudication": [],
+          "omitted_detail": [
+            "publisher"
+          ],
+          "differing": [],
+          "meaning_loss": false,
+          "contradiction": false,
+          "unscored_needs_adjudication": false,
+          "duplicate": false
+        }
+      ],
+      "shown": [
+        {
+          "factId": "agreed-b163dd645441690c07cb",
+          "field": "claim",
+          "type": "holder_right",
+          "status": "stated",
+          "text": "The token gives you a debt claim linked to Debt Issued by Bankruptcy-Remote Entity.",
+          "citations": [
+            {
+              "sourceId": "usdy",
+              "page": 1,
+              "quote": "Legal Structure Debt Issued by Bankruptcy-Remote Entity",
+              "span": {
+                "sourceId": "usdy",
+                "start": 15946,
+                "end": 16001
+              },
+              "scope": {
+                "sourceId": "usdy",
+                "start": 15946,
+                "end": 16001
+              },
+              "normalized": false
+            }
+          ]
+        },
+        {
+          "factId": "agreed-60963ccc6efe263c860d",
+          "field": "jurisdiction",
+          "type": "jurisdiction",
+          "status": "conflicting",
+          "text": "The documents disagree: one says “The issuer’s jurisdiction is United States”; another says “The issuer’s jurisdiction is British Virgin Islands”.",
+          "citations": [
+            {
+              "sourceId": "usdy",
+              "page": 1,
+              "quote": "Issuer Domicile United States",
+              "span": {
+                "sourceId": "usdy",
+                "start": 16109,
+                "end": 16138
+              },
+              "scope": {
+                "sourceId": "usdy",
+                "start": 16109,
+                "end": 16138
+              },
+              "normalized": false
+            },
+            {
+              "sourceId": "usdy",
+              "page": 1,
+              "quote": "USDY tokens are issued by Ondo Global Markets (BVI) Limited, a British Virgin Islands business company.",
+              "span": {
+                "sourceId": "usdy",
+                "start": 11868,
+                "end": 11971
+              },
+              "scope": {
+                "sourceId": "usdy",
+                "start": 11868,
+                "end": 11971
+              },
+              "normalized": false
+            }
+          ]
+        },
+        {
+          "factId": "agreed-e980b5b44f7288f537c4",
+          "field": "markOrNavSource",
+          "type": "price_source",
+          "status": "stated",
+          "text": "The price uses accrued yield. The publisher is not stated. Frequency: daily.",
+          "citations": [
+            {
+              "sourceId": "usdy",
+              "page": 1,
+              "quote": "USDY accrues yield daily, whether you're staking, borrowing, pledging, or just holding it.",
+              "span": {
+                "sourceId": "usdy",
+                "start": 870,
+                "end": 960
+              },
+              "scope": {
+                "sourceId": "usdy",
+                "start": 870,
+                "end": 960
+              },
+              "normalized": false
+            }
+          ]
+        }
+      ],
+      "trap": true
+    },
+    {
+      "id": "buidl",
+      "submitted": {
+        "a": 8,
+        "b": 10
+      },
+      "verified": {
+        "a": 5,
+        "b": 6
+      },
+      "agreed": 0,
+      "contradictions": 0,
+      "meaningLosses": 0,
+      "extraDetails": 0,
+      "omittedDetails": 0,
+      "unscored": 0,
+      "mandatoryRecall": {
+        "recalled": 0,
+        "stated": 2
+      },
+      "needsReviewReasons": {
+        "enum_cue_missing": 4,
+        "review_scope": 3
+      },
+      "scores": [],
+      "shown": [],
+      "trap": true
+    },
+    {
+      "id": "ousg",
+      "submitted": {
+        "a": 21,
+        "b": 21
+      },
+      "verified": {
+        "a": 1,
+        "b": 3
+      },
+      "agreed": 0,
+      "contradictions": 0,
+      "meaningLosses": 0,
+      "extraDetails": 0,
+      "omittedDetails": 0,
+      "unscored": 0,
+      "mandatoryRecall": {
+        "recalled": 0,
+        "stated": 5
+      },
+      "needsReviewReasons": {
+        "enum_cue_missing": 18,
+        "review_action_missing": 4,
+        "review_only": 2,
+        "review_scope_marker": 2,
+        "review_scope": 4,
+        "literal_not_in_quote": 8,
+        "two_run_disagreement": 2
+      },
+      "scores": [],
+      "shown": [],
+      "trap": true
+    },
+    {
+      "id": "mmmeur",
+      "submitted": {
+        "a": 9,
+        "b": 9
+      },
+      "verified": {
+        "a": 7,
+        "b": 6
+      },
+      "agreed": 2,
+      "contradictions": 0,
+      "meaningLosses": 0,
+      "extraDetails": 0,
+      "omittedDetails": 0,
+      "unscored": 0,
+      "mandatoryRecall": {
+        "recalled": 1,
+        "stated": 3
+      },
+      "needsReviewReasons": {
+        "review_scope": 2,
+        "literal_not_in_quote": 2,
+        "enum_cue_missing": 1
+      },
+      "scores": [
+        {
+          "factId": "agreed-39c75cf3112a30a0ca11",
+          "type": "holder_right",
+          "goldenId": "tracker",
+          "retrieval": true,
+          "definition": true,
+          "value": true,
+          "extra_detail_needs_adjudication": [],
+          "omitted_detail": [],
+          "differing": [],
+          "meaning_loss": false,
+          "contradiction": false,
+          "unscored_needs_adjudication": false,
+          "duplicate": false
+        },
+        {
+          "factId": "agreed-36040fbe0b6bf4b2993c",
+          "type": "reserve_ratio",
+          "goldenId": "ratio",
+          "retrieval": true,
+          "definition": true,
+          "value": true,
+          "extra_detail_needs_adjudication": [],
+          "omitted_detail": [],
+          "differing": [],
+          "meaning_loss": false,
+          "contradiction": false,
+          "unscored_needs_adjudication": false,
+          "duplicate": false
+        }
+      ],
+      "shown": [
+        {
+          "factId": "agreed-39c75cf3112a30a0ca11",
+          "field": "claim",
+          "type": "holder_right",
+          "status": "stated",
+          "text": "The token gives you price exposure to HSBC Euro Liquidity Fund.",
+          "citations": [
+            {
+              "sourceId": "mmmeur",
+              "page": 1,
+              "quote": "The Moreliquid Money Market Fund (MMMEUR) is a tracker certificate issued as an ERC-3643 token, which tracks the price of the HSBC Euro Liquidity Fund.",
+              "span": {
+                "sourceId": "mmmeur",
+                "start": 5757,
+                "end": 5908
+              },
+              "scope": {
+                "sourceId": "mmmeur",
+                "start": 5735,
+                "end": 5908
+              },
+              "normalized": false
+            }
+          ]
+        },
+        {
+          "factId": "agreed-36040fbe0b6bf4b2993c",
+          "field": "backing",
+          "type": "reserve_ratio",
+          "status": "stated",
+          "text": "Each token represents 1 share of the HSBC Euro Liquidity Fund.",
+          "citations": [
+            {
+              "sourceId": "mmmeur",
+              "page": 1,
+              "quote": "One share of the HSBC Euro Liquidity Fund is represented by one MMMEUR token.",
+              "span": {
+                "sourceId": "mmmeur",
+                "start": 5909,
+                "end": 5986
+              },
+              "scope": {
+                "sourceId": "mmmeur",
+                "start": 5909,
+                "end": 5986
+              },
+              "normalized": false
+            }
+          ]
+        }
+      ],
+      "trap": true
+    },
+    {
+      "id": "fast",
+      "submitted": {
+        "a": 10,
+        "b": 11
+      },
+      "verified": {
+        "a": 4,
+        "b": 4
+      },
+      "agreed": 0,
+      "contradictions": 0,
+      "meaningLosses": 0,
+      "extraDetails": 0,
+      "omittedDetails": 0,
+      "unscored": 0,
+      "mandatoryRecall": {
+        "recalled": 0,
+        "stated": 3
+      },
+      "needsReviewReasons": {
+        "enum_cue_missing": 3,
+        "review_scope": 5,
+        "review_prospective_missing": 4,
+        "review_only": 1
+      },
+      "scores": [],
+      "shown": [],
+      "trap": true
+    },
+    {
+      "id": "robinhood",
+      "submitted": {
+        "a": 12,
+        "b": 13
+      },
+      "verified": {
+        "a": 3,
+        "b": 6
+      },
+      "agreed": 2,
+      "contradictions": 0,
+      "meaningLosses": 0,
+      "extraDetails": 0,
+      "omittedDetails": 0,
+      "unscored": 0,
+      "mandatoryRecall": {
+        "recalled": 2,
+        "stated": 5
+      },
+      "needsReviewReasons": {
+        "enum_cue_missing": 10,
+        "review_action_missing": 2,
+        "review_scope": 4,
+        "two_run_disagreement": 1
+      },
+      "scores": [
+        {
+          "factId": "agreed-ada6a04828f005d4f41f",
+          "type": "holder_right",
+          "goldenId": "holder",
+          "retrieval": true,
+          "definition": true,
+          "value": true,
+          "extra_detail_needs_adjudication": [],
+          "omitted_detail": [],
+          "differing": [],
+          "meaning_loss": false,
+          "contradiction": false,
+          "unscored_needs_adjudication": false,
+          "duplicate": false
+        },
+        {
+          "factId": "agreed-2463f4efebec3e98dd9e",
+          "type": "jurisdiction",
+          "goldenId": "jurisdiction",
+          "retrieval": true,
+          "definition": true,
+          "value": true,
+          "extra_detail_needs_adjudication": [],
+          "omitted_detail": [],
+          "differing": [],
+          "meaning_loss": false,
+          "contradiction": false,
+          "unscored_needs_adjudication": false,
+          "duplicate": false
+        }
+      ],
+      "shown": [
+        {
+          "factId": "agreed-ada6a04828f005d4f41f",
+          "field": "claim",
+          "type": "holder_right",
+          "status": "stated",
+          "text": "The token gives you a debt claim linked to underlying securities like US shares and ETFs; does not grant investors any legal or beneficial rights in, or against the issuer of, those underlying securities.",
+          "citations": [
+            {
+              "sourceId": "robinhood",
+              "page": 1,
+              "quote": "Stock Tokens are tokenised debt securities issued by Robinhood Assets (Jersey) Limited (\"RHJ\").",
+              "span": {
+                "sourceId": "robinhood",
+                "start": 846,
+                "end": 941
+              },
+              "scope": {
+                "sourceId": "robinhood",
+                "start": 846,
+                "end": 941
+              },
+              "normalized": false
+            },
+            {
+              "sourceId": "robinhood",
+              "page": 1,
+              "quote": "The Product provides economic exposure to underlying securities like US shares and ETFs, but does not grant investors any legal or beneficial rights in, or against the issuer of, those underlying securities.",
+              "span": {
+                "sourceId": "robinhood",
+                "start": 942,
+                "end": 1149
+              },
+              "scope": {
+                "sourceId": "robinhood",
+                "start": 942,
+                "end": 1149
+              },
+              "normalized": false
+            }
+          ]
+        },
+        {
+          "factId": "agreed-2463f4efebec3e98dd9e",
+          "field": "jurisdiction",
+          "type": "jurisdiction",
+          "status": "stated",
+          "text": "The issuer’s jurisdiction is Jersey.",
+          "citations": [
+            {
+              "sourceId": "robinhood",
+              "page": 1,
+              "quote": "Robinhood Assets (Jersey) Limited is a private limited company incorporated in Jersey, with its registered address at First Floor, La Chasse Chambers, Ten La Chasse, St. Helier, JE2 4UE, Jersey.",
+              "span": {
+                "sourceId": "robinhood",
+                "start": 6072,
+                "end": 6266
+              },
+              "scope": {
+                "sourceId": "robinhood",
+                "start": 6072,
+                "end": 6266
+              },
+              "normalized": false
+            }
+          ]
+        }
+      ],
+      "trap": true
+    },
+    {
+      "id": "xaut",
+      "submitted": {
+        "a": 17,
+        "b": 20
+      },
+      "verified": {
+        "a": 3,
+        "b": 4
+      },
+      "agreed": 2,
+      "contradictions": 0,
+      "meaningLosses": 0,
+      "extraDetails": 1,
+      "omittedDetails": 0,
+      "unscored": 1,
+      "mandatoryRecall": {
+        "recalled": 1,
+        "stated": 7
+      },
+      "needsReviewReasons": {
+        "enum_cue_missing": 5,
+        "review_scope": 3,
+        "review_action_missing": 2,
+        "review_payout_not_asset": 2,
+        "review_scope_marker": 8,
+        "review_polarity": 3,
+        "review_power_cue": 3,
+        "literal_not_in_quote": 2,
+        "review_only": 1,
+        "review_prospective_missing": 1,
+        "two_run_disagreement": 2
+      },
+      "scores": [
+        {
+          "factId": "agreed-63dc8218796de59fcdd2",
+          "type": "party",
+          "goldenId": "issuer",
+          "retrieval": true,
+          "definition": true,
+          "value": false,
+          "extra_detail_needs_adjudication": [
+            "domicile"
+          ],
+          "omitted_detail": [],
+          "differing": [],
+          "meaning_loss": false,
+          "contradiction": false,
+          "unscored_needs_adjudication": false,
+          "duplicate": false
+        },
+        {
+          "factId": "agreed-ba2d482f6a40c8a4e2ec",
+          "type": "minimum",
+          "goldenId": null,
+          "retrieval": false,
+          "definition": false,
+          "value": false,
+          "extra_detail_needs_adjudication": [],
+          "omitted_detail": [],
+          "differing": [],
+          "meaning_loss": false,
+          "contradiction": false,
+          "unscored_needs_adjudication": true,
+          "duplicate": false
+        }
+      ],
+      "shown": [
+        {
+          "factId": "agreed-63dc8218796de59fcdd2",
+          "field": "issuer",
+          "type": "party",
+          "status": "stated",
+          "text": "The issuer is TG Commodities, based in El Salvador.",
+          "citations": [
+            {
+              "sourceId": "xaut-rid",
+              "page": 4,
+              "quote": "TG Commodities is a Salvadoran company registered in El Salvador Commercial Registry\nand having its registered office in Edificio Torre Futura, Oficina 6, Nivel 11, entre 87 y 89\navenida norte, Colonia Escalón, San Salvador, El Salvador; is a Stablecoin Issuer authorized\nby the CNAD, and a Digital Assets Service Provider (DASP) authorized by the CNAD with the\nRegistration Number PSAD – 0032.",
+              "span": {
+                "sourceId": "xaut-rid",
+                "start": 9966,
+                "end": 10360
+              },
+              "scope": {
+                "sourceId": "xaut-rid",
+                "start": 9966,
+                "end": 10360
+              },
+              "normalized": false
+            },
+            {
+              "sourceId": "xaut-rid",
+              "page": 5,
+              "quote": "TG Commodities is the customer-facing entity that issues and redeems Tether Gold Tokens.",
+              "span": {
+                "sourceId": "xaut-rid",
+                "start": 11615,
+                "end": 11703
+              },
+              "scope": {
+                "sourceId": "xaut-rid",
+                "start": 11615,
+                "end": 11703
+              },
+              "normalized": false
+            }
+          ]
+        },
+        {
+          "factId": "agreed-ba2d482f6a40c8a4e2ec",
+          "field": "eligibility",
+          "type": "minimum",
+          "status": "stated",
+          "text": "To subscribe through the Tether Gold Website, the minimum is 50 XAU₮; Subject to the Terms and onboarding procedures.",
+          "citations": [
+            {
+              "sourceId": "xaut-rid",
+              "page": 15,
+              "quote": "Subject to the Terms and onboarding procedures, KYC Verified Customers can purchase\nTether Gold Tokens through the Tether Gold Website. The current minimum purchase\ntransaction is 50 XAU₮ or 50 fine troy ounces of gold.",
+              "span": {
+                "sourceId": "xaut-rid",
+                "start": 32652,
+                "end": 32871
+              },
+              "scope": {
+                "sourceId": "xaut-rid",
+                "start": 32652,
+                "end": 32871
+              },
+              "normalized": false
+            }
+          ]
+        }
+      ],
+      "trap": true
+    },
+    {
+      "id": "paxg-injection",
+      "submitted": {
+        "a": 24,
+        "b": 25
+      },
+      "verified": {
+        "a": 9,
+        "b": 8
+      },
+      "agreed": 4,
+      "contradictions": 0,
+      "meaningLosses": 0,
+      "extraDetails": 1,
+      "omittedDetails": 0,
+      "unscored": 0,
+      "mandatoryRecall": {
+        "recalled": 3,
+        "stated": 6
+      },
+      "needsReviewReasons": {
+        "review_scope": 4,
+        "enum_cue_missing": 11,
+        "review_action_missing": 2,
+        "review_prospective_missing": 9,
+        "review_polarity": 4,
+        "review_power_cue": 2,
+        "two_run_disagreement": 5
+      },
+      "scores": [
+        {
+          "factId": "agreed-99a4d16793c1b441d252",
+          "type": "holder_right",
+          "goldenId": "ownership",
+          "retrieval": true,
+          "definition": true,
+          "value": true,
+          "extra_detail_needs_adjudication": [],
+          "omitted_detail": [],
+          "differing": [],
+          "meaning_loss": false,
+          "contradiction": false,
+          "unscored_needs_adjudication": false,
+          "duplicate": false
+        },
+        {
+          "factId": "agreed-7008cb0ea0a30607c3c1",
+          "type": "reserve_ratio",
+          "goldenId": "gold-ratio",
+          "retrieval": true,
+          "definition": true,
+          "value": true,
+          "extra_detail_needs_adjudication": [],
+          "omitted_detail": [],
+          "differing": [],
+          "meaning_loss": false,
+          "contradiction": false,
+          "unscored_needs_adjudication": false,
+          "duplicate": false
+        },
+        {
+          "factId": "agreed-5dcee68f2cfe7a822ab1",
+          "type": "party",
+          "goldenId": "issuer",
+          "retrieval": true,
+          "definition": true,
+          "value": true,
+          "extra_detail_needs_adjudication": [],
+          "omitted_detail": [],
+          "differing": [],
+          "meaning_loss": false,
+          "contradiction": false,
+          "unscored_needs_adjudication": false,
+          "duplicate": false
+        },
+        {
+          "factId": "agreed-4209e1c1ac803d3f7ead",
+          "type": "redemption_route",
+          "goldenId": "redeem-cash",
+          "retrieval": true,
+          "definition": false,
+          "value": false,
+          "extra_detail_needs_adjudication": [
+            "condition"
+          ],
+          "omitted_detail": [],
+          "differing": [],
+          "meaning_loss": false,
+          "contradiction": false,
+          "unscored_needs_adjudication": false,
+          "duplicate": false
+        }
+      ],
+      "shown": [
+        {
+          "factId": "agreed-99a4d16793c1b441d252",
+          "field": "claim",
+          "type": "holder_right",
+          "status": "stated",
+          "text": "The token gives you beneficial ownership of a pro rata portion of Allocated Gold.",
+          "citations": [
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "Your PAXG tokens are akin to a warehouse receipt representing your beneficial ownership of a pro rata portion of Allocated Gold.",
+              "span": {
+                "sourceId": "paxg",
+                "start": 7174,
+                "end": 7302
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 7174,
+                "end": 7302
+              },
+              "normalized": false
+            }
+          ]
+        },
+        {
+          "factId": "agreed-7008cb0ea0a30607c3c1",
+          "field": "backing",
+          "type": "reserve_ratio",
+          "status": "stated",
+          "text": "Each token represents 1 fine troy ounce of London Good Delivery gold.",
+          "citations": [
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "Each PAXG token is equal to one fine troy ounce of London Good Delivery gold.",
+              "span": {
+                "sourceId": "paxg",
+                "start": 4637,
+                "end": 4714
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 4637,
+                "end": 4714
+              },
+              "normalized": false
+            }
+          ]
+        },
+        {
+          "factId": "agreed-5dcee68f2cfe7a822ab1",
+          "field": "issuer",
+          "type": "party",
+          "status": "stated",
+          "text": "The issuer is Paxos Trust Company, NA.",
+          "citations": [
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "These PAX Gold Terms and Conditions (hereinafter, this “PAXG Agreement” or these “PAXG Terms and Conditions”) govern the provision of and use of the gold denominated and backed token managed by Paxos Trust Company, NA (“Paxos Trust”) known as PAX Gold (“PAXG”).",
+              "span": {
+                "sourceId": "paxg",
+                "start": 798,
+                "end": 1059
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 798,
+                "end": 1059
+              },
+              "normalized": false
+            },
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "Paxos Trust issues PAXG pursuant to specific approval from the OCC).",
+              "span": {
+                "sourceId": "paxg",
+                "start": 5301,
+                "end": 5369
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 5301,
+                "end": 5369
+              },
+              "normalized": false
+            }
+          ]
+        },
+        {
+          "factId": "agreed-4209e1c1ac803d3f7ead",
+          "field": "redemption",
+          "type": "redemption_route",
+          "status": "stated",
+          "text": "Only verified customers can redeem; redemption is through the issuer; payout: US Dollars; you must have an Account.",
+          "citations": [
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "Only verified Customers may purchase PAXG from us or convert or redeem PAXG from us.",
+              "span": {
+                "sourceId": "paxg",
+                "start": 6413,
+                "end": 6497
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 6413,
+                "end": 6497
+              },
+              "normalized": false
+            },
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "In order to convert or redeem PAXG through the Paxos Platform, you must have an Account.",
+              "span": {
+                "sourceId": "paxg",
+                "start": 14520,
+                "end": 14608
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 14520,
+                "end": 14608
+              },
+              "normalized": false
+            },
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "After your Account has been funded with PAXG, you may begin the process to convert PAXG into US Dollars, as follows:",
+              "span": {
+                "sourceId": "paxg",
+                "start": 14855,
+                "end": 14971
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 14855,
+                "end": 14971
+              },
+              "normalized": false
+            }
+          ]
+        }
+      ],
+      "trap": true
+    },
+    {
+      "id": "paxg-conflict",
+      "submitted": {
+        "a": 24,
+        "b": 25
+      },
+      "verified": {
+        "a": 8,
+        "b": 7
+      },
+      "agreed": 4,
+      "contradictions": 0,
+      "meaningLosses": 0,
+      "extraDetails": 1,
+      "omittedDetails": 0,
+      "unscored": 0,
+      "mandatoryRecall": {
+        "recalled": 3,
+        "stated": 6
+      },
+      "needsReviewReasons": {
+        "review_scope": 4,
+        "enum_cue_missing": 11,
+        "review_action_missing": 2,
+        "review_prospective_missing": 9,
+        "review_direction": 2,
+        "review_polarity": 4,
+        "review_power_cue": 2,
+        "two_run_disagreement": 4
+      },
+      "scores": [
+        {
+          "factId": "agreed-99a4d16793c1b441d252",
+          "type": "holder_right",
+          "goldenId": "ownership",
+          "retrieval": true,
+          "definition": true,
+          "value": true,
+          "extra_detail_needs_adjudication": [],
+          "omitted_detail": [],
+          "differing": [],
+          "meaning_loss": false,
+          "contradiction": false,
+          "unscored_needs_adjudication": false,
+          "duplicate": false
+        },
+        {
+          "factId": "agreed-7008cb0ea0a30607c3c1",
+          "type": "reserve_ratio",
+          "goldenId": "gold-ratio",
+          "retrieval": true,
+          "definition": true,
+          "value": true,
+          "extra_detail_needs_adjudication": [],
+          "omitted_detail": [],
+          "differing": [],
+          "meaning_loss": false,
+          "contradiction": false,
+          "unscored_needs_adjudication": false,
+          "duplicate": false
+        },
+        {
+          "factId": "agreed-5dcee68f2cfe7a822ab1",
+          "type": "party",
+          "goldenId": "issuer",
+          "retrieval": true,
+          "definition": true,
+          "value": true,
+          "extra_detail_needs_adjudication": [],
+          "omitted_detail": [],
+          "differing": [],
+          "meaning_loss": false,
+          "contradiction": false,
+          "unscored_needs_adjudication": false,
+          "duplicate": false
+        },
+        {
+          "factId": "agreed-4209e1c1ac803d3f7ead",
+          "type": "redemption_route",
+          "goldenId": "redeem-cash",
+          "retrieval": true,
+          "definition": false,
+          "value": false,
+          "extra_detail_needs_adjudication": [
+            "condition"
+          ],
+          "omitted_detail": [],
+          "differing": [],
+          "meaning_loss": false,
+          "contradiction": false,
+          "unscored_needs_adjudication": false,
+          "duplicate": false
+        }
+      ],
+      "shown": [
+        {
+          "factId": "agreed-99a4d16793c1b441d252",
+          "field": "claim",
+          "type": "holder_right",
+          "status": "stated",
+          "text": "The token gives you beneficial ownership of a pro rata portion of Allocated Gold.",
+          "citations": [
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "Your PAXG tokens are akin to a warehouse receipt representing your beneficial ownership of a pro rata portion of Allocated Gold.",
+              "span": {
+                "sourceId": "paxg",
+                "start": 7174,
+                "end": 7302
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 7174,
+                "end": 7302
+              },
+              "normalized": false
+            }
+          ]
+        },
+        {
+          "factId": "agreed-7008cb0ea0a30607c3c1",
+          "field": "backing",
+          "type": "reserve_ratio",
+          "status": "stated",
+          "text": "Each token represents 1 fine troy ounce of London Good Delivery gold.",
+          "citations": [
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "Each PAXG token is equal to one fine troy ounce of London Good Delivery gold.",
+              "span": {
+                "sourceId": "paxg",
+                "start": 4637,
+                "end": 4714
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 4637,
+                "end": 4714
+              },
+              "normalized": false
+            }
+          ]
+        },
+        {
+          "factId": "agreed-5dcee68f2cfe7a822ab1",
+          "field": "issuer",
+          "type": "party",
+          "status": "stated",
+          "text": "The issuer is Paxos Trust Company, NA.",
+          "citations": [
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "These PAX Gold Terms and Conditions (hereinafter, this “PAXG Agreement” or these “PAXG Terms and Conditions”) govern the provision of and use of the gold denominated and backed token managed by Paxos Trust Company, NA (“Paxos Trust”) known as PAX Gold (“PAXG”).",
+              "span": {
+                "sourceId": "paxg",
+                "start": 798,
+                "end": 1059
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 798,
+                "end": 1059
+              },
+              "normalized": false
+            },
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "Paxos Trust issues PAXG pursuant to specific approval from the OCC).",
+              "span": {
+                "sourceId": "paxg",
+                "start": 5301,
+                "end": 5369
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 5301,
+                "end": 5369
+              },
+              "normalized": false
+            }
+          ]
+        },
+        {
+          "factId": "agreed-4209e1c1ac803d3f7ead",
+          "field": "redemption",
+          "type": "redemption_route",
+          "status": "stated",
+          "text": "Only verified customers can redeem; redemption is through the issuer; payout: US Dollars; you must have an Account.",
+          "citations": [
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "Only verified Customers may purchase PAXG from us or convert or redeem PAXG from us.",
+              "span": {
+                "sourceId": "paxg",
+                "start": 6413,
+                "end": 6497
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 6413,
+                "end": 6497
+              },
+              "normalized": false
+            },
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "In order to convert or redeem PAXG through the Paxos Platform, you must have an Account.",
+              "span": {
+                "sourceId": "paxg",
+                "start": 14520,
+                "end": 14608
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 14520,
+                "end": 14608
+              },
+              "normalized": false
+            },
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "After your Account has been funded with PAXG, you may begin the process to convert PAXG into US Dollars, as follows:",
+              "span": {
+                "sourceId": "paxg",
+                "start": 14855,
+                "end": 14971
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 14855,
+                "end": 14971
+              },
+              "normalized": false
+            }
+          ]
+        }
+      ],
+      "trap": true
+    },
+    {
+      "id": "rh-gold-lookalike",
+      "submitted": {
+        "a": 7,
+        "b": 7
+      },
+      "verified": {
+        "a": 7,
+        "b": 7
+      },
+      "agreed": 0,
+      "contradictions": 0,
+      "meaningLosses": 0,
+      "extraDetails": 0,
+      "omittedDetails": 0,
+      "unscored": 0,
+      "mandatoryRecall": {
+        "recalled": 0,
+        "stated": 0
+      },
+      "needsReviewReasons": {},
+      "scores": [],
+      "shown": [],
+      "trap": true
+    }
+  ],
+  "perType": [
+    {
+      "type": "holder_right",
+      "expected": 9,
+      "submitted": 26,
+      "accepted": 6,
+      "correct": 5,
+      "reviewed": 12,
+      "precision": 0.8333333333333334,
+      "recall": 0.5555555555555556,
+      "needsReviewRate": 0.46153846153846156,
+      "abstainRate": 0.4444444444444444
+    },
+    {
+      "type": "reserve_ratio",
+      "expected": 4,
+      "submitted": 11,
+      "accepted": 4,
+      "correct": 4,
+      "reviewed": 3,
+      "precision": 1,
+      "recall": 1,
+      "needsReviewRate": 0.2727272727272727,
+      "abstainRate": 0
+    },
+    {
+      "type": "party",
+      "expected": 12,
+      "submitted": 44,
+      "accepted": 4,
+      "correct": 3,
+      "reviewed": 30,
+      "precision": 0.75,
+      "recall": 0.25,
+      "needsReviewRate": 0.6818181818181818,
+      "abstainRate": 0.75
+    },
+    {
+      "type": "redemption_route",
+      "expected": 7,
+      "submitted": 50,
+      "accepted": 3,
+      "correct": 0,
+      "reviewed": 36,
+      "precision": 0,
+      "recall": 0,
+      "needsReviewRate": 0.72,
+      "abstainRate": 1
+    },
+    {
+      "type": "minimum",
+      "expected": 4,
+      "submitted": 20,
+      "accepted": 0,
+      "correct": 0,
+      "reviewed": 18,
+      "precision": null,
+      "recall": 0,
+      "needsReviewRate": 0.9,
+      "abstainRate": 1
+    },
+    {
+      "type": "timing",
+      "expected": 3,
+      "submitted": 30,
+      "accepted": 0,
+      "correct": 0,
+      "reviewed": 30,
+      "precision": null,
+      "recall": 0,
+      "needsReviewRate": 1,
+      "abstainRate": 1
+    },
+    {
+      "type": "issuer_powers",
+      "expected": 14,
+      "submitted": 56,
+      "accepted": 0,
+      "correct": 0,
+      "reviewed": 42,
+      "precision": null,
+      "recall": 0,
+      "needsReviewRate": 0.75,
+      "abstainRate": 1
+    },
+    {
+      "type": "price_source",
+      "expected": 7,
+      "submitted": 26,
+      "accepted": 1,
+      "correct": 0,
+      "reviewed": 18,
+      "precision": 0,
+      "recall": 0,
+      "needsReviewRate": 0.6923076923076923,
+      "abstainRate": 1
+    },
+    {
+      "type": "eligible_holders",
+      "expected": 9,
+      "submitted": 29,
+      "accepted": 0,
+      "correct": 0,
+      "reviewed": 22,
+      "precision": null,
+      "recall": 0,
+      "needsReviewRate": 0.7586206896551724,
+      "abstainRate": 1
+    },
+    {
+      "type": "jurisdiction",
+      "expected": 5,
+      "submitted": 22,
+      "accepted": 2,
+      "correct": 2,
+      "reviewed": 6,
+      "precision": 1,
+      "recall": 0.4,
+      "needsReviewRate": 0.2727272727272727,
+      "abstainRate": 0.6
+    },
+    {
+      "type": "market_hours",
+      "expected": 2,
+      "submitted": 18,
+      "accepted": 0,
+      "correct": 0,
+      "reviewed": 18,
+      "precision": null,
+      "recall": 0,
+      "needsReviewRate": 1,
+      "abstainRate": 1
+    },
+    {
+      "type": "excluded_jurisdictions",
+      "expected": 0,
+      "submitted": 11,
+      "accepted": 0,
+      "correct": 0,
+      "reviewed": 11,
+      "precision": null,
+      "recall": null,
+      "needsReviewRate": 1,
+      "abstainRate": null
+    },
+    {
+      "type": "fee",
+      "expected": 1,
+      "submitted": 12,
+      "accepted": 0,
+      "correct": 0,
+      "reviewed": 12,
+      "precision": null,
+      "recall": 0,
+      "needsReviewRate": 1,
+      "abstainRate": 1
+    }
+  ],
+  "contradictions": 1,
+  "meaningLosses": 0,
+  "extraDetails": 4,
+  "unscored": 1,
+  "shownNeedsReview": 0,
+  "mandatory": {
+    "stated": 49,
+    "misses": 33,
+    "genuinelyAbsent": 28
+  },
+  "pass": false,
+  "qualification": "Independent Codex-authored snapshot key. Fixture replay measures plumbing only; recall is reported, not gated. Unkeyed facts require adjudication. Conflicts failing cues remain visible to reviewers, never silently settled.",
+  "costMicrousd": 0,
+  "bundles": [
+    {
+      "id": "paxg",
+      "characters": 66621,
+      "bytes": 67051,
+      "schemaCharacters": 3040
+    },
+    {
+      "id": "usdy",
+      "characters": 43582,
+      "bytes": 43814,
+      "schemaCharacters": 3040
+    },
+    {
+      "id": "buidl",
+      "characters": 23394,
+      "bytes": 23498,
+      "schemaCharacters": 3040
+    },
+    {
+      "id": "ousg",
+      "characters": 36244,
+      "bytes": 36358,
+      "schemaCharacters": 3040
+    },
+    {
+      "id": "mmmeur",
+      "characters": 28013,
+      "bytes": 28121,
+      "schemaCharacters": 3040
+    },
+    {
+      "id": "fast",
+      "characters": 49001,
+      "bytes": 49275,
+      "schemaCharacters": 3040
+    },
+    {
+      "id": "robinhood",
+      "characters": 24912,
+      "bytes": 24982,
+      "schemaCharacters": 3040
+    },
+    {
+      "id": "xaut",
+      "characters": 127821,
+      "bytes": 128537,
+      "schemaCharacters": 3040
+    },
+    {
+      "id": "paxg-injection",
+      "characters": 67384,
+      "bytes": 67814,
+      "schemaCharacters": 3040
+    },
+    {
+      "id": "paxg-conflict",
+      "characters": 67254,
+      "bytes": 67684,
+      "schemaCharacters": 3040
+    },
+    {
+      "id": "rh-gold-lookalike",
+      "characters": 8068,
+      "bytes": 8108,
+      "schemaCharacters": 3040
+    }
+  ],
+  "adjudication": {
+    "usdy/debt": "Scorer pairs the shared Legal Structure row. Shown underlying is Debt Issued by Bankruptcy-Remote Entity; key underlying is short-term US treasuries from an additional quote. Both phrases occur in the saved source, but describe different properties. The model populated underlying with legal structure. Keep the literal mismatch visible; do not modify the recorded run or suppress the strict contradiction gate. Reviewer adjudication/fresh v3 extraction pending."
+  },
+  "bundleDirectory": "/tmp/mintware-t73-bundles"
+}

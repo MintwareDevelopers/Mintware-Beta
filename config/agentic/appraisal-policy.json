@@ -1,0 +1,12 @@
+{
+  "version": "appraisal-v1",
+  "chainId": 84532,
+  "engine": "0xf47c43eCb582cD05D5CDCEc7f8949b2fc437198c",
+  "hook": "0x21094805d6176cC47E76C94d266D274E5439EAC0",
+  "assetId": "wcp7-fixture",
+  "currency": "USDC",
+  "expectedKeeper": "0x9c646C48a302f4725450669f1218d3FDb3e933AD",
+  "warnWindowSecs": 259200,
+  "maxPathSecs": 259200,
+  "appraisers": []
+}

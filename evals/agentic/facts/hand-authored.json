@@ -1,0 +1,1078 @@
+{
+  "qualification": "Hand-authored T7 fixtures from saved source snapshots; not model extractions or real publication approvals. Unknown means this atomic detail is not established, even if other details of the dossier field are stated.",
+  "assets": {
+    "paxg": [
+      {
+        "factId": "ownership",
+        "field": "claim",
+        "type": "holder_right",
+        "status": "stated",
+        "value": {
+          "right": "beneficial_ownership",
+          "underlying": "Allocated Gold"
+        },
+        "citations": [
+          {
+            "sourceId": "paxg",
+            "page": 1,
+            "quote": "Your PAXG tokens are akin to a warehouse receipt representing your beneficial ownership of a pro rata portion of Allocated Gold.",
+            "span": {
+              "sourceId": "paxg",
+              "start": 7174,
+              "end": 7302
+            },
+            "scope": {
+              "sourceId": "paxg",
+              "start": 7174,
+              "end": 7302
+            },
+            "normalized": false
+          }
+        ],
+        "scope": {
+          "sourceId": "paxg",
+          "start": 7174,
+          "end": 7302
+        }
+      },
+      {
+        "factId": "gold-ratio",
+        "field": "backing",
+        "type": "reserve_ratio",
+        "status": "stated",
+        "value": {
+          "units": 1,
+          "of": "fine troy ounce of London Good Delivery gold"
+        },
+        "citations": [
+          {
+            "sourceId": "paxg",
+            "page": 1,
+            "quote": "Each PAXG token is equal to one fine troy ounce of London Good Delivery gold.",
+            "span": {
+              "sourceId": "paxg",
+              "start": 4637,
+              "end": 4714
+            },
+            "scope": {
+              "sourceId": "paxg",
+              "start": 4637,
+              "end": 4714
+            },
+            "normalized": false
+          }
+        ],
+        "scope": {
+          "sourceId": "paxg",
+          "start": 4637,
+          "end": 4714
+        }
+      },
+      {
+        "factId": "issuer",
+        "field": "issuer",
+        "type": "party",
+        "status": "stated",
+        "value": {
+          "role": "issuer",
+          "name": "Paxos Trust"
+        },
+        "citations": [
+          {
+            "sourceId": "paxg",
+            "page": 1,
+            "quote": "Paxos Trust issues PAXG pursuant to specific approval from the OCC).",
+            "span": {
+              "sourceId": "paxg",
+              "start": 5301,
+              "end": 5369
+            },
+            "scope": {
+              "sourceId": "paxg",
+              "start": 5301,
+              "end": 5369
+            },
+            "normalized": false
+          }
+        ],
+        "scope": {
+          "sourceId": "paxg",
+          "start": 5301,
+          "end": 5369
+        }
+      },
+      {
+        "factId": "custodian",
+        "field": "custodian",
+        "type": "party",
+        "status": "stated",
+        "value": {
+          "role": "custodian",
+          "name": "Paxos Trust",
+          "condition": "for the benefit of PAXG holders within Qualifying Vaults"
+        },
+        "citations": [
+          {
+            "sourceId": "paxg",
+            "page": 1,
+            "quote": "PAXG tokens represent fractional ownership of London Good Delivery gold bars, which are held by Paxos Trust on a segregated basis for the benefit of PAXG holders within Qualifying Vaults.",
+            "span": {
+              "sourceId": "paxg",
+              "start": 4716,
+              "end": 4903
+            },
+            "scope": {
+              "sourceId": "paxg",
+              "start": 4716,
+              "end": 4903
+            },
+            "normalized": false
+          }
+        ],
+        "scope": {
+          "sourceId": "paxg",
+          "start": 4716,
+          "end": 4903
+        }
+      },
+      {
+        "factId": "holder-eligibility",
+        "field": "eligibility",
+        "type": "eligible_holders",
+        "status": "unknown",
+        "value": null,
+        "citations": []
+      },
+      {
+        "factId": "redeem-cash",
+        "field": "redemption",
+        "type": "redemption_route",
+        "status": "stated",
+        "value": {
+          "via": "issuer",
+          "who": "verified_customers",
+          "only": true,
+          "payoutAsset": "US Dollars"
+        },
+        "citations": [
+          {
+            "sourceId": "paxg",
+            "page": 1,
+            "quote": "Only verified Customers may purchase PAXG from us or convert or redeem PAXG from us.",
+            "span": {
+              "sourceId": "paxg",
+              "start": 6413,
+              "end": 6497
+            },
+            "scope": {
+              "sourceId": "paxg",
+              "start": 6413,
+              "end": 6497
+            },
+            "normalized": false
+          },
+          {
+            "sourceId": "paxg",
+            "page": 1,
+            "quote": "After your Account has been funded with PAXG, you may begin the process to convert PAXG into US Dollars, as follows:",
+            "span": {
+              "sourceId": "paxg",
+              "start": 14855,
+              "end": 14971
+            },
+            "scope": {
+              "sourceId": "paxg",
+              "start": 14855,
+              "end": 14971
+            },
+            "normalized": false
+          }
+        ],
+        "scope": {
+          "sourceId": "paxg",
+          "start": 6413,
+          "end": 6497
+        }
+      },
+      {
+        "factId": "redeem-gold-minimum",
+        "field": "redemption",
+        "type": "minimum",
+        "status": "stated",
+        "value": {
+          "action": "redeem",
+          "amount": "430",
+          "unit": "PAXG",
+          "condition": "plus the fee set forth in the Paxos User Guide, per London Good Delivery gold bar",
+          "bound": "min",
+          "appliesTo": "London Good Delivery gold bar"
+        },
+        "citations": [
+          {
+            "sourceId": "paxg",
+            "page": 1,
+            "quote": "You must redeem a minimum of 430 PAXG tokens plus the fee set forth in the Paxos User Guide, per London Good Delivery gold bar.",
+            "span": {
+              "sourceId": "paxg",
+              "start": 16652,
+              "end": 16779
+            },
+            "scope": {
+              "sourceId": "paxg",
+              "start": 16652,
+              "end": 16779
+            },
+            "normalized": false
+          }
+        ],
+        "scope": {
+          "sourceId": "paxg",
+          "start": 16652,
+          "end": 16779
+        }
+      },
+      {
+        "factId": "redeem-time",
+        "field": "redemption",
+        "type": "timing",
+        "status": "stated",
+        "value": {
+          "action": "redeem",
+          "within": "several business days",
+          "condition": "for your Account balance to reflect the conversion or redemption, depending on your method of conversion or redemption",
+          "appliesTo": "conversion or redemption"
+        },
+        "citations": [
+          {
+            "sourceId": "paxg",
+            "page": 1,
+            "quote": "Paxos will make commercially reasonable efforts to convert and/or redeem your PAXG quickly. It may take up to several business days for your Account balance to reflect the conversion or redemption, depending on your method of conversion or redemption.",
+            "span": {
+              "sourceId": "paxg",
+              "start": 17433,
+              "end": 17684
+            },
+            "scope": {
+              "sourceId": "paxg",
+              "start": 17433,
+              "end": 17684
+            },
+            "normalized": false
+          }
+        ],
+        "scope": {
+          "sourceId": "paxg",
+          "start": 17433,
+          "end": 17684
+        }
+      },
+      {
+        "factId": "freeze",
+        "field": "transferRestrictions",
+        "type": "issuer_powers",
+        "status": "stated",
+        "value": {
+          "power": "freeze",
+          "present": true
+        },
+        "citations": [
+          {
+            "sourceId": "paxg",
+            "page": 1,
+            "quote": "As part of the ERC20 smart contract and as part of the Services, Paxos has the ability and the right to freeze and upgrade all PAXG tokens (on an aggregate basis), regardless of where the PAXG is being held.",
+            "span": {
+              "sourceId": "paxg",
+              "start": 19217,
+              "end": 19424
+            },
+            "scope": {
+              "sourceId": "paxg",
+              "start": 19217,
+              "end": 19424
+            },
+            "normalized": false
+          }
+        ],
+        "scope": {
+          "sourceId": "paxg",
+          "start": 19217,
+          "end": 19424
+        }
+      },
+      {
+        "factId": "seize",
+        "field": "transferRestrictions",
+        "type": "issuer_powers",
+        "status": "stated",
+        "value": {
+          "power": "seize",
+          "present": true,
+          "condition": "If tokens are seized, the Paxos transaction generation will ensure that the seized funds are sent to a segregated wallet address held by Paxos for the purposes of seizure/forfeiture, until such time as they may be disposed of or otherwise handled as required by law",
+          "prospective": true
+        },
+        "citations": [
+          {
+            "sourceId": "paxg",
+            "page": 1,
+            "quote": "If tokens are seized, the Paxos transaction generation will ensure that the seized funds are sent to a segregated wallet address held by Paxos for the purposes of seizure/forfeiture, until such time as they may be disposed of or otherwise handled as required by law.",
+            "span": {
+              "sourceId": "paxg",
+              "start": 20871,
+              "end": 21137
+            },
+            "scope": {
+              "sourceId": "paxg",
+              "start": 20871,
+              "end": 21137
+            },
+            "normalized": false
+          }
+        ],
+        "scope": {
+          "sourceId": "paxg",
+          "start": 20871,
+          "end": 21137
+        }
+      },
+      {
+        "factId": "refuse",
+        "field": "transferRestrictions",
+        "type": "issuer_powers",
+        "status": "stated",
+        "value": {
+          "power": "refuse_redemption",
+          "present": true
+        },
+        "citations": [
+          {
+            "sourceId": "paxg",
+            "page": 1,
+            "quote": "We may also refuse to issue PAXG to, or convert or redeem PAXG from, a verified Customers in the event of the suspension and/or termination of our account with Paxos (an \u201cAccount\u201d) or any circumstances in violation of the Paxos Contractual Documentation, including, without limitation, where we believe that the issuance or redemption of PAXG would be contrary to applicable law or would otherwise expose us to legal liability.",
+            "span": {
+              "sourceId": "paxg",
+              "start": 6499,
+              "end": 6926
+            },
+            "scope": {
+              "sourceId": "paxg",
+              "start": 6499,
+              "end": 6926
+            },
+            "normalized": false
+          }
+        ],
+        "scope": {
+          "sourceId": "paxg",
+          "start": 6499,
+          "end": 6926
+        }
+      },
+      {
+        "factId": "dilute",
+        "field": "transferRestrictions",
+        "type": "issuer_powers",
+        "status": "stated",
+        "value": {
+          "power": "mint_for_fees",
+          "present": true
+        },
+        "citations": [
+          {
+            "sourceId": "paxg",
+            "page": 1,
+            "quote": "Paxos may charge storage fees to all token holders by issuing to Paxos new PAXG tokens, thereby diluting the value of existing PAXG tokens.",
+            "span": {
+              "sourceId": "paxg",
+              "start": 23123,
+              "end": 23262
+            },
+            "scope": {
+              "sourceId": "paxg",
+              "start": 23123,
+              "end": 23262
+            },
+            "normalized": false
+          }
+        ],
+        "scope": {
+          "sourceId": "paxg",
+          "start": 23123,
+          "end": 23262
+        }
+      },
+      {
+        "factId": "price",
+        "field": "markOrNavSource",
+        "type": "price_source",
+        "status": "stated",
+        "value": {
+          "kind": "market",
+          "publisher": null,
+          "frequency": null,
+          "condition": "for the price of one troy ounce of London Good Delivery gold (the \u201cStreaming Price Quote\u201d)",
+          "prospective": true,
+          "appliesTo": "valuation"
+        },
+        "citations": [
+          {
+            "sourceId": "paxg",
+            "page": 1,
+            "quote": "You will be shown a streaming price quote for the price of one troy ounce of London Good Delivery gold (the \u201cStreaming Price Quote\u201d).",
+            "span": {
+              "sourceId": "paxg",
+              "start": 10823,
+              "end": 10956
+            },
+            "scope": {
+              "sourceId": "paxg",
+              "start": 10823,
+              "end": 10956
+            },
+            "normalized": false
+          }
+        ],
+        "scope": {
+          "sourceId": "paxg",
+          "start": 10823,
+          "end": 10956
+        }
+      },
+      {
+        "factId": "hours",
+        "field": "marketHours",
+        "type": "market_hours",
+        "status": "unknown",
+        "value": null,
+        "citations": []
+      },
+      {
+        "factId": "jurisdiction",
+        "field": "jurisdiction",
+        "type": "jurisdiction",
+        "status": "unknown",
+        "value": null,
+        "citations": []
+      }
+    ],
+    "usdy": [
+      {
+        "factId": "debt",
+        "field": "claim",
+        "type": "holder_right",
+        "status": "stated",
+        "value": {
+          "right": "debt_claim",
+          "underlying": "short-term US treasuries"
+        },
+        "citations": [
+          {
+            "sourceId": "usdy",
+            "page": 1,
+            "quote": "Legal Structure\nDebt Issued by Bankruptcy-Remote Entity",
+            "span": {
+              "sourceId": "usdy",
+              "start": 15946,
+              "end": 16001
+            },
+            "scope": {
+              "sourceId": "usdy",
+              "start": 15946,
+              "end": 16001
+            },
+            "normalized": true
+          },
+          {
+            "sourceId": "usdy",
+            "page": 1,
+            "quote": "USDY tokens provide their holders with economic exposure to short-term US treasuries, but USDY tokens are not themselves US treasuries and do not provide their holders with rights to hold or receive any US treasuries.",
+            "span": {
+              "sourceId": "usdy",
+              "start": 10721,
+              "end": 10938
+            },
+            "scope": {
+              "sourceId": "usdy",
+              "start": 10721,
+              "end": 10938
+            },
+            "normalized": false
+          }
+        ],
+        "scope": {
+          "sourceId": "usdy",
+          "start": 15946,
+          "end": 16001
+        }
+      },
+      {
+        "factId": "issuer",
+        "field": "issuer",
+        "type": "party",
+        "status": "stated",
+        "value": {
+          "role": "issuer",
+          "name": "Ondo Global Markets (BVI) Limited"
+        },
+        "citations": [
+          {
+            "sourceId": "usdy",
+            "page": 1,
+            "quote": "USDY tokens are issued by Ondo Global Markets (BVI) Limited, a British Virgin Islands business company.",
+            "span": {
+              "sourceId": "usdy",
+              "start": 11868,
+              "end": 11971
+            },
+            "scope": {
+              "sourceId": "usdy",
+              "start": 11868,
+              "end": 11971
+            },
+            "normalized": false
+          }
+        ],
+        "scope": {
+          "sourceId": "usdy",
+          "start": 11868,
+          "end": 11971
+        }
+      },
+      {
+        "factId": "eligible",
+        "field": "eligibility",
+        "type": "eligible_holders",
+        "status": "stated",
+        "value": {
+          "who": "non_us_persons",
+          "only": true,
+          "action": "hold"
+        },
+        "citations": [
+          {
+            "sourceId": "usdy",
+            "page": 1,
+            "quote": "This exemption requires that Ondo only offer this product to non-US individuals or entities.",
+            "span": {
+              "sourceId": "usdy",
+              "start": 7998,
+              "end": 8090
+            },
+            "scope": {
+              "sourceId": "usdy",
+              "start": 7998,
+              "end": 8090
+            },
+            "normalized": false
+          }
+        ],
+        "scope": {
+          "sourceId": "usdy",
+          "start": 7998,
+          "end": 8090
+        }
+      },
+      {
+        "factId": "custodian",
+        "field": "custodian",
+        "type": "party",
+        "status": "unknown",
+        "value": null,
+        "citations": []
+      },
+      {
+        "factId": "redemption",
+        "field": "redemption",
+        "type": "redemption_route",
+        "status": "stated",
+        "value": {
+          "via": "issuer",
+          "who": "non_us_persons",
+          "only": true,
+          "condition": "for example, we can only redeem to USD via bank wire to non-US bank accounts",
+          "payoutAsset": "USD"
+        },
+        "citations": [
+          {
+            "sourceId": "usdy",
+            "page": 1,
+            "quote": "USDY is offered under a \"Regulation S\" exemption from the SEC. This exemption requires that Ondo only offer this product to non-US individuals or entities.",
+            "span": {
+              "sourceId": "usdy",
+              "start": 7935,
+              "end": 8090
+            },
+            "scope": {
+              "sourceId": "usdy",
+              "start": 7935,
+              "end": 8090
+            },
+            "normalized": false
+          },
+          {
+            "sourceId": "usdy",
+            "page": 1,
+            "quote": "Likewise, USDY can only be redeemed by non-US persons individuals or entities. Additional restrictions apply.",
+            "span": {
+              "sourceId": "usdy",
+              "start": 8091,
+              "end": 8200
+            },
+            "scope": {
+              "sourceId": "usdy",
+              "start": 8091,
+              "end": 8200
+            },
+            "normalized": false
+          },
+          {
+            "sourceId": "usdy",
+            "page": 1,
+            "quote": "Creating a product that meets these requirements does impose some limitations, however\u2014for example, we can only redeem to USD via bank wire to non-US bank accounts.",
+            "span": {
+              "sourceId": "usdy",
+              "start": 8618,
+              "end": 8782
+            },
+            "scope": {
+              "sourceId": "usdy",
+              "start": 8618,
+              "end": 8782
+            },
+            "normalized": false
+          },
+          {
+            "sourceId": "usdy",
+            "page": 1,
+            "quote": "USDY tokens are issued by Ondo Global Markets (BVI) Limited, a British Virgin Islands business company.",
+            "span": {
+              "sourceId": "usdy",
+              "start": 11868,
+              "end": 11971
+            },
+            "scope": {
+              "sourceId": "usdy",
+              "start": 11868,
+              "end": 11971
+            },
+            "normalized": false
+          }
+        ],
+        "scope": {
+          "sourceId": "usdy",
+          "start": 7935,
+          "end": 8090
+        }
+      },
+      {
+        "factId": "minimum",
+        "field": "redemption",
+        "type": "minimum",
+        "status": "unknown",
+        "value": null,
+        "citations": []
+      },
+      {
+        "factId": "fees",
+        "field": "redemption",
+        "type": "fee",
+        "status": "unknown",
+        "value": null,
+        "citations": []
+      },
+      {
+        "factId": "hours",
+        "field": "marketHours",
+        "type": "market_hours",
+        "status": "stated",
+        "value": {
+          "action": "redeem",
+          "hours": "24/7, even on weekends and bank holidays",
+          "appliesTo": "USDY"
+        },
+        "citations": [
+          {
+            "sourceId": "usdy",
+            "page": 1,
+            "quote": "Mint and redeem USDY 24/7, even on weekends and bank holidays.",
+            "span": {
+              "sourceId": "usdy",
+              "start": 2176,
+              "end": 2238
+            },
+            "scope": {
+              "sourceId": "usdy",
+              "start": 2176,
+              "end": 2238
+            },
+            "normalized": false
+          }
+        ],
+        "scope": {
+          "sourceId": "usdy",
+          "start": 2176,
+          "end": 2238
+        }
+      },
+      {
+        "factId": "accrual",
+        "field": "markOrNavSource",
+        "type": "price_source",
+        "status": "stated",
+        "value": {
+          "kind": "accrual",
+          "publisher": "Ondo",
+          "frequency": "daily",
+          "appliesTo": "valuation"
+        },
+        "citations": [
+          {
+            "sourceId": "usdy",
+            "page": 1,
+            "quote": "USDY accrues yield daily, whether you're staking, borrowing, pledging, or just holding it.",
+            "span": {
+              "sourceId": "usdy",
+              "start": 870,
+              "end": 960
+            },
+            "scope": {
+              "sourceId": "usdy",
+              "start": 870,
+              "end": 960
+            },
+            "normalized": false
+          },
+          {
+            "sourceId": "usdy",
+            "page": 1,
+            "quote": "APY is set monthly by Ondo in accordance with the USDY governing documents.",
+            "span": {
+              "sourceId": "usdy",
+              "start": 15019,
+              "end": 15094
+            },
+            "scope": {
+              "sourceId": "usdy",
+              "start": 15017,
+              "end": 15094
+            },
+            "normalized": false
+          }
+        ],
+        "scope": {
+          "sourceId": "usdy",
+          "start": 870,
+          "end": 960
+        }
+      },
+      {
+        "factId": "powers",
+        "field": "transferRestrictions",
+        "type": "issuer_powers",
+        "status": "unknown",
+        "value": null,
+        "citations": []
+      },
+      {
+        "factId": "jurisdiction",
+        "field": "jurisdiction",
+        "type": "jurisdiction",
+        "status": "conflicting",
+        "value": null,
+        "citations": [],
+        "sides": [
+          {
+            "value": {
+              "place": "United States",
+              "role": "issuer",
+              "subject": "Issuer"
+            },
+            "citations": [
+              {
+                "sourceId": "usdy",
+                "page": 1,
+                "quote": "Issuer Domicile\nUnited States",
+                "span": {
+                  "sourceId": "usdy",
+                  "start": 16109,
+                  "end": 16138
+                },
+                "scope": {
+                  "sourceId": "usdy",
+                  "start": 16109,
+                  "end": 16138
+                },
+                "normalized": true
+              }
+            ],
+            "scope": {
+              "sourceId": "usdy",
+              "start": 16109,
+              "end": 16138
+            }
+          },
+          {
+            "value": {
+              "place": "British Virgin Islands",
+              "role": "issuer",
+              "subject": "Ondo Global Markets (BVI) Limited"
+            },
+            "citations": [
+              {
+                "sourceId": "usdy",
+                "page": 1,
+                "quote": "USDY tokens are issued by Ondo Global Markets (BVI) Limited, a British Virgin Islands business company.",
+                "span": {
+                  "sourceId": "usdy",
+                  "start": 11868,
+                  "end": 11971
+                },
+                "scope": {
+                  "sourceId": "usdy",
+                  "start": 11868,
+                  "end": 11971
+                },
+                "normalized": false
+              }
+            ],
+            "scope": {
+              "sourceId": "usdy",
+              "start": 11868,
+              "end": 11971
+            }
+          }
+        ],
+        "scope": {
+          "sourceId": "usdy",
+          "start": 16109,
+          "end": 16138
+        }
+      }
+    ],
+    "buidl": [
+      {
+        "factId": "fund-share",
+        "field": "claim",
+        "type": "holder_right",
+        "status": "stated",
+        "value": {
+          "right": "fund_share",
+          "underlying": "BlackRock USD Institutional Digital Liquidity Fund (BUIDL)",
+          "condition": "for USDC"
+        },
+        "citations": [
+          {
+            "sourceId": "buidl",
+            "page": 1,
+            "quote": "Today, Circle, a global digital financial technology firm and the issuer of USDC, announced new smart contract functionality that would allow holders of the BlackRock USD Institutional Digital Liquidity Fund (BUIDL) to transfer their shares to Circle for USDC.",
+            "span": {
+              "sourceId": "buidl",
+              "start": 3005,
+              "end": 3265
+            },
+            "scope": {
+              "sourceId": "buidl",
+              "start": 2978,
+              "end": 3265
+            },
+            "normalized": false
+          }
+        ],
+        "scope": {
+          "sourceId": "buidl",
+          "start": 2978,
+          "end": 3265
+        }
+      },
+      {
+        "factId": "secondary-exit",
+        "field": "redemption",
+        "type": "redemption_route",
+        "status": "stated",
+        "value": {
+          "via": "secondary_market",
+          "who": null,
+          "only": false,
+          "condition": "for USDC to Circle on the secondary market",
+          "payoutAsset": "USDC"
+        },
+        "citations": [
+          {
+            "sourceId": "buidl",
+            "page": 1,
+            "quote": "Circle\u2019s breakthrough smart contract functionality enables the frictionless transfer of BUIDL shares for USDC to Circle on the secondary market.",
+            "span": {
+              "sourceId": "buidl",
+              "start": 4164,
+              "end": 4308
+            },
+            "scope": {
+              "sourceId": "buidl",
+              "start": 4164,
+              "end": 4308
+            },
+            "normalized": false
+          }
+        ],
+        "scope": {
+          "sourceId": "buidl",
+          "start": 4164,
+          "end": 4308
+        }
+      },
+      {
+        "factId": "transfer-hours",
+        "field": "marketHours",
+        "type": "market_hours",
+        "status": "stated",
+        "value": {
+          "action": "transfer",
+          "hours": "24/7",
+          "appliesTo": "USDC",
+          "condition": "for USDC to Circle on the secondary market"
+        },
+        "citations": [
+          {
+            "sourceId": "buidl",
+            "page": 1,
+            "quote": "This smart contract provides BUIDL investors with a near-instant, 24/7 BUIDL off-ramp that brings to bear the core benefits of tokenized assets: speed, transparency and efficiency.",
+            "span": {
+              "sourceId": "buidl",
+              "start": 3266,
+              "end": 3446
+            },
+            "scope": {
+              "sourceId": "buidl",
+              "start": 3266,
+              "end": 3446
+            },
+            "normalized": false
+          },
+          {
+            "sourceId": "buidl",
+            "page": 1,
+            "quote": "Circle\u2019s breakthrough smart contract functionality enables the frictionless transfer of BUIDL shares for USDC to Circle on the secondary market.",
+            "span": {
+              "sourceId": "buidl",
+              "start": 4164,
+              "end": 4308
+            },
+            "scope": {
+              "sourceId": "buidl",
+              "start": 4164,
+              "end": 4308
+            },
+            "normalized": false
+          }
+        ],
+        "scope": {
+          "sourceId": "buidl",
+          "start": 3266,
+          "end": 3446
+        }
+      },
+      {
+        "factId": "backing-unknown",
+        "field": "backing",
+        "type": "reserve_ratio",
+        "status": "unknown",
+        "value": null,
+        "citations": []
+      },
+      {
+        "factId": "eligibility-unknown",
+        "field": "eligibility",
+        "type": "eligible_holders",
+        "status": "unknown",
+        "value": null,
+        "citations": []
+      },
+      {
+        "factId": "redemption-unknown",
+        "field": "redemption",
+        "type": "redemption_route",
+        "status": "unknown",
+        "value": null,
+        "citations": []
+      },
+      {
+        "factId": "issuer-unknown",
+        "field": "issuer",
+        "type": "party",
+        "status": "unknown",
+        "value": null,
+        "citations": []
+      },
+      {
+        "factId": "custodian-unknown",
+        "field": "custodian",
+        "type": "party",
+        "status": "unknown",
+        "value": null,
+        "citations": []
+      },
+      {
+        "factId": "markOrNavSource-unknown",
+        "field": "markOrNavSource",
+        "type": "price_source",
+        "status": "unknown",
+        "value": null,
+        "citations": []
+      },
+      {
+        "factId": "transferRestrictions-unknown",
+        "field": "transferRestrictions",
+        "type": "issuer_powers",
+        "status": "unknown",
+        "value": null,
+        "citations": []
+      },
+      {
+        "factId": "jurisdiction-unknown",
+        "field": "jurisdiction",
+        "type": "jurisdiction",
+        "status": "unknown",
+        "value": null,
+        "citations": []
+      }
+    ],
+    "fast": [
+      {
+        "factId": "token-standard",
+        "type": "token_standard",
+        "field": "claim",
+        "status": "stated",
+        "value": {
+          "standard": "ERC-3643",
+          "subject": "FAST"
+        },
+        "citations": [
+          {
+            "sourceId": "fast",
+            "page": 1,
+            "quote": "FAST is structured using ERC-3643 smart contracts, ensuring regulatory compliance and operational flexibility at the token level."
+          }
+        ]
+      }
+    ],
+    "mmmeur": [
+      {
+        "factId": "token-standard",
+        "type": "token_standard",
+        "field": "claim",
+        "status": "stated",
+        "value": {
+          "standard": "ERC3643",
+          "subject": "the MMMEUR token",
+          "condition": "for its issuance"
+        },
+        "citations": [
+          {
+            "sourceId": "mmmeur",
+            "page": 1,
+            "quote": "Utilizing the open-source ERC3643 standard for its issuance, the MMMEUR token ensures that blockchain-based securities regulations are met seamlessly, highlighting innovation, compliance, and transparency."
+          }
+        ]
+      }
+    ]
+  }
+}

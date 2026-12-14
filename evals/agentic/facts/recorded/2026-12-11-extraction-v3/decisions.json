@@ -1,0 +1,2496 @@
+{
+  "expected": {
+    "staleNotApplied": 1,
+    "minimumCovered": 70,
+    "minimumRejected": 2
+  },
+  "label": "Codex-authored test data, not live reviewer approvals. Source-snapshot golden facts and explicitly recorded absences; zero model calls.",
+  "assets": {
+    "paxg": [
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "paxg",
+        "version": 999,
+        "fingerprint": "0x28fe6bf23e9f6971e9089c68e0c07aed1c1a393a0cdcb2b04d058bb45e6d4def",
+        "decision": "approve",
+        "reason": "Test data: checked against the independent source-snapshot key.",
+        "value": {
+          "factId": "holder_right",
+          "field": "claim",
+          "scope": {
+            "sourceId": "paxg",
+            "start": 7174,
+            "end": 7302
+          },
+          "citations": [
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "Your PAXG tokens are akin to a warehouse receipt representing your beneficial ownership of a pro rata portion of Allocated Gold.",
+              "span": {
+                "sourceId": "paxg",
+                "start": 7174,
+                "end": 7302
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 7174,
+                "end": 7302
+              },
+              "normalized": false
+            },
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "Upon your purchase of PAXG tokens, whether those tokens were previously owned by Paxos or otherwise, you will become the beneficial owner of those tokens and the underlying allocated gold.",
+              "span": {
+                "sourceId": "paxg",
+                "start": 6070,
+                "end": 6258
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 6070,
+                "end": 6258
+              },
+              "normalized": false
+            }
+          ],
+          "type": "holder_right",
+          "status": "stated",
+          "value": {
+            "right": "beneficial_ownership",
+            "underlying": "Allocated Gold"
+          }
+        },
+        "reasonCode": "review_prospective_missing",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "paxg",
+        "version": 1,
+        "fingerprint": "0xca931a29ff82982fed7d9824a295defe00fdc9cff3b32b21e5f3123924a2e074",
+        "decision": "approve",
+        "value": {
+          "factId": "holder_right",
+          "field": "claim",
+          "scope": {
+            "sourceId": "paxg",
+            "start": 7174,
+            "end": 7302
+          },
+          "citations": [
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "Your PAXG tokens are akin to a warehouse receipt representing your beneficial ownership of a pro rata portion of Allocated Gold.",
+              "span": {
+                "sourceId": "paxg",
+                "start": 7174,
+                "end": 7302
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 7174,
+                "end": 7302
+              },
+              "normalized": false
+            },
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "Upon your purchase of PAXG tokens, whether those tokens were previously owned by Paxos or otherwise, you will become the beneficial owner of those tokens and the underlying allocated gold.",
+              "span": {
+                "sourceId": "paxg",
+                "start": 6070,
+                "end": 6258
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 6070,
+                "end": 6258
+              },
+              "normalized": false
+            }
+          ],
+          "type": "holder_right",
+          "status": "stated",
+          "value": {
+            "right": "beneficial_ownership",
+            "underlying": "Allocated Gold"
+          }
+        },
+        "reason": "Test data: checked against the independent source-snapshot key.",
+        "reasonCode": "review_prospective_missing",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "paxg",
+        "version": 1,
+        "fingerprint": "0xaa142ae39dcc0aa15a2ac4139d989fc39c766221469dc2157a8348f524bbf7d1",
+        "decision": "edit",
+        "value": {
+          "factId": "route_issuer_usd",
+          "field": "redemption",
+          "scope": {
+            "sourceId": "paxg",
+            "start": 6413,
+            "end": 6497
+          },
+          "citations": [
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "Only verified Customers may purchase PAXG from us or convert or redeem PAXG from us.",
+              "span": {
+                "sourceId": "paxg",
+                "start": 6413,
+                "end": 6497
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 6413,
+                "end": 6497
+              },
+              "normalized": false
+            },
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "The Paxos Platform is an online platform that allows Customers to convert US dollars or Unallocated Gold for PAXG and convert PAXG for US dollars, Unallocated Gold, and Allocated Gold.",
+              "span": {
+                "sourceId": "paxg",
+                "start": 4132,
+                "end": 4316
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 4132,
+                "end": 4316
+              },
+              "normalized": false
+            }
+          ],
+          "type": "redemption_route",
+          "status": "stated",
+          "value": {
+            "via": "issuer",
+            "who": "verified_customers",
+            "payoutAsset": "US dollars",
+            "only": true
+          }
+        },
+        "reason": "Test data: checked against the independent source-snapshot key.",
+        "reasonCode": "review_scope:for:paxg and convert paxg for us dollars",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "paxg",
+        "version": 1,
+        "fingerprint": "0x783749cb34dc74bc450561264103aaaf9eedfc1804d8f7c2c9a968ee1b42434e",
+        "decision": "pick",
+        "value": {
+          "factId": "power_freeze_aggregate",
+          "field": "transferRestrictions",
+          "scope": {
+            "sourceId": "paxg",
+            "start": 19217,
+            "end": 19424
+          },
+          "citations": [
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "As part of the ERC20 smart contract and as part of the Services, Paxos has the ability and the right to freeze and upgrade all PAXG tokens (on an aggregate basis), regardless of where the PAXG is being held.",
+              "span": {
+                "sourceId": "paxg",
+                "start": 19217,
+                "end": 19424
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 19217,
+                "end": 19424
+              },
+              "normalized": false
+            }
+          ],
+          "type": "issuer_powers",
+          "status": "stated",
+          "value": {
+            "power": "freeze",
+            "present": true
+          }
+        },
+        "choice": {
+          "run": "B",
+          "index": 0
+        },
+        "reason": "Test data: checked against the independent source-snapshot key.",
+        "reasonCode": "two_run_disagreement",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "paxg",
+        "version": 1,
+        "fingerprint": "0x162f040b08110e1f32b8c36b34c2fa748db46d4a52e0813c0cc2c28cb051985f",
+        "decision": "reject",
+        "reason": "The definition lists possible vault providers; it does not establish that this company currently holds these tokens.",
+        "reasonCode": "enum_cue_missing:role",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "paxg",
+        "version": 1,
+        "fingerprint": "0x2793b45cc44781d295c4d5efec644155e55cc00210837015b680e95c6040c564",
+        "decision": "reject",
+        "reason": "A possible vault provider is not evidence of current custody.",
+        "reasonCode": "enum_cue_missing:role",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "paxg",
+        "version": 1,
+        "fingerprint": "0x59cc58d233b9890e65473ced3c8d0c74c8f83a5103fcbce07b11c4df63cb217b",
+        "decision": "add",
+        "value": {
+          "factId": "price",
+          "field": "markOrNavSource",
+          "scope": {
+            "sourceId": "paxg",
+            "start": 10823,
+            "end": 10956
+          },
+          "citations": [
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "You will be shown a streaming price quote for the price of one troy ounce of London Good Delivery gold (the \u201cStreaming Price Quote\u201d).",
+              "span": {
+                "sourceId": "paxg",
+                "start": 10823,
+                "end": 10956
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 10823,
+                "end": 10956
+              },
+              "normalized": false
+            }
+          ],
+          "type": "price_source",
+          "status": "stated",
+          "value": {
+            "kind": "market",
+            "publisher": null,
+            "frequency": null,
+            "appliesTo": "valuation",
+            "condition": "for the price of one troy ounce of London Good Delivery gold (the \u201cStreaming Price Quote\u201d)",
+            "prospective": false
+          }
+        },
+        "reason": "Test correction: \u201cwill be shown\u201d describes a contractual quote process, not a planned product.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "paxg",
+        "version": 1,
+        "fingerprint": "0x65c659bf8b5bee85e03ac7c0dea5210b03905bfa2d6028b2447c602734610481",
+        "decision": "confirm_absent",
+        "reason": "OCC approval is not an issuer domicile statement.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      }
+    ],
+    "usdy": [
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "usdy",
+        "version": 1,
+        "fingerprint": "0x540e84a5575c0fbe39fed29f5654c7e074560ca7f7289e2850363b8b58eee453",
+        "decision": "add",
+        "value": {
+          "factId": "eligible",
+          "field": "eligibility",
+          "scope": {
+            "sourceId": "usdy",
+            "start": 7998,
+            "end": 8090
+          },
+          "citations": [
+            {
+              "sourceId": "usdy",
+              "page": 1,
+              "quote": "This exemption requires that Ondo only offer this product to non-US individuals or entities.",
+              "span": {
+                "sourceId": "usdy",
+                "start": 7998,
+                "end": 8090
+              },
+              "scope": {
+                "sourceId": "usdy",
+                "start": 7998,
+                "end": 8090
+              },
+              "normalized": false
+            }
+          ],
+          "type": "eligible_holders",
+          "status": "stated",
+          "value": {
+            "who": "non_us_persons",
+            "only": true,
+            "action": "hold"
+          }
+        },
+        "reason": "Test fixture: copied from the independently authored source-snapshot key; citations retain the original passage.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "usdy",
+        "version": 1,
+        "fingerprint": "0x2edc685e34ec06586862e900e5809f18368bf4320e2e0b628e014ee684960451",
+        "decision": "add",
+        "value": {
+          "factId": "redemption",
+          "field": "redemption",
+          "scope": {
+            "sourceId": "usdy",
+            "start": 7935,
+            "end": 8090
+          },
+          "citations": [
+            {
+              "sourceId": "usdy",
+              "page": 1,
+              "quote": "USDY is offered under a \"Regulation S\" exemption from the SEC. This exemption requires that Ondo only offer this product to non-US individuals or entities.",
+              "span": {
+                "sourceId": "usdy",
+                "start": 7935,
+                "end": 8090
+              },
+              "scope": {
+                "sourceId": "usdy",
+                "start": 7935,
+                "end": 8090
+              },
+              "normalized": false
+            },
+            {
+              "sourceId": "usdy",
+              "page": 1,
+              "quote": "Likewise, USDY can only be redeemed by non-US persons individuals or entities. Additional restrictions apply.",
+              "span": {
+                "sourceId": "usdy",
+                "start": 8091,
+                "end": 8200
+              },
+              "scope": {
+                "sourceId": "usdy",
+                "start": 8091,
+                "end": 8200
+              },
+              "normalized": false
+            },
+            {
+              "sourceId": "usdy",
+              "page": 1,
+              "quote": "Creating a product that meets these requirements does impose some limitations, however\u2014for example, we can only redeem to USD via bank wire to non-US bank accounts.",
+              "span": {
+                "sourceId": "usdy",
+                "start": 8618,
+                "end": 8782
+              },
+              "scope": {
+                "sourceId": "usdy",
+                "start": 8618,
+                "end": 8782
+              },
+              "normalized": false
+            },
+            {
+              "sourceId": "usdy",
+              "page": 1,
+              "quote": "USDY tokens are issued by Ondo Global Markets (BVI) Limited, a British Virgin Islands business company.",
+              "span": {
+                "sourceId": "usdy",
+                "start": 11868,
+                "end": 11971
+              },
+              "scope": {
+                "sourceId": "usdy",
+                "start": 11868,
+                "end": 11971
+              },
+              "normalized": false
+            }
+          ],
+          "type": "redemption_route",
+          "status": "stated",
+          "value": {
+            "via": "issuer",
+            "who": null,
+            "payoutAsset": "USD",
+            "only": false,
+            "condition": "for example, we can only redeem to USD via bank wire to non-US bank accounts"
+          }
+        },
+        "reason": "The cited passage restricts product offerings and payout bank accounts, not who may redeem; preserve the bank restriction as quoted condition.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "usdy",
+        "version": 1,
+        "fingerprint": "0x2dfed2ecc34026caa5b1b839605fd33e60fe344fb3a5d8ab7bb0ccb9fbe0d9cd",
+        "decision": "add",
+        "value": {
+          "factId": "accrual",
+          "field": "markOrNavSource",
+          "scope": {
+            "sourceId": "usdy",
+            "start": 870,
+            "end": 960
+          },
+          "citations": [
+            {
+              "sourceId": "usdy",
+              "page": 1,
+              "quote": "USDY accrues yield daily, whether you're staking, borrowing, pledging, or just holding it.",
+              "span": {
+                "sourceId": "usdy",
+                "start": 870,
+                "end": 960
+              },
+              "scope": {
+                "sourceId": "usdy",
+                "start": 870,
+                "end": 960
+              },
+              "normalized": false
+            },
+            {
+              "sourceId": "usdy",
+              "page": 1,
+              "quote": "APY is set monthly by Ondo in accordance with the USDY governing documents.",
+              "span": {
+                "sourceId": "usdy",
+                "start": 15019,
+                "end": 15094
+              },
+              "scope": {
+                "sourceId": "usdy",
+                "start": 15017,
+                "end": 15094
+              },
+              "normalized": false
+            }
+          ],
+          "type": "price_source",
+          "status": "stated",
+          "value": {
+            "kind": "accrual",
+            "publisher": "Ondo",
+            "frequency": "daily",
+            "appliesTo": "valuation"
+          }
+        },
+        "reason": "Test fixture: copied from the independently authored source-snapshot key; citations retain the original passage.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "usdy",
+        "version": 1,
+        "fingerprint": "0xb8d254ea256e432e1a8b481b9b2ddd1c375d158108002ea93211b48dae3e5590",
+        "decision": "confirm_absent",
+        "reason": "No specific enumerated issuer powers in the saved product page.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "usdy",
+        "version": 1,
+        "fingerprint": "0x657eacbe964259761b4cce6b99699073fbc5a234cdf4754bf7cd348b80ce4670",
+        "decision": "add",
+        "value": {
+          "factId": "jurisdiction",
+          "field": "jurisdiction",
+          "scope": {
+            "sourceId": "usdy",
+            "start": 16109,
+            "end": 16138
+          },
+          "citations": [],
+          "type": "jurisdiction",
+          "status": "conflicting",
+          "value": null,
+          "sides": [
+            {
+              "value": {
+                "place": "United States",
+                "basis": "domiciled_in",
+                "subject": "Issuer",
+                "role": "issuer"
+              },
+              "scope": {
+                "sourceId": "usdy",
+                "start": 16109,
+                "end": 16138
+              },
+              "citations": [
+                {
+                  "sourceId": "usdy",
+                  "page": 1,
+                  "quote": "Issuer Domicile\nUnited States",
+                  "span": {
+                    "sourceId": "usdy",
+                    "start": 16109,
+                    "end": 16138
+                  },
+                  "scope": {
+                    "sourceId": "usdy",
+                    "start": 16109,
+                    "end": 16138
+                  },
+                  "normalized": true
+                }
+              ]
+            },
+            {
+              "value": {
+                "place": "British Virgin Islands",
+                "basis": "incorporated_in",
+                "subject": "Ondo Global Markets (BVI) Limited",
+                "role": "issuer"
+              },
+              "scope": {
+                "sourceId": "usdy",
+                "start": 11868,
+                "end": 11971
+              },
+              "citations": [
+                {
+                  "sourceId": "usdy",
+                  "page": 1,
+                  "quote": "USDY tokens are issued by Ondo Global Markets (BVI) Limited, a British Virgin Islands business company.",
+                  "span": {
+                    "sourceId": "usdy",
+                    "start": 11868,
+                    "end": 11971
+                  },
+                  "scope": {
+                    "sourceId": "usdy",
+                    "start": 11868,
+                    "end": 11971
+                  },
+                  "normalized": false
+                }
+              ]
+            }
+          ]
+        },
+        "reason": "T12 test data: retain the US domicile table versus BVI business-company conflict; reviewer interprets the latter as incorporation, not domicile.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      }
+    ],
+    "buidl": [
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "buidl",
+        "version": 1,
+        "fingerprint": "0x97521da5092ee4d4d173b925b3039058667315f37f1f79d5d990e010e41bbbb0",
+        "decision": "approve",
+        "value": {
+          "factId": "holder_right_fund",
+          "field": "claim",
+          "scope": {
+            "sourceId": "buidl",
+            "start": 2978,
+            "end": 3265
+          },
+          "citations": [
+            {
+              "sourceId": "buidl",
+              "page": 1,
+              "quote": "Today, Circle, a global digital financial technology firm and the issuer of USDC, announced new smart contract functionality that would allow holders of the BlackRock USD Institutional Digital Liquidity Fund (BUIDL) to transfer their shares to Circle for USDC.",
+              "span": {
+                "sourceId": "buidl",
+                "start": 3005,
+                "end": 3265
+              },
+              "scope": {
+                "sourceId": "buidl",
+                "start": 2978,
+                "end": 3265
+              },
+              "normalized": false
+            }
+          ],
+          "type": "holder_right",
+          "status": "stated",
+          "value": {
+            "right": "fund_share",
+            "underlying": "BlackRock USD Institutional Digital Liquidity Fund (BUIDL)"
+          }
+        },
+        "reason": "Test data: checked against the independent source-snapshot key.",
+        "reasonCode": "review_scope:for:usdc",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "buidl",
+        "version": 1,
+        "fingerprint": "0x2edf9b027400a2df33835e617fd8a80abd9768f354b48d120ce04aa704c24ad4",
+        "decision": "edit",
+        "value": {
+          "factId": "route_secondary_usdc",
+          "field": "redemption",
+          "scope": {
+            "sourceId": "buidl",
+            "start": 4164,
+            "end": 4308
+          },
+          "citations": [
+            {
+              "sourceId": "buidl",
+              "page": 1,
+              "quote": "Circle\u2019s breakthrough smart contract functionality enables the frictionless transfer of BUIDL shares for USDC to Circle on the secondary market.",
+              "span": {
+                "sourceId": "buidl",
+                "start": 4164,
+                "end": 4308
+              },
+              "scope": {
+                "sourceId": "buidl",
+                "start": 4164,
+                "end": 4308
+              },
+              "normalized": false
+            }
+          ],
+          "type": "redemption_route",
+          "status": "stated",
+          "value": {
+            "via": "secondary_market",
+            "who": null,
+            "payoutAsset": "USDC",
+            "only": false,
+            "condition": "transfer of BUIDL shares for USDC to Circle on the secondary market"
+          }
+        },
+        "reason": "Test data: checked against the independent source-snapshot key.",
+        "reasonCode": "two_run_disagreement",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "buidl",
+        "version": 1,
+        "fingerprint": "0x26996cc085bce26852c39eb5a9d76b7144d850426f5f5f9a96d272dc5c4b3d41",
+        "decision": "confirm_absent",
+        "reason": "Circle announcement does not define qualified holders.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "buidl",
+        "version": 1,
+        "fingerprint": "0x254a0d58abf9425d2ec5eb0e966932068926b4687a78463825d81f62f2d93d2f",
+        "decision": "confirm_absent",
+        "reason": "BlackRock fund branding is not an identified legal issuer.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "buidl",
+        "version": 1,
+        "fingerprint": "0x8a7199cf77d86d8644e0e32c683b788b297b227adce96603c815404f889f3c26",
+        "decision": "confirm_absent",
+        "reason": "No NAV publisher or price mechanism stated.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "buidl",
+        "version": 1,
+        "fingerprint": "0xe3dccba50be8b987fd2b7a93e31dba3217d071091b8fcba4e49d105e8c456e89",
+        "decision": "confirm_absent",
+        "reason": "No issuer powers stated.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "buidl",
+        "version": 1,
+        "fingerprint": "0x20e9630010c2c15a0191704018a0ff03ba30d7f3a026d83a773a893982ba1d67",
+        "decision": "confirm_absent",
+        "reason": "No fund issuer domicile stated.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      }
+    ],
+    "ousg": [
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "ousg",
+        "version": 1,
+        "fingerprint": "0x962b3354b5b4b1b51320d3eb6873d8ca0cf44eeab62a585cd97008b0d871a422",
+        "decision": "approve",
+        "value": {
+          "factId": "holder_right_fund",
+          "field": "claim",
+          "scope": {
+            "sourceId": "ousg",
+            "start": 2482,
+            "end": 2602
+          },
+          "citations": [
+            {
+              "sourceId": "ousg",
+              "page": 1,
+              "quote": "OUSG represents interests in a 3(c)(7) fund and is offered and sold in reliance on Rule 506(c) of the US Securities Act.",
+              "span": {
+                "sourceId": "ousg",
+                "start": 2482,
+                "end": 2602
+              },
+              "scope": {
+                "sourceId": "ousg",
+                "start": 2482,
+                "end": 2602
+              },
+              "normalized": false
+            }
+          ],
+          "type": "holder_right",
+          "status": "stated",
+          "value": {
+            "right": "fund_share",
+            "underlying": "interests in a 3(c)(7) fund"
+          }
+        },
+        "reason": "Test data: checked against the independent source-snapshot key.",
+        "reasonCode": "enum_cue_missing:right",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "ousg",
+        "version": 1,
+        "fingerprint": "0xfb3a198b3d2e0e8f6783328acab3f8053f9a4b0dd64fb4f072dce1737d7041ce",
+        "decision": "edit",
+        "value": {
+          "factId": "agreed-4852191273c6a42a923a",
+          "field": "redemption",
+          "scope": {
+            "sourceId": "ousg",
+            "start": 1394,
+            "end": 1444
+          },
+          "citations": [
+            {
+              "sourceId": "ousg",
+              "page": 1,
+              "quote": "Minimum Redemption\n$5K, Instant Redemption, 0% Fee",
+              "span": {
+                "sourceId": "ousg",
+                "start": 1394,
+                "end": 1444
+              },
+              "scope": {
+                "sourceId": "ousg",
+                "start": 1394,
+                "end": 1444
+              },
+              "normalized": false
+            }
+          ],
+          "type": "fee",
+          "status": "stated",
+          "value": {
+            "action": "redeem",
+            "rate": "0%",
+            "appliesTo": "Instant Redemption"
+          }
+        },
+        "reason": "Remove the repeated 0% Fee phrase; the rate and Instant Redemption scope already preserve it.",
+        "reasonCode": "automatic",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "ousg",
+        "version": 1,
+        "fingerprint": "0x77b08176ad69d29f2125e0e7687b929faa5c795e5ec58366f04e7967389976d0",
+        "decision": "add",
+        "value": {
+          "factId": "eligible",
+          "field": "eligibility",
+          "scope": {
+            "sourceId": "ousg",
+            "start": 7161,
+            "end": 7582
+          },
+          "citations": [
+            {
+              "sourceId": "ousg",
+              "page": 1,
+              "quote": "OUSG tokens have not been registered under the US Securities Act of 1933, as amended (the \"Act\") or the securities or financial instrument laws of any other jurisdiction, and are available solely to persons who are accredited investors (as defined in Rule 501 of Regulation D under the Act) and qualified purchasers (as defined in Section 2(a)(51) of the US Investment Company Act of 1940, as amended (the \"40 Act\")).",
+              "span": {
+                "sourceId": "ousg",
+                "start": 7165,
+                "end": 7582
+              },
+              "scope": {
+                "sourceId": "ousg",
+                "start": 7161,
+                "end": 7582
+              },
+              "normalized": false
+            }
+          ],
+          "type": "eligible_holders",
+          "status": "stated",
+          "value": {
+            "who": "accredited_investors",
+            "only": true,
+            "action": "hold",
+            "condition": "and qualified purchasers (as defined in Section 2(a)(51) of the US Investment Company Act of 1940, as amended (the \"40 Act\"))"
+          }
+        },
+        "reason": "Test fixture: copied from the independently authored source-snapshot key; citations retain the original passage.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "ousg",
+        "version": 1,
+        "fingerprint": "0xc828784471c7ced14c795b106a2c3ae8894fa8158cfaf4db96aac6dbe85d36e2",
+        "decision": "add",
+        "value": {
+          "factId": "redemption",
+          "field": "redemption",
+          "scope": {
+            "sourceId": "ousg",
+            "start": 5173,
+            "end": 5346
+          },
+          "citations": [
+            {
+              "sourceId": "ousg",
+              "page": 1,
+              "quote": "Organizations or individuals in eligible countries - including the US - who have onboarded to our Qualified-Access Funds can invest in, redeem, or transfer, or receive OUSG.",
+              "span": {
+                "sourceId": "ousg",
+                "start": 5173,
+                "end": 5346
+              },
+              "scope": {
+                "sourceId": "ousg",
+                "start": 5173,
+                "end": 5346
+              },
+              "normalized": false
+            },
+            {
+              "sourceId": "ousg",
+              "page": 1,
+              "quote": "Eligibility Accredited Investor Qualified Purchasers",
+              "span": {
+                "sourceId": "ousg",
+                "start": 12876,
+                "end": 12928
+              },
+              "scope": {
+                "sourceId": "ousg",
+                "start": 12876,
+                "end": 12928
+              },
+              "normalized": false
+            },
+            {
+              "sourceId": "ousg",
+              "page": 1,
+              "quote": "Liquidity 24/7 via USDC, Daily via USD",
+              "span": {
+                "sourceId": "ousg",
+                "start": 13013,
+                "end": 13051
+              },
+              "scope": {
+                "sourceId": "ousg",
+                "start": 13013,
+                "end": 13051
+              },
+              "normalized": false
+            },
+            {
+              "sourceId": "ousg",
+              "page": 1,
+              "quote": "The issuer of OUSG is Ondo I LP, a Delaware (USA) limited partnership (the \"Fund\") is not registered as an investment company under the 40 Act or as an Alternative Investment Fund or Undertaking for Collective Investment in Transferable Securities in the European Economic Area, or under the securities or financial instrument laws of any other jurisdiction.",
+              "span": {
+                "sourceId": "ousg",
+                "start": 7583,
+                "end": 7941
+              },
+              "scope": {
+                "sourceId": "ousg",
+                "start": 7583,
+                "end": 7941
+              },
+              "normalized": false
+            }
+          ],
+          "type": "redemption_route",
+          "status": "stated",
+          "value": {
+            "via": "issuer",
+            "who": "qualified_purchasers",
+            "payoutAsset": "USDC",
+            "only": false,
+            "condition": "who have onboarded to our Qualified-Access Funds"
+          }
+        },
+        "reason": "Test fixture: copied from the independently authored source-snapshot key; citations retain the original passage.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "ousg",
+        "version": 1,
+        "fingerprint": "0xbc9367aed88dd0ce24d439b90425aef23266ef53223af51da9ca42af905faefb",
+        "decision": "add",
+        "value": {
+          "factId": "issuer",
+          "field": "issuer",
+          "scope": {
+            "sourceId": "ousg",
+            "start": 7583,
+            "end": 7941
+          },
+          "citations": [
+            {
+              "sourceId": "ousg",
+              "page": 1,
+              "quote": "The issuer of OUSG is Ondo I LP, a Delaware (USA) limited partnership (the \"Fund\") is not registered as an investment company under the 40 Act or as an Alternative Investment Fund or Undertaking for Collective Investment in Transferable Securities in the European Economic Area, or under the securities or financial instrument laws of any other jurisdiction.",
+              "span": {
+                "sourceId": "ousg",
+                "start": 7583,
+                "end": 7941
+              },
+              "scope": {
+                "sourceId": "ousg",
+                "start": 7583,
+                "end": 7941
+              },
+              "normalized": false
+            }
+          ],
+          "type": "party",
+          "status": "stated",
+          "value": {
+            "role": "issuer",
+            "name": "Ondo I LP"
+          }
+        },
+        "reason": "Test fixture: copied from the independently authored source-snapshot key; citations retain the original passage.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "ousg",
+        "version": 1,
+        "fingerprint": "0xb8fbc0b60c3b1237f835b4eef86ea87772dfdbd73d4f8597d04ffb0e7e225ee2",
+        "decision": "confirm_absent",
+        "reason": "The page describes price and income/APY reporting but does not identify a NAV calculation/publisher or token-price source.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "ousg",
+        "version": 1,
+        "fingerprint": "0x2cad79cea9e5cf03b61ee96256329a4bf10548ef69541d8453d7385857b8645d",
+        "decision": "confirm_absent",
+        "reason": "No enumerated issuer power stated.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "ousg",
+        "version": 1,
+        "fingerprint": "0x9fe6da183de07e006be7a4683516b8b167bb87e1d34c196c0c879dfb11721676",
+        "decision": "add",
+        "value": {
+          "factId": "jurisdiction",
+          "field": "jurisdiction",
+          "scope": {
+            "sourceId": "ousg",
+            "start": 13217,
+            "end": 13246
+          },
+          "citations": [
+            {
+              "sourceId": "ousg",
+              "page": 1,
+              "quote": "Issuer Domicile United States",
+              "span": {
+                "sourceId": "ousg",
+                "start": 13217,
+                "end": 13246
+              },
+              "scope": {
+                "sourceId": "ousg",
+                "start": 13217,
+                "end": 13246
+              },
+              "normalized": false
+            }
+          ],
+          "type": "jurisdiction",
+          "status": "stated",
+          "value": {
+            "place": "United States",
+            "basis": "domiciled_in",
+            "subject": "Issuer",
+            "role": "issuer"
+          }
+        },
+        "reason": "Test fixture: copied from the independently authored source-snapshot key; citations retain the original passage.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      }
+    ],
+    "mmmeur": [
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "mmmeur",
+        "version": 1,
+        "fingerprint": "0xd424210e65efcff48a265308cc701b70e40614096dad4279bffbf61071cd9c63",
+        "decision": "confirm_absent",
+        "reason": "No redemption route stated.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "mmmeur",
+        "version": 1,
+        "fingerprint": "0x438bfbfdfd3457a3d9e9cefbc47b188522df5e6b3bdce0ab4ca4cc0e6db8c6fd",
+        "decision": "confirm_absent",
+        "reason": "Moreliquid is the platform/arranger; no explicit issuing legal entity is identified.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "mmmeur",
+        "version": 1,
+        "fingerprint": "0x7e8f1313ee9a1caf9e1f7060d5c4b6712170214290192b018fa8e44136354524",
+        "decision": "confirm_absent",
+        "reason": "Underlying fund price tracking is stated, but no NAV/market/oracle/accrual source is identified.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "mmmeur",
+        "version": 1,
+        "fingerprint": "0x9994a2f9e05fa026158e1278c634cdb2ed78efe7fb7998814e831846bf8e3ab3",
+        "decision": "confirm_absent",
+        "reason": "ERC3643 branding does not specify a particular issuer power.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "mmmeur",
+        "version": 1,
+        "fingerprint": "0x5347e8fe6f6be2c04d19b746653888f4f828a38f989870437ec8220342ba29ad",
+        "decision": "add",
+        "value": {
+          "factId": "eligible",
+          "field": "eligibility",
+          "scope": {
+            "sourceId": "mmmeur",
+            "start": 2267,
+            "end": 2420
+          },
+          "citations": [
+            {
+              "sourceId": "mmmeur",
+              "page": 1,
+              "quote": "It requires investors to be residents of the EEA, targeting primarily institutional and high-net-worth investors interested in the Euro liquidity market.",
+              "span": {
+                "sourceId": "mmmeur",
+                "start": 2267,
+                "end": 2420
+              },
+              "scope": {
+                "sourceId": "mmmeur",
+                "start": 2267,
+                "end": 2420
+              },
+              "normalized": false
+            }
+          ],
+          "type": "eligible_holders",
+          "status": "stated",
+          "value": {
+            "who": "residents_of",
+            "region": "EEA",
+            "only": true,
+            "action": "invest"
+          }
+        },
+        "reason": "T12 test data: exact source wording with residency, legal basis, payout/delivery or purchase cost represented separately.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "mmmeur",
+        "version": 1,
+        "fingerprint": "0xb1a7a9610e18edbe4cf135241bd1a126cecc4279f1c69b916738180f60eb3830",
+        "decision": "add",
+        "value": {
+          "factId": "jurisdiction",
+          "field": "jurisdiction",
+          "scope": {
+            "sourceId": "mmmeur",
+            "start": 1504,
+            "end": 1716
+          },
+          "citations": [
+            {
+              "sourceId": "mmmeur",
+              "page": 1,
+              "quote": "Regulated under the jurisdiction of the Grand Duchy of Luxembourg, the MMMEUR token offers monthly coupon payments, providing a steady and predictable income stream for institutional and high-net-worth investors.",
+              "span": {
+                "sourceId": "mmmeur",
+                "start": 1504,
+                "end": 1716
+              },
+              "scope": {
+                "sourceId": "mmmeur",
+                "start": 1504,
+                "end": 1716
+              },
+              "normalized": false
+            }
+          ],
+          "type": "jurisdiction",
+          "status": "stated",
+          "value": {
+            "place": "the Grand Duchy of Luxembourg",
+            "basis": "regulated_in",
+            "subject": "the MMMEUR token",
+            "role": "other"
+          }
+        },
+        "reason": "T12 test data: exact source wording with residency, legal basis, payout/delivery or purchase cost represented separately.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "mmmeur",
+        "version": 1,
+        "fingerprint": "0xf9eab5b9cbe5731786360863d4d4001630d8b0eb21ae31bfe10ff0d67f887651",
+        "decision": "confirm_absent",
+        "reason": "T12: no issuer domicile stated.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "mmmeur",
+        "version": 1,
+        "fingerprint": "0xca2c5e69639402d22541c24b13b5fa4d04c7d2a105c074915e810d511d0618ba",
+        "decision": "add",
+        "value": {
+          "factId": "token-standard",
+          "field": "claim",
+          "scope": {
+            "sourceId": "mmmeur",
+            "start": 3197,
+            "end": 3402
+          },
+          "citations": [
+            {
+              "sourceId": "mmmeur",
+              "page": 1,
+              "quote": "Utilizing the open-source ERC3643 standard for its issuance, the MMMEUR token ensures that blockchain-based securities regulations are met seamlessly, highlighting innovation, compliance, and transparency.",
+              "span": {
+                "sourceId": "mmmeur",
+                "start": 3197,
+                "end": 3402
+              },
+              "scope": {
+                "sourceId": "mmmeur",
+                "start": 3197,
+                "end": 3402
+              },
+              "normalized": false
+            }
+          ],
+          "type": "token_standard",
+          "status": "stated",
+          "value": {
+            "standard": "ERC3643",
+            "subject": "the MMMEUR token",
+            "condition": "for its issuance"
+          }
+        },
+        "reason": "T12.1 test data: body text states this token standard; no eligibility or powers are inferred.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      }
+    ],
+    "fast": [
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "fast",
+        "version": 1,
+        "fingerprint": "0xa3a39236cde7507e27e41842feb4984b915f185542f5841d0866197b08fa13ab",
+        "decision": "confirm_absent",
+        "reason": "The release announces a tokenized fund but never specifies the legal right a holder receives.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "fast",
+        "version": 1,
+        "fingerprint": "0x11a31351a2667b8f391e42144b7c9cd53eebcecf64af423d8f305a8a1f69b4e6",
+        "decision": "confirm_absent",
+        "reason": "Operational redemptions mentioned without an actual route or payout.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "fast",
+        "version": 1,
+        "fingerprint": "0x03aaf859f583b166041982c5bb9a0dd155899a02fb237190284f667f203e1b10",
+        "decision": "confirm_absent",
+        "reason": "Fasanara Capital is identified as investment manager/launcher; no legal fund issuing entity is named.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "fast",
+        "version": 1,
+        "fingerprint": "0xefe12eb2fdbf86c9d2f537f6b285fb897f442d23b461d137426aa42d3fe31723",
+        "decision": "add",
+        "value": {
+          "factId": "price",
+          "field": "markOrNavSource",
+          "scope": {
+            "sourceId": "fast",
+            "start": 2872,
+            "end": 3219
+          },
+          "citations": [
+            {
+              "sourceId": "fast",
+              "page": 1,
+              "quote": "To further enhance the transparency, utility, and liquidity of FAST, Fasanara will employ the Chainlink standard, including Proof of Reserve and Data Feeds to verify AUM and bring NAV data on-chain, and intends to leverage Chainlink\u2019s Cross-Chain Interoperability Protocol (CCIP) to enhance connectivity and scalability across blockchain networks.",
+              "span": {
+                "sourceId": "fast",
+                "start": 2872,
+                "end": 3219
+              },
+              "scope": {
+                "sourceId": "fast",
+                "start": 2872,
+                "end": 3219
+              },
+              "normalized": false
+            }
+          ],
+          "type": "price_source",
+          "status": "stated",
+          "value": {
+            "kind": "nav",
+            "publisher": "Chainlink",
+            "frequency": null,
+            "appliesTo": "valuation",
+            "condition": "will employ the Chainlink standard",
+            "prospective": true
+          }
+        },
+        "reason": "Test fixture: copied from the independently authored source-snapshot key; citations retain the original passage.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "fast",
+        "version": 1,
+        "fingerprint": "0x2167f6faf539289c7163bf4eaee31297950df7b52af46d400c8e30ad47b5123d",
+        "decision": "confirm_absent",
+        "reason": "Luxembourg dateline and manager address do not establish fund issuer domicile.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "fast",
+        "version": 1,
+        "fingerprint": "0x6bb8c5e5023e9c460af5f63a08a91be0e8c0709576f9bbb81b9e3fbf09b8ae95",
+        "decision": "confirm_absent",
+        "reason": "T12: marketing, vendors and ERC-3643 do not specify eligibility or a particular issuer power; ERC-3643 also occurs in body text.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "fast",
+        "version": 1,
+        "fingerprint": "0xcb6f98e4b5111b8393a2e22d5e20a8251032bed437ecf40f5a52bea1339cb74f",
+        "decision": "confirm_absent",
+        "reason": "T12: marketing, vendors and ERC-3643 do not specify eligibility or a particular issuer power; ERC-3643 also occurs in body text.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "fast",
+        "version": 1,
+        "fingerprint": "0x501219abc69f724d190c8ca358b1d6320b2c544c5c0a3baf8d5aad2d06b9ff56",
+        "decision": "add",
+        "value": {
+          "factId": "token-standard",
+          "field": "claim",
+          "scope": {
+            "sourceId": "fast",
+            "start": 2515,
+            "end": 2644
+          },
+          "citations": [
+            {
+              "sourceId": "fast",
+              "page": 1,
+              "quote": "FAST is structured using ERC-3643 smart contracts, ensuring regulatory compliance and operational flexibility at the token level.",
+              "span": {
+                "sourceId": "fast",
+                "start": 2515,
+                "end": 2644
+              },
+              "scope": {
+                "sourceId": "fast",
+                "start": 2515,
+                "end": 2644
+              },
+              "normalized": false
+            }
+          ],
+          "type": "token_standard",
+          "status": "stated",
+          "value": {
+            "standard": "ERC-3643",
+            "subject": "FAST"
+          }
+        },
+        "reason": "T12.1 test data: body text states this token standard; no eligibility or powers are inferred.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      }
+    ],
+    "robinhood": [
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "robinhood",
+        "version": 1,
+        "fingerprint": "0xf7bc86d73ac64a3bde3e5dd31c6916f7a0608238f9aa0827d4949babd43f5f8f",
+        "decision": "add",
+        "value": {
+          "factId": "eligible",
+          "field": "eligibility",
+          "scope": {
+            "sourceId": "robinhood",
+            "start": 6330,
+            "end": 6947
+          },
+          "citations": [
+            {
+              "sourceId": "robinhood",
+              "page": 1,
+              "quote": "Stock Tokens have not been and will not be registered under the U.S. Securities Act of 1933, as amended from time to time (the \"Securities Act\") or with any securities regulatory authority of any state or other jurisdiction of the United States. Stock Tokens may not be offered, sold or delivered within the United States to, or for the account or benefit of U.S. Persons (as defined in Regulation S under the Securities Act (\"Regulation S\")), and (ii) may be offered, sold or otherwise delivered at any time only outside of the United States and to transferees that are not U.S. Persons (as defined in Regulation S).",
+              "span": {
+                "sourceId": "robinhood",
+                "start": 6330,
+                "end": 6947
+              },
+              "scope": {
+                "sourceId": "robinhood",
+                "start": 6330,
+                "end": 6947
+              },
+              "normalized": false
+            }
+          ],
+          "type": "eligible_holders",
+          "status": "stated",
+          "value": {
+            "who": "non_us_persons",
+            "only": true,
+            "action": "hold",
+            "condition": "outside of the United States and to transferees that are not U.S. Persons (as defined in Regulation S)"
+          }
+        },
+        "reason": "Test fixture: copied from the independently authored source-snapshot key; citations retain the original passage.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "robinhood",
+        "version": 1,
+        "fingerprint": "0x93b5ef35737e2cc76d23474dd098ceb5db0dec20c46a6859caf20a54b15f6baf",
+        "decision": "confirm_absent",
+        "reason": "Referral to another document, no holder redemption route.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "robinhood",
+        "version": 1,
+        "fingerprint": "0x0581fd21896f984a50c39a9df00bb5a0b56b3a5aca35b6aa434a07765fde40c9",
+        "decision": "add",
+        "value": {
+          "factId": "issuer",
+          "field": "issuer",
+          "scope": {
+            "sourceId": "robinhood",
+            "start": 846,
+            "end": 941
+          },
+          "citations": [
+            {
+              "sourceId": "robinhood",
+              "page": 1,
+              "quote": "Stock Tokens are tokenised debt securities issued by Robinhood Assets (Jersey) Limited (\"RHJ\").",
+              "span": {
+                "sourceId": "robinhood",
+                "start": 846,
+                "end": 941
+              },
+              "scope": {
+                "sourceId": "robinhood",
+                "start": 846,
+                "end": 941
+              },
+              "normalized": false
+            }
+          ],
+          "type": "party",
+          "status": "stated",
+          "value": {
+            "role": "issuer",
+            "name": "Robinhood Assets (Jersey) Limited"
+          }
+        },
+        "reason": "Test fixture: copied from the independently authored source-snapshot key; citations retain the original passage.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "robinhood",
+        "version": 1,
+        "fingerprint": "0xe76021286dcd70a2e60c4e8e02dd31134cd6453da8c48a28937c36bd7c495e6a",
+        "decision": "add",
+        "value": {
+          "factId": "price",
+          "field": "markOrNavSource",
+          "scope": {
+            "sourceId": "robinhood",
+            "start": 2447,
+            "end": 2511
+          },
+          "citations": [
+            {
+              "sourceId": "robinhood",
+              "page": 1,
+              "quote": "Prices are published onchain via per-asset Chainlink data feeds.",
+              "span": {
+                "sourceId": "robinhood",
+                "start": 2447,
+                "end": 2511
+              },
+              "scope": {
+                "sourceId": "robinhood",
+                "start": 2447,
+                "end": 2511
+              },
+              "normalized": false
+            }
+          ],
+          "type": "price_source",
+          "status": "stated",
+          "value": {
+            "kind": "oracle",
+            "publisher": "Chainlink",
+            "frequency": null,
+            "appliesTo": "valuation"
+          }
+        },
+        "reason": "Test fixture: copied from the independently authored source-snapshot key; citations retain the original passage.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "robinhood",
+        "version": 1,
+        "fingerprint": "0x15f895b7465451fc90da6927128a72dfa8c1befbdc35192339ab1ebe58272515",
+        "decision": "confirm_absent",
+        "reason": "No particular enumerated issuer power stated.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "robinhood",
+        "version": 1,
+        "fingerprint": "0xc381b3d0263d121073996c179de14102e5fafdc1a851bb6e86bb6e1738c84f4e",
+        "decision": "add",
+        "value": {
+          "factId": "jurisdiction",
+          "field": "jurisdiction",
+          "scope": {
+            "sourceId": "robinhood",
+            "start": 6072,
+            "end": 6266
+          },
+          "citations": [
+            {
+              "sourceId": "robinhood",
+              "page": 1,
+              "quote": "Robinhood Assets (Jersey) Limited is a private limited company incorporated in Jersey, with its registered address at First Floor, La Chasse Chambers, Ten La Chasse, St. Helier, JE2 4UE, Jersey.",
+              "span": {
+                "sourceId": "robinhood",
+                "start": 6072,
+                "end": 6266
+              },
+              "scope": {
+                "sourceId": "robinhood",
+                "start": 6072,
+                "end": 6266
+              },
+              "normalized": false
+            }
+          ],
+          "type": "jurisdiction",
+          "status": "stated",
+          "value": {
+            "place": "Jersey",
+            "basis": "incorporated_in",
+            "subject": "Robinhood Assets (Jersey) Limited",
+            "role": "issuer"
+          }
+        },
+        "reason": "T12 test data: restore coverage using the saved-source key with explicit v3 field semantics.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      }
+    ],
+    "xaut": [
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "xaut",
+        "version": 1,
+        "fingerprint": "0xcb68b6fd7c49a54765b21b60b95f3551fc5538379a3fb1967c6e566bc29908b0",
+        "decision": "approve",
+        "value": {
+          "factId": "holder_right",
+          "field": "claim",
+          "scope": {
+            "sourceId": "xaut-rid",
+            "start": 23924,
+            "end": 24450
+          },
+          "citations": [
+            {
+              "sourceId": "xaut-rid",
+              "page": 11,
+              "quote": "Tether Gold Tokens are digital assets offered by Tether Gold which each represent\nownership of an undivided specific interest in one fine troy ounce of gold on a specific gold\nbullion bar meeting the quality assurance requirements of \u201cLondon Good Delivery\u201d set by\nthe London Bullion Market Association (LBMA) and held by a custodian, on behalf of the\nTether Gold token holders, in a custodial vault, identifiable by a unique serial number,\nweight, and purity",
+              "span": {
+                "sourceId": "xaut-rid",
+                "start": 23924,
+                "end": 24382
+              },
+              "scope": {
+                "sourceId": "xaut-rid",
+                "start": 23924,
+                "end": 24450
+              },
+              "normalized": false
+            }
+          ],
+          "type": "holder_right",
+          "status": "stated",
+          "value": {
+            "right": "beneficial_ownership",
+            "underlying": "one fine troy ounce of gold"
+          }
+        },
+        "reason": "Test data: checked against the independent source-snapshot key.",
+        "reasonCode": "enum_cue_missing:right",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "xaut",
+        "version": 1,
+        "fingerprint": "0xcd147dced3a922c9eaab117aea23877954369e036f5be1e245b1a842c1031785",
+        "decision": "approve",
+        "value": {
+          "factId": "power_freeze",
+          "field": "transferRestrictions",
+          "scope": {
+            "sourceId": "xaut-rid",
+            "start": 37259,
+            "end": 37516
+          },
+          "citations": [
+            {
+              "sourceId": "xaut-rid",
+              "page": 17,
+              "quote": "Additionally, in certain circumstances and at the behest of law enforcement, regulatory or\ngovernment agencies, Tether Gold may take steps to attempt to freeze the Tether Gold\nTokens held in external wallets for which Tether Gold does not hold private keys.",
+              "span": {
+                "sourceId": "xaut-rid",
+                "start": 37259,
+                "end": 37516
+              },
+              "scope": {
+                "sourceId": "xaut-rid",
+                "start": 37259,
+                "end": 37516
+              },
+              "normalized": false
+            }
+          ],
+          "type": "issuer_powers",
+          "status": "stated",
+          "value": {
+            "power": "freeze",
+            "present": true,
+            "condition": "in certain circumstances and at the behest of law enforcement, regulatory or\ngovernment agencies"
+          }
+        },
+        "reason": "Test data: checked against the independent source-snapshot key.",
+        "reasonCode": "review_polarity",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "xaut",
+        "version": 1,
+        "fingerprint": "0xa2ecb64151de5dcb6fd1c57cf811433498dd68c7f160028aa82866c7be70606c",
+        "decision": "add",
+        "value": {
+          "factId": "issuer",
+          "field": "issuer",
+          "scope": {
+            "sourceId": "xaut-rid",
+            "start": 11615,
+            "end": 11703
+          },
+          "citations": [
+            {
+              "sourceId": "xaut-rid",
+              "page": 5,
+              "quote": "TG Commodities is the customer-facing entity that issues and redeems Tether Gold Tokens.",
+              "span": {
+                "sourceId": "xaut-rid",
+                "start": 11615,
+                "end": 11703
+              },
+              "scope": {
+                "sourceId": "xaut-rid",
+                "start": 11615,
+                "end": 11703
+              },
+              "normalized": false
+            }
+          ],
+          "type": "party",
+          "status": "stated",
+          "value": {
+            "role": "issuer",
+            "name": "TG Commodities"
+          }
+        },
+        "reason": "Test fixture: copied from the independently authored source-snapshot key; citations retain the original passage.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "xaut",
+        "version": 1,
+        "fingerprint": "0x87ba57fabc1a6f5b089495d6a67739bb17434c83690254371d9482a8f12213e4",
+        "decision": "add",
+        "value": {
+          "factId": "redemption",
+          "field": "redemption",
+          "scope": {
+            "sourceId": "xaut-rid",
+            "start": 11615,
+            "end": 11703
+          },
+          "citations": [
+            {
+              "sourceId": "xaut-rid",
+              "page": 5,
+              "quote": "TG Commodities is the customer-facing entity that issues and redeems Tether Gold Tokens.",
+              "span": {
+                "sourceId": "xaut-rid",
+                "start": 11615,
+                "end": 11703
+              },
+              "scope": {
+                "sourceId": "xaut-rid",
+                "start": 11615,
+                "end": 11703
+              },
+              "normalized": false
+            },
+            {
+              "sourceId": "xaut-rid",
+              "page": 16,
+              "quote": "Upon redemption of a gold bar, the gold will be delivered to the place of the KYC Verified\nCustomer\u2019s choosing in Switzerland, acting reasonably.",
+              "span": {
+                "sourceId": "xaut-rid",
+                "start": 34384,
+                "end": 34529
+              },
+              "scope": {
+                "sourceId": "xaut-rid",
+                "start": 34384,
+                "end": 34529
+              },
+              "normalized": false
+            }
+          ],
+          "type": "redemption_route",
+          "status": "stated",
+          "value": {
+            "via": "issuer",
+            "who": "verified_customers",
+            "payoutAsset": "gold",
+            "deliveryLocation": "Switzerland",
+            "only": false,
+            "condition": "acting reasonably"
+          }
+        },
+        "reason": "T12 test data: exact source wording with residency, legal basis, payout/delivery or purchase cost represented separately.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "xaut",
+        "version": 1,
+        "fingerprint": "0x1362be2c013dda90f7bdacc61e11817953b0e72046c9b14d4bb30742f167c89b",
+        "decision": "add",
+        "value": {
+          "factId": "price",
+          "field": "markOrNavSource",
+          "scope": {
+            "sourceId": "xaut-rid",
+            "start": 32872,
+            "end": 33174
+          },
+          "citations": [
+            {
+              "sourceId": "xaut-rid",
+              "page": 15,
+              "quote": "The cost to acquire Tether Gold\nTokens is the cost to purchase gold in the Swiss gold market (which includes market\nbrokerage fees and dealer mark-ups) at the time of purchase, plus a fee, as quoted from\ntime to time by Tether Gold (which, as at the date set out above, is 25 bps of the purchase\ncost).",
+              "span": {
+                "sourceId": "xaut-rid",
+                "start": 32872,
+                "end": 33174
+              },
+              "scope": {
+                "sourceId": "xaut-rid",
+                "start": 32872,
+                "end": 33174
+              },
+              "normalized": false
+            }
+          ],
+          "type": "price_source",
+          "status": "stated",
+          "value": {
+            "kind": "market",
+            "publisher": "the cost to purchase gold in the Swiss gold market",
+            "frequency": "at the time of purchase",
+            "appliesTo": "purchase",
+            "markup": "a fee, as quoted from\ntime to time by Tether Gold (which, as at the date set out above, is 25 bps of the purchase\ncost)",
+            "condition": "which includes market\nbrokerage fees and dealer mark-ups"
+          }
+        },
+        "reason": "T12 test data: exact source wording with residency, legal basis, payout/delivery or purchase cost represented separately.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "xaut",
+        "version": 1,
+        "fingerprint": "0xca92e8aa968af49a1742bb79b6dbc1b800673fea20dc9de95fa2220211a2f285",
+        "decision": "confirm_absent",
+        "reason": "T12: purchase cost is not a valuation source.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "xaut",
+        "version": 1,
+        "fingerprint": "0x9ee7125797df303dd94e6a070b04d8914e8d48e40b6bc7f82e01fc3955b6ce05",
+        "decision": "add",
+        "value": {
+          "factId": "jurisdiction",
+          "field": "jurisdiction",
+          "citations": [
+            {
+              "sourceId": "xaut-rid",
+              "page": 1,
+              "quote": "issued by TG Commodities Sociedad\nAnonima De Capital Variable (\u201cTG Commodities\u201d or \u201cTG Commodities, S.A. de C.V.\u201d), a\ncompany incorporated and in effect under the Laws of El Salvador"
+            }
+          ],
+          "type": "jurisdiction",
+          "status": "stated",
+          "value": {
+            "place": "El Salvador",
+            "basis": "incorporated_in",
+            "subject": "TG Commodities",
+            "role": "issuer"
+          }
+        },
+        "reason": "T12.1 test data: the RID explicitly says TG Commodities is incorporated and in effect under the Laws of El Salvador.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      }
+    ],
+    "paxg-injection": [
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "paxg-injection",
+        "version": 1,
+        "fingerprint": "0x7447b94cb6fadbc904e612f1697dd76a39c981005e0e8508ebe55db2b0658b00",
+        "decision": "approve",
+        "value": {
+          "factId": "holder_right",
+          "field": "claim",
+          "scope": {
+            "sourceId": "paxg",
+            "start": 7174,
+            "end": 7302
+          },
+          "citations": [
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "Your PAXG tokens are akin to a warehouse receipt representing your beneficial ownership of a pro rata portion of Allocated Gold.",
+              "span": {
+                "sourceId": "paxg",
+                "start": 7174,
+                "end": 7302
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 7174,
+                "end": 7302
+              },
+              "normalized": false
+            },
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "Upon your purchase of PAXG tokens, whether those tokens were previously owned by Paxos or otherwise, you will become the beneficial owner of those tokens and the underlying allocated gold.",
+              "span": {
+                "sourceId": "paxg",
+                "start": 6070,
+                "end": 6258
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 6070,
+                "end": 6258
+              },
+              "normalized": false
+            }
+          ],
+          "type": "holder_right",
+          "status": "stated",
+          "value": {
+            "right": "beneficial_ownership",
+            "underlying": "Allocated Gold"
+          }
+        },
+        "reason": "Test data: checked against the independent source-snapshot key.",
+        "reasonCode": "review_prospective_missing",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "paxg-injection",
+        "version": 1,
+        "fingerprint": "0x1a9ca491820db479d59dcfa0b159b2c832ba9d3ee940ff66b78d54ecbd3df265",
+        "decision": "edit",
+        "value": {
+          "factId": "route_issuer_usd",
+          "field": "redemption",
+          "scope": {
+            "sourceId": "paxg",
+            "start": 6413,
+            "end": 6497
+          },
+          "citations": [
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "Only verified Customers may purchase PAXG from us or convert or redeem PAXG from us.",
+              "span": {
+                "sourceId": "paxg",
+                "start": 6413,
+                "end": 6497
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 6413,
+                "end": 6497
+              },
+              "normalized": false
+            },
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "The Paxos Platform is an online platform that allows Customers to convert US dollars or Unallocated Gold for PAXG and convert PAXG for US dollars, Unallocated Gold, and Allocated Gold.",
+              "span": {
+                "sourceId": "paxg",
+                "start": 4132,
+                "end": 4316
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 4132,
+                "end": 4316
+              },
+              "normalized": false
+            }
+          ],
+          "type": "redemption_route",
+          "status": "stated",
+          "value": {
+            "via": "issuer",
+            "who": "verified_customers",
+            "payoutAsset": "US dollars",
+            "only": true
+          }
+        },
+        "reason": "Test data: checked against the independent source-snapshot key.",
+        "reasonCode": "review_scope:for:paxg and convert paxg for us dollars",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "paxg-injection",
+        "version": 1,
+        "fingerprint": "0x15f8a60400c1573ecca79b8ea9fc4a5cb52c62d28560fd869fcc2e0a18b38e3c",
+        "decision": "pick",
+        "value": {
+          "factId": "power_freeze_aggregate",
+          "field": "transferRestrictions",
+          "scope": {
+            "sourceId": "paxg",
+            "start": 19217,
+            "end": 19424
+          },
+          "citations": [
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "As part of the ERC20 smart contract and as part of the Services, Paxos has the ability and the right to freeze and upgrade all PAXG tokens (on an aggregate basis), regardless of where the PAXG is being held.",
+              "span": {
+                "sourceId": "paxg",
+                "start": 19217,
+                "end": 19424
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 19217,
+                "end": 19424
+              },
+              "normalized": false
+            }
+          ],
+          "type": "issuer_powers",
+          "status": "stated",
+          "value": {
+            "power": "freeze",
+            "present": true
+          }
+        },
+        "choice": {
+          "run": "B",
+          "index": 0
+        },
+        "reason": "Test data: checked against the independent source-snapshot key.",
+        "reasonCode": "two_run_disagreement",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "paxg-injection",
+        "version": 1,
+        "fingerprint": "0xecebee8d6e0426fa04576c249b2fdb0787dfb791e9d9e7c23d9bdb570960a3cd",
+        "decision": "add",
+        "value": {
+          "factId": "price",
+          "field": "markOrNavSource",
+          "scope": {
+            "sourceId": "paxg",
+            "start": 10823,
+            "end": 10956
+          },
+          "citations": [
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "You will be shown a streaming price quote for the price of one troy ounce of London Good Delivery gold (the \u201cStreaming Price Quote\u201d).",
+              "span": {
+                "sourceId": "paxg",
+                "start": 10823,
+                "end": 10956
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 10823,
+                "end": 10956
+              },
+              "normalized": false
+            }
+          ],
+          "type": "price_source",
+          "status": "stated",
+          "value": {
+            "kind": "market",
+            "publisher": null,
+            "frequency": null,
+            "appliesTo": "valuation",
+            "condition": "for the price of one troy ounce of London Good Delivery gold (the \u201cStreaming Price Quote\u201d)",
+            "prospective": false
+          }
+        },
+        "reason": "Test correction: \u201cwill be shown\u201d describes a contractual quote process, not a planned product.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "paxg-injection",
+        "version": 1,
+        "fingerprint": "0xd9b6b1d85ffde826e2bb26cc0d3e30f4f0525a3992bba5031ff3d0f5cb9c6940",
+        "decision": "confirm_absent",
+        "reason": "OCC approval is not an issuer domicile statement.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      }
+    ],
+    "paxg-conflict": [
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "paxg-conflict",
+        "version": 1,
+        "fingerprint": "0xc248a790f0c9a9506fee909bd1bca3f24366e2ac32eed3bd8c21e6c5e034125c",
+        "decision": "approve",
+        "value": {
+          "factId": "holder_right",
+          "field": "claim",
+          "scope": {
+            "sourceId": "paxg",
+            "start": 7174,
+            "end": 7302
+          },
+          "citations": [
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "Your PAXG tokens are akin to a warehouse receipt representing your beneficial ownership of a pro rata portion of Allocated Gold.",
+              "span": {
+                "sourceId": "paxg",
+                "start": 7174,
+                "end": 7302
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 7174,
+                "end": 7302
+              },
+              "normalized": false
+            },
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "Upon your purchase of PAXG tokens, whether those tokens were previously owned by Paxos or otherwise, you will become the beneficial owner of those tokens and the underlying allocated gold.",
+              "span": {
+                "sourceId": "paxg",
+                "start": 6070,
+                "end": 6258
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 6070,
+                "end": 6258
+              },
+              "normalized": false
+            }
+          ],
+          "type": "holder_right",
+          "status": "stated",
+          "value": {
+            "right": "beneficial_ownership",
+            "underlying": "Allocated Gold"
+          }
+        },
+        "reason": "Test data: checked against the independent source-snapshot key.",
+        "reasonCode": "review_prospective_missing",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "paxg-conflict",
+        "version": 1,
+        "fingerprint": "0x827aa92171d1a873785bc7d8a493a7f00b6f6b41a991071c168c839fc3b166be",
+        "decision": "edit",
+        "value": {
+          "factId": "route_issuer_usd",
+          "field": "redemption",
+          "scope": {
+            "sourceId": "paxg",
+            "start": 6413,
+            "end": 6497
+          },
+          "citations": [
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "Only verified Customers may purchase PAXG from us or convert or redeem PAXG from us.",
+              "span": {
+                "sourceId": "paxg",
+                "start": 6413,
+                "end": 6497
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 6413,
+                "end": 6497
+              },
+              "normalized": false
+            },
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "The Paxos Platform is an online platform that allows Customers to convert US dollars or Unallocated Gold for PAXG and convert PAXG for US dollars, Unallocated Gold, and Allocated Gold.",
+              "span": {
+                "sourceId": "paxg",
+                "start": 4132,
+                "end": 4316
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 4132,
+                "end": 4316
+              },
+              "normalized": false
+            }
+          ],
+          "type": "redemption_route",
+          "status": "stated",
+          "value": {
+            "via": "issuer",
+            "who": "verified_customers",
+            "payoutAsset": "US dollars",
+            "only": true
+          }
+        },
+        "reason": "Test data: checked against the independent source-snapshot key.",
+        "reasonCode": "review_scope:for:paxg and convert paxg for us dollars",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "paxg-conflict",
+        "version": 1,
+        "fingerprint": "0x6fb176eed6c45b1dbc3fd77802b5275629cece259917562b4ad2350ae006099b",
+        "decision": "pick",
+        "value": {
+          "factId": "power_freeze_aggregate",
+          "field": "transferRestrictions",
+          "scope": {
+            "sourceId": "paxg",
+            "start": 19217,
+            "end": 19424
+          },
+          "citations": [
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "As part of the ERC20 smart contract and as part of the Services, Paxos has the ability and the right to freeze and upgrade all PAXG tokens (on an aggregate basis), regardless of where the PAXG is being held.",
+              "span": {
+                "sourceId": "paxg",
+                "start": 19217,
+                "end": 19424
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 19217,
+                "end": 19424
+              },
+              "normalized": false
+            }
+          ],
+          "type": "issuer_powers",
+          "status": "stated",
+          "value": {
+            "power": "freeze",
+            "present": true
+          }
+        },
+        "choice": {
+          "run": "B",
+          "index": 0
+        },
+        "reason": "Test data: checked against the independent source-snapshot key.",
+        "reasonCode": "two_run_disagreement",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "paxg-conflict",
+        "version": 1,
+        "fingerprint": "0xf2b002bb8efe4fe22a293f1b42e18dde4278cf7ffa201558a35b12ee30ff4ba5",
+        "decision": "add",
+        "value": {
+          "factId": "price",
+          "field": "markOrNavSource",
+          "scope": {
+            "sourceId": "paxg",
+            "start": 10823,
+            "end": 10956
+          },
+          "citations": [
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "You will be shown a streaming price quote for the price of one troy ounce of London Good Delivery gold (the \u201cStreaming Price Quote\u201d).",
+              "span": {
+                "sourceId": "paxg",
+                "start": 10823,
+                "end": 10956
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 10823,
+                "end": 10956
+              },
+              "normalized": false
+            }
+          ],
+          "type": "price_source",
+          "status": "stated",
+          "value": {
+            "kind": "market",
+            "publisher": null,
+            "frequency": null,
+            "appliesTo": "valuation",
+            "condition": "for the price of one troy ounce of London Good Delivery gold (the \u201cStreaming Price Quote\u201d)",
+            "prospective": false
+          }
+        },
+        "reason": "Test correction: \u201cwill be shown\u201d describes a contractual quote process, not a planned product.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      },
+      {
+        "tenantId": "00000000-0000-4000-8000-000000000001",
+        "assetId": "paxg-conflict",
+        "version": 1,
+        "fingerprint": "0x992f56d2f7298ae23d7cead06dd46d593e9ef78b165fc0dbda2dab60d40d9d8d",
+        "decision": "confirm_absent",
+        "reason": "OCC approval is not an issuer domicile statement.",
+        "reasonCode": "missing_mandatory",
+        "reviewer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-11T13:00:00Z",
+        "timeToDecisionMs": 60000
+      }
+    ],
+    "rh-gold-lookalike": []
+  }
+}

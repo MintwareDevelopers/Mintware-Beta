@@ -1,0 +1,21 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`rejects fast chrome but accepts its body standard as supplemental 1`] = `"FAST uses the ERC-3643 token standard (as stated in the documents)."`;
+
+exports[`rejects mmmeur chrome but accepts its body standard as supplemental 1`] = `"The MMMEUR token uses the ERC3643 token standard (as stated in the documents). Condition stated in the documents: “for its issuance”."`;
+
+exports[`renders articles for British Virgin Islands without changing the copied value 1`] = `"The issuer is domiciled in the British Virgin Islands."`;
+
+exports[`renders articles for Cayman Islands without changing the copied value 1`] = `"The issuer is domiciled in the Cayman Islands."`;
+
+exports[`renders articles for Grand Duchy of Luxembourg without changing the copied value 1`] = `"The issuer is domiciled in the Grand Duchy of Luxembourg."`;
+
+exports[`renders articles for Jersey without changing the copied value 1`] = `"The issuer is domiciled in Jersey."`;
+
+exports[`renders articles for Netherlands without changing the copied value 1`] = `"The issuer is domiciled in the Netherlands."`;
+
+exports[`renders articles for United Kingdom without changing the copied value 1`] = `"The issuer is domiciled in the United Kingdom."`;
+
+exports[`renders articles for United States without changing the copied value 1`] = `"The issuer is domiciled in the United States."`;
+
+exports[`renders articles for the United States without changing the copied value 1`] = `"The issuer is domiciled in the United States."`;

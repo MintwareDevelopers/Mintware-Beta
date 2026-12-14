@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.26;
+import {MintwareMarketPolicy} from "../../src/vaults/MintwareMarketPolicy.sol";
 
 import {Test} from "forge-std/Test.sol";
 import {PoolManager} from "@uniswap/v4-core/src/PoolManager.sol";
@@ -41,6 +42,7 @@ abstract contract OwnedPoolEngineFixture is Test {
     PermissionedRoutingEntrypoint router;
     MintwareIdleYieldAdapter idle0;
     MintwareIdleYieldAdapter idle1;
+    MintwareMarketPolicy marketPolicy;
     PoolKey key;
     address alice = makeAddr("qualified holder");
     address bob = makeAddr("swap only");
@@ -48,6 +50,7 @@ abstract contract OwnedPoolEngineFixture is Test {
     function propertyFirst() internal pure virtual returns (bool);
 
     function setUp() public virtual {
+        marketPolicy = new MintwareMarketPolicy(address(this));
         vm.warp(10 days);
         manager = IPoolManager(address(new PoolManager(address(this))));
         checker = new IssuerAllowlist();
@@ -101,7 +104,7 @@ abstract contract OwnedPoolEngineFixture is Test {
 
     function _deployHook() internal returns (MintwareRwaAppraisalHook deployed) {
         MintwareRwaAppraisalHook.Config memory c = MintwareRwaAppraisalHook.Config(500, 1500, 1000, 1 hours, 30 days, 3000, 10000, 2000, 7 days);
-        bytes memory code = abi.encodePacked(vm.getCode("MintwareRwaAppraisalHook.sol:MintwareRwaAppraisalHook"), abi.encode(manager, address(this), address(this), address(this), c));
+        bytes memory code = abi.encodePacked(vm.getCode("MintwareRwaAppraisalHook.sol:MintwareRwaAppraisalHook"), abi.encode(manager, address(this), address(this), address(this), c, MintwareRwaAppraisalHook.Mode.Appraisal, address(0)));
         bytes32 hash = keccak256(code);
         for (uint256 i; ; ++i) {
             bytes32 salt = bytes32(i);
@@ -114,9 +117,9 @@ abstract contract OwnedPoolEngineFixture is Test {
         }
     }
 
-    function _engineConfig(address module) internal view returns (MintwareMarketEngineCore.MarketConfig memory c) {
+    function _engineConfig(address module) internal returns (MintwareMarketEngineCore.MarketConfig memory c) {
         c.poolManager = address(manager); c.poolKey = key; c.quoteAsset = address(usdc); c.nonQuoteMark = address(hook);
-        c.lifecycleModule = module; c.initialOwner = address(this); c.tickLower = initialTick - 600; c.tickUpper = initialTick + 600;
+        c.lifecycleModule = module; c.policy = address(marketPolicy); c.initialOwner = address(this); c.tickLower = initialTick - 600; c.tickUpper = initialTick + 600;
         c.maxMarkAge = 30 days; c.maxSpotMarkDeviationBps = 2500; c.minInitialContribution = 1e6;
         c.principalCap = 10_000_000e6; c.maxPositionBps = 8000; c.recenterEdgeTicks = 120;
         c.maxRecenterTickMove = 600; c.recenterCooldown = 1 hours;

@@ -9,6 +9,7 @@ import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
+import {MintwareMarketPolicy} from "../vaults/MintwareMarketPolicy.sol";
 import {IYieldAdapter} from "../vaults/IYieldAdapter.sol";
 
 interface IRegisteredMemberDestination { function bufferOf(address member) external view returns (address); }
@@ -21,6 +22,77 @@ contract MintwareYieldVault is ERC4626, Ownable, Pausable, ReentrancyGuard {
 
     IYieldAdapter public immutable adapter;
     address public gateway;
+    MintwareMarketPolicy public policy;
+    uint256 public constant FEE_CEILING_BPS = 2000;
+    uint256 private constant PRICE_SCALE = 1e27;
+    uint256 public highWaterMark = PRICE_SCALE / VIRTUAL;
+    uint256 public feeSharesMinted;
+    event FeePolicyBound(address indexed policy);
+    event PerformanceFeeAccrued(address indexed recipient, uint256 assets, uint256 shares, uint256 highWaterMark);
+
+    /// @notice Optional one-time binding for NEW, empty deployments only. Terms are governed by
+    /// the shared policy under this vault's address; the binding itself can never be rotated.
+    function setFeePolicy(MintwareMarketPolicy policy_) external onlyOwner {
+        if (address(policy) != address(0) || address(policy_).code.length == 0
+            || totalSupply() != 0 || totalAssets() != 0) revert ZeroAmount();
+        policy = policy_;
+        emit FeePolicyBound(address(policy_));
+    }
+
+    /// @dev Bounded fail-open read: governance availability never becomes an exit dependency.
+    function feeTerms() public view returns (uint256 bps, address recipient) {
+        bytes memory input = abi.encodeCall(MintwareMarketPolicy.feeTerms, (address(this)));
+        address target = address(policy);
+        uint256 raw;
+        bool ok;
+        assembly ("memory-safe") {
+            let out := mload(0x40)
+            ok := staticcall(30000, target, add(input, 32), mload(input), out, 64)
+            ok := and(ok, eq(returndatasize(), 64))
+            bps := mload(out)
+            raw := mload(add(out, 32))
+        }
+        if (!ok || bps > FEE_CEILING_BPS || raw == 0 || raw > type(uint160).max) return (0, address(0));
+        return (bps, address(uint160(raw)));
+    }
+
+    function _fee(uint256 assets_, uint256 supply_) private view returns (uint256 assetsFee, uint256 sharesFee, address recipient) {
+        if (supply_ == 0) return (0, 0, address(0));
+        uint256 basis = Math.mulDiv(highWaterMark, supply_ + VIRTUAL, PRICE_SCALE, Math.Rounding.Ceil);
+        if (assets_ + 1 <= basis) return (0, 0, address(0));
+        uint256 bps;
+        (bps, recipient) = feeTerms();
+        assetsFee = Math.mulDiv(assets_ + 1 - basis, bps, 10000);
+        sharesFee = Math.mulDiv(assetsFee, supply_ + VIRTUAL, assets_ + 1 - assetsFee);
+    }
+
+    function pendingFeeShares() public view returns (uint256 sharesFee) {
+        (, sharesFee,) = _fee(totalAssets(), totalSupply());
+    }
+
+    /// @notice Preview conversions include pending dilution, including the gateway's cap sizing.
+    function _convertToShares(uint256 assets_, Math.Rounding rounding) internal view override returns (uint256) {
+        return Math.mulDiv(assets_, totalSupply() + VIRTUAL + pendingFeeShares(), totalAssets() + 1, rounding);
+    }
+    function _convertToAssets(uint256 shares_, Math.Rounding rounding) internal view override returns (uint256) {
+        return Math.mulDiv(shares_, totalAssets() + 1, totalSupply() + VIRTUAL + pendingFeeShares(), rounding);
+    }
+
+    function accrue() external nonReentrant { _accrue(); }
+    function _accrue() private {
+        uint256 assets_ = totalAssets();
+        uint256 supply_ = totalSupply();
+        if (supply_ == 0) { highWaterMark = PRICE_SCALE / VIRTUAL; return; }
+        (uint256 assetsFee, uint256 sharesFee, address recipient) = _fee(assets_, supply_);
+        if (sharesFee != 0) {
+            _mint(recipient, sharesFee);
+            feeSharesMinted += sharesFee;
+        }
+        uint256 price = Math.mulDiv(assets_ + 1, PRICE_SCALE, supply_ + VIRTUAL + sharesFee, Math.Rounding.Ceil);
+        if (price > highWaterMark) highWaterMark = price;
+        if (sharesFee != 0) emit PerformanceFeeAccrued(recipient, assetsFee, sharesFee, highWaterMark);
+    }
+
     mapping(address => address) public destinationOf;
 
     error ZeroAddress();
@@ -88,14 +160,17 @@ contract MintwareYieldVault is ERC4626, Ownable, Pausable, ReentrancyGuard {
         return bal < liquidShares ? bal : liquidShares;
     }
     function deposit(uint256 assets_, address receiver) public override whenNotPaused nonReentrant returns (uint256) {
+        _accrue();
         return super.deposit(assets_, receiver);
     }
     function mint(uint256 shares_, address receiver) public override whenNotPaused nonReentrant returns (uint256) {
+        _accrue();
         return super.mint(shares_, receiver);
     }
     function withdraw(uint256 assets_, address receiver, address owner_)
         public override nonReentrant returns (uint256 shares_)
     {
+        _accrue();
         if (assets_ > maxWithdraw(owner_)) revert InsufficientLiquidity();
         uint256 taBefore = totalAssets();
         (uint256 paid, uint256 cost) = _pull(assets_);
@@ -109,6 +184,7 @@ contract MintwareYieldVault is ERC4626, Ownable, Pausable, ReentrancyGuard {
     function redeem(uint256 shares_, address receiver, address owner_)
         public override nonReentrant returns (uint256 assets_)
     {
+        _accrue();
         if (shares_ == 0) revert ZeroAmount();
         if (shares_ > balanceOf(owner_)) revert InsufficientShares();
         uint256 allowed = msg.sender == owner_ ? type(uint256).max : allowance(owner_, msg.sender);
@@ -132,6 +208,7 @@ contract MintwareYieldVault is ERC4626, Ownable, Pausable, ReentrancyGuard {
     }
     /// @notice Gateway may redeem only the member's shares; proceeds go to their self-registered destination.
     function gatewayRedeem(address member, uint256 shares_) external onlyGateway nonReentrant returns (uint256) {
+        _accrue();
         address destination = destinationOf[member];
         if (destination == address(0)) revert ZeroAddress();
         return _redeemFor(member, shares_, destination);

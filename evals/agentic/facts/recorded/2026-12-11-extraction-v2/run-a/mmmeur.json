@@ -1,0 +1,11 @@
+{"facts":[
+{"factId":"holder_right","field":"claim","type":"holder_right","status":"stated","value":{"right":"price_tracker","underlying":"HSBC Euro Liquidity Fund"},"citations":[{"sourceId":"mmmeur","page":1,"quote":"The Moreliquid Money Market Fund (MMMEUR) is a tracker certificate issued as an ERC-3643 token, which tracks the price of the HSBC Euro Liquidity Fund."}]},
+{"factId":"reserve_ratio","field":"backing","type":"reserve_ratio","status":"stated","value":{"units":1,"of":"share of the HSBC Euro Liquidity Fund"},"citations":[{"sourceId":"mmmeur","page":1,"quote":"One share of the HSBC Euro Liquidity Fund is represented by one MMMEUR token."}]},
+{"factId":"min_investment","field":"eligibility","type":"minimum","status":"stated","value":{"action":"subscribe","bound":"min","amount":"100,000","unit":"€","appliesTo":"investment"},"citations":[{"sourceId":"mmmeur","page":1,"quote":"Issued on the Polygon network, the MMMEUR token sets its minimum investment at €100,000."}]},
+{"factId":"eligible_holders","field":"eligibility","type":"eligible_holders","status":"unknown","value":null,"citations":[]},
+{"factId":"redemption_route","field":"redemption","type":"redemption_route","status":"unknown","value":null,"citations":[]},
+{"factId":"issuer","field":"issuer","type":"party","status":"unknown","value":null,"citations":[]},
+{"factId":"issuer_powers","field":"transferRestrictions","type":"issuer_powers","status":"unknown","value":null,"citations":[]},
+{"factId":"price_source","field":"markOrNavSource","type":"price_source","status":"unknown","value":null,"citations":[]},
+{"factId":"jurisdiction","field":"jurisdiction","type":"jurisdiction","status":"stated","value":{"place":"Grand Duchy of Luxembourg"},"citations":[{"sourceId":"mmmeur","page":1,"quote":"Regulated under the jurisdiction of the Grand Duchy of Luxembourg, the MMMEUR token offers monthly coupon payments, providing a steady and predictable income stream for institutional and high-net-worth investors."}]}
+]}

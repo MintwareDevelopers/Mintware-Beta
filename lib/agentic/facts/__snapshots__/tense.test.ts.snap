@@ -1,0 +1,43 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`renders every action, both exclusivity variants, without losing the planned prefix in composition > buy_from_issuer-false 1`] = `"Verified customers can buy it from the issuer."`;
+
+exports[`renders every action, both exclusivity variants, without losing the planned prefix in composition > buy_from_issuer-true 1`] = `"Only verified customers can buy it from the issuer."`;
+
+exports[`renders every action, both exclusivity variants, without losing the planned prefix in composition > hold-false 1`] = `"Eligible holders include verified customers."`;
+
+exports[`renders every action, both exclusivity variants, without losing the planned prefix in composition > hold-true 1`] = `"Only verified customers can hold it."`;
+
+exports[`renders every action, both exclusivity variants, without losing the planned prefix in composition > planned prefix 1`] = `"Announced as planned, not confirmed as in effect: The custodian is Example Trust."`;
+
+exports[`renders every action, both exclusivity variants, without losing the planned prefix in composition > redeem_with_issuer-false 1`] = `"Verified customers can redeem with the issuer."`;
+
+exports[`renders every action, both exclusivity variants, without losing the planned prefix in composition > redeem_with_issuer-true 1`] = `"Only verified customers can redeem with the issuer."`;
+
+exports[`renders every action, both exclusivity variants, without losing the planned prefix in composition > subscribe-false 1`] = `"Verified customers can subscribe."`;
+
+exports[`renders every action, both exclusivity variants, without losing the planned prefix in composition > subscribe-true 1`] = `"Only verified customers can subscribe."`;
+
+exports[`renders every action, both exclusivity variants, without losing the planned prefix in composition > transact_with_issuer-false 1`] = `"Verified customers can buy, convert or redeem with the issuer."`;
+
+exports[`renders every action, both exclusivity variants, without losing the planned prefix in composition > transact_with_issuer-true 1`] = `"Only verified customers can buy, convert or redeem with the issuer."`;
+
+exports[`renders prepositional scope and null payouts with clean punctuation > at 1`] = `"At the website, the minimum to subscribe is 50 tokens."`;
+
+exports[`renders prepositional scope and null payouts with clean punctuation > by 1`] = `"By the website, the minimum to subscribe is 50 tokens."`;
+
+exports[`renders prepositional scope and null payouts with clean punctuation > for 1`] = `"For the website, the minimum to subscribe is 50 tokens."`;
+
+exports[`renders prepositional scope and null payouts with clean punctuation > from 1`] = `"From the website, the minimum to subscribe is 50 tokens."`;
+
+exports[`renders prepositional scope and null payouts with clean punctuation > in 1`] = `"In the website, the minimum to subscribe is 50 tokens."`;
+
+exports[`renders prepositional scope and null payouts with clean punctuation > null payout 1`] = `"An exit is through the secondary market."`;
+
+exports[`renders prepositional scope and null payouts with clean punctuation > on 1`] = `"On the website, the minimum to subscribe is 50 tokens."`;
+
+exports[`renders prepositional scope and null payouts with clean punctuation > through 1`] = `"Through the website, the minimum to subscribe is 50 tokens."`;
+
+exports[`renders prepositional scope and null payouts with clean punctuation > via 1`] = `"Via the website, the minimum to subscribe is 50 tokens."`;
+
+exports[`renders prepositional scope and null payouts with clean punctuation > with 1`] = `"With the website, the minimum to subscribe is 50 tokens."`;

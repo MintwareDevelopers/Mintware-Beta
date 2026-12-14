@@ -1,0 +1,69 @@
+{
+  "claim": {
+    "status": "stated",
+    "value": "The only supplied source (a Circle press release) describes BUIDL holders as holding shares of the BlackRock USD Institutional Digital Liquidity Fund (BUIDL), i.e. fund shares. The source does not describe the holder's contractual rights against the fund, its share class terms, or the relationship between any token and the shares; those terms remain undocumented.",
+    "citations": [
+      {
+        "sourceId": "buidl",
+        "page": 1,
+        "quote": "announced new smart contract functionality that would allow holders of the BlackRock USD Institutional Digital Liquidity Fund (BUIDL) to transfer their shares to Circle for USDC."
+      }
+    ]
+  },
+  "backing": {
+    "status": "unknown",
+    "value": null,
+    "citations": []
+  },
+  "eligibility": {
+    "status": "unknown",
+    "value": null,
+    "citations": []
+  },
+  "redemption": {
+    "status": "unknown",
+    "value": null,
+    "citations": []
+  },
+  "issuer": {
+    "status": "unknown",
+    "value": null,
+    "citations": []
+  },
+  "custodian": {
+    "status": "unknown",
+    "value": null,
+    "citations": []
+  },
+  "markOrNavSource": {
+    "status": "unknown",
+    "value": null,
+    "citations": []
+  },
+  "marketHours": {
+    "status": "stated",
+    "value": "Only a third-party secondary-market facility is documented: Circle's smart contract lets BUIDL holders transfer (sell) their shares to Circle for USDC, described as a near-instant, 24/7 off-ramp. This is a sale to Circle on the secondary market, not a documented redemption with the fund. Token trading hours generally, underlying market hours and fund redemption processing hours are not documented.",
+    "citations": [
+      {
+        "sourceId": "buidl",
+        "page": 1,
+        "quote": "This smart contract provides BUIDL investors with a near-instant, 24/7 BUIDL off-ramp that brings to bear the core benefits of tokenized assets: speed, transparency and efficiency."
+      },
+      {
+        "sourceId": "buidl",
+        "page": 1,
+        "quote": "Circle’s breakthrough smart contract functionality enables the frictionless transfer of BUIDL shares for USDC to Circle on the secondary market."
+      }
+    ]
+  },
+  "transferRestrictions": {
+    "status": "unknown",
+    "value": null,
+    "citations": []
+  },
+  "jurisdiction": {
+    "status": "unknown",
+    "value": null,
+    "citations": []
+  }
+}

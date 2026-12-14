@@ -1,0 +1,12 @@
+[
+{"fieldIds":["claim"],"status":"unknown","plain":"Claim: Not stated."},
+{"fieldIds":["backing"],"status":"unknown","plain":"Backing: Not stated."},
+{"fieldIds":["eligibility"],"status":"unknown","plain":"Eligibility: Not stated."},
+{"fieldIds":["redemption"],"status":"unknown","plain":"Redemption: Not stated."},
+{"fieldIds":["issuer"],"status":"unknown","plain":"Issuer: Not stated."},
+{"fieldIds":["custodian"],"status":"unknown","plain":"Custodian: Not stated."},
+{"fieldIds":["markOrNavSource"],"status":"unknown","plain":"Mark or NAV source: Not stated."},
+{"fieldIds":["marketHours"],"status":"unknown","plain":"Market hours: Not stated."},
+{"fieldIds":["transferRestrictions"],"status":"unknown","plain":"Transfer restrictions: Not stated."},
+{"fieldIds":["jurisdiction"],"status":"unknown","plain":"Jurisdiction: Not stated."}
+]

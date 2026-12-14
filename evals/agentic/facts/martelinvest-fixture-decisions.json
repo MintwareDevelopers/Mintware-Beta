@@ -1,0 +1,758 @@
+{
+  "label": "T13 answer-key-backed test data; not real reviewer decisions.",
+  "assets": {
+    "martelinvest": [
+      {
+        "tenantId": "11111111-1111-4111-8111-111111111111",
+        "assetId": "martelinvest-document",
+        "version": 1,
+        "fingerprint": "0xac768338ace4e7c3541a7c9e45f2dcab69aaf0cd10c1612538a6fae1a425a162",
+        "decision": "approve",
+        "reason": "T13 answer-key-backed fixture decision; not a real reviewer approval.",
+        "value": {
+          "factId": "acquisition",
+          "field": "claim",
+          "scope": {
+            "sourceId": "martelinvest",
+            "start": 16190,
+            "end": 16299
+          },
+          "citations": [
+            {
+              "sourceId": "martelinvest",
+              "page": 1,
+              "quote": "Acquisition Fee: A fee of one percent (1%)\n of the purchase price of each Investment acquired by the Company",
+              "span": {
+                "sourceId": "martelinvest",
+                "start": 16191,
+                "end": 16299
+              },
+              "scope": {
+                "sourceId": "martelinvest",
+                "start": 16190,
+                "end": 16299
+              },
+              "normalized": false
+            }
+          ],
+          "type": "fee",
+          "status": "stated",
+          "value": {
+            "action": "acquisition",
+            "rate": "one percent (1%)",
+            "appliesTo": "purchase price of each Investment acquired by the Company",
+            "condition": "Acquisition Fee: A fee of one percent (1%) of the purchase price of each Investment acquired by the Company"
+          }
+        },
+        "reasonCode": "automatic",
+        "reviewer": "0x1111111111111111111111111111111111111111",
+        "createdAt": "2026-12-11T00:00:00.000Z",
+        "timeToDecisionMs": 0
+      },
+      {
+        "tenantId": "11111111-1111-4111-8111-111111111111",
+        "assetId": "martelinvest-document",
+        "version": 1,
+        "fingerprint": "0xcebbbca0e70d2cee86acd8d09cf8a4dbf397e322cc4302d517a66ae8c72a2f99",
+        "decision": "approve",
+        "reason": "T13 answer-key-backed fixture decision; not a real reviewer approval.",
+        "value": {
+          "factId": "management",
+          "field": "claim",
+          "scope": {
+            "sourceId": "martelinvest",
+            "start": 16301,
+            "end": 16557
+          },
+          "citations": [
+            {
+              "sourceId": "martelinvest",
+              "page": 1,
+              "quote": "Asset Management Fee: A fee of one percent\n (1%) per annum of the total value of the Investments under management of the Company, calculated pursuant to the “Valuations and\n Appraisals” section below and payable when a distribution to the Members is made.",
+              "span": {
+                "sourceId": "martelinvest",
+                "start": 16302,
+                "end": 16557
+              },
+              "scope": {
+                "sourceId": "martelinvest",
+                "start": 16301,
+                "end": 16557
+              },
+              "normalized": false
+            }
+          ],
+          "type": "fee",
+          "status": "stated",
+          "value": {
+            "action": "asset_management",
+            "rate": "one percent (1%)",
+            "appliesTo": "total value of the Investments under management of the Company",
+            "condition": "Asset Management Fee: A fee of one percent (1%) per annum of the total value of the Investments under management of the Company, calculated pursuant to the “Valuations and Appraisals” section below and payable when a distribution to the Members is made."
+          }
+        },
+        "reasonCode": "automatic",
+        "reviewer": "0x1111111111111111111111111111111111111111",
+        "createdAt": "2026-12-11T00:00:00.000Z",
+        "timeToDecisionMs": 0
+      },
+      {
+        "tenantId": "11111111-1111-4111-8111-111111111111",
+        "assetId": "martelinvest-document",
+        "version": 1,
+        "fingerprint": "0x1fee62d7e28aa6398ef31aee2ac4eb2b8d1e5eca069cc984712272889a125a06",
+        "decision": "approve",
+        "reason": "T13 answer-key-backed fixture decision; not a real reviewer approval.",
+        "value": {
+          "factId": "disposition",
+          "field": "claim",
+          "scope": {
+            "sourceId": "martelinvest",
+            "start": 16559,
+            "end": 16659
+          },
+          "citations": [
+            {
+              "sourceId": "martelinvest",
+              "page": 1,
+              "quote": "Disposition Fee: A fee of one percent\n(1%) of the sale price of each Investment sold by the Company",
+              "span": {
+                "sourceId": "martelinvest",
+                "start": 16560,
+                "end": 16659
+              },
+              "scope": {
+                "sourceId": "martelinvest",
+                "start": 16559,
+                "end": 16659
+              },
+              "normalized": false
+            }
+          ],
+          "type": "fee",
+          "status": "stated",
+          "value": {
+            "action": "disposition",
+            "rate": "one percent (1%)",
+            "appliesTo": "sale price of each Investment sold by the Company",
+            "condition": "Disposition Fee: A fee of one percent (1%) of the sale price of each Investment sold by the Company"
+          }
+        },
+        "reasonCode": "automatic",
+        "reviewer": "0x1111111111111111111111111111111111111111",
+        "createdAt": "2026-12-11T00:00:00.000Z",
+        "timeToDecisionMs": 0
+      },
+      {
+        "tenantId": "11111111-1111-4111-8111-111111111111",
+        "assetId": "martelinvest-document",
+        "version": 1,
+        "fingerprint": "0x669b8bd28aad31d131823ca51bf16ec3f93004b90dfa13a8c6d5f6358a9b1843",
+        "decision": "approve",
+        "reason": "T13 answer-key-backed fixture decision; not a real reviewer approval.",
+        "value": {
+          "factId": "erc20",
+          "field": "claim",
+          "scope": {
+            "sourceId": "martelinvest",
+            "start": 14944,
+            "end": 15069
+          },
+          "citations": [
+            {
+              "sourceId": "martelinvest",
+              "page": 1,
+              "quote": "The Units will be represented by ERC-20 standard digital tokens\nreferred to as MartelInvest 1 Tokens with token symbol MIFT1.",
+              "span": {
+                "sourceId": "martelinvest",
+                "start": 14944,
+                "end": 15069
+              },
+              "scope": {
+                "sourceId": "martelinvest",
+                "start": 14944,
+                "end": 15069
+              },
+              "normalized": false
+            }
+          ],
+          "type": "token_standard",
+          "status": "stated",
+          "value": {
+            "standard": "ERC-20",
+            "subject": "Units",
+            "prospective": true
+          }
+        },
+        "reasonCode": "automatic",
+        "reviewer": "0x1111111111111111111111111111111111111111",
+        "createdAt": "2026-12-11T00:00:00.000Z",
+        "timeToDecisionMs": 0
+      },
+      {
+        "tenantId": "11111111-1111-4111-8111-111111111111",
+        "assetId": "martelinvest-document",
+        "version": 1,
+        "fingerprint": "0x54c76cadaf70c3100eed93708d5aeba111d730bf95bd9390cdc9079d78594da7",
+        "decision": "approve",
+        "reason": "T13 answer-key-backed fixture decision; not a real reviewer approval.",
+        "value": {
+          "factId": "llc-units",
+          "field": "claim",
+          "scope": {
+            "sourceId": "martelinvest",
+            "start": 29533,
+            "end": 29694
+          },
+          "citations": [
+            {
+              "sourceId": "martelinvest",
+              "page": 1,
+              "quote": "An investor in the Offering will acquire an ownership\ninterest in the Company and not, for the avoidance of doubt, directly in any property owned by the Company.",
+              "span": {
+                "sourceId": "martelinvest",
+                "start": 29533,
+                "end": 29694
+              },
+              "scope": {
+                "sourceId": "martelinvest",
+                "start": 29533,
+                "end": 29694
+              },
+              "normalized": false
+            },
+            {
+              "sourceId": "martelinvest",
+              "page": 1,
+              "quote": "Each limited liability company unit of the Company\nwill be represented by a digital token, hereinafter referred to as the MartelInvest 1 Token (the “Tokens”), with token\nsymbol MIFT1.",
+              "span": {
+                "sourceId": "martelinvest",
+                "start": 3059,
+                "end": 3242
+              },
+              "scope": {
+                "sourceId": "martelinvest",
+                "start": 3059,
+                "end": 3242
+              },
+              "normalized": false
+            }
+          ],
+          "type": "holder_right",
+          "status": "stated",
+          "value": {
+            "right": "llc_membership",
+            "underlying": "the Company",
+            "condition": "An investor in the Offering will acquire an ownership interest in the Company and not, for the avoidance of doubt, directly in any property owned by the Company.",
+            "prospective": true
+          }
+        },
+        "reasonCode": "review_prospective_without_marker",
+        "reviewer": "0x1111111111111111111111111111111111111111",
+        "createdAt": "2026-12-11T00:00:00.000Z",
+        "timeToDecisionMs": 0
+      },
+      {
+        "tenantId": "11111111-1111-4111-8111-111111111111",
+        "assetId": "martelinvest-document",
+        "version": 1,
+        "fingerprint": "0xf54b7194adba67151efa32b4c393ba17194ef075af0ffcb3486cf6dade0b9b8d",
+        "decision": "approve",
+        "reason": "T13 answer-key-backed fixture decision; not a real reviewer approval.",
+        "value": {
+          "factId": "property",
+          "field": "backing",
+          "scope": {
+            "sourceId": "martelinvest",
+            "start": 99964,
+            "end": 100039
+          },
+          "citations": [
+            {
+              "sourceId": "martelinvest",
+              "page": 1,
+              "quote": "We currently own one real property at 5333 Von Phul St, St Louis, MO 63107.",
+              "span": {
+                "sourceId": "martelinvest",
+                "start": 99964,
+                "end": 100039
+              },
+              "scope": {
+                "sourceId": "martelinvest",
+                "start": 99964,
+                "end": 100039
+              },
+              "normalized": false
+            }
+          ],
+          "type": "backing_asset",
+          "status": "stated",
+          "value": {
+            "description": "We currently own one real property at 5333 Von Phul St, St Louis, MO 63107."
+          }
+        },
+        "reasonCode": "automatic",
+        "reviewer": "0x1111111111111111111111111111111111111111",
+        "createdAt": "2026-12-11T00:00:00.000Z",
+        "timeToDecisionMs": 0
+      },
+      {
+        "tenantId": "11111111-1111-4111-8111-111111111111",
+        "assetId": "martelinvest-document",
+        "version": 1,
+        "fingerprint": "0xc0726a51d71e0fce5d835b4d33858e9793809efffb84c0fcb9bab9a658c2a737",
+        "decision": "approve",
+        "reason": "T13 answer-key-backed fixture decision; not a real reviewer approval.",
+        "value": {
+          "factId": "eligibility",
+          "field": "eligibility",
+          "scope": {
+            "sourceId": "martelinvest",
+            "start": 3861,
+            "end": 4032
+          },
+          "citations": [
+            {
+              "sourceId": "martelinvest",
+              "page": 1,
+              "quote": "Prospective investors must also indicate and provide information supporting their accreditation status and complete anti-money\nlaundering and know-your-customer processes.",
+              "span": {
+                "sourceId": "martelinvest",
+                "start": 3861,
+                "end": 4032
+              },
+              "scope": {
+                "sourceId": "martelinvest",
+                "start": 3861,
+                "end": 4032
+              },
+              "normalized": false
+            },
+            {
+              "sourceId": "martelinvest",
+              "page": 1,
+              "quote": "Once you complete the onboarding process, you will be added to the “whitelist” and\nhave the opportunity to subscribe for the Tokens by (i) executing the Subscription Agreement; (ii) executing the signature page to the\nCompany’s Amended and Restated Limited Liability Company Operating Agreement, dated May 2, 2022, as amended from time to time (the\n“Operating Agreement”); and (iii) delivering payment to the Company via online portal per the instructions provided\nin the Subscription Agreement.",
+              "span": {
+                "sourceId": "martelinvest",
+                "start": 4301,
+                "end": 4796
+              },
+              "scope": {
+                "sourceId": "martelinvest",
+                "start": 4301,
+                "end": 4796
+              },
+              "normalized": false
+            }
+          ],
+          "type": "eligible_holders",
+          "status": "stated",
+          "value": {
+            "who": "verified_customers",
+            "only": false,
+            "action": "subscribe",
+            "condition": "Prospective investors must also indicate and provide information supporting their accreditation status and complete anti-money laundering and know-your-customer processes.",
+            "prospective": true
+          }
+        },
+        "reasonCode": "enum_cue_missing:who",
+        "reviewer": "0x1111111111111111111111111111111111111111",
+        "createdAt": "2026-12-11T00:00:00.000Z",
+        "timeToDecisionMs": 0
+      },
+      {
+        "tenantId": "11111111-1111-4111-8111-111111111111",
+        "assetId": "martelinvest-document",
+        "version": 1,
+        "fingerprint": "0x2e1ef9fd39ba8f4f0d75bb10a82ff5ca3a1bd49a2b65bf9b122958cd3fd6d404",
+        "decision": "approve",
+        "reason": "T13 answer-key-backed fixture decision; not a real reviewer approval.",
+        "value": {
+          "factId": "not-redeemable",
+          "field": "redemption",
+          "scope": {
+            "sourceId": "martelinvest",
+            "start": 119452,
+            "end": 119505
+          },
+          "citations": [
+            {
+              "sourceId": "martelinvest",
+              "page": 1,
+              "quote": "Redemption Rights\n\n\n \n\n\nThe Units are not redeemable.",
+              "span": {
+                "sourceId": "martelinvest",
+                "start": 119452,
+                "end": 119505
+              },
+              "scope": {
+                "sourceId": "martelinvest",
+                "start": 119452,
+                "end": 119505
+              },
+              "normalized": false
+            }
+          ],
+          "type": "redemption_route",
+          "status": "stated",
+          "value": {
+            "via": "none",
+            "who": null,
+            "payoutAsset": null,
+            "only": false
+          }
+        },
+        "reasonCode": "automatic",
+        "reviewer": "0x1111111111111111111111111111111111111111",
+        "createdAt": "2026-12-11T00:00:00.000Z",
+        "timeToDecisionMs": 0
+      },
+      {
+        "tenantId": "11111111-1111-4111-8111-111111111111",
+        "assetId": "martelinvest-document",
+        "version": 1,
+        "fingerprint": "0xc1ea91ce7edf7bc7638bafee92e28ad26bf7495c55cfbd1b7aea333462901a3a",
+        "decision": "approve",
+        "reason": "T13 answer-key-backed fixture decision; not a real reviewer approval.",
+        "value": {
+          "factId": "issuer",
+          "field": "issuer",
+          "scope": {
+            "sourceId": "martelinvest",
+            "start": 136714,
+            "end": 136855
+          },
+          "citations": [
+            {
+              "sourceId": "martelinvest",
+              "page": 1,
+              "quote": "Issuer: MARTELINVEST 1 LLC, a limited liability company organized under the laws of the State of Wyoming on October 19, 2021 (the “Company”).",
+              "span": {
+                "sourceId": "martelinvest",
+                "start": 136714,
+                "end": 136855
+              },
+              "scope": {
+                "sourceId": "martelinvest",
+                "start": 136714,
+                "end": 136855
+              },
+              "normalized": false
+            }
+          ],
+          "type": "party",
+          "status": "stated",
+          "value": {
+            "role": "issuer",
+            "name": "MARTELINVEST 1 LLC"
+          }
+        },
+        "reasonCode": "automatic",
+        "reviewer": "0x1111111111111111111111111111111111111111",
+        "createdAt": "2026-12-11T00:00:00.000Z",
+        "timeToDecisionMs": 0
+      },
+      {
+        "tenantId": "11111111-1111-4111-8111-111111111111",
+        "assetId": "martelinvest-document",
+        "version": 1,
+        "fingerprint": "0xb8762892578cec408b52d682799b0fb9dd8cb2f7c1869084d86f371b9a88a121",
+        "decision": "approve",
+        "reason": "T13 answer-key-backed fixture decision; not a real reviewer approval.",
+        "value": {
+          "factId": "valuation",
+          "field": "markOrNavSource",
+          "scope": {
+            "sourceId": "martelinvest",
+            "start": 16703,
+            "end": 17073
+          },
+          "citations": [
+            {
+              "sourceId": "martelinvest",
+              "page": 1,
+              "quote": "The assets of the Company will generally\nbe valued by the Managing Members as of the end of each quarter as determined by the Managing Member or required by the Operating Agreement,\nincluding immediately before any subsequent investment if the Managing Member determines that there has been a material change or significant\nevent relating specifically to an investment.",
+              "span": {
+                "sourceId": "martelinvest",
+                "start": 16704,
+                "end": 17073
+              },
+              "scope": {
+                "sourceId": "martelinvest",
+                "start": 16703,
+                "end": 17073
+              },
+              "normalized": false
+            }
+          ],
+          "type": "price_source",
+          "status": "stated",
+          "value": {
+            "kind": "manager_valuation",
+            "publisher": "Managing Members",
+            "frequency": "as of the end of each quarter",
+            "appliesTo": "valuation",
+            "condition": "as determined by the Managing Member or required by the Operating Agreement, including immediately before any subsequent investment if the Managing Member determines that there has been a material change or significant event relating specifically to an investment.",
+            "prospective": true
+          }
+        },
+        "reasonCode": "review_prospective_without_marker",
+        "reviewer": "0x1111111111111111111111111111111111111111",
+        "createdAt": "2026-12-11T00:00:00.000Z",
+        "timeToDecisionMs": 0
+      },
+      {
+        "tenantId": "11111111-1111-4111-8111-111111111111",
+        "assetId": "martelinvest-document",
+        "version": 1,
+        "fingerprint": "0x69563ed6fd9f80806bf1b48ee2c924456c85620f9f44b4c8e145b1f7007622e1",
+        "decision": "approve",
+        "reason": "T13 answer-key-backed fixture decision; not a real reviewer approval.",
+        "value": {
+          "factId": "fixed-price",
+          "field": "markOrNavSource",
+          "scope": {
+            "sourceId": "martelinvest",
+            "start": 40226,
+            "end": 40404
+          },
+          "citations": [
+            {
+              "sourceId": "martelinvest",
+              "page": 1,
+              "quote": "The fixed offering price for the Units has not been based on appraisals of any assets we own\nor may own, or of our Company as a whole, nor do we intend to obtain such appraisals.",
+              "span": {
+                "sourceId": "martelinvest",
+                "start": 40226,
+                "end": 40404
+              },
+              "scope": {
+                "sourceId": "martelinvest",
+                "start": 40226,
+                "end": 40404
+              },
+              "normalized": false
+            }
+          ],
+          "type": "price_source",
+          "status": "stated",
+          "value": {
+            "kind": "fixed_offering",
+            "publisher": null,
+            "frequency": null,
+            "appliesTo": "purchase",
+            "condition": "The fixed offering price for the Units has not been based on appraisals of any assets we own or may own, or of our Company as a whole, nor do we intend to obtain such appraisals."
+          }
+        },
+        "reasonCode": "review_scope:review_price_action_cue_missing",
+        "reviewer": "0x1111111111111111111111111111111111111111",
+        "createdAt": "2026-12-11T00:00:00.000Z",
+        "timeToDecisionMs": 0
+      },
+      {
+        "tenantId": "11111111-1111-4111-8111-111111111111",
+        "assetId": "martelinvest-document",
+        "version": 1,
+        "fingerprint": "0xd790b0195a67034d7f02857ed5a291dfae4bf2f65b08c3ac037ae71a92425a37",
+        "decision": "approve",
+        "reason": "T13 answer-key-backed fixture decision; not a real reviewer approval.",
+        "value": {
+          "factId": "refuse-transfer",
+          "field": "transferRestrictions",
+          "scope": {
+            "sourceId": "martelinvest",
+            "start": 19636,
+            "end": 19705
+          },
+          "citations": [
+            {
+              "sourceId": "martelinvest",
+              "page": 1,
+              "quote": "Our Managing Members may refuse a transfer for any number of\nreasons.",
+              "span": {
+                "sourceId": "martelinvest",
+                "start": 19636,
+                "end": 19705
+              },
+              "scope": {
+                "sourceId": "martelinvest",
+                "start": 19636,
+                "end": 19705
+              },
+              "normalized": false
+            }
+          ],
+          "type": "issuer_powers",
+          "status": "stated",
+          "value": {
+            "power": "refuse_transfer",
+            "present": true,
+            "condition": "Our Managing Members may refuse a transfer for any number of reasons."
+          }
+        },
+        "reasonCode": "automatic",
+        "reviewer": "0x1111111111111111111111111111111111111111",
+        "createdAt": "2026-12-11T00:00:00.000Z",
+        "timeToDecisionMs": 0
+      },
+      {
+        "tenantId": "11111111-1111-4111-8111-111111111111",
+        "assetId": "martelinvest-document",
+        "version": 1,
+        "fingerprint": "0xf923c0084bfabf7907faa1f7d2730636f1bace5cb67462e8ca194f75609bdce0",
+        "decision": "approve",
+        "reason": "T13 answer-key-backed fixture decision; not a real reviewer approval.",
+        "value": {
+          "factId": "whitelist",
+          "field": "transferRestrictions",
+          "scope": {
+            "sourceId": "martelinvest",
+            "start": 4301,
+            "end": 4796
+          },
+          "citations": [
+            {
+              "sourceId": "martelinvest",
+              "page": 1,
+              "quote": "Once you complete the onboarding process, you will be added to the “whitelist” and\nhave the opportunity to subscribe for the Tokens by (i) executing the Subscription Agreement; (ii) executing the signature page to the\nCompany’s Amended and Restated Limited Liability Company Operating Agreement, dated May 2, 2022, as amended from time to time (the\n“Operating Agreement”); and (iii) delivering payment to the Company via online portal per the instructions provided\nin the Subscription Agreement.",
+              "span": {
+                "sourceId": "martelinvest",
+                "start": 4301,
+                "end": 4796
+              },
+              "scope": {
+                "sourceId": "martelinvest",
+                "start": 4301,
+                "end": 4796
+              },
+              "normalized": false
+            }
+          ],
+          "type": "issuer_powers",
+          "status": "stated",
+          "value": {
+            "power": "allowlist",
+            "present": true,
+            "condition": "Once you complete the onboarding process, you will be added to the “whitelist” and have the opportunity to subscribe for the Tokens",
+            "prospective": true
+          }
+        },
+        "reasonCode": "review_scope:for:the tokens by (i) executing the subscription agreement",
+        "reviewer": "0x1111111111111111111111111111111111111111",
+        "createdAt": "2026-12-11T00:00:00.000Z",
+        "timeToDecisionMs": 0
+      },
+      {
+        "tenantId": "11111111-1111-4111-8111-111111111111",
+        "assetId": "martelinvest-document",
+        "version": 1,
+        "fingerprint": "0x6e88b8e7bdd6e22523d6cd2ea8af7e25190b17a430bbb401567dae22a201949f",
+        "decision": "approve",
+        "reason": "T13 answer-key-backed fixture decision; not a real reviewer approval.",
+        "value": {
+          "factId": "royalty",
+          "field": "transferRestrictions",
+          "scope": {
+            "sourceId": "martelinvest",
+            "start": 17447,
+            "end": 17589
+          },
+          "citations": [
+            {
+              "sourceId": "martelinvest",
+              "page": 1,
+              "quote": "The Investor shall pay the Managing Members\na royalty fee of ten percent (10%) of the transaction value of the Tokens resold by the Investor.",
+              "span": {
+                "sourceId": "martelinvest",
+                "start": 17448,
+                "end": 17589
+              },
+              "scope": {
+                "sourceId": "martelinvest",
+                "start": 17447,
+                "end": 17589
+              },
+              "normalized": false
+            },
+            {
+              "sourceId": "martelinvest",
+              "page": 1,
+              "quote": "Further, the Managing Members will receive a perpetual royalty at\nten percent (10%) of the resale value of the Tokens.",
+              "span": {
+                "sourceId": "martelinvest",
+                "start": 14309,
+                "end": 14427
+              },
+              "scope": {
+                "sourceId": "martelinvest",
+                "start": 14309,
+                "end": 14427
+              },
+              "normalized": false
+            }
+          ],
+          "type": "fee",
+          "status": "stated",
+          "value": {
+            "action": "transfer",
+            "rate": "ten percent (10%)",
+            "appliesTo": "transaction value of the Tokens resold by the Investor",
+            "condition": "The Investor shall pay the Managing Members a royalty fee of ten percent (10%) of the transaction value of the Tokens resold by the Investor.",
+            "prospective": true
+          }
+        },
+        "reasonCode": "enum_cue_missing:action",
+        "reviewer": "0x1111111111111111111111111111111111111111",
+        "createdAt": "2026-12-11T00:00:00.000Z",
+        "timeToDecisionMs": 0
+      },
+      {
+        "tenantId": "11111111-1111-4111-8111-111111111111",
+        "assetId": "martelinvest-document",
+        "version": 1,
+        "fingerprint": "0xe1971b11fb3d25f7a68683c86ee30d21b3e42d95a70b609c8d8994ce2d19b8b9",
+        "decision": "approve",
+        "reason": "T13 answer-key-backed fixture decision; not a real reviewer approval.",
+        "value": {
+          "factId": "wyoming",
+          "field": "jurisdiction",
+          "scope": {
+            "sourceId": "martelinvest",
+            "start": 136714,
+            "end": 136855
+          },
+          "citations": [
+            {
+              "sourceId": "martelinvest",
+              "page": 1,
+              "quote": "Issuer: MARTELINVEST 1 LLC, a limited liability company organized under the laws of the State of Wyoming on October 19, 2021 (the “Company”).",
+              "span": {
+                "sourceId": "martelinvest",
+                "start": 136714,
+                "end": 136855
+              },
+              "scope": {
+                "sourceId": "martelinvest",
+                "start": 136714,
+                "end": 136855
+              },
+              "normalized": false
+            }
+          ],
+          "type": "jurisdiction",
+          "status": "stated",
+          "value": {
+            "place": "Wyoming",
+            "basis": "incorporated_in",
+            "subject": "MARTELINVEST 1 LLC",
+            "role": "issuer"
+          }
+        },
+        "reasonCode": "enum_cue_missing:basis",
+        "reviewer": "0x1111111111111111111111111111111111111111",
+        "createdAt": "2026-12-11T00:00:00.000Z",
+        "timeToDecisionMs": 0
+      }
+    ]
+  }
+}

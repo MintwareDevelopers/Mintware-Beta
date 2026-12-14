@@ -85,3 +85,8 @@ config/rwaDemo.deployment.json.progress.json
 config/rwaDemo.json.progress.json
 .rwa-demo-wallets.*.json
 config/rwaDemo.*.progress.json
+/tmp/agentic-demo/
+/tmp/agentic-local-review/
+
+# Agentic local journals, fork evidence, and validation scratch (never source)
+/tmp/

@@ -37,6 +37,7 @@ Supabase · Foundry · Rust services. pnpm.
 | MintGuard, CSP, rate limits, on-chain verification | `.claude/rules/security.md` |
 | Embeddable campaign widget (concept) | `.claude/rules/ProjectSDK.md` |
 | Vitest + Forge — commands + invariants | `.claude/rules/testing.md` |
+| Agent layer — surfaces, default-off flags, migrations, tests | `.claude/rules/agentic.md` |
 
 ## Reconcile-on-change (keeps this layer true — see CONTEXT-MAP.md)
 

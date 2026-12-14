@@ -1,0 +1,569 @@
+{
+ "facts": [
+  {
+   "factId": "holder_right",
+   "field": "claim",
+   "type": "holder_right",
+   "status": "stated",
+   "value": {
+    "right": "beneficial_ownership",
+    "underlying": "undivided specific interest in one fine troy\nounce of gold in the Gold Reserves"
+   },
+   "citations": [
+    {
+     "sourceId": "xaut-rid",
+     "page": 17,
+     "quote": "As stated above, XAU₮ reflects ownership of an undivided specific interest in one fine troy\nounce of gold in the Gold Reserves.",
+     "span": {
+      "sourceId": "xaut-rid",
+      "start": 38240,
+      "end": 38367
+     }
+    }
+   ]
+  },
+  {
+   "factId": "reserve_ratio",
+   "field": "backing",
+   "type": "reserve_ratio",
+   "status": "stated",
+   "value": {
+    "units": 1,
+    "of": "fine troy ounce of gold held by the custodian"
+   },
+   "citations": [
+    {
+     "sourceId": "xaut-rid",
+     "page": 23,
+     "quote": "One\nTether Gold token is issued for each fine troy ounce of gold held by the custodian.",
+     "span": {
+      "sourceId": "xaut-rid",
+      "start": 50828,
+      "end": 50915
+     }
+    }
+   ]
+  },
+  {
+   "factId": "token_standard",
+   "field": "claim",
+   "type": "token_standard",
+   "status": "stated",
+   "value": {
+    "standard": "ERC-20",
+    "subject": "Tether Gold Tokens"
+   },
+   "citations": [
+    {
+     "sourceId": "xaut-rid",
+     "page": 22,
+     "quote": "Tether Gold Tokens are currently available only as an ERC-20 token on the Ethereum\nblockchain.",
+     "span": {
+      "sourceId": "xaut-rid",
+      "start": 47590,
+      "end": 47684
+     }
+    }
+   ]
+  },
+  {
+   "factId": "issuer",
+   "field": "issuer",
+   "type": "party",
+   "status": "stated",
+   "value": {
+    "role": "issuer",
+    "name": "TG Commodities"
+   },
+   "citations": [
+    {
+     "sourceId": "xaut-rid",
+     "page": 11,
+     "quote": "TG Commodities is the customer-facing entity that issues and redeems Tether Gold Tokens.",
+     "span": {
+      "sourceId": "xaut-rid",
+      "start": 11615,
+      "end": 11703
+     }
+    }
+   ]
+  },
+  {
+   "factId": "custodian",
+   "field": "custodian",
+   "type": "party",
+   "status": "unknown",
+   "value": null,
+   "citations": []
+  },
+  {
+   "factId": "jur_incorporated",
+   "field": "jurisdiction",
+   "type": "jurisdiction",
+   "status": "stated",
+   "value": {
+    "basis": "incorporated_in",
+    "place": "El Salvador",
+    "subject": "TG Commodities Sociedad\nAnonima De Capital Variable"
+   },
+   "citations": [
+    {
+     "sourceId": "xaut-rid",
+     "page": 1,
+     "quote": "issued by TG Commodities Sociedad\nAnonima De Capital Variable (“TG Commodities” or “TG Commodities, S.A. de C.V.”), a\ncompany incorporated and in effect under the Laws of El Salvador",
+     "span": {
+      "sourceId": "xaut-rid",
+      "start": 210,
+      "end": 392
+     }
+    }
+   ]
+  },
+  {
+   "factId": "jur_domiciled",
+   "field": "jurisdiction",
+   "type": "jurisdiction",
+   "status": "stated",
+   "value": {
+    "basis": "domiciled_in",
+    "place": "El Salvador",
+    "subject": "TG Commodities"
+   },
+   "citations": [
+    {
+     "sourceId": "xaut-rid",
+     "page": 4,
+     "quote": "TG Commodities is a Salvadoran company registered in El Salvador Commercial Registry\nand having its registered office in Edificio Torre Futura, Oficina 6, Nivel 11, entre 87 y 89\navenida norte, Colonia Escalón, San Salvador, El Salvador; is a Stablecoin Issuer authorized\nby the CNAD, and a Digital Assets Service Provider (DASP) authorized by the CNAD with the\nRegistration Number PSAD – 0032.",
+     "span": {
+      "sourceId": "xaut-rid",
+      "start": 9966,
+      "end": 10360
+     }
+    }
+   ]
+  },
+  {
+   "factId": "jur_governing_law",
+   "field": "jurisdiction",
+   "type": "jurisdiction",
+   "status": "stated",
+   "value": {
+    "basis": "governing_law",
+    "place": "BVI",
+    "subject": "any dispute, claim or\ncontroversy arising out of or relating to this RID",
+    "condition": "Except for excluded claims described in the following paragraph"
+   },
+   "citations": [
+    {
+     "sourceId": "xaut-rid",
+     "page": 24,
+     "quote": "Except for excluded claims described in the following paragraph, any dispute, claim or\ncontroversy arising out of or relating to this RID or the accuracy, completeness, verification,\nsufficiency, interpretation or validity thereof, shall be governed by the Laws of the BVI",
+     "span": {
+      "sourceId": "xaut-rid",
+      "start": 52562,
+      "end": 52834
+     }
+    }
+   ]
+  },
+  {
+   "factId": "elig_buy",
+   "field": "eligibility",
+   "type": "eligible_holders",
+   "status": "stated",
+   "value": {
+    "who": "verified_customers",
+    "only": true,
+    "action": "buy_from_issuer",
+    "condition": "Subject to the Terms and onboarding procedures"
+   },
+   "citations": [
+    {
+     "sourceId": "xaut-rid",
+     "page": 14,
+     "quote": "Subject to the Terms and onboarding procedures, only KYC Verified Customers can\npurchase Tether Gold Tokens from the Tether Gold’s Website.",
+     "span": {
+      "sourceId": "xaut-rid",
+      "start": 30207,
+      "end": 30346
+     }
+    }
+   ]
+  },
+  {
+   "factId": "elig_transact",
+   "field": "eligibility",
+   "type": "eligible_holders",
+   "status": "stated",
+   "value": {
+    "who": "verified_customers",
+    "only": true,
+    "action": "transact_with_issuer"
+   },
+   "citations": [
+    {
+     "sourceId": "xaut-rid",
+     "page": 19,
+     "quote": "The Tether Gold Website does not provide a wallet service, and only KYC Verified\nCustomers may buy or redeem Tether Gold Tokens directly through the Tether Gold\nWebsite, using Fiat bank transfers and the KYC Verified Customer’s own wallet, and if\napplicable gold transportation and storage mechanisms.",
+     "span": {
+      "sourceId": "xaut-rid",
+      "start": 42129,
+      "end": 42430
+     }
+    }
+   ]
+  },
+  {
+   "factId": "route_physical",
+   "field": "redemption",
+   "type": "redemption_route",
+   "status": "stated",
+   "value": {
+    "via": "issuer",
+    "who": "verified_customers",
+    "payoutAsset": "full gold bar",
+    "deliveryLocation": "Switzerland",
+    "only": false,
+    "condition": "(each subject to conditions, such as fees and minimum redemption)"
+   },
+   "citations": [
+    {
+     "sourceId": "xaut-rid",
+     "page": 23,
+     "quote": "If a KYC Verified Customer wishes to redeem their Tether Gold Tokens, they\nmay do so for physical delivery of the underlying full gold bar in Switzerland, or may\nrequest that Tether Gold attempt to sell their bullion bar in the Swiss gold market\n(each subject to conditions, such as fees and minimum redemption).",
+     "span": {
+      "sourceId": "xaut-rid",
+      "start": 51627,
+      "end": 51939
+     }
+    }
+   ]
+  },
+  {
+   "factId": "route_sale_usd",
+   "field": "redemption",
+   "type": "redemption_route",
+   "status": "stated",
+   "value": {
+    "via": "issuer",
+    "who": "verified_customers",
+    "payoutAsset": "US Dollars",
+    "only": false,
+    "condition": "If the gold bar is successfully sold"
+   },
+   "citations": [
+    {
+     "sourceId": "xaut-rid",
+     "page": 16,
+     "quote": "If the gold bar is successfully sold, Tether Gold\nwill provide the KYC Verified Customer with the fiat money in US Dollars received in\nexchange for the gold, less the 25 bps fee for redemption of the Tether Gold Tokens\ndescribed above.",
+     "span": {
+      "sourceId": "xaut-rid",
+      "start": 35179,
+      "end": 35414
+     }
+    }
+   ]
+  },
+  {
+   "factId": "route_secondary",
+   "field": "redemption",
+   "type": "redemption_route",
+   "status": "stated",
+   "value": {
+    "via": "secondary_market",
+    "who": null,
+    "payoutAsset": null,
+    "only": false,
+    "condition": "Secondary Market\ntransactions are subject to the terms of Secondary Market participants."
+   },
+   "citations": [
+    {
+     "sourceId": "xaut-rid",
+     "page": 15,
+     "quote": "Tether Gold Tokens may also be purchased and sold on the Secondary Market, including\nfrom exchanges and over-the-counter platforms that support Tether Gold Tokens outside El\nSalvador.",
+     "span": {
+      "sourceId": "xaut-rid",
+      "start": 32035,
+      "end": 32218
+     }
+    },
+    {
+     "sourceId": "xaut-rid",
+     "page": 12,
+     "quote": "Secondary Market\ntransactions are subject to the terms of Secondary Market participants.",
+     "span": {
+      "sourceId": "xaut-rid",
+      "start": 12615,
+      "end": 12703
+     }
+    }
+   ]
+  },
+  {
+   "factId": "min_purchase",
+   "field": "eligibility",
+   "type": "minimum",
+   "status": "stated",
+   "value": {
+    "action": "subscribe",
+    "amount": "50",
+    "unit": "XAU₮",
+    "bound": "min",
+    "appliesTo": "purchase\ntransaction"
+   },
+   "citations": [
+    {
+     "sourceId": "xaut-rid",
+     "page": 15,
+     "quote": "The current minimum purchase\ntransaction is 50 XAU₮ or 50 fine troy ounces of gold.",
+     "span": {
+      "sourceId": "xaut-rid",
+      "start": 32788,
+      "end": 32871
+     }
+    }
+   ]
+  },
+  {
+   "factId": "min_redeem",
+   "field": "redemption",
+   "type": "minimum",
+   "status": "stated",
+   "value": {
+    "action": "redeem",
+    "amount": "430",
+    "unit": "Tether Gold Tokens",
+    "bound": "min",
+    "appliesTo": "full gold bar",
+    "condition": "will\ngenerally be asked to deposit at least 430 Tether Gold Tokens"
+   },
+   "citations": [
+    {
+     "sourceId": "xaut-rid",
+     "page": 15,
+     "quote": "Since gold bars do\nnot contain exactly 400 fine troy ounces (they usually range in size from ~385 to ~415 fine\ntroy ounces), Tether Gold token holders seeking to redeem Tether Gold Tokens will\ngenerally be asked to deposit at least 430 Tether Gold Tokens to ensure they have enough\nto redeem for a full gold bar.",
+     "span": {
+      "sourceId": "xaut-rid",
+      "start": 33288,
+      "end": 33600
+     }
+    }
+   ]
+  },
+  {
+   "factId": "fee_purchase",
+   "field": "eligibility",
+   "type": "fee",
+   "status": "stated",
+   "value": {
+    "action": "subscribe",
+    "rate": "25 bps",
+    "appliesTo": "purchase\ncost",
+    "condition": "plus a fee, as quoted from\ntime to time by Tether Gold (which, as at the date set out above, is 25 bps of the purchase\ncost)"
+   },
+   "citations": [
+    {
+     "sourceId": "xaut-rid",
+     "page": 15,
+     "quote": "The cost to acquire Tether Gold\nTokens is the cost to purchase gold in the Swiss gold market (which includes market\nbrokerage fees and dealer mark-ups) at the time of purchase, plus a fee, as quoted from\ntime to time by Tether Gold (which, as at the date set out above, is 25 bps of the purchase\ncost).",
+     "span": {
+      "sourceId": "xaut-rid",
+      "start": 32872,
+      "end": 33174
+     }
+    }
+   ]
+  },
+  {
+   "factId": "fee_redeem_delivery",
+   "field": "redemption",
+   "type": "fee",
+   "status": "stated",
+   "value": {
+    "action": "redeem",
+    "rate": "25 bps",
+    "appliesTo": "physical delivery",
+    "condition": "in\naddition to the 25 bps fee for redemption of the Tether Gold Tokens described above, the\nKYC Verified Customer will be required to pay the cost of physical delivery"
+   },
+   "citations": [
+    {
+     "sourceId": "xaut-rid",
+     "page": 16,
+     "quote": "As of the date set out above, in\naddition to the 25 bps fee for redemption of the Tether Gold Tokens described above, the\nKYC Verified Customer will be required to pay the cost of physical delivery to the location in\nSwitzerland selected by the holder.",
+     "span": {
+      "sourceId": "xaut-rid",
+      "start": 34530,
+      "end": 34782
+     }
+    }
+   ]
+  },
+  {
+   "factId": "fee_redeem_sale",
+   "field": "redemption",
+   "type": "fee",
+   "status": "stated",
+   "value": {
+    "action": "redeem",
+    "rate": "25 bps",
+    "appliesTo": "US Dollars",
+    "condition": "less the 25 bps fee for redemption of the Tether Gold Tokens"
+   },
+   "citations": [
+    {
+     "sourceId": "xaut-rid",
+     "page": 16,
+     "quote": "If the gold bar is successfully sold, Tether Gold\nwill provide the KYC Verified Customer with the fiat money in US Dollars received in\nexchange for the gold, less the 25 bps fee for redemption of the Tether Gold Tokens\ndescribed above.",
+     "span": {
+      "sourceId": "xaut-rid",
+      "start": 35179,
+      "end": 35414
+     }
+    }
+   ]
+  },
+  {
+   "factId": "fee_verification",
+   "field": "eligibility",
+   "type": "fee",
+   "status": "stated",
+   "value": {
+    "action": "subscribe",
+    "amount": "150",
+    "unit": "USDT",
+    "appliesTo": "applications to be a\nKYC Verified Customer",
+    "condition": "except that Existing Customers will not be required to pay the\nverification fee"
+   },
+   "citations": [
+    {
+     "sourceId": "xaut-rid",
+     "page": 14,
+     "quote": "A verification fee of USDT150 (payable in USDT tokens) applies for any applications to be a\nKYC Verified Customer; except that Existing Customers will not be required to pay the\nverification fee.",
+     "span": {
+      "sourceId": "xaut-rid",
+      "start": 30989,
+      "end": 31184
+     }
+    }
+   ]
+  },
+  {
+   "factId": "power_freeze",
+   "field": "transferRestrictions",
+   "type": "issuer_powers",
+   "status": "stated",
+   "value": {
+    "power": "freeze",
+    "present": true,
+    "condition": "in certain circumstances and at the behest of law enforcement, regulatory or\ngovernment agencies"
+   },
+   "citations": [
+    {
+     "sourceId": "xaut-rid",
+     "page": 17,
+     "quote": "Additionally, in certain circumstances and at the behest of law enforcement, regulatory or\ngovernment agencies, Tether Gold may take steps to attempt to freeze the Tether Gold\nTokens held in external wallets for which Tether Gold does not hold private keys.",
+     "span": {
+      "sourceId": "xaut-rid",
+      "start": 37259,
+      "end": 37516
+     }
+    }
+   ]
+  },
+  {
+   "factId": "power_refuse_redemption",
+   "field": "redemption",
+   "type": "issuer_powers",
+   "status": "stated",
+   "value": {
+    "power": "refuse_redemption",
+    "present": true,
+    "condition": "in accordance with its Terms"
+   },
+   "citations": [
+    {
+     "sourceId": "xaut-rid",
+     "page": 17,
+     "quote": "Furthermore, Tether Gold may delay or suspend redemption under various circumstances,\nin accordance with its Terms, including in the following cases:",
+     "span": {
+      "sourceId": "xaut-rid",
+      "start": 36474,
+      "end": 36623
+     }
+    }
+   ]
+  },
+  {
+   "factId": "price_purchase",
+   "field": "markOrNavSource",
+   "type": "price_source",
+   "status": "stated",
+   "value": {
+    "kind": "market",
+    "publisher": "Swiss gold market",
+    "frequency": null,
+    "appliesTo": "purchase",
+    "markup": "plus a fee, as quoted from\ntime to time by Tether Gold (which, as at the date set out above, is 25 bps of the purchase\ncost)",
+    "condition": "(which includes market\nbrokerage fees and dealer mark-ups)"
+   },
+   "citations": [
+    {
+     "sourceId": "xaut-rid",
+     "page": 15,
+     "quote": "The cost to acquire Tether Gold\nTokens is the cost to purchase gold in the Swiss gold market (which includes market\nbrokerage fees and dealer mark-ups) at the time of purchase, plus a fee, as quoted from\ntime to time by Tether Gold (which, as at the date set out above, is 25 bps of the purchase\ncost).",
+     "span": {
+      "sourceId": "xaut-rid",
+      "start": 32872,
+      "end": 33174
+     }
+    }
+   ]
+  },
+  {
+   "factId": "price_redemption_sale",
+   "field": "markOrNavSource",
+   "type": "price_source",
+   "status": "stated",
+   "value": {
+    "kind": "market",
+    "publisher": "Swiss gold market",
+    "frequency": null,
+    "appliesTo": "redemption",
+    "markup": "less the 25 bps fee for redemption of the Tether Gold Tokens",
+    "condition": "Any sale transaction is subject to the rates and transaction counterparties\navailable at the time of election."
+   },
+   "citations": [
+    {
+     "sourceId": "xaut-rid",
+     "page": 16,
+     "quote": "If so, Tether Gold will\nattempt to do so in the Swiss gold market.",
+     "span": {
+      "sourceId": "xaut-rid",
+      "start": 35112,
+      "end": 35178
+     }
+    },
+    {
+     "sourceId": "xaut-rid",
+     "page": 16,
+     "quote": "Any sale transaction is subject to the rates and transaction counterparties\navailable at the time of election.",
+     "span": {
+      "sourceId": "xaut-rid",
+      "start": 35415,
+      "end": 35525
+     }
+    },
+    {
+     "sourceId": "xaut-rid",
+     "page": 16,
+     "quote": "If the gold bar is successfully sold, Tether Gold\nwill provide the KYC Verified Customer with the fiat money in US Dollars received in\nexchange for the gold, less the 25 bps fee for redemption of the Tether Gold Tokens\ndescribed above.",
+     "span": {
+      "sourceId": "xaut-rid",
+      "start": 35179,
+      "end": 35414
+     }
+    }
+   ]
+  }
+ ]
+}

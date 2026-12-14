@@ -1,0 +1,408 @@
+{
+ "facts": [
+  {
+   "factId": "rh-holder-right",
+   "field": "claim",
+   "type": "holder_right",
+   "status": "stated",
+   "value": {
+    "right": "debt_claim",
+    "underlying": "underlying securities like US shares and ETFs",
+    "condition": "The Product provides economic exposure to underlying securities like US shares and ETFs, but does not grant investors any legal or beneficial rights in, or against the issuer of, those underlying securities."
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Stock Tokens are tokenised debt securities issued by Robinhood Assets (Jersey) Limited (\"RHJ\"). The Product provides economic exposure to underlying securities like US shares and ETFs, but does not grant investors any legal or beneficial rights in, or against the issuer of, those underlying securities.",
+     "span": {
+      "sourceId": "robinhood",
+      "start": 846,
+      "end": 1149
+     }
+    },
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Stock Tokens are tokenised debt securities issued by Robinhood Assets (Jersey) Limited. They provide economic exposure to underlying securities but do not grant investors any legal or beneficial rights in, or against the issuer of, those underlying securities.",
+     "span": {
+      "sourceId": "robinhood",
+      "start": 4963,
+      "end": 5223
+     }
+    }
+   ]
+  },
+  {
+   "factId": "rh-issuer",
+   "field": "issuer",
+   "type": "party",
+   "status": "stated",
+   "value": {
+    "role": "issuer",
+    "name": "Robinhood Assets (Jersey) Limited",
+    "domicile": "Jersey"
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Stock Tokens are tokenised debt securities issued by Robinhood Assets (Jersey) Limited (\"RHJ\").",
+     "span": {
+      "sourceId": "robinhood",
+      "start": 846,
+      "end": 941
+     }
+    },
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Robinhood Assets (Jersey) Limited is a private limited company incorporated in Jersey, with its registered address at First Floor, La Chasse Chambers, Ten La Chasse, St. Helier, JE2 4UE, Jersey.",
+     "span": {
+      "sourceId": "robinhood",
+      "start": 6072,
+      "end": 6266
+     }
+    }
+   ]
+  },
+  {
+   "factId": "rh-issuer-jurisdiction",
+   "field": "jurisdiction",
+   "type": "jurisdiction",
+   "status": "stated",
+   "value": {
+    "place": "Jersey",
+    "condition": "Place of incorporation of the issuer, Robinhood Assets (Jersey) Limited (registration number 162428)."
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Robinhood Assets (Jersey) Limited is a private limited company incorporated in Jersey, with its registered address at First Floor, La Chasse Chambers, Ten La Chasse, St. Helier, JE2 4UE, Jersey.",
+     "span": {
+      "sourceId": "robinhood",
+      "start": 6072,
+      "end": 6266
+     }
+    },
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "The Issuer is registered under the registration number 162428.",
+     "span": {
+      "sourceId": "robinhood",
+      "start": 6267,
+      "end": 6329
+     }
+    }
+   ]
+  },
+  {
+   "factId": "rh-primary-subscription-eligibility",
+   "field": "eligibility",
+   "type": "eligible_holders",
+   "status": "stated",
+   "value": {
+    "who": "institutions",
+    "only": true,
+    "condition": "Applies only to subscribing directly from RHJ in the primary market: Only Authorised Participants (at issuance, the only Authorised Participant is BBVI) may subscribe after KYB onboarding. Not a statement about who may hold or buy on secondary markets."
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Only Authorised Participants (at issuance, the only Authorised Participant is BBVI) may subscribe for Stock Tokens directly from RHJ after KYB onboarding (the primary market), so developers build by composing with existing tokens rather than minting.",
+     "span": {
+      "sourceId": "robinhood",
+      "start": 4669,
+      "end": 4919
+     }
+    }
+   ]
+  },
+  {
+   "factId": "rh-non-us-offering",
+   "field": "transferRestrictions",
+   "type": "eligible_holders",
+   "status": "stated",
+   "value": {
+    "who": "non_us_persons",
+    "only": true,
+    "condition": "Applies to offers, sales and delivery: Stock Tokens may be offered, sold or otherwise delivered at any time only outside of the United States and to transferees that are not U.S. Persons (as defined in Regulation S)."
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Stock Tokens may not be offered, sold or delivered within the United States to, or for the account or benefit of U.S. Persons (as defined in Regulation S under the Securities Act (\"Regulation S\")), and (ii) may be offered, sold or otherwise delivered at any time only outside of the United States and to transferees that are not U.S. Persons (as defined in Regulation S).",
+     "span": {
+      "sourceId": "robinhood",
+      "start": 6576,
+      "end": 6947
+     }
+    }
+   ]
+  },
+  {
+   "factId": "rh-excluded-us",
+   "field": "transferRestrictions",
+   "type": "excluded_jurisdictions",
+   "status": "stated",
+   "value": {
+    "places": [
+     "United States"
+    ],
+    "condition": "Stock Tokens may not be offered, sold, or delivered, directly or indirectly, in the United States or to, or for the account or benefit of, U.S. persons."
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Stock Tokens are not registered under U.S. securities laws and may not be offered, sold, or delivered, directly or indirectly, in the United States or to, or for the account or benefit of, U.S. persons.",
+     "span": {
+      "sourceId": "robinhood",
+      "start": 5572,
+      "end": 5774
+     }
+    }
+   ]
+  },
+  {
+   "factId": "rh-excluded-uk-website",
+   "field": "transferRestrictions",
+   "type": "excluded_jurisdictions",
+   "status": "stated",
+   "value": {
+    "places": [
+     "United Kingdom"
+    ],
+    "condition": "The website is directed only at persons resident or incorporated outside of the United Kingdom; the products and services described are not available to UK persons."
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "This website is directed only at persons who are resident or incorporated outside of the United Kingdom, and is therefore exempt from the general restriction in Section 21 of the Financial Services and Markets Act 2000 on the communication of invitations or inducements to engage in investment activity on the grounds that it is being issued to and/or directed at non-UK persons, and that the products and services described are not available to UK persons.",
+     "span": {
+      "sourceId": "robinhood",
+      "start": 6948,
+      "end": 7405
+     }
+    }
+   ]
+  },
+  {
+   "factId": "rh-restricted-jurisdictions",
+   "field": "transferRestrictions",
+   "type": "excluded_jurisdictions",
+   "status": "stated",
+   "value": {
+    "places": [
+     "Canada",
+     "United Kingdom",
+     "Switzerland"
+    ],
+    "condition": "Offers and sales of Stock Tokens are subject to restrictions (not stated as a full prohibition) in these and other jurisdictions; the full list of restricted or prohibited jurisdictions is at http://docs.robinhood.com/rhj and is not included in this source."
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Offers and sales of Stock Tokens are subject to restrictions in other jurisdictions, including, without limitation, Canada, the United Kingdom, and Switzerland.",
+     "span": {
+      "sourceId": "robinhood",
+      "start": 5775,
+      "end": 5935
+     }
+    },
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "A full list of the jurisdictions in which offers or sales are restricted or prohibited is available here: http://docs.robinhood.com/rhj",
+     "span": {
+      "sourceId": "robinhood",
+      "start": 5936,
+      "end": 6071
+     }
+    }
+   ]
+  },
+  {
+   "factId": "rh-secondary-exit",
+   "field": "redemption",
+   "type": "redemption_route",
+   "status": "stated",
+   "value": {
+    "via": "secondary_market",
+    "who": null,
+    "payout": "selling Stock Tokens on-chain",
+    "condition": "End users may still buy and sell Stock Tokens on-chain outside the tokenization window. This is a secondary-market sale, not issuer redemption; the source does not state who may redeem with the issuer or how."
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "End users may still buy and sell Stock Tokens on-chain outside the tokenization window.",
+     "span": {
+      "sourceId": "robinhood",
+      "start": 3026,
+      "end": 3113
+     }
+    }
+   ]
+  },
+  {
+   "factId": "rh-issuer-redemption",
+   "field": "redemption",
+   "type": "redemption_route",
+   "status": "unknown",
+   "value": null,
+   "citations": []
+  },
+  {
+   "factId": "rh-hours-mint",
+   "field": "marketHours",
+   "type": "market_hours",
+   "status": "stated",
+   "value": {
+    "action": "subscribe",
+    "hours": "Monday 02:00 CET/CEST – Saturday 02:00 CET/CEST",
+    "appliesTo": "market maker orders to mint Stock Tokens (tokenization window)",
+    "condition": "Subject to local daylight savings schedules. Outside this window, minting and burning is not supported."
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Market makers can place orders to mint and burn Stock Tokens during the following window:\n\nMonday 02:00 CET/CEST – Saturday 02:00 CET/CEST\n(Subject to local daylight savings schedules. Outside this window, minting and burning is not supported.)",
+     "span": {
+      "sourceId": "robinhood",
+      "start": 2780,
+      "end": 3024
+     }
+    }
+   ]
+  },
+  {
+   "factId": "rh-hours-burn",
+   "field": "marketHours",
+   "type": "market_hours",
+   "status": "stated",
+   "value": {
+    "action": "redeem",
+    "hours": "Monday 02:00 CET/CEST – Saturday 02:00 CET/CEST",
+    "appliesTo": "market maker orders to burn Stock Tokens (tokenization window)",
+    "condition": "Subject to local daylight savings schedules. Outside this window, minting and burning is not supported. Burning is described for market makers, not as a holder redemption route."
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Market makers can place orders to mint and burn Stock Tokens during the following window:\n\nMonday 02:00 CET/CEST – Saturday 02:00 CET/CEST\n(Subject to local daylight savings schedules. Outside this window, minting and burning is not supported.)",
+     "span": {
+      "sourceId": "robinhood",
+      "start": 2780,
+      "end": 3024
+     }
+    }
+   ]
+  },
+  {
+   "factId": "rh-hours-onchain",
+   "field": "marketHours",
+   "type": "market_hours",
+   "status": "stated",
+   "value": {
+    "action": "transfer",
+    "hours": "24/7",
+    "appliesTo": "self-custodied Stock Tokens in users' wallets, including on-chain buying and selling by end users",
+    "condition": "Not all Stock Tokens support trading across all sessions (market hours, extended hours, overnight); per-asset trading capabilities vary and are reported by the tradingCapabilities field of the assets API."
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Self-custodied and 24/7 — assets live in users' wallets and are accessible around the clock.",
+     "span": {
+      "sourceId": "robinhood",
+      "start": 1824,
+      "end": 1916
+     }
+    },
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "End users may still buy and sell Stock Tokens on-chain outside the tokenization window.",
+     "span": {
+      "sourceId": "robinhood",
+      "start": 3026,
+      "end": 3113
+     }
+    },
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Not all Stock Tokens support trading across all sessions (market hours, extended hours, overnight).",
+     "span": {
+      "sourceId": "robinhood",
+      "start": 3149,
+      "end": 3248
+     }
+    }
+   ]
+  },
+  {
+   "factId": "rh-price-source",
+   "field": "markOrNavSource",
+   "type": "price_source",
+   "status": "stated",
+   "value": {
+    "kind": "oracle",
+    "publisher": "Chainlink",
+    "frequency": null,
+    "condition": "Per-asset Chainlink data feeds publish prices onchain; the oracle automatically incorporates the corporate-action multiplier into the price."
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Onchain prices — every Stock Token has a live Chainlink price feed, so your contracts can read prices directly onchain.",
+     "span": {
+      "sourceId": "robinhood",
+      "start": 1598,
+      "end": 1717
+     }
+    },
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Prices are published onchain via per-asset Chainlink data feeds.",
+     "span": {
+      "sourceId": "robinhood",
+      "start": 2447,
+      "end": 2511
+     }
+    },
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Onchain swaps remain unaffected, and the oracle automatically incorporates the multiplier into the price (see Oracles & Price Feeds).",
+     "span": {
+      "sourceId": "robinhood",
+      "start": 4286,
+      "end": 4419
+     }
+    }
+   ]
+  },
+  {
+   "factId": "rh-issuer-powers",
+   "field": "issuer",
+   "type": "issuer_powers",
+   "status": "unknown",
+   "value": null,
+   "citations": []
+  }
+ ]
+}

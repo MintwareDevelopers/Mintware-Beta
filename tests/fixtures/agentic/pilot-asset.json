@@ -1,0 +1,25 @@
+{
+  "assetId": "fixture-gold-not-a-real-asset",
+  "tenantId": "fixture-issuer",
+  "version": 1,
+  "status": "published",
+  "token": { "chainId": 84532, "address": "0x1111111111111111111111111111111111111111", "decimals": 18 },
+  "instrument": "allocated_asset",
+  "facts": {
+    "claim": { "summary": "Synthetic test claim only; no real gold or issuer.", "evidenceIds": ["fixture-evidence"] },
+    "backing": { "summary": "Fixture only; no backing assets.", "evidenceIds": ["fixture-evidence"] },
+    "eligibility": { "summary": "No real audience is approved by this fixture.", "evidenceIds": ["fixture-evidence"] },
+    "redemption": { "summary": "No real redemption route.", "evidenceIds": ["fixture-evidence"] }
+  },
+  "evidence": [{
+    "evidenceId": "fixture-evidence",
+    "sourceId": "private-fixture-document",
+    "contentHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "locator": "private-fixture-page-1",
+    "observedAt": "2026-12-09T09:00:00Z",
+    "expiresAt": "2026-12-10T09:00:00Z",
+    "visibility": "issuer_private",
+    "review": { "reviewerId": "fixture-reviewer", "reviewedAt": "2026-12-09T09:01:00Z" }
+  }],
+  "review": { "reviewerId": "fixture-reviewer", "reviewedAt": "2026-12-09T09:02:00Z" }
+}

@@ -1,0 +1,17 @@
+[
+{"fieldIds":["claim"],"status":"stated","plain":"FAST ('Fasanara MMF Token') is described as a tokenized money market fund launched by Fasanara Capital Ltd. Holders acquire 'interests in FAST'."},
+{"fieldIds":["claim"],"status":"stated","plain":"The precise legal form of those interests (fund shares vs another instrument) is not specified in this press release. The holder's contractual rights are not specified either. The press release defers to the Information Memorandum, which was not supplied."},
+{"fieldIds":["backing"],"status":"stated","plain":"It is described as a money market fund (money market investments). Specific holdings are not listed."},
+{"fieldIds":["backing"],"status":"stated","plain":"Chainlink Proof of Reserve and Data Feeds are planned to verify AUM and bring NAV on-chain. Custody is by Stablehouse. No reserve guarantee is documented."},
+{"fieldIds":["eligibility"],"status":"stated","plain":"Interests may not be offered, sold or transferred in the United States or to/for the benefit of U.S. Persons (Rule 902(k) Reg S or excluded from 'Non-United States person' under CFTC Rule 4.7), except under registration or exemption."},
+{"fieldIds":["eligibility"],"status":"stated","plain":"Distribution is also restricted where contrary to local law. Products may not be available to or suitable for all investors. Onboarding requirements are not detailed. This is not an eligibility decision."},
+{"fieldIds":["redemption"],"status":"unknown","plain":"Redemption: Not stated."},
+{"fieldIds":["issuer"],"status":"unknown","plain":"Issuer: Not stated."},
+{"fieldIds":["custodian"],"status":"stated","plain":"Stablehouse, XBTO's regulated custodial division, is stated to act as custodian."},
+{"fieldIds":["markOrNavSource"],"status":"stated","plain":"Fasanara will employ Chainlink Data Feeds to bring NAV data on-chain. It will employ Proof of Reserve to verify AUM. This is stated as intended/forward-looking."},
+{"fieldIds":["markOrNavSource"],"status":"stated","plain":"Apex Group is the fund administrator."},
+{"fieldIds":["marketHours"],"status":"unknown","plain":"Market hours: Not stated."},
+{"fieldIds":["transferRestrictions"],"status":"stated","plain":"It is structured with ERC-3643 smart contracts. Tokeny states compliance rules are enforced in every transaction. Tokeny states that Fasanara and fund administrator Apex Group have full control over FAST when necessary."},
+{"fieldIds":["transferRestrictions"],"status":"stated","plain":"Interests are subject to restrictions on transferability and resale. They may not be transferred to U.S. Persons except as permitted. Specific pause/freeze/blocklist functions are not enumerated."},
+{"fieldIds":["jurisdiction"],"status":"unknown","plain":"Jurisdiction: Not stated."}
+]

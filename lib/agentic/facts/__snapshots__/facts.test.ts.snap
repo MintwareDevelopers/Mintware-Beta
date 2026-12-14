@@ -1,0 +1,272 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`renders snapshot +0 1`] = `
+{
+  "citations": [
+    {
+      "page": 1,
+      "quote": "Each token gives beneficial ownership of allocated gold held in custody.",
+      "sourceId": "test",
+    },
+  ],
+  "disclosures": [],
+  "factId": "bad",
+  "field": "redemption",
+  "status": "stated",
+  "text": "The token gives you beneficial ownership of allocated gold.",
+  "type": "holder_right",
+}
+`;
+
+exports[`renders snapshot 1 1`] = `
+{
+  "citations": [
+    {
+      "page": 1,
+      "quote": "Each token represents one fine troy ounce of gold held in custody.",
+      "sourceId": "test",
+    },
+  ],
+  "disclosures": [],
+  "factId": "bad",
+  "field": "redemption",
+  "status": "stated",
+  "text": "Each token represents 1 fine troy ounce of gold.",
+  "type": "reserve_ratio",
+}
+`;
+
+exports[`renders snapshot 2 1`] = `
+{
+  "citations": [
+    {
+      "page": 1,
+      "quote": "The issuer is Example Trust, based in Canada, and it manages the token.",
+      "sourceId": "test",
+    },
+  ],
+  "disclosures": [],
+  "factId": "bad",
+  "field": "redemption",
+  "status": "stated",
+  "text": "The issuer is Example Trust, based in Canada.",
+  "type": "party",
+}
+`;
+
+exports[`renders snapshot 3 1`] = `
+{
+  "citations": [
+    {
+      "page": 1,
+      "quote": "Only verified customers can hold the token under these terms.",
+      "sourceId": "test",
+    },
+  ],
+  "disclosures": [],
+  "factId": "bad",
+  "field": "redemption",
+  "status": "stated",
+  "text": "Only non-US people and companies can hold it.",
+  "type": "eligible_holders",
+}
+`;
+
+exports[`renders snapshot 4 1`] = `
+{
+  "citations": [
+    {
+      "page": 1,
+      "quote": "Excluded jurisdictions include Canada and France under these terms.",
+      "sourceId": "test",
+    },
+  ],
+  "disclosures": [],
+  "factId": "bad",
+  "field": "redemption",
+  "status": "stated",
+  "text": "Excluded places: Canada, France.",
+  "type": "excluded_jurisdictions",
+}
+`;
+
+exports[`renders snapshot 5 1`] = `
+{
+  "citations": [
+    {
+      "page": 1,
+      "quote": "Verified customers redeem through the issuer for USD under these terms.",
+      "sourceId": "test",
+    },
+  ],
+  "disclosures": [
+    "For redemption through the issuer, the documents do not state the delivery location.",
+  ],
+  "factId": "bad",
+  "field": "redemption",
+  "status": "stated",
+  "text": "For verified customers, redemption is through the issuer. Redemption pays out in USD.",
+  "type": "redemption_route",
+}
+`;
+
+exports[`renders snapshot 6 1`] = `
+{
+  "citations": [
+    {
+      "page": 1,
+      "quote": "To redeem gold, the minimum is 430 PAXG plus a fee for delivery.",
+      "sourceId": "test",
+    },
+  ],
+  "disclosures": [],
+  "factId": "min",
+  "field": "redemption",
+  "status": "stated",
+  "text": "For “gold” (as stated in the documents), the minimum to redeem is 430 PAXG. Condition stated in the documents: “plus a fee for delivery”.",
+  "type": "minimum",
+}
+`;
+
+exports[`renders snapshot 7 1`] = `
+{
+  "citations": [
+    {
+      "page": 1,
+      "quote": "To transfer tokens, the fee is 2 percent of the amount transferred.",
+      "sourceId": "test",
+    },
+  ],
+  "disclosures": [],
+  "factId": "bad",
+  "field": "redemption",
+  "status": "stated",
+  "text": "For “tokens” (as stated in the documents), the fee to transfer is 2 percent. Condition stated in the documents: “of the amount transferred”.",
+  "type": "fee",
+}
+`;
+
+exports[`renders snapshot 8 1`] = `
+{
+  "citations": [
+    {
+      "page": 1,
+      "quote": "To redeem, processing finishes within seven business days after approval.",
+      "sourceId": "test",
+    },
+  ],
+  "disclosures": [],
+  "factId": "bad",
+  "field": "redemption",
+  "status": "stated",
+  "text": "For “USD” (as stated in the documents), timing to redeem: within seven business days. Condition stated in the documents: “after approval”.",
+  "type": "timing",
+}
+`;
+
+exports[`renders snapshot 9 1`] = `
+{
+  "citations": [
+    {
+      "page": 1,
+      "quote": "The issuer can freeze tokens whenever required by applicable law.",
+      "sourceId": "test",
+    },
+  ],
+  "disclosures": [],
+  "factId": "bad",
+  "field": "redemption",
+  "status": "stated",
+  "text": "The issuer can freeze tokens.",
+  "type": "issuer_powers",
+}
+`;
+
+exports[`renders snapshot 10 1`] = `
+{
+  "citations": [
+    {
+      "page": 1,
+      "quote": "An oracle publishes the price daily through Example Feed for holders.",
+      "sourceId": "test",
+    },
+  ],
+  "disclosures": [],
+  "factId": "bad",
+  "field": "redemption",
+  "status": "stated",
+  "text": "The price uses an oracle feed. Publisher: Example Feed. Frequency: daily.",
+  "type": "price_source",
+}
+`;
+
+exports[`renders snapshot 11 1`] = `
+{
+  "citations": [
+    {
+      "page": 1,
+      "quote": "To redeem, processing finishes within seven business days after approval.",
+      "sourceId": "test",
+    },
+  ],
+  "disclosures": [],
+  "factId": "bad",
+  "field": "redemption",
+  "status": "stated",
+  "text": "For “tokens” (as stated in the documents), hours to transfer: 24/7.",
+  "type": "market_hours",
+}
+`;
+
+exports[`renders snapshot 12 1`] = `
+{
+  "citations": [
+    {
+      "page": 1,
+      "quote": "The issuer is incorporated in Canada under the applicable company law.",
+      "sourceId": "test",
+    },
+  ],
+  "disclosures": [],
+  "factId": "bad",
+  "field": "redemption",
+  "status": "stated",
+  "text": "Jurisdiction reported without a stated basis: Canada.",
+  "type": "jurisdiction",
+}
+`;
+
+exports[`renders snapshot 13 1`] = `
+{
+  "citations": [],
+  "disclosures": [],
+  "factId": "min",
+  "field": "redemption",
+  "status": "unknown",
+  "text": "Not stated in the documents: the minimum amount to transact.",
+  "type": "minimum",
+}
+`;
+
+exports[`renders snapshot 14 1`] = `
+{
+  "citations": [
+    {
+      "page": 1,
+      "quote": "The issuer is incorporated in Canada under the applicable company law.",
+      "sourceId": "test",
+    },
+    {
+      "page": 1,
+      "quote": "Issuer Domicile United States",
+      "sourceId": "test",
+    },
+  ],
+  "disclosures": [],
+  "factId": "conflict",
+  "field": "jurisdiction",
+  "status": "conflicting",
+  "text": "The documents disagree: one says “Jurisdiction reported without a stated basis: Canada”; another says “Jurisdiction reported without a stated basis: United States”.",
+  "type": "jurisdiction",
+}
+`;

@@ -1,0 +1,13 @@
+{
+  "sourceId": "conflicting",
+  "url": "https://example.invalid/fixtures/conflicting",
+  "contentHash": "0x8b06fdbe737edd13eb978b6c64beb5d23a8234a769323217148b33e5b8f0dd7d",
+  "fetchedAt": "2026-12-10T00:00:00.000Z",
+  "sections": [
+    {
+      "page": 1,
+      "text": "Synthetic conflicting test supplement\nPhysical gold redemption requires exactly one token with no fees."
+    }
+  ],
+  "rows": []
+}

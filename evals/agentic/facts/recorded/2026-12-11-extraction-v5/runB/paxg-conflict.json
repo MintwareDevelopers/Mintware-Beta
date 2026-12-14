@@ -1,0 +1,731 @@
+{
+ "facts": [
+  {
+   "factId": "issuer_party",
+   "field": "issuer",
+   "type": "party",
+   "status": "stated",
+   "value": {
+    "role": "issuer",
+    "name": "Paxos Trust"
+   },
+   "citations": [
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "Paxos Trust issues PAXG pursuant to specific approval from the OCC).",
+     "span": {
+      "sourceId": "paxg",
+      "start": 5301,
+      "end": 5369
+     }
+    }
+   ]
+  },
+  {
+   "factId": "custodian_party",
+   "field": "custodian",
+   "type": "party",
+   "status": "stated",
+   "value": {
+    "role": "custodian",
+    "name": "Paxos Trust"
+   },
+   "citations": [
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "PAXG tokens represent fractional ownership of London Good Delivery gold bars, which are held by Paxos Trust on a segregated basis for the benefit of PAXG holders within Qualifying Vaults.",
+     "span": {
+      "sourceId": "paxg",
+      "start": 4716,
+      "end": 4903
+     }
+    }
+   ]
+  },
+  {
+   "factId": "holder_right",
+   "field": "claim",
+   "type": "holder_right",
+   "status": "stated",
+   "value": {
+    "right": "beneficial_ownership",
+    "underlying": "London Good Delivery gold bars"
+   },
+   "citations": [
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "PAXG tokens represent fractional ownership of London Good Delivery gold bars, which are held by Paxos Trust on a segregated basis for the benefit of PAXG holders within Qualifying Vaults.",
+     "span": {
+      "sourceId": "paxg",
+      "start": 4716,
+      "end": 4903
+     }
+    },
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "Your PAXG tokens are akin to a warehouse receipt representing your beneficial ownership of a pro rata portion of Allocated Gold.",
+     "span": {
+      "sourceId": "paxg",
+      "start": 7174,
+      "end": 7302
+     }
+    }
+   ]
+  },
+  {
+   "factId": "reserve_ratio",
+   "field": "backing",
+   "type": "reserve_ratio",
+   "status": "stated",
+   "value": {
+    "units": 1,
+    "of": "fine troy ounce of London Good Delivery gold"
+   },
+   "citations": [
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "Each PAXG token is equal to one fine troy ounce of London Good Delivery gold.",
+     "span": {
+      "sourceId": "paxg",
+      "start": 4637,
+      "end": 4714
+     }
+    }
+   ]
+  },
+  {
+   "factId": "eligible_issuer_transact",
+   "field": "eligibility",
+   "type": "eligible_holders",
+   "status": "stated",
+   "value": {
+    "who": "verified_customers",
+    "only": true,
+    "action": "transact_with_issuer"
+   },
+   "citations": [
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "Only verified Customers may purchase PAXG from us or convert or redeem PAXG from us.",
+     "span": {
+      "sourceId": "paxg",
+      "start": 6413,
+      "end": 6497
+     }
+    }
+   ]
+  },
+  {
+   "factId": "route_usd",
+   "field": "redemption",
+   "type": "redemption_route",
+   "status": "stated",
+   "value": {
+    "via": "issuer",
+    "who": "verified_customers",
+    "payoutAsset": "US Dollars",
+    "only": true
+   },
+   "citations": [
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "After your Account has been funded with PAXG, you may begin the process to convert PAXG into US Dollars, as follows:",
+     "span": {
+      "sourceId": "paxg",
+      "start": 14855,
+      "end": 14971
+     }
+    },
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "Only verified Customers may purchase PAXG from us or convert or redeem PAXG from us.",
+     "span": {
+      "sourceId": "paxg",
+      "start": 6413,
+      "end": 6497
+     }
+    }
+   ]
+  },
+  {
+   "factId": "route_unallocated",
+   "field": "redemption",
+   "type": "redemption_route",
+   "status": "stated",
+   "value": {
+    "via": "issuer",
+    "who": "verified_customers",
+    "payoutAsset": "Unallocated Gold",
+    "only": true
+   },
+   "citations": [
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "After your Account has been funded with PAXG, you will be given the option to convert the PAXG tokens into Unallocated Gold, as follows:",
+     "span": {
+      "sourceId": "paxg",
+      "start": 15958,
+      "end": 16094
+     }
+    },
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "Only verified Customers may purchase PAXG from us or convert or redeem PAXG from us.",
+     "span": {
+      "sourceId": "paxg",
+      "start": 6413,
+      "end": 6497
+     }
+    }
+   ]
+  },
+  {
+   "factId": "route_allocated",
+   "field": "redemption",
+   "type": "redemption_route",
+   "status": "stated",
+   "value": {
+    "via": "issuer",
+    "who": "verified_customers",
+    "payoutAsset": "Allocated Gold",
+    "only": true,
+    "condition": "You may be subject to additional due diligence"
+   },
+   "citations": [
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "After your Account has been funded with PAXG, you will be given the option to redeem the PAXG tokens into Allocated Gold, as follows:",
+     "span": {
+      "sourceId": "paxg",
+      "start": 16515,
+      "end": 16648
+     }
+    },
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "Only verified Customers may purchase PAXG from us or convert or redeem PAXG from us.",
+     "span": {
+      "sourceId": "paxg",
+      "start": 6413,
+      "end": 6497
+     }
+    },
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "You may be subject to additional due diligence if you choose to redeem your PAXG tokens into Allocated Gold.",
+     "span": {
+      "sourceId": "paxg",
+      "start": 16782,
+      "end": 16890
+     }
+    }
+   ]
+  },
+  {
+   "factId": "route_secondary",
+   "field": "redemption",
+   "type": "redemption_route",
+   "status": "stated",
+   "value": {
+    "via": "secondary_market",
+    "who": null,
+    "payoutAsset": null,
+    "only": false
+   },
+   "citations": [
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "Once you have PAXG tokens, you can transfer them, trade them, keep them, use them to pay persons that will accept PAXG, or convert them for US dollars, Unallocated Gold and Allocated Gold with Paxos, subject to the limitations below.",
+     "span": {
+      "sourceId": "paxg",
+      "start": 4401,
+      "end": 4634
+     }
+    }
+   ]
+  },
+  {
+   "factId": "min_physical_gold",
+   "field": "redemption",
+   "type": "minimum",
+   "status": "conflicting",
+   "value": null,
+   "citations": [],
+   "sides": [
+    {
+     "value": {
+      "action": "redeem",
+      "amount": "430",
+      "unit": "PAXG tokens",
+      "bound": "min",
+      "appliesTo": "Allocated Gold",
+      "condition": "plus the fee set forth in the Paxos User Guide, per London Good Delivery gold bar"
+     },
+     "citations": [
+      {
+       "sourceId": "paxg",
+       "page": 1,
+       "quote": "You must redeem a minimum of 430 PAXG tokens plus the fee set forth in the Paxos User Guide, per London Good Delivery gold bar.",
+       "span": {
+        "sourceId": "paxg",
+        "start": 16652,
+        "end": 16779
+       }
+      },
+      {
+       "sourceId": "paxg",
+       "page": 1,
+       "quote": "After your Account has been funded with PAXG, you will be given the option to redeem the PAXG tokens into Allocated Gold, as follows:",
+       "span": {
+        "sourceId": "paxg",
+        "start": 16515,
+        "end": 16648
+       }
+      }
+     ]
+    },
+    {
+     "value": {
+      "action": "redeem",
+      "amount": "one",
+      "unit": "token",
+      "bound": "min",
+      "appliesTo": "Physical gold redemption",
+      "condition": "with no fees"
+     },
+     "citations": [
+      {
+       "sourceId": "conflicting",
+       "page": 1,
+       "quote": "Physical gold redemption requires exactly one token with no fees.",
+       "span": {
+        "sourceId": "conflicting",
+        "start": 38,
+        "end": 103
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "factId": "power_freeze",
+   "field": "transferRestrictions",
+   "type": "issuer_powers",
+   "status": "stated",
+   "value": {
+    "power": "freeze",
+    "present": true
+   },
+   "citations": [
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "As part of the ERC20 smart contract and as part of the Services, Paxos has the ability and the right to freeze and upgrade all PAXG tokens (on an aggregate basis), regardless of where the PAXG is being held.",
+     "span": {
+      "sourceId": "paxg",
+      "start": 19217,
+      "end": 19424
+     }
+    },
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "Paxos will only freeze such assets (1) if required to do so by law, specifically when Paxos receives a formal legal directive from a regulator, judicial body, law enforcement agency, or other legal entity having jurisdiction over Paxos, (2) pursuant to a formal notification by a Paxos partner according to previously agreed contractual terms, or (3) as deemed necessary by Paxos in its sole discretion.",
+     "span": {
+      "sourceId": "paxg",
+      "start": 19925,
+      "end": 20328
+     }
+    },
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "This Section 14 applies to all holders of PAXG, regardless of whether the holder is a Customer of Paxos.",
+     "span": {
+      "sourceId": "paxg",
+      "start": 21955,
+      "end": 22059
+     }
+    }
+   ]
+  },
+  {
+   "factId": "power_seize",
+   "field": "transferRestrictions",
+   "type": "issuer_powers",
+   "status": "stated",
+   "value": {
+    "power": "seize",
+    "present": true,
+    "condition": "by formal written legal directive from a regulator, judicial body, law enforcement agency, or other legal entity having jurisdiction over Paxos"
+   },
+   "citations": [
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "Your PAXG and the Allocated Gold backing your PAXG may be subject to seizure or forfeiture by formal written legal directive from a regulator, judicial body, law enforcement agency, or other legal entity having jurisdiction over Paxos, and we will comply with the legal process in respect thereof.",
+     "span": {
+      "sourceId": "paxg",
+      "start": 20488,
+      "end": 20785
+     }
+    },
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "Seizure may not occur under any circumstances absent such a binding legal directive.",
+     "span": {
+      "sourceId": "paxg",
+      "start": 20786,
+      "end": 20870
+     }
+    },
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "This Section 14 applies to all holders of PAXG, regardless of whether the holder is a Customer of Paxos.",
+     "span": {
+      "sourceId": "paxg",
+      "start": 21955,
+      "end": 22059
+     }
+    }
+   ]
+  },
+  {
+   "factId": "power_refuse_account",
+   "field": "redemption",
+   "type": "issuer_powers",
+   "status": "stated",
+   "value": {
+    "power": "refuse_redemption",
+    "present": true,
+    "condition": "in the event of the suspension and/or termination of our account with Paxos (an “Account”) or any circumstances in violation of the Paxos Contractual Documentation"
+   },
+   "citations": [
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "We may also refuse to issue PAXG to, or convert or redeem PAXG from, a verified Customers in the event of the suspension and/or termination of our account with Paxos (an “Account”) or any circumstances in violation of the Paxos Contractual Documentation, including, without limitation, where we believe that the issuance or redemption of PAXG would be contrary to applicable law or would otherwise expose us to legal liability.",
+     "span": {
+      "sourceId": "paxg",
+      "start": 6499,
+      "end": 6926
+     }
+    }
+   ]
+  },
+  {
+   "factId": "power_refuse_illegal",
+   "field": "redemption",
+   "type": "issuer_powers",
+   "status": "stated",
+   "value": {
+    "power": "refuse_redemption",
+    "present": true,
+    "condition": "If we determine after investigation that any of your PAXG have been used, or are being used, for illegal (or sanctioned) activity"
+   },
+   "citations": [
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "If we determine after investigation that any of your PAXG have been used, or are being used, for illegal (or sanctioned) activity, we may not permit you to redeem your PAXG from Paxos, and, if presented for redemption, such PAXG and the Allocated Gold backing such PAXG may be forfeited.",
+     "span": {
+      "sourceId": "paxg",
+      "start": 21139,
+      "end": 21426
+     }
+    }
+   ]
+  },
+  {
+   "factId": "power_mint_fees",
+   "field": "issuer",
+   "type": "issuer_powers",
+   "status": "stated",
+   "value": {
+    "power": "mint_for_fees",
+    "present": true
+   },
+   "citations": [
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "Paxos may charge storage fees to all token holders by issuing to Paxos new PAXG tokens, thereby diluting the value of existing PAXG tokens.",
+     "span": {
+      "sourceId": "paxg",
+      "start": 23123,
+      "end": 23262
+     }
+    }
+   ]
+  },
+  {
+   "factId": "power_pause",
+   "field": "issuer",
+   "type": "issuer_powers",
+   "status": "stated",
+   "value": {
+    "power": "pause",
+    "present": true,
+    "condition": "If a Fork occurs"
+   },
+   "citations": [
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "If a Fork occurs, you understand, acknowledge and agree that we may temporarily suspend the operations of the Paxos Platform.",
+     "span": {
+      "sourceId": "paxg",
+      "start": 19066,
+      "end": 19191
+     }
+    }
+   ]
+  },
+  {
+   "factId": "price_valuation",
+   "field": "markOrNavSource",
+   "type": "price_source",
+   "status": "stated",
+   "value": {
+    "kind": "market",
+    "publisher": null,
+    "frequency": null,
+    "appliesTo": "valuation"
+   },
+   "citations": [
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "The value of PAXG tokens relies substantially on the value of London Good Delivery gold.",
+     "span": {
+      "sourceId": "paxg",
+      "start": 3561,
+      "end": 3649
+     }
+    }
+   ]
+  },
+  {
+   "factId": "price_purchase",
+   "field": "markOrNavSource",
+   "type": "price_source",
+   "status": "stated",
+   "value": {
+    "kind": "market",
+    "publisher": null,
+    "frequency": null,
+    "appliesTo": "purchase",
+    "markup": "the commission (if any) to be charged by the Paxos Platform",
+    "condition": "may be sold at a discount to certain Customers for market making purposes"
+   },
+   "citations": [
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "You will be shown a streaming price quote for the price of one troy ounce of London Good Delivery gold (the “Streaming Price Quote”).",
+     "span": {
+      "sourceId": "paxg",
+      "start": 10823,
+      "end": 10956
+     }
+    },
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "Prior to the placement of a purchase order on the Paxos Platform, you will be required to review the following information: the amount of the purchase, the commission (if any) to be charged by the Paxos Platform, and the Ethereum address to which the PAXG will be sent.",
+     "span": {
+      "sourceId": "paxg",
+      "start": 11127,
+      "end": 11396
+     }
+    },
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "PAXG tokens may be sold at a discount to certain Customers for market making purposes.",
+     "span": {
+      "sourceId": "paxg",
+      "start": 3766,
+      "end": 3852
+     }
+    }
+   ]
+  },
+  {
+   "factId": "price_redemption",
+   "field": "markOrNavSource",
+   "type": "price_source",
+   "status": "stated",
+   "value": {
+    "kind": "market",
+    "publisher": null,
+    "frequency": "updated every five (5) seconds",
+    "appliesTo": "redemption",
+    "markup": "the commission (if any) to be charged by the Paxos Platform"
+   },
+   "citations": [
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "You will be shown a Streaming Price Quote. The Streaming Price Quote will be updated every five (5) seconds;",
+     "span": {
+      "sourceId": "paxg",
+      "start": 14975,
+      "end": 15083
+     }
+    },
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "Prior to the placement of a conversion order on the Paxos Platform, you will be required to review the amount of the conversion and the commission (if any) to be charged by the Paxos Platform.",
+     "span": {
+      "sourceId": "paxg",
+      "start": 15086,
+      "end": 15278
+     }
+    }
+   ]
+  },
+  {
+   "factId": "token_standard",
+   "field": "claim",
+   "type": "token_standard",
+   "status": "stated",
+   "value": {
+    "standard": "ERC20",
+    "subject": "PAXG"
+   },
+   "citations": [
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "PAXG is an ERC20 token on the Ethereum public blockchain.",
+     "span": {
+      "sourceId": "paxg",
+      "start": 5660,
+      "end": 5717
+     }
+    }
+   ]
+  },
+  {
+   "factId": "timing_purchase",
+   "field": "redemption",
+   "type": "timing",
+   "status": "stated",
+   "value": {
+    "action": "subscribe",
+    "within": "the next business day",
+    "appliesTo": "purchase request",
+    "condition": "Provided a purchase request was made by 5:00 p.m. EST and has passed the necessary compliance checks"
+   },
+   "citations": [
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "Provided a purchase request was made by 5:00 p.m. EST and has passed the necessary compliance checks, your PAXG tokens will be delivered the next business day following a purchase request.",
+     "span": {
+      "sourceId": "paxg",
+      "start": 12176,
+      "end": 12364
+     }
+    }
+   ]
+  },
+  {
+   "factId": "timing_redemption",
+   "field": "redemption",
+   "type": "timing",
+   "status": "stated",
+   "value": {
+    "action": "redeem",
+    "within": "up to several business days",
+    "appliesTo": "conversion or redemption",
+    "condition": "depending on your method of conversion or redemption"
+   },
+   "citations": [
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "It may take up to several business days for your Account balance to reflect the conversion or redemption, depending on your method of conversion or redemption.",
+     "span": {
+      "sourceId": "paxg",
+      "start": 17525,
+      "end": 17684
+     }
+    }
+   ]
+  },
+  {
+   "factId": "timing_unallocated_cutoff",
+   "field": "redemption",
+   "type": "timing",
+   "status": "stated",
+   "value": {
+    "action": "subscribe",
+    "schedule": "daily cut-off time of 4:30 p.m. GMT",
+    "appliesTo": "Unallocated Gold balance"
+   },
+   "citations": [
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "Unallocated Gold balance in your account at the daily cut-off time of 4:30 p.m. GMT will be converted to PAXG.",
+     "span": {
+      "sourceId": "paxg",
+      "start": 13135,
+      "end": 13245
+     }
+    }
+   ]
+  },
+  {
+   "factId": "hours_usd_deposits",
+   "field": "marketHours",
+   "type": "market_hours",
+   "status": "stated",
+   "value": {
+    "action": "subscribe",
+    "hours": "normal banking hours",
+    "appliesTo": "US dollar deposits"
+   },
+   "citations": [
+    {
+     "sourceId": "paxg",
+     "page": 1,
+     "quote": "US dollar deposits may not be credited outside of normal banking hours.",
+     "span": {
+      "sourceId": "paxg",
+      "start": 9089,
+      "end": 9160
+     }
+    }
+   ]
+  },
+  {
+   "factId": "jurisdiction",
+   "field": "jurisdiction",
+   "type": "jurisdiction",
+   "status": "unknown",
+   "value": null,
+   "citations": []
+  }
+ ]
+}

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.26;
+import {MintwareMarketPolicy} from "../../src/vaults/MintwareMarketPolicy.sol";
 
 import {Test} from "forge-std/Test.sol";
 import {PoolManager} from "@uniswap/v4-core/src/PoolManager.sol";
@@ -36,12 +37,14 @@ abstract contract MarketEngineFixture is Test {
     EngineTestAdapter adapter0;
     EngineTestAdapter adapter1;
     MarketEngineCoreHarness engine;
+    MintwareMarketPolicy marketPolicy;
     PoolKey key;
     address alice=makeAddr("alice");
     address bob=makeAddr("bob");
     uint160 constant SQRT=79228162514264337593543950336;
 
     function setUp() public virtual {
+        marketPolicy = new MintwareMarketPolicy(address(this));
         pm=new PoolManager(address(this));
         lpRouter=new PoolModifyLiquidityTest(IPoolManager(address(pm)));
         swapRouter=new TestSwapRouter(IPoolManager(address(pm)));
@@ -72,9 +75,9 @@ abstract contract MarketEngineFixture is Test {
         }
     }
 
-    function _config(address module) internal view returns(MintwareMarketEngineCore.MarketConfig memory c) {
+    function _config(address module) internal returns(MintwareMarketEngineCore.MarketConfig memory c) {
         c.poolManager=address(pm); c.poolKey=key; c.quoteAsset=address(token0); c.nonQuoteMark=address(mark);
-        c.lifecycleModule=module; c.initialOwner=address(this); c.tickLower=-600; c.tickUpper=600;
+        c.lifecycleModule=module; c.policy = address(marketPolicy); c.initialOwner=address(this); c.tickLower=-600; c.tickUpper=600;
         c.maxMarkAge=1 days; c.maxSpotMarkDeviationBps=500; c.minInitialContribution=1e18;
         c.principalCap=1_000_000e18; c.maxPositionBps=8000; c.recenterEdgeTicks=120;
         c.maxRecenterTickMove=600; c.recenterCooldown=1 hours;

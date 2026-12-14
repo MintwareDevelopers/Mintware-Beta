@@ -1,0 +1,71 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`snapshots percentage rounding, zero, one and missing shares while preserving raw reports and counts 1`] = `
+[
+  [
+    "2026-W49",
+    "63.6%",
+    "4",
+    "63.6%",
+  ],
+  [
+    "2026-W50",
+    "0.0%",
+    "4",
+    "0.0%",
+  ],
+  [
+    "2026-W51",
+    "100.0%",
+    "4",
+    "100.0%",
+  ],
+  [
+    "2026-W52",
+    "No data",
+    "4",
+    "No data",
+  ],
+]
+`;
+
+exports[`snapshots the latest five runs, preserving missing counts and recorded zero 1`] = `
+[
+  [
+    "2026-12-13T12:00:00.000Z",
+    "0",
+    "0",
+    "Run JSON",
+  ],
+  [
+    "2026-12-13T12:00:00.000Z",
+    "Unavailable",
+    "Unavailable",
+    "Run JSON",
+  ],
+  [
+    "2026-12-13T11:59:00.000Z",
+    "1",
+    "1",
+    "Run JSON",
+  ],
+  [
+    "2026-12-13T11:58:00.000Z",
+    "2",
+    "1",
+    "Run JSON",
+  ],
+  [
+    "2026-12-13T11:57:00.000Z",
+    "3",
+    "1",
+    "Run JSON",
+  ],
+  [
+    "2026-12-13T11:56:00.000Z",
+    "4",
+    "1",
+    "Run JSON",
+  ],
+]
+`;

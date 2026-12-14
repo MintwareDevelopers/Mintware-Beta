@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.26;
+import {MintwareMarketPolicy} from "../src/vaults/MintwareMarketPolicy.sol";
 
 import { Script, console2 } from "forge-std/Script.sol";
 import { IPoolManager } from "@uniswap/v4-core/src/interfaces/IPoolManager.sol";
@@ -125,7 +126,7 @@ contract DeployMarketEngine is Script {
                 poolKey: key,
                 quoteAsset: quoteAsset,
                 nonQuoteMark: mark,
-                lifecycleModule: lifecycleModule,
+                lifecycleModule: lifecycleModule, policy: vm.envAddress("MARKET_POLICY"),
                 initialOwner: deployer,
                 tickLower: tickLower,
                 tickUpper: tickUpper,

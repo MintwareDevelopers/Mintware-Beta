@@ -1,0 +1,97 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`agrees verbs for Bonds in both subject templates 1`] = `
+[
+  "Bonds use the ERC-20 token standard (as stated in the documents).",
+  "Bonds are incorporated in Jersey.",
+]
+`;
+
+exports[`agrees verbs for Example Inc in both subject templates 1`] = `
+[
+  "Example Inc uses the ERC-20 token standard (as stated in the documents).",
+  "Example Inc is incorporated in Jersey.",
+]
+`;
+
+exports[`agrees verbs for Example Ltd in both subject templates 1`] = `
+[
+  "Example Ltd uses the ERC-20 token standard (as stated in the documents).",
+  "Example Ltd is incorporated in Jersey.",
+]
+`;
+
+exports[`agrees verbs for Example S.A. in both subject templates 1`] = `
+[
+  "Example S.A. uses the ERC-20 token standard (as stated in the documents).",
+  "Example S.A. is incorporated in Jersey.",
+]
+`;
+
+exports[`agrees verbs for FAST in both subject templates 1`] = `
+[
+  "FAST uses the ERC-20 token standard (as stated in the documents).",
+  "FAST is incorporated in Jersey.",
+]
+`;
+
+exports[`agrees verbs for Fund Shares in both subject templates 1`] = `
+[
+  "Fund Shares use the ERC-20 token standard (as stated in the documents).",
+  "Fund Shares are incorporated in Jersey.",
+]
+`;
+
+exports[`agrees verbs for Fund Units in both subject templates 1`] = `
+[
+  "Fund Units use the ERC-20 token standard (as stated in the documents).",
+  "Fund Units are incorporated in Jersey.",
+]
+`;
+
+exports[`agrees verbs for Ondo Finance in both subject templates 1`] = `
+[
+  "Ondo Finance uses the ERC-20 token standard (as stated in the documents).",
+  "Ondo Finance is incorporated in Jersey.",
+]
+`;
+
+exports[`agrees verbs for Paxos in both subject templates 1`] = `
+[
+  "Paxos uses the ERC-20 token standard (as stated in the documents).",
+  "Paxos is incorporated in Jersey.",
+]
+`;
+
+exports[`agrees verbs for Senior Notes in both subject templates 1`] = `
+[
+  "Senior Notes use the ERC-20 token standard (as stated in the documents).",
+  "Senior Notes are incorporated in Jersey.",
+]
+`;
+
+exports[`agrees verbs for Stock Tokens in both subject templates 1`] = `
+[
+  "Stock Tokens use the ERC-20 token standard (as stated in the documents).",
+  "Stock Tokens are incorporated in Jersey.",
+]
+`;
+
+exports[`agrees verbs for TG Commodities in both subject templates 1`] = `
+[
+  "TG Commodities uses the ERC-20 token standard (as stated in the documents).",
+  "TG Commodities is incorporated in Jersey.",
+]
+`;
+
+exports[`never counts administrator as issuer jurisdiction 1`] = `"The administrator, Example, is based in London."`;
+
+exports[`never counts custodian as issuer jurisdiction 1`] = `"The custodian, Example, is based in London."`;
+
+exports[`never counts manager as issuer jurisdiction 1`] = `"The fund manager, Example, is based in London."`;
+
+exports[`never counts other as issuer jurisdiction 1`] = `"The other party, Example, is based in London."`;
+
+exports[`never counts sponsor as issuer jurisdiction 1`] = `"The sponsor, Example, is based in London."`;
+
+exports[`never counts transfer_agent as issuer jurisdiction 1`] = `"The transfer agent, Example, is based in London."`;

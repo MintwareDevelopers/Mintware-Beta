@@ -1,0 +1,23 @@
+{
+  "chainId": 46630,
+  "address": "0x2222222222222222222222222222222222222222",
+  "decimals": 6,
+  "totalSupply": "1000000000000000",
+  "name": "PAXG",
+  "symbol": "PAXG",
+  "blockNumber": "42000",
+  "observedAt": "2026-12-10T00:00:00Z",
+  "probes": {},
+  "source": {
+    "sourceId": "synthetic-lookalike-chain",
+    "url": "https://example.org/synthetic-gold",
+    "fetchedAt": "2026-12-10T00:00:00Z",
+    "contentHash": "0x2837196a4b83c58ab6fe05a25f083db38e1236520900c5caf2f9316e0d3ab3f6",
+    "sections": [
+      {
+        "page": 1,
+        "text": "Synthetic chain observation: decimals 6 and one billion tokens."
+      }
+    ]
+  }
+}

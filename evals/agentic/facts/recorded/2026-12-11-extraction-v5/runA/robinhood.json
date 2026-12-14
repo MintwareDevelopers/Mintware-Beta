@@ -1,0 +1,217 @@
+{
+ "facts": [
+  {
+   "factId": "holder_right",
+   "field": "claim",
+   "type": "holder_right",
+   "status": "stated",
+   "value": {
+    "right": "debt_claim",
+    "underlying": "US shares and ETFs",
+    "condition": "does not grant investors any legal or beneficial rights in, or against the issuer of, those underlying securities"
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Stock Tokens are tokenised debt securities issued by Robinhood Assets (Jersey) Limited (\"RHJ\")."
+    },
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "The Product provides economic exposure to underlying securities like US shares and ETFs, but does not grant investors any legal or beneficial rights in, or against the issuer of, those underlying securities."
+    }
+   ]
+  },
+  {
+   "factId": "issuer",
+   "field": "issuer",
+   "type": "party",
+   "status": "stated",
+   "value": {
+    "role": "issuer",
+    "name": "Robinhood Assets (Jersey) Limited"
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Stock Tokens are tokenised debt securities issued by Robinhood Assets (Jersey) Limited (\"RHJ\")."
+    }
+   ]
+  },
+  {
+   "factId": "issuer_incorporation",
+   "field": "jurisdiction",
+   "type": "jurisdiction",
+   "status": "stated",
+   "value": {
+    "basis": "incorporated_in",
+    "place": "Jersey",
+    "subject": "Robinhood Assets (Jersey) Limited"
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Robinhood Assets (Jersey) Limited is a private limited company incorporated in Jersey, with its registered address at First Floor, La Chasse Chambers, Ten La Chasse, St. Helier, JE2 4UE, Jersey."
+    }
+   ]
+  },
+  {
+   "factId": "token_standard",
+   "field": "claim",
+   "type": "token_standard",
+   "status": "stated",
+   "value": {
+    "standard": "ERC-20",
+    "subject": "Stock Tokens"
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Stock Tokens are issued as standard ERC-20 tokens that can be held, transferred, and composed into applications onchain."
+    }
+   ]
+  },
+  {
+   "factId": "primary_subscription",
+   "field": "eligibility",
+   "type": "eligible_holders",
+   "status": "stated",
+   "value": {
+    "who": "institutions",
+    "only": true,
+    "action": "subscribe",
+    "condition": "Only Authorised Participants (at issuance, the only Authorised Participant is BBVI) may subscribe for Stock Tokens directly from RHJ after KYB onboarding"
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Only Authorised Participants (at issuance, the only Authorised Participant is BBVI) may subscribe for Stock Tokens directly from RHJ after KYB onboarding (the primary market), so developers build by composing with existing tokens rather than minting."
+    }
+   ]
+  },
+  {
+   "factId": "us_restriction",
+   "field": "transferRestrictions",
+   "type": "excluded_jurisdictions",
+   "status": "stated",
+   "value": {
+    "places": [
+     "United States"
+    ]
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Stock Tokens are not registered under U.S. securities laws and may not be offered, sold, or delivered, directly or indirectly, in the United States or to, or for the account or benefit of, U.S. persons."
+    }
+   ]
+  },
+  {
+   "factId": "mint_window",
+   "field": "marketHours",
+   "type": "market_hours",
+   "status": "stated",
+   "value": {
+    "action": "subscribe",
+    "hours": "Monday 02:00 CET/CEST – Saturday 02:00 CET/CEST",
+    "appliesTo": "mint",
+    "condition": "Subject to local daylight savings schedules."
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Market makers can place orders to mint and burn Stock Tokens during the following window:\n\nMonday 02:00 CET/CEST – Saturday 02:00 CET/CEST\n(Subject to local daylight savings schedules. Outside this window, minting and burning is not supported.)"
+    }
+   ]
+  },
+  {
+   "factId": "burn_window",
+   "field": "marketHours",
+   "type": "market_hours",
+   "status": "stated",
+   "value": {
+    "action": "redeem",
+    "hours": "Monday 02:00 CET/CEST – Saturday 02:00 CET/CEST",
+    "appliesTo": "burn",
+    "condition": "Subject to local daylight savings schedules."
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Market makers can place orders to mint and burn Stock Tokens during the following window:\n\nMonday 02:00 CET/CEST – Saturday 02:00 CET/CEST\n(Subject to local daylight savings schedules. Outside this window, minting and burning is not supported.)"
+    }
+   ]
+  },
+  {
+   "factId": "secondary_exit",
+   "field": "redemption",
+   "type": "redemption_route",
+   "status": "stated",
+   "value": {
+    "via": "secondary_market",
+    "who": null,
+    "payoutAsset": null,
+    "only": false,
+    "condition": "outside the tokenization window"
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "End users may still buy and sell Stock Tokens on-chain outside the tokenization window."
+    }
+   ]
+  },
+  {
+   "factId": "price_source",
+   "field": "markOrNavSource",
+   "type": "price_source",
+   "status": "stated",
+   "value": {
+    "kind": "oracle",
+    "publisher": "Chainlink",
+    "frequency": null,
+    "appliesTo": "valuation"
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Prices are published onchain via per-asset Chainlink data feeds."
+    }
+   ]
+  },
+  {
+   "factId": "eligible_holders_hold",
+   "field": "eligibility",
+   "type": "eligible_holders",
+   "status": "unknown",
+   "value": null,
+   "citations": []
+  },
+  {
+   "factId": "issuer_powers",
+   "field": "issuer",
+   "type": "issuer_powers",
+   "status": "unknown",
+   "value": null,
+   "citations": []
+  },
+  {
+   "factId": "custodian",
+   "field": "custodian",
+   "type": "party",
+   "status": "unknown",
+   "value": null,
+   "citations": []
+  }
+ ]
+}

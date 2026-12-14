@@ -1,0 +1,87 @@
+name: Agentic internal audit
+# Local draft: do not push/enable until founder approval. No schedules, deploys or secrets.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: internal-audit-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.8.0
+      - name: Stateful policy and contract regressions (local EVM only)
+        run: |
+          bash scripts/agentic/audit32/fuzz.sh forge
+          bash scripts/agentic/audit32/contracts.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: internal-audit-contract-results
+          path: |
+            docs/agentic/audit/evidence/forge-*.json
+            docs/agentic/audit/evidence/sizes.txt
+          retention-days: 7
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Offline Semgrep rules (no registry, metrics or environment files)
+        run: >-
+          docker run --rm -v "$PWD:/src:ro" -w /src
+          semgrep/semgrep:1.156.0 semgrep scan
+          --config scripts/agentic/audit32/semgrep.yml --metrics=off
+          --disable-version-check --error --strict --exclude '.env*'
+          --exclude '*.test.ts' lib/agentic app/api/agentic
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      T32_AUDIT_REF: HEAD
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Use official Gitleaks container without installing project packages
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          cat > "$RUNNER_TEMP/bin/gitleaks" <<'SH'
+          #!/usr/bin/env bash
+          exec docker run --rm -u "$(id -u):$(id -g)" -v /tmp:/tmp ghcr.io/gitleaks/gitleaks:v8.30.1 "$@"
+          SH
+          chmod +x "$RUNNER_TEMP/bin/gitleaks"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Scan source/config history; exclude env paths before reading blobs
+        run: python3 scripts/agentic/audit32/app-secrets.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: internal-audit-secret-locations-only
+          path: docs/agentic/audit/evidence/app/gitleaks.json
+          retention-days: 7
+  dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Scan the committed lockfile using official OSV image
+        run: >-
+          docker run --rm -v "$PWD:/src:ro" -w /src
+          ghcr.io/google/osv-scanner:v2.7.1 scan source --lockfile=pnpm-lock.yaml

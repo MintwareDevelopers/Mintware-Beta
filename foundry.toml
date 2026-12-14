@@ -12,7 +12,7 @@ via_ir         = true
 # otherwise remappings auto-detected from whatever submodules are checked out change the hash.
 bytecode_hash  = "none"
 cbor_metadata  = false
-fs_permissions = [{ access = "read", path = "./contracts-v4/script/data" }, { access = "read", path = "./contracts-v4/out" }]
+fs_permissions = [{ access = "read", path = "./contracts-v4/test/fork/AgenticLandNoteOwnedPool.json" }, { access = "read", path = "./contracts-v4/test/fork/AgenticPaxgBaseLaunch.json" }, { access = "read", path = "./contracts-v4/script/data" }, { access = "read", path = "./contracts-v4/out" }]
 
 # Foundry remappings — V4 core + periphery + OZ
 remappings = [

@@ -1,0 +1,80 @@
+import { z } from 'zod'
+import config from '@/config/agentic/operations.json'
+import { marketAdmissions } from '../admissions'
+import { ENGINE, HOOK } from '../appraisal/policy'
+export const audiences = ['operations', 'issuer', 'org_admin', 'engineer', 'owner_signer'] as const
+export type Audience = (typeof audiences)[number]
+export const skills = ['monitor', 'ops', 'appraisal', 'cardops', 'credit', 'servicing'] as const
+export type Skill = (typeof skills)[number]
+const address = z.string().regex(/^0x[0-9a-fA-F]{40}$/)
+export const EntrySchema = z
+  .object({
+    id: z.string().regex(/^[a-z0-9-]+$/),
+    chainId: z.union([z.literal(84532), z.literal(46630)]),
+    kind: z.enum(['engine', 'rwa', 'card_fixture']),
+    address,
+    expectations: z.object({quoteAsset: address, owner: address, codeHashes: z.array(z.string().regex(/^0x[0-9a-fA-F]{64}$/)).min(1)}).strict().optional(),
+    hook: address.optional(),
+    vault: address.optional(),
+    skills: z
+      .array(z.object({
+        name: z.enum(skills),
+        cadenceSecs: z.number().int().min(1),
+        retryCadenceSecs: z.number().int().min(1).max(604800).optional(),
+        budgetMs: z.number().int().min(1).max(120000).optional(),
+      }).strict())
+      .min(1),
+    owners: z
+      .object({
+        operations: z.string().min(1),
+        issuer: z.string().min(1),
+        org_admin: z.string().min(1),
+        engineer: z.string().min(1),
+        owner_signer: z.string().min(1),
+      })
+      .strict(),
+  })
+  .strict()
+  .superRefine((e, ctx) => {
+    const committed = config.find(c => c.id === e.id)?.expectations
+    if (e.kind !== 'card_fixture' && (!e.expectations || !committed ||
+      e.expectations.owner.toLowerCase() !== committed.owner.toLowerCase() ||
+      e.expectations.quoteAsset.toLowerCase() !== committed.quoteAsset.toLowerCase() ||
+      JSON.stringify(e.expectations.codeHashes.map(h => h.toLowerCase())) !== JSON.stringify(committed.codeHashes)))
+      ctx.addIssue({code:'custom',message:'committed engine expectations required'})
+    const allowed =
+      e.kind === 'engine'
+        ? marketAdmissions[e.chainId]?.some(
+            (a) => a.engine.toLowerCase() === e.address.toLowerCase(),
+          )
+        : e.kind === 'rwa'
+        ? e.chainId === 84532 &&
+          e.address.toLowerCase() === ENGINE.toLowerCase() &&
+          e.hook?.toLowerCase() === HOOK.toLowerCase()
+        : e.chainId === 84532 &&
+          e.address === '0x1111111111111111111111111111111111111111' &&
+          e.vault === '0x2222222222222222222222222222222222222222'
+    const applicable =
+      e.kind === 'engine' ? ['ops', 'monitor', 'credit', 'servicing'] : e.kind === 'rwa' ? ['appraisal', 'servicing'] : ['cardops']
+    if (
+      !allowed ||
+      e.skills.some((s) => !applicable.includes(s.name)) ||
+      new Set(e.skills.map((s) => s.name)).size !== e.skills.length
+    )
+      ctx.addIssue({
+        code: 'custom',
+        message: 'admitted testnet binding and applicable unique skills required',
+      })
+  })
+export const RegistrySchema = z
+  .array(EntrySchema)
+  .min(1)
+  .superRefine((entries, ctx) => {
+    if (
+      new Set(entries.map((e) => e.id)).size !== entries.length ||
+      new Set(entries.map((e) => `${e.chainId}:${e.address.toLowerCase()}`)).size !== entries.length
+    )
+      ctx.addIssue({ code: 'custom', message: 'duplicate entry' })
+  })
+export type Entry = z.infer<typeof EntrySchema>
+export const registry = RegistrySchema.parse(config)
