@@ -51,6 +51,24 @@ related cron; it refreshes candidate discovery. There are no current deploy, har
 | `/api/cron/gateway-discover` | `0 5 * * *` |
 <!-- /AUTO:crons -->
 
+## Scheduled agent runner (T47)
+
+`.github/workflows/agentic-supervisor.yml` runs the read + prepare supervisor every 15 minutes
+(`*/15 * * * *`) and on `workflow_dispatch`, only on default branch `main`. Runs share the
+`agentic-supervisor` concurrency group (no cancellation) and a 10-minute timeout. GitHub Actions
+is free for public repos on standard hosted runners; Supabase storage quotas still apply.
+
+After applying the T46 hosted-journal migration, the owner configures repository secret
+`SUPABASE_SERVICE_ROLE_KEY` and repository variable `NEXT_PUBLIC_SUPABASE_URL`. Neither is
+configured by this code change. Missing either prints `store unavailable: hosted journal not configured`
+and exits successfully without running skills. No signing keys or Privy secrets are used in CI.
+
+The wrapper runs `--once --refresh --store supabase` against public Base Sepolia publicnode and
+Robinhood testnet RPCs, captures the hosted report, and publishes exactly one allowlisted summary
+line (run UUID, open counts by audience/type, per-entry status). No inbox titles, wallet addresses,
+payloads or raw errors enter public logs or artifacts. It cannot execute transactions. See
+[`agentic.md`](agentic.md#scheduled-supervisor-t47) for status semantics and lock recovery.
+
 ## Deployment record
 
 A deployed address belongs in [`config/deployments.json`](../../config/deployments.json). Record full addresses only
