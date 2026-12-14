@@ -108,7 +108,7 @@ migrations, then set flags.
   `AGENTIC_CONSOLE_ENABLED=true`, and `AGENTIC_STORE=supabase`, plus a verified Privy
   bearer token or existing `privy-token` cookie with authoritative admin membership.
   Flags, missing/invalid sessions and other roles return 404 before any store calls. Role cookies
-  grant no access. Owner is recognized by RBAC with admin-equivalent permissions.
+  grant no access. Only the existing admin team role is accepted; the shared RBAC ladder is unchanged (no owner role).
 - The verified development local-review gate and its original file loader are unchanged.
   Hosted loading never falls back to local artifacts. One `entries({latestRuns: 100})` read supplies
   inbox, recorded market measures, roster, T35 scorecards and journal governance observations.
