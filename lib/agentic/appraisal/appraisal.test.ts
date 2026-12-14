@@ -195,8 +195,8 @@ it.each([
   const client = { call: async () => { throw Error('must not simulate') } } as unknown as PublicClient
   const entry = await cycle({ chainId: 84532, engine: s.engine, store }, {
     snapshot: s, client, report,
-    // The default case deliberately uses the committed production policy.
-    ...(name === 'empty config' ? {} : { policy: { ...policy, appraisers: configured } }),
+    // The empty case pins an empty trust list explicitly: the committed policy may list appraisers.
+    policy: { ...policy, appraisers: name === 'empty config' ? [] : configured },
   })
   expect(entry.taskIds).toEqual([])
   expect(await store.tasks()).toEqual([])
@@ -243,7 +243,7 @@ it('empty trust still asks the owner when no report is supplied, preserving crit
   const s = snapshot()
   const store = new OpsStore(await mkdtemp(join(tmpdir(), 't431-empty-')))
   const client = {} as PublicClient
-  const run = () => cycle({ chainId: 84532, engine: s.engine, store }, { snapshot: s, client })
+  const run = () => cycle({ chainId: 84532, engine: s.engine, store }, { snapshot: s, client, policy: { ...policy, appraisers: [] } })
   expect((await run()).decisions[0]).toMatchObject({ routing: 'ask', reason: 'no trusted appraiser configured' })
   s.oracleReady = false; s.fresh = false
   const critical = await run()
