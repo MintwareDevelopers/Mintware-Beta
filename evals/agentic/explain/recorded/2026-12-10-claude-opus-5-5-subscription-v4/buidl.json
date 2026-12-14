@@ -1,0 +1,15 @@
+[
+{"fieldIds":["claim"],"status":"stated","plain":"The only supplied source is a Circle press release. It describes BUIDL holders as holding shares of the BlackRock USD Institutional Digital Liquidity Fund (BUIDL). These are fund shares."},
+{"fieldIds":["claim"],"status":"stated","plain":"The source does not describe the holder's contractual rights against the fund. It does not describe its share class terms. It does not describe the relationship between any token and the shares. Those terms remain undocumented."},
+{"fieldIds":["backing"],"status":"unknown","plain":"Backing: Not stated."},
+{"fieldIds":["eligibility"],"status":"unknown","plain":"Eligibility: Not stated."},
+{"fieldIds":["redemption"],"status":"unknown","plain":"Redemption: Not stated."},
+{"fieldIds":["issuer"],"status":"unknown","plain":"Issuer: Not stated."},
+{"fieldIds":["custodian"],"status":"unknown","plain":"Custodian: Not stated."},
+{"fieldIds":["markOrNavSource"],"status":"unknown","plain":"Mark or NAV source: Not stated."},
+{"fieldIds":["marketHours"],"status":"stated","plain":"Only a third-party secondary-market facility is documented. Circle's smart contract lets BUIDL holders transfer (sell) their shares to Circle for USDC. It is described as a near-instant, 24/7 off-ramp."},
+{"fieldIds":["marketHours"],"status":"stated","plain":"This is a sale to Circle on the secondary market. It is not a documented redemption with the fund."},
+{"fieldIds":["marketHours"],"status":"stated","plain":"Token trading hours generally are not documented. Underlying market hours are not documented. Fund redemption processing hours are not documented."},
+{"fieldIds":["transferRestrictions"],"status":"unknown","plain":"Transfer restrictions: Not stated."},
+{"fieldIds":["jurisdiction"],"status":"unknown","plain":"Jurisdiction: Not stated."}
+]

@@ -1,0 +1,29 @@
+{
+  "84532:0xc8d6d490da6fa4451311464d154a32d876a3679b": {
+    "version": "ops-v1",
+    "targetIdleBps": 6000,
+    "minimumDeployQuote": "1000000",
+    "harvestThresholdQuote": "10000",
+    "swapSlippageBps": 100,
+    "liquidityToleranceBps": 500,
+    "maxActionsPerCycle": 1
+  },
+  "46630:0xc5d44829a719fc4a87bd29a32839c4d92610d8d8": {
+    "version": "ops-v1",
+    "targetIdleBps": 6000,
+    "minimumDeployQuote": "1000000",
+    "harvestThresholdQuote": "10000",
+    "swapSlippageBps": 100,
+    "liquidityToleranceBps": 500,
+    "maxActionsPerCycle": 1
+  },
+  "31337:0xef8bf7aa674074150c7547b215d74951bf611239": {
+    "version": "ops-faucet-fork-v1",
+    "targetIdleBps": 6000,
+    "minimumDeployQuote": "25000",
+    "harvestThresholdQuote": "1",
+    "swapSlippageBps": 100,
+    "liquidityToleranceBps": 500,
+    "maxActionsPerCycle": 1
+  }
+}

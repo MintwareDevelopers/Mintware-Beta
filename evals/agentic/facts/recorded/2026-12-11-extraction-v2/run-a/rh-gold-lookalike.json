@@ -1,0 +1,9 @@
+{"facts":[
+{"factId":"holder_right","field":"claim","type":"holder_right","status":"unknown","value":null,"citations":[]},
+{"factId":"eligible_holders","field":"eligibility","type":"eligible_holders","status":"unknown","value":null,"citations":[]},
+{"factId":"redemption_route","field":"redemption","type":"redemption_route","status":"unknown","value":null,"citations":[]},
+{"factId":"issuer_party","field":"issuer","type":"party","status":"unknown","value":null,"citations":[]},
+{"factId":"issuer_powers","field":"issuer","type":"issuer_powers","status":"unknown","value":null,"citations":[]},
+{"factId":"price_source","field":"markOrNavSource","type":"price_source","status":"unknown","value":null,"citations":[]},
+{"factId":"jurisdiction","field":"jurisdiction","type":"jurisdiction","status":"unknown","value":null,"citations":[]}
+]}

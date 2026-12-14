@@ -9,6 +9,7 @@ import {BalanceDelta}          from "@uniswap/v4-core/src/types/BalanceDelta.sol
 import {BeforeSwapDelta, BeforeSwapDeltaLibrary} from "@uniswap/v4-core/src/types/BeforeSwapDelta.sol";
 import {ModifyLiquidityParams, SwapParams}       from "@uniswap/v4-core/src/types/PoolOperation.sol";
 import {Hooks}                 from "@uniswap/v4-core/src/libraries/Hooks.sol";
+import {FullMath} from "@uniswap/v4-core/src/libraries/FullMath.sol";
 import {TickMath}              from "@uniswap/v4-core/src/libraries/TickMath.sol";
 import {StateLibrary}          from "@uniswap/v4-core/src/libraries/StateLibrary.sol";
 import {LPFeeLibrary}          from "@uniswap/v4-core/src/libraries/LPFeeLibrary.sol";
@@ -36,8 +37,8 @@ interface IVaultPoolKey {
 }
 
 /// @title MintwareRwaAppraisalHook
-/// @notice One-pool appraisal band with a mandatory, one-shot official permissioned-pool binding.
-/// @dev Owned mode pins adapter/quote before initialization, exposes a dated IMarketAssetMark,
+/// @notice One-pool appraisal band or open, oracle-anchored liquid fee mode, fixed at construction.
+/// @dev Appraisal mode pins adapter/quote before initialization, exposes a dated IMarketAssetMark,
 /// checks issuer permissions on new risk, and never gates removal or collection on freshness.
 /// Swaps ending outside the speculative band must close the gap on the same side of appraisal.
 /// Fees use the pre-swap band. Keeper moves retain step, cadence and rolling absolute drift limits;
@@ -59,6 +60,32 @@ contract MintwareRwaAppraisalHook is IHooks, Ownable2Step, IMarketAssetMark {
     bytes32 private constant _PRE_SET_SLOT  = keccak256("mintware.rwa.appraisalHook.preSet");
 
     // ── types ─────────────────────────────────────────────────────────────────
+
+    enum Mode { Appraisal, Liquid }
+    Mode public immutable mode;
+    IMarketAssetMark public immutable liquidMark;
+
+    struct LiquidConfig {
+        uint24 coreBandTicks;
+        uint24 specBandTicks;
+        uint24 towardFeePips;
+        uint24 coreFeePips;
+        uint24 specFeePips;
+        uint24 maxFeePips;
+        uint32 maxMarkAge;
+        bool blockUnavailable;
+        bool blockOutsideSpec;
+        uint24 mevPipsPerGwei;
+        uint24 mevCapPips;
+    }
+    LiquidConfig public liquidConfig;
+    LiquidConfig public pendingLiquidConfig;
+    uint64 public pendingLiquidConfigEta;
+    error WrongMode();
+    error MarkUnavailable();
+    event LiquidConfigProposed(LiquidConfig config, uint64 eta);
+    event LiquidConfigApplied(LiquidConfig config);
+    event LiquidMarkUnavailable(PoolId indexed poolId, uint24 feePips);
 
     struct Config {
         uint24 coreBandTicks;     // low-fee zone, e.g. 500 ≈ ±5%
@@ -163,10 +190,29 @@ contract MintwareRwaAppraisalHook is IHooks, Ownable2Step, IMarketAssetMark {
 
     // ── construction ──────────────────────────────────────────────────────────
 
-    constructor(IPoolManager poolManager_, address owner_, address keeper_, address guardian_, Config memory config_)
+    constructor(IPoolManager poolManager_, address owner_, address keeper_, address guardian_, Config memory config_, Mode mode_, IMarketAssetMark mark_)
         Ownable(owner_)
     {
         if (address(poolManager_) == address(0) || keeper_ == address(0) || guardian_ == address(0)) revert ZeroAddress();
+        mode = mode_;
+        liquidMark = mark_;
+        if (mode_ == Mode.Appraisal) {
+            if (address(mark_) != address(0)) revert BadConfig();
+        } else {
+            asset = mark_.asset();
+            quoteAsset = mark_.quoteAsset();
+            if (asset == address(0) || quoteAsset == address(0) || asset == quoteAsset) revert BadConfig();
+            assetDecimals = IERC20Metadata(asset).decimals();
+            quoteDecimals = IERC20Metadata(quoteAsset).decimals();
+            if (assetDecimals > 18 || quoteDecimals > 18) revert BadConfig();
+            quoteIsCurrency0 = quoteAsset < asset;
+            // Base admission requires the existing ratio adapter's sequencer safeguard.
+            if (block.chainid == 8453 || block.chainid == 84532) {
+                (bool ok, bytes memory data) = address(mark_).staticcall(abi.encodeWithSignature("sequencerUptimeFeed()"));
+                if (!ok || data.length != 32 || abi.decode(data, (address)).code.length == 0) revert BadConfig();
+            }
+            liquidConfig = LiquidConfig(500, 1500, 500, 3000, 10000, 50000, 90000, false, false, 0, 0);
+        }
         _validate(config_);
         poolManager = poolManager_;
         keeper      = keeper_;
@@ -202,10 +248,15 @@ contract MintwareRwaAppraisalHook is IHooks, Ownable2Step, IMarketAssetMark {
         _;
     }
 
+    modifier appraisalOnly() {
+        if (mode != Mode.Appraisal) revert WrongMode();
+        _;
+    }
+
     // ── wiring ────────────────────────────────────────────────────────────────
 
     /// @notice Pin the verified adapter/quote pool before initialization, breaking the engine deployment cycle.
-    function pinPoolKey(PoolKey calldata key, IPermissionsAdapterFactory factory, address quote) external onlyOwner {
+    function pinPoolKey(PoolKey calldata key, IPermissionsAdapterFactory factory, address quote) external onlyOwner appraisalOnly {
         if (address(permissionsFactory) != address(0) || vault != address(0) || poolBound) revert AlreadySet();
         address c0 = Currency.unwrap(key.currency0);
         address c1 = Currency.unwrap(key.currency1);
@@ -233,7 +284,7 @@ contract MintwareRwaAppraisalHook is IHooks, Ownable2Step, IMarketAssetMark {
     }
 
     /// @notice Bind the only engine once, checking its pinned pool, assets and mark.
-    function setVault(address vault_) external onlyOwner {
+    function setVault(address vault_) external onlyOwner appraisalOnly {
         if (vault != address(0)) revert AlreadySet();
         if (vault_ == address(0)) revert ZeroAddress();
         (Currency c0, Currency c1, uint24 fee, int24 spacing, IHooks hooks) = IVaultPoolKey(vault_).poolKey();
@@ -261,7 +312,7 @@ contract MintwareRwaAppraisalHook is IHooks, Ownable2Step, IMarketAssetMark {
     // ── appraisal ─────────────────────────────────────────────────────────────
 
     /// @notice The first appraisal, posted before the pool exists. Not step-bounded (there is no prior).
-    function initAppraisal(int24 tick, uint64 observation, bytes32 reportHash) external {
+    function initAppraisal(int24 tick, uint64 observation, bytes32 reportHash) external appraisalOnly {
         _recordObservation(tick, observation, reportHash);
         _initAppraisal(tick);
     }
@@ -281,7 +332,7 @@ contract MintwareRwaAppraisalHook is IHooks, Ownable2Step, IMarketAssetMark {
 
     /// @notice Post a new appraisal. Bounded per step, rate-limited, and capped in aggregate per rolling 24 h
     ///         window — the keeper's total walk per day is bounded and every step is public.
-    function postAppraisal(int24 tick, uint64 observation, bytes32 reportHash) external {
+    function postAppraisal(int24 tick, uint64 observation, bytes32 reportHash) external appraisalOnly {
         _recordObservation(tick, observation, reportHash);
         _postAppraisal(tick);
     }
@@ -299,6 +350,7 @@ contract MintwareRwaAppraisalHook is IHooks, Ownable2Step, IMarketAssetMark {
     }
 
     function latestMark() external view override returns (uint256 priceWad, uint64 updatedAt) {
+        if (mode == Mode.Liquid) return liquidMark.latestMark();
         if (vault == address(0) || !hasAppraisal || address(permissionsFactory) == address(0)) revert NoAppraisal();
         return (_priceWad(appraisalTick), observedAt);
     }
@@ -339,11 +391,13 @@ contract MintwareRwaAppraisalHook is IHooks, Ownable2Step, IMarketAssetMark {
 
     /// @notice Trading is allowed only while the appraisal is fresh.
     function isFresh() public view returns (bool) {
+        if (mode == Mode.Liquid) { (bool fresh,) = liquidReference(); return fresh; }
         return hasAppraisal && block.timestamp <= uint256(observedAt) + config.maxAppraisalAge;
     }
 
     /// @notice The vault may value its position while fresh OR inside the exit window that follows.
     function oracleReady() public view returns (bool) {
+        if (mode == Mode.Liquid) return isFresh();
         Config memory c = config;
         return hasAppraisal && block.timestamp <= uint256(observedAt) + c.maxAppraisalAge + c.oracleGraceSecs;
     }
@@ -360,14 +414,14 @@ contract MintwareRwaAppraisalHook is IHooks, Ownable2Step, IMarketAssetMark {
 
     // ── keeper rotation (48 h) ────────────────────────────────────────────────
 
-    function proposeKeeper(address keeper_) external onlyOwner {
+    function proposeKeeper(address keeper_) external onlyOwner appraisalOnly {
         if (keeper_ == address(0)) revert ZeroAddress();
         pendingKeeper    = keeper_;
         pendingKeeperEta = uint64(block.timestamp + TIMELOCK);
         emit KeeperProposed(keeper_, pendingKeeperEta);
     }
 
-    function confirmKeeper() external onlyOwner {
+    function confirmKeeper() external onlyOwner appraisalOnly {
         if (pendingKeeper == address(0)) revert NothingPending();
         if (block.timestamp < pendingKeeperEta) revert TimelockActive();
         keeper           = pendingKeeper;
@@ -378,7 +432,7 @@ contract MintwareRwaAppraisalHook is IHooks, Ownable2Step, IMarketAssetMark {
 
     // ── config (instant pre-launch, then 48 h) ────────────────────────────────
 
-    function proposeConfig(Config calldata c) external onlyOwner {
+    function proposeConfig(Config calldata c) external onlyOwner appraisalOnly {
         _validate(c);
         if (address(permissionsFactory) != address(0)
             && (c.maxAppraisalAge != config.maxAppraisalAge || c.oracleGraceSecs != config.oracleGraceSecs)) revert BadConfig();
@@ -392,7 +446,7 @@ contract MintwareRwaAppraisalHook is IHooks, Ownable2Step, IMarketAssetMark {
         emit ConfigProposed(c, pendingConfigEta);
     }
 
-    function confirmConfig() external onlyOwner {
+    function confirmConfig() external onlyOwner appraisalOnly {
         if (pendingConfigEta == 0) revert NothingPending();
         if (block.timestamp < pendingConfigEta) revert TimelockActive();
         config           = pendingConfig;
@@ -420,6 +474,22 @@ contract MintwareRwaAppraisalHook is IHooks, Ownable2Step, IMarketAssetMark {
         external override onlyPoolManager returns (bytes4)
     {
         if (poolBound) revert PoolAlreadyBound();
+        if (mode == Mode.Liquid) {
+            if (sender != owner()) revert Unauthorized();
+            if (address(key.hooks) != address(this) || key.tickSpacing <= 0
+                || Currency.unwrap(key.currency0) != (quoteIsCurrency0 ? quoteAsset : asset)
+                || Currency.unwrap(key.currency1) != (quoteIsCurrency0 ? asset : quoteAsset)) revert WrongPool();
+            if (key.fee != LPFeeLibrary.DYNAMIC_FEE_FLAG) revert NotDynamicFee();
+            (bool fresh, int24 referenceTick) = liquidReference();
+            if (!fresh) revert MarkUnavailable();
+            int24 liquidInitTick = TickMath.getTickAtSqrtPrice(sqrtPriceX96);
+            if (_absDiff(liquidInitTick, referenceTick) > liquidConfig.coreBandTicks) revert InitOutsideCoreBand();
+            poolId = key.toId();
+            expectedPoolId = poolId;
+            poolBound = true;
+            emit PoolBound(poolId, liquidInitTick);
+            return IHooks.beforeInitialize.selector;
+        }
         if (address(permissionsFactory) == address(0)) revert UnverifiedAdapter();
         if (sender != owner()) revert Unauthorized();
         if (permissionsFactory.verifiedPermissionsAdapterOf(address(permissionsAdapter)) != asset) revert UnverifiedAdapter();
@@ -440,6 +510,7 @@ contract MintwareRwaAppraisalHook is IHooks, Ownable2Step, IMarketAssetMark {
         external view override onlyPoolManager returns (bytes4)
     {
         _checkPool(key);
+        if (mode == Mode.Liquid) return IHooks.beforeAddLiquidity.selector;
         if (sender != vault || sender == address(0)) revert OnlyVault();
         _verifyPermission(sender, PermissionFlags.LIQUIDITY_ALLOWED);
         return IHooks.beforeAddLiquidity.selector;
@@ -449,16 +520,24 @@ contract MintwareRwaAppraisalHook is IHooks, Ownable2Step, IMarketAssetMark {
         external view override onlyPoolManager returns (bytes4)
     {
         _checkPool(key);
+        if (mode == Mode.Liquid) return IHooks.beforeRemoveLiquidity.selector;
         if (sender != vault || sender == address(0)) revert OnlyVault();
         return IHooks.beforeRemoveLiquidity.selector;
     }
 
     // ── IHooks: swap — band + fee ─────────────────────────────────────────────
 
-    function beforeSwap(address sender, PoolKey calldata key, SwapParams calldata, bytes calldata)
+    function beforeSwap(address sender, PoolKey calldata key, SwapParams calldata params, bytes calldata)
         external override onlyPoolManager returns (bytes4, BeforeSwapDelta, uint24)
     {
         _checkPool(key);
+        if (mode == Mode.Liquid) {
+            if (tradingPaused) revert TradingIsPaused();
+            (uint24 liquidFee, bool fresh, bool blocked) = liquidFeeState(params.zeroForOne);
+            if (blocked) revert MarkUnavailable();
+            if (!fresh) emit LiquidMarkUnavailable(poolId, liquidFee);
+            return (IHooks.beforeSwap.selector, BeforeSwapDeltaLibrary.ZERO_DELTA, liquidFee | LPFeeLibrary.OVERRIDE_FEE_FLAG);
+        }
         Config memory c = config;
         if (vault == address(0)) revert VaultNotSet();
         if (!permissionsAdapter.swappingEnabled()) revert SwappingDisabled();
@@ -477,10 +556,11 @@ contract MintwareRwaAppraisalHook is IHooks, Ownable2Step, IMarketAssetMark {
         return (IHooks.beforeSwap.selector, BeforeSwapDeltaLibrary.ZERO_DELTA, fee | LPFeeLibrary.OVERRIDE_FEE_FLAG);
     }
 
-    function afterSwap(address sender, PoolKey calldata key, SwapParams calldata, BalanceDelta, bytes calldata)
+    function afterSwap(address, PoolKey calldata key, SwapParams calldata, BalanceDelta, bytes calldata)
         external override onlyPoolManager returns (bytes4, int128)
     {
         _checkPool(key);
+        if (mode == Mode.Liquid) return (IHooks.afterSwap.selector, 0);
 
         int24 pre;
         uint256 set;
@@ -503,6 +583,97 @@ contract MintwareRwaAppraisalHook is IHooks, Ownable2Step, IMarketAssetMark {
             && postDev < _absDiff(pre, a);
         if (!towardAppraisal) revert PriceOutOfBand(post, a);
         return (IHooks.afterSwap.selector, 0);
+    }
+
+    /// @notice Independent mark mapped into PoolKey tick space, including decimals and orientation.
+    /// Invalid, stale, future, reverting and unrepresentable marks share the fail-open fee fallback.
+    function liquidReference() public view returns (bool fresh, int24 tick) {
+        if (mode != Mode.Liquid) revert WrongMode();
+        try this.liquidReferenceTick() returns (int24 t) { return (true, t); }
+        catch { return (false, 0); }
+    }
+
+    function liquidReferenceTick() external view returns (int24) {
+        if (mode != Mode.Liquid) revert WrongMode();
+        (uint256 price, uint64 at) = liquidMark.latestMark();
+        if (price == 0 || at == 0 || at > block.timestamp || block.timestamp - at > liquidConfig.maxMarkAge) revert MarkUnavailable();
+        int24 lo = TickMath.MIN_TICK + 1;
+        int24 hi = TickMath.MAX_TICK - 1;
+        uint256 first = _liquidPriceWad(lo);
+        uint256 last = _liquidPriceWad(hi);
+        if (price < (quoteIsCurrency0 ? last : first) || price > (quoteIsCurrency0 ? first : last)) revert MarkUnavailable();
+        // Floor in raw token1/token0 tick space. No squaring or decimal inversion overflow.
+        while (lo < hi) {
+            int24 mid = int24((int256(lo) + int256(hi) + 1) >> 1);
+            uint256 value = _liquidPriceWad(mid);
+            if (quoteIsCurrency0 ? value >= price : value <= price) lo = mid;
+            else hi = mid - 1;
+        }
+        return lo;
+    }
+
+    function _liquidPriceWad(int24 tick) private view returns (uint256) {
+        uint256 sqrt = TickMath.getSqrtPriceAtTick(tick);
+        uint256 unit = 10 ** (18 + uint256(assetDecimals) - quoteDecimals);
+        // Single full-precision quotient avoids the appraisal helper's intermediate rounding
+        // when the asset has fewer decimals than the quote. For increasing prices use ceil:
+        // ceil(value) <= integer mark is exact, whereas floor(value) <= mark admits a
+        // whole extra WAD atom (a large tick error for tiny marks). Appraisal math is untouched.
+        if (sqrt <= type(uint128).max) {
+            uint256 ratio192 = sqrt * sqrt;
+            return quoteIsCurrency0 ? FullMath.mulDiv(1 << 192, unit, ratio192)
+                : FullMath.mulDivRoundingUp(ratio192, unit, 1 << 192);
+        }
+        uint256 ratio = FullMath.mulDiv(sqrt, sqrt, 1 << 64);
+        return quoteIsCurrency0 ? FullMath.mulDiv(1 << 128, unit, ratio)
+            : FullMath.mulDivRoundingUp(ratio, unit, 1 << 128);
+    }
+
+    /// @notice Pre-swap quote; at the reference tick both directions pay the core fee.
+    /// A toward trade is classified at entry, even if its size subsequently crosses the mark.
+    function liquidFeeState(bool zeroForOne) public view returns (uint24 fee, bool fresh, bool blocked) {
+        if (mode != Mode.Liquid) revert WrongMode();
+        LiquidConfig memory c = liquidConfig;
+        int24 referenceTick;
+        (fresh, referenceTick) = liquidReference();
+        if (!fresh) return (c.maxFeePips, false, c.blockUnavailable);
+        (, int24 spot,,) = poolManager.getSlot0(poolId);
+        uint256 distance = _absDiff(spot, referenceTick);
+        bool toward = zeroForOne ? spot > referenceTick : spot < referenceTick;
+        if (toward) fee = c.towardFeePips;
+        else if (distance <= c.coreBandTicks) fee = c.coreFeePips;
+        else if (distance <= c.specBandTicks) fee = c.coreFeePips + uint24(
+            uint256(c.specFeePips - c.coreFeePips) * (distance - c.coreBandTicks) / (c.specBandTicks - c.coreBandTicks));
+        else { fee = c.maxFeePips; blocked = c.blockOutsideSpec; }
+        // Base's sequencer orders by priority fee. Disabled by default; no tax on other chains.
+        if ((block.chainid == 8453 || block.chainid == 84532) && c.mevPipsPerGwei != 0) {
+            uint256 tip = tx.gasprice > block.basefee ? tx.gasprice - block.basefee : 0;
+            uint256 capTip = (uint256(c.mevCapPips) * 1 gwei + c.mevPipsPerGwei - 1) / c.mevPipsPerGwei;
+            uint256 tax = tip >= capTip ? c.mevCapPips : tip * c.mevPipsPerGwei / 1 gwei;
+            uint256 total = uint256(fee) + tax;
+            fee = uint24(total > c.maxFeePips ? c.maxFeePips : total);
+        }
+    }
+
+    function proposeLiquidConfig(LiquidConfig calldata c) external onlyOwner {
+        if (mode != Mode.Liquid) revert WrongMode();
+        if (c.coreBandTicks == 0 || c.coreBandTicks >= c.specBandTicks || c.specBandTicks > MAX_SPEC_BAND
+            || c.towardFeePips > c.coreFeePips || c.coreFeePips > c.specFeePips || c.specFeePips > c.maxFeePips
+            || c.maxFeePips > MAX_FEE_PIPS || c.maxMarkAge == 0 || c.maxMarkAge > MAX_APPRAISAL_AGE
+            || c.mevCapPips > MAX_FEE_PIPS || c.mevPipsPerGwei > MAX_FEE_PIPS) revert BadConfig();
+        if (!poolBound) { liquidConfig = c; emit LiquidConfigApplied(c); return; }
+        pendingLiquidConfig = c;
+        pendingLiquidConfigEta = uint64(block.timestamp + TIMELOCK);
+        emit LiquidConfigProposed(c, pendingLiquidConfigEta);
+    }
+
+    function confirmLiquidConfig() external onlyOwner {
+        if (mode != Mode.Liquid) revert WrongMode();
+        if (pendingLiquidConfigEta == 0) revert NothingPending();
+        if (block.timestamp < pendingLiquidConfigEta) revert TimelockActive();
+        liquidConfig = pendingLiquidConfig;
+        pendingLiquidConfigEta = 0;
+        emit LiquidConfigApplied(liquidConfig);
     }
 
     // ── IHooks: unused (permission bits off; never called by the PoolManager) ─

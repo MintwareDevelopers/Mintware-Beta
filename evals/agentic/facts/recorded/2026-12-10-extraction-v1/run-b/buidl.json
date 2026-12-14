@@ -1,0 +1,155 @@
+{
+ "facts": [
+  {
+   "factId": "buidl-holder-right",
+   "field": "claim",
+   "type": "holder_right",
+   "status": "stated",
+   "value": {
+    "right": "fund_share",
+    "underlying": "shares of the BlackRock USD Institutional Digital Liquidity Fund (BUIDL)"
+   },
+   "citations": [
+    {
+     "sourceId": "buidl",
+     "page": 1,
+     "quote": "Today, Circle, a global digital financial technology firm and the issuer of USDC, announced new smart contract functionality that would allow holders of the BlackRock USD Institutional Digital Liquidity Fund (BUIDL) to transfer their shares to Circle for USDC.",
+     "span": {
+      "sourceId": "buidl",
+      "start": 3005,
+      "end": 3265
+     }
+    }
+   ]
+  },
+  {
+   "factId": "buidl-exit-circle",
+   "field": "redemption",
+   "type": "redemption_route",
+   "status": "stated",
+   "value": {
+    "via": "secondary_market",
+    "who": null,
+    "payout": "USDC (transfer of BUIDL shares to Circle via smart contract)",
+    "condition": "Secondary-market sale of BUIDL shares to Circle for USDC via Circle smart contract announced April 11, 2024; not a redemption by the fund issuer"
+   },
+   "citations": [
+    {
+     "sourceId": "buidl",
+     "page": 1,
+     "quote": "Today, Circle, a global digital financial technology firm and the issuer of USDC, announced new smart contract functionality that would allow holders of the BlackRock USD Institutional Digital Liquidity Fund (BUIDL) to transfer their shares to Circle for USDC.",
+     "span": {
+      "sourceId": "buidl",
+      "start": 3005,
+      "end": 3265
+     }
+    },
+    {
+     "sourceId": "buidl",
+     "page": 1,
+     "quote": "Circle’s breakthrough smart contract functionality enables the frictionless transfer of BUIDL shares for USDC to Circle on the secondary market.",
+     "span": {
+      "sourceId": "buidl",
+      "start": 4164,
+      "end": 4308
+     }
+    }
+   ]
+  },
+  {
+   "factId": "buidl-exit-hours",
+   "field": "marketHours",
+   "type": "market_hours",
+   "status": "stated",
+   "value": {
+    "action": "transfer",
+    "hours": "24/7",
+    "appliesTo": "Circle smart contract transfer of BUIDL shares to Circle for USDC (BUIDL off-ramp)"
+   },
+   "citations": [
+    {
+     "sourceId": "buidl",
+     "page": 1,
+     "quote": "This smart contract provides BUIDL investors with a near-instant, 24/7 BUIDL off-ramp that brings to bear the core benefits of tokenized assets: speed, transparency and efficiency.",
+     "span": {
+      "sourceId": "buidl",
+      "start": 3266,
+      "end": 3446
+     }
+    }
+   ]
+  },
+  {
+   "factId": "buidl-exit-timing",
+   "field": "redemption",
+   "type": "timing",
+   "status": "stated",
+   "value": {
+    "action": "transfer",
+    "within": "near-instant",
+    "schedule": "24/7",
+    "appliesTo": "Circle smart contract transfer of BUIDL shares to Circle for USDC (BUIDL off-ramp)"
+   },
+   "citations": [
+    {
+     "sourceId": "buidl",
+     "page": 1,
+     "quote": "This smart contract provides BUIDL investors with a near-instant, 24/7 BUIDL off-ramp that brings to bear the core benefits of tokenized assets: speed, transparency and efficiency.",
+     "span": {
+      "sourceId": "buidl",
+      "start": 3266,
+      "end": 3446
+     }
+    }
+   ]
+  },
+  {
+   "factId": "buidl-issuer",
+   "field": "issuer",
+   "type": "party",
+   "status": "unknown",
+   "citations": [],
+   "value": null
+  },
+  {
+   "factId": "buidl-eligible-holders",
+   "field": "eligibility",
+   "type": "eligible_holders",
+   "status": "unknown",
+   "citations": [],
+   "value": null
+  },
+  {
+   "factId": "buidl-issuer-redemption",
+   "field": "redemption",
+   "type": "redemption_route",
+   "status": "unknown",
+   "citations": [],
+   "value": null
+  },
+  {
+   "factId": "buidl-issuer-powers",
+   "field": "transferRestrictions",
+   "type": "issuer_powers",
+   "status": "unknown",
+   "citations": [],
+   "value": null
+  },
+  {
+   "factId": "buidl-price-source",
+   "field": "markOrNavSource",
+   "type": "price_source",
+   "status": "unknown",
+   "citations": [],
+   "value": null
+  },
+  {
+   "factId": "buidl-jurisdiction",
+   "field": "jurisdiction",
+   "type": "jurisdiction",
+   "status": "unknown",
+   "citations": [],
+   "value": null
+  }
+ ]
+}

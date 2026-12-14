@@ -1,0 +1,52 @@
+{
+  "claim": {
+    "status": "unknown",
+    "value": null,
+    "citations": []
+  },
+  "backing": {
+    "status": "unknown",
+    "value": null,
+    "citations": []
+  },
+  "eligibility": {
+    "status": "unknown",
+    "value": null,
+    "citations": []
+  },
+  "redemption": {
+    "status": "unknown",
+    "value": null,
+    "citations": []
+  },
+  "issuer": {
+    "status": "unknown",
+    "value": null,
+    "citations": []
+  },
+  "custodian": {
+    "status": "unknown",
+    "value": null,
+    "citations": []
+  },
+  "markOrNavSource": {
+    "status": "unknown",
+    "value": null,
+    "citations": []
+  },
+  "marketHours": {
+    "status": "unknown",
+    "value": null,
+    "citations": []
+  },
+  "transferRestrictions": {
+    "status": "unknown",
+    "value": null,
+    "citations": []
+  },
+  "jurisdiction": {
+    "status": "unknown",
+    "value": null,
+    "citations": []
+  }
+}

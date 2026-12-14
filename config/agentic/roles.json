@@ -1,0 +1,221 @@
+{
+  "version": 1,
+  "intent": {
+    "owner": "governanceSafe",
+    "keeper": "operator",
+    "guardian": "pauseKey",
+    "feeRecipient": "treasurySafe"
+  },
+  "identities": {
+    "governanceSafe": null,
+    "treasurySafe": null,
+    "operator": null,
+    "pauseKey": null,
+    "safeThreshold": 2,
+    "safeOwnerCount": 3
+  },
+  "note": "Unassigned identities are blockers, not deployment addresses. Rehearsal uses disposable test signers; publish real assignments only after owner review. Roles absent in a profile cannot be invented by scripts.",
+  "profiles": {
+    "engine": {
+      "owner": "owner",
+      "ownership": "one-step",
+      "keeper": "keeper",
+      "guardian": "guardian",
+      "feeRecipient": "policy.feeTerms(engine)",
+      "timelocks": {
+        "keeperEnableOrReplace": 172800,
+        "keeperRemoval": 0,
+        "guardian": 0,
+        "feeRecipient": 172800
+      },
+      "note": "Legacy immutable engines may lack keeperState/policy. Never infer support."
+    },
+    "policy": {
+      "owner": "owner",
+      "ownership": "two-step",
+      "keeper": null,
+      "guardian": null,
+      "feeRecipient": "feeTerms(engine)",
+      "timelocks": {
+        "addressChanges": 172800,
+        "loosening": 172800,
+        "tightening": 0
+      }
+    },
+    "hook": {
+      "owner": "owner",
+      "ownership": "two-step",
+      "keeper": "keeper",
+      "guardian": "guardian",
+      "feeRecipient": null,
+      "timelocks": {
+        "keeper": 172800,
+        "guardian": 0,
+        "configAfterInitialization": 172800
+      },
+      "note": "Liquid mode has no appraisal keeper. Appraisal keeper removal is not instant."
+    },
+    "wrapper": {
+      "owner": "issuer",
+      "ownership": "issuer-two-step-delayed",
+      "keeper": null,
+      "guardian": null,
+      "feeRecipient": "feeSink",
+      "timelocks": {
+        "issuer": 172800,
+        "operatorAddition": 172800,
+        "operatorRemoval": 0
+      },
+      "note": "Issuer is the administrative authority; feeSink immutable; no separate guardian."
+    },
+    "multiVenue": {
+      "owner": "owner",
+      "ownership": "two-step",
+      "keeper": "keeper",
+      "guardian": null,
+      "feeRecipient": null,
+      "timelocks": {
+        "keeper": 0,
+        "venueTrust": 172800,
+        "revocation": 0
+      }
+    },
+    "gateway": {
+      "owner": "DEFAULT_ADMIN_ROLE",
+      "ownership": "grant-verify-revoke",
+      "keeper": "RELAYER_ROLE",
+      "guardian": "PAUSER_ROLE",
+      "feeRecipient": null,
+      "timelocks": {
+        "roles": 0,
+        "capIncrease": 172800,
+        "destination": 172800
+      }
+    },
+    "earn": {
+      "owner": "owner",
+      "ownership": "one-step",
+      "keeper": null,
+      "guardian": null,
+      "feeRecipient": null,
+      "timelocks": {
+        "ownership": 0
+      },
+      "note": "Only owner can pause; no separate guardian/keeper role."
+    }
+  },
+  "contracts": [
+    {
+      "id": "base-sepolia:MintwareMarketEngine",
+      "chainId": 84532,
+      "address": "0xC8D6D490Da6Fa4451311464d154A32D876a3679B",
+      "profile": "engine",
+      "status": "deployed"
+    },
+    {
+      "id": "base-sepolia:MintwareYieldVault",
+      "chainId": 84532,
+      "address": "0x09cda8519737a60fd16d263f94fb56237cdb7e42",
+      "profile": "earn",
+      "status": "deployed"
+    },
+    {
+      "id": "base-sepolia:AgentParkVault",
+      "chainId": 84532,
+      "address": "0xEa2d7a3a52304558306480B2746D5D4624219b09",
+      "profile": "earn",
+      "status": "deployed"
+    },
+    {
+      "id": "base-sepolia:RwaOwnedPool_Engine",
+      "chainId": 84532,
+      "address": "0xf47c43eCb582cD05D5CDCEc7f8949b2fc437198c",
+      "profile": "engine",
+      "status": "deployed"
+    },
+    {
+      "id": "base-sepolia:RwaOwnedPool_AppraisalHook",
+      "chainId": 84532,
+      "address": "0x21094805d6176cC47E76C94d266D274E5439EAC0",
+      "profile": "hook",
+      "status": "deployed"
+    },
+    {
+      "id": "robinhood-testnet:MintwareMarketEngine",
+      "chainId": 46630,
+      "address": "0xC5d44829a719FC4A87bd29A32839c4d92610D8d8",
+      "profile": "engine",
+      "status": "deployed"
+    },
+    {
+      "id": "base-sepolia:planned-policy",
+      "chainId": 84532,
+      "address": null,
+      "profile": "policy",
+      "status": "planned"
+    },
+    {
+      "id": "base-sepolia:planned-wrapper",
+      "chainId": 84532,
+      "address": null,
+      "profile": "wrapper",
+      "status": "planned"
+    },
+    {
+      "id": "base-sepolia:planned-multiVenue",
+      "chainId": 84532,
+      "address": null,
+      "profile": "multiVenue",
+      "status": "planned"
+    },
+    {
+      "id": "base-sepolia:planned-gateway",
+      "chainId": 84532,
+      "address": null,
+      "profile": "gateway",
+      "status": "planned"
+    },
+    {
+      "id": "robinhood-testnet:planned-policy",
+      "chainId": 46630,
+      "address": null,
+      "profile": "policy",
+      "status": "planned"
+    },
+    {
+      "id": "robinhood-testnet:planned-hook",
+      "chainId": 46630,
+      "address": null,
+      "profile": "hook",
+      "status": "planned"
+    },
+    {
+      "id": "robinhood-testnet:planned-wrapper",
+      "chainId": 46630,
+      "address": null,
+      "profile": "wrapper",
+      "status": "planned"
+    },
+    {
+      "id": "robinhood-testnet:planned-multiVenue",
+      "chainId": 46630,
+      "address": null,
+      "profile": "multiVenue",
+      "status": "planned"
+    },
+    {
+      "id": "robinhood-testnet:planned-gateway",
+      "chainId": 46630,
+      "address": null,
+      "profile": "gateway",
+      "status": "planned"
+    },
+    {
+      "id": "robinhood-testnet:planned-earn",
+      "chainId": 46630,
+      "address": null,
+      "profile": "earn",
+      "status": "planned"
+    }
+  ]
+}

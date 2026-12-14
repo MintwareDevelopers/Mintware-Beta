@@ -1,0 +1,152 @@
+{
+ "facts": [
+  {
+   "factId": "holder_right",
+   "field": "claim",
+   "type": "holder_right",
+   "status": "stated",
+   "value": {
+    "right": "price_tracker",
+    "underlying": "HSBC Euro Liquidity Fund"
+   },
+   "citations": [
+    {
+     "sourceId": "mmmeur",
+     "page": 1,
+     "quote": "CAUTIONARY STATEMENT: The Moreliquid Money Market Fund (MMMEUR) is a tracker certificate issued as an ERC-3643 token, which tracks the price of the HSBC Euro Liquidity Fund."
+    }
+   ]
+  },
+  {
+   "factId": "reserve_ratio",
+   "field": "backing",
+   "type": "reserve_ratio",
+   "status": "stated",
+   "value": {
+    "units": 1,
+    "of": "share of the HSBC Euro Liquidity Fund"
+   },
+   "citations": [
+    {
+     "sourceId": "mmmeur",
+     "page": 1,
+     "quote": "One share of the HSBC Euro Liquidity Fund is represented by one MMMEUR token."
+    }
+   ]
+  },
+  {
+   "factId": "token_standard",
+   "field": "claim",
+   "type": "token_standard",
+   "status": "stated",
+   "value": {
+    "standard": "ERC-3643",
+    "subject": "The Moreliquid Money Market Fund (MMMEUR)"
+   },
+   "citations": [
+    {
+     "sourceId": "mmmeur",
+     "page": 1,
+     "quote": "CAUTIONARY STATEMENT: The Moreliquid Money Market Fund (MMMEUR) is a tracker certificate issued as an ERC-3643 token, which tracks the price of the HSBC Euro Liquidity Fund."
+    }
+   ]
+  },
+  {
+   "factId": "eea_residency",
+   "field": "eligibility",
+   "type": "eligible_holders",
+   "status": "stated",
+   "value": {
+    "who": "residents_of",
+    "only": true,
+    "region": "EEA",
+    "action": "invest"
+   },
+   "citations": [
+    {
+     "sourceId": "mmmeur",
+     "page": 1,
+     "quote": "It requires investors to be residents of the EEA, targeting primarily institutional and high-net-worth investors interested in the Euro liquidity market."
+    }
+   ]
+  },
+  {
+   "factId": "minimum_investment",
+   "field": "eligibility",
+   "type": "minimum",
+   "status": "stated",
+   "value": {
+    "action": "subscribe",
+    "amount": "100,000",
+    "unit": "€",
+    "bound": "min",
+    "appliesTo": "investment"
+   },
+   "citations": [
+    {
+     "sourceId": "mmmeur",
+     "page": 1,
+     "quote": "Issued on the Polygon network, the MMMEUR token sets its minimum investment at €100,000."
+    }
+   ]
+  },
+  {
+   "factId": "jurisdiction",
+   "field": "jurisdiction",
+   "type": "jurisdiction",
+   "status": "stated",
+   "value": {
+    "basis": "regulated_in",
+    "place": "Grand Duchy of Luxembourg",
+    "subject": "the MMMEUR token"
+   },
+   "citations": [
+    {
+     "sourceId": "mmmeur",
+     "page": 1,
+     "quote": "Regulated under the jurisdiction of the Grand Duchy of Luxembourg, the MMMEUR token offers monthly coupon payments, providing a steady and predictable income stream for institutional and high-net-worth investors."
+    }
+   ]
+  },
+  {
+   "factId": "issuer",
+   "field": "issuer",
+   "type": "party",
+   "status": "unknown",
+   "value": null,
+   "citations": []
+  },
+  {
+   "factId": "custodian",
+   "field": "custodian",
+   "type": "party",
+   "status": "unknown",
+   "value": null,
+   "citations": []
+  },
+  {
+   "factId": "redemption_route",
+   "field": "redemption",
+   "type": "redemption_route",
+   "status": "unknown",
+   "value": null,
+   "citations": []
+  },
+  {
+   "factId": "issuer_powers",
+   "field": "issuer",
+   "type": "issuer_powers",
+   "status": "unknown",
+   "value": null,
+   "citations": []
+  },
+  {
+   "factId": "price_source",
+   "field": "markOrNavSource",
+   "type": "price_source",
+   "status": "unknown",
+   "value": null,
+   "citations": []
+  }
+ ]
+}

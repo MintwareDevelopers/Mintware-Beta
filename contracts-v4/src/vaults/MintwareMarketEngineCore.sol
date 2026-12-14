@@ -14,6 +14,7 @@ import {TickMath} from "@uniswap/v4-core/src/libraries/TickMath.sol";
 import {PoolKey} from "@uniswap/v4-core/src/types/PoolKey.sol";
 import {PoolIdLibrary} from "@uniswap/v4-core/src/types/PoolId.sol";
 import {Currency} from "@uniswap/v4-core/src/types/Currency.sol";
+import {MintwareMarketPolicy} from "./MintwareMarketPolicy.sol";
 import {MintwareMarketLifecycleModule} from "./MintwareMarketLifecycleModule.sol";
 
 import {MintwareV4PoolVault} from "./MintwareV4PoolVault.sol";
@@ -40,6 +41,9 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
     using MWExactTransfer for IERC20;
 
     uint16 private constant BPS = 10_000;
+    uint16 public constant FEE_CEILING_BPS = 2000;
+    uint256 public feesOwed0;
+    uint256 public feesOwed1;
     enum UnlockAction {
         Collect,
         Add,
@@ -54,6 +58,7 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
         address quoteAsset;
         address nonQuoteMark;
         address lifecycleModule;
+        address policy;
         address initialOwner;
         int24 tickLower;
         int24 tickUpper;
@@ -67,6 +72,9 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
         uint64 recenterCooldown;
     }
 
+    MintwareMarketPolicy public immutable policy;
+    // Policy pushes confirmed rotations atomically. Ordinary share operations need no policy read.
+    address public reserveAddress;
     IERC20 public immutable token0;
     IERC20 public immutable token1;
     IERC20 public immutable quoteAsset;
@@ -98,6 +106,8 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
     event IdleRecalled(uint256 amount0, uint256 amount1);
     event LiquidityDeployed(uint128 liquidity, uint256 used0, uint256 used1);
     event IdleSwapped(bool zeroForOne, uint256 amountIn, uint256 amountOut, uint160 sqrtPriceLimitX96);
+    event TradingFeesCollected(uint256 gross0, uint256 gross1, uint256 fee0, uint256 fee1);
+    event FeesClaimed(address indexed recipient, uint256 amount0, uint256 amount1);
     event FeesCollected(uint256 amount0, uint256 amount1);
     event PositionRecentered(int24 oldLower, int24 oldUpper, int24 newLower, int24 newUpper, uint128 liquidity);
     event Withdrawn(address indexed account, address indexed recipient, uint256 sharesBurned, uint256 amount0, uint256 amount1);
@@ -117,6 +127,7 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
     error ZeroShares();
     error InvalidRecipient();
     error PrincipalCapExceeded();
+    error ReserveCapExceeded();
     error PositionCapExceeded();
     error InsufficientLiquidity();
     error ExitMinimumNotMet();
@@ -149,6 +160,7 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
             config.nonQuoteMark == address(0) || config.nonQuoteMark.code.length == 0
                 || config.lifecycleModule == address(0)
                 || config.lifecycleModule.codehash != expectedModuleCodehash
+                || config.policy.code.length == 0
                 || config.maxMarkAge == 0
         ) {
             revert InvalidConfiguration();
@@ -197,6 +209,8 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
         quoteAsset = IERC20(config.quoteAsset);
         nonQuoteMark = markSource;
         lifecycleModule = MintwareMarketLifecycleModule(config.lifecycleModule);
+        policy = MintwareMarketPolicy(config.policy);
+        (reserveAddress,,) = policy.reserveTerms(address(this));
         token0Decimals = decimals0;
         token1Decimals = decimals1;
         quoteDecimals = config.quoteAsset == currency0 ? decimals0 : decimals1;
@@ -209,6 +223,55 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
         recenterEdgeTicks = config.recenterEdgeTicks;
         maxRecenterTickMove = config.maxRecenterTickMove;
         recenterCooldown = config.recenterCooldown;
+    }
+
+    /// @dev Only policy confirmation can change the cached identity; no independent owner setter.
+    function setReserveAddress(address reserve) external {
+        if (msg.sender != address(policy)) revert InvalidConfiguration();
+        reserveAddress = reserve;
+    }
+
+    function transfer(address to, uint256 value) public override returns (bool) {
+        super.transfer(to, value);
+        _checkReserve(to);
+        return true;
+    }
+
+    function transferFrom(address from, address to, uint256 value) public override returns (bool) {
+        super.transferFrom(from, to, value);
+        _checkReserve(to);
+        return true;
+    }
+
+    function _checkReserve(address to) private view {
+        // Burns (including reserve exits) never consult reserve terms. Check the actual post-move
+        // balance, including existing/transferred shares; transferFrom uses this hook too.
+        if (to != address(0) && to == reserveAddress) policy.checkReserve(address(this));
+    }
+
+    /// @dev Only the five keeper ABI selectors reach the pinned module. In particular,
+    /// executeCallback MUST NOT be reachable here with caller-chosen PoolManager/token arguments.
+    fallback() external {
+        bytes4 sig = msg.sig;
+        if (sig != MintwareMarketLifecycleModule.keeper.selector
+            && sig != MintwareMarketLifecycleModule.keeperState.selector
+            && sig != MintwareMarketLifecycleModule.keeperConfigure.selector
+            && sig != MintwareMarketLifecycleModule.keeperAllocateIdle.selector
+            && sig != MintwareMarketLifecycleModule.keeperDeployLiquidity.selector) revert InvalidConfiguration();
+        address target = address(lifecycleModule);
+        assembly ("memory-safe") {
+            calldatacopy(0, 0, calldatasize())
+            let ok := delegatecall(gas(), target, 0, calldatasize(), 0, 0)
+            returndatacopy(0, 0, returndatasize())
+            if iszero(ok) { revert(0, returndatasize()) }
+            return(0, returndatasize())
+        }
+    }
+
+    /// @dev Self calls originate only from the selector-restricted, codehash-pinned keeper module.
+    modifier onlyOwnerOrSelf() {
+        if (msg.sender != address(this)) _checkOwner();
+        _;
     }
 
     /// @notice Bind the two dedicated token adapters once, before the engine opens for deposits.
@@ -268,8 +331,8 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
         (uint160 sqrtPriceX96,,,) = poolManager.getSlot0(poolKey.toId());
         _assertPoolSpotNearMark(price0, price1, sqrtPriceX96);
         uint256 supplyBefore = totalSupply();
-        uint256 assets0Before = token0.balanceOf(address(this)) + _adapterAssets(adapter0);
-        uint256 assets1Before = token1.balanceOf(address(this)) + _adapterAssets(adapter1);
+        uint256 assets0Before = _cash(token0) + _adapterAssets(adapter0);
+        uint256 assets1Before = _cash(token1) + _adapterAssets(adapter1);
         uint128 liquidityBefore = positionLiquidity;
 
         uint256 received0;
@@ -308,14 +371,16 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
         if (sharesMinted < minSharesOut) revert ZeroShares();
         if (navAfter > principalCap) revert PrincipalCapExceeded();
         _mint(msg.sender, sharesMinted);
+        _checkReserve(msg.sender);
         emit Deposited(msg.sender, received0, received1, sharesMinted);
     }
 
     /// @notice Move raw idle assets into their dedicated, verified yield adapters.
-    function allocateIdle(uint256 amount0, uint256 amount1) external onlyOwner nonReentrant whenNotPaused {
+    function allocateIdle(uint256 amount0, uint256 amount1) external onlyOwnerOrSelf nonReentrant whenNotPaused {
         _requireActivated();
         _beforePositionChange();
         if (amount0 == 0 && amount1 == 0) revert ZeroAmount();
+        _collectFees();
         if (amount0 != 0) _supplyToAdapter(adapter0, token0, amount0);
         if (amount1 != 0) _supplyToAdapter(adapter1, token1, amount1);
         emit IdleAllocated(amount0, amount1);
@@ -348,7 +413,7 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
         _requireActivated();
         if (amountIn == 0 || minAmountOut == 0 || amountIn > uint256(type(int256).max)) revert InvalidSwap();
         IERC20 input = zeroForOne ? token0 : token1;
-        if (amountIn > input.balanceOf(address(this))) revert InvalidSwap();
+        if (amountIn > _cash(input)) revert InvalidSwap();
         uint256 inputBefore = input.balanceOf(address(this));
         (uint160 sqrtPriceX96,,,) = poolManager.getSlot0(poolKey.toId());
         (uint256 price0, uint256 price1) = _readPrices();
@@ -383,7 +448,7 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
         uint128 minLiquidity
     )
         external
-        onlyOwner
+        onlyOwnerOrSelf
         nonReentrant
         whenNotPaused
         returns (uint128 added, uint256 actualAmountIn, uint256 amountOut)
@@ -418,8 +483,8 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
         uint256 lpCap = Math.mulDiv(navBefore, maxPositionBps, BPS);
         if (lpValue >= lpCap) revert PositionCapExceeded();
         uint256 room = lpCap - lpValue;
-        uint256 idle0 = token0.balanceOf(address(this));
-        uint256 idle1 = token1.balanceOf(address(this));
+        uint256 idle0 = _cash(token0);
+        uint256 idle1 = _cash(token1);
         uint256 idleValue = _value0(idle0, price0) + _value1(idle1, price1);
         if (idleValue == 0) revert InsufficientLiquidity();
 
@@ -504,23 +569,8 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
         view
         returns (int24 newLower, int24 newUpper)
     {
-        if (
-            int256(currentTick) > int256(oldLower) + int256(recenterEdgeTicks)
-                && int256(currentTick) < int256(oldUpper) - int256(recenterEdgeTicks)
-        ) revert RecenterNotDue();
-
-        int24 spacing = poolKey.tickSpacing;
-        int24 width = oldUpper - oldLower;
-        int24 alignedTick = MWV4TickSpacing.alignDown(currentTick, spacing);
-        int24 lowerHalfWidth = MWV4TickSpacing.alignDown(width / 2, spacing);
-        newLower = alignedTick - lowerHalfWidth;
-        newUpper = newLower + width;
-        int256 move = int256(newLower) - int256(oldLower);
-        if (move < 0) move = -move;
-        if (move == 0) revert RecenterNotDue();
-        if (move > int256(maxRecenterTickMove)) revert RecenterMoveExceeded();
-        TickMath.getSqrtPriceAtTick(newLower);
-        TickMath.getSqrtPriceAtTick(newUpper);
+        return lifecycleModule.recenterBounds(currentTick, oldLower, oldUpper,
+            recenterEdgeTicks, maxRecenterTickMove, poolKey.tickSpacing);
     }
 
     /// @notice Redeem a pro-rata portion of the portfolio in kind, retaining shares for any undelivered value.
@@ -548,14 +598,13 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
         }
         _collectFees();
         (uint160 sqrtPriceX96,,,) = poolManager.getSlot0(poolKey.toId());
-        uint256 idle0 = token0.balanceOf(address(this));
-        uint256 idle1 = token1.balanceOf(address(this));
+        uint256 idle0 = _cash(token0);
+        uint256 idle1 = _cash(token1);
         uint256 adapterAssets0 = _adapterAssets(adapter0);
         uint256 adapterAssets1 = _adapterAssets(adapter1);
         uint128 liquidityBefore = positionLiquidity;
-        uint256 navBefore = markAvailable
-            ? _navFrom(idle0 + adapterAssets0, idle1 + adapterAssets1, liquidityBefore, price0, price1, sqrtPriceX96)
-            : 0;
+        uint256 feeBefore0 = feesOwed0;
+        uint256 feeBefore1 = feesOwed1;
 
         uint256 requestedIdle0 = Math.mulDiv(idle0, shares, supplyBefore);
         uint256 requestedIdle1 = Math.mulDiv(idle1, shares, supplyBefore);
@@ -583,11 +632,16 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
         (adapterReceived1, bucketComplete) = _recallExitBucket(adapter1, token1, requestedAdapter1);
         if (!bucketComplete) complete = false;
 
-        uint256 payout0 = requestedIdle0 + adapterReceived0 + lpReceived0;
-        uint256 payout1 = requestedIdle1 + adapterReceived1 + lpReceived1;
+        uint256 payout0 = Math.min(requestedIdle0 + adapterReceived0 + lpReceived0, _cash(token0));
+        uint256 payout1 = Math.min(requestedIdle1 + adapterReceived1 + lpReceived1, _cash(token1));
 
-        uint256 portfolio0 = idle0 + adapterAssets0;
-        uint256 portfolio1 = idle1 + adapterAssets1;
+        // Recalls may crystallize additional yield after a partially liquid harvest. All
+        // holders share that fee before sizing the exiting holder's pro-rata entitlement.
+        uint256 portfolio0 = idle0 + adapterAssets0 - (feesOwed0 - feeBefore0);
+        uint256 portfolio1 = idle1 + adapterAssets1 - (feesOwed1 - feeBefore1);
+        uint256 navBefore = markAvailable
+            ? _navFrom(portfolio0, portfolio1, liquidityBefore, price0, price1, sqrtPriceX96)
+            : 0;
         if (liquidityBefore != 0) {
             (uint256 lpOwed0, uint256 lpOwed1) = MWV4PositionMath.amountsForLiquidity(
                 sqrtPriceX96, TickMath.getSqrtPriceAtTick(tickLower), TickMath.getSqrtPriceAtTick(tickUpper), liquidityBefore
@@ -601,6 +655,7 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
         // Cap before transfers so a later failure in the other token cannot strand an overpayment.
         payout0 = Math.min(payout0, owed0);
         payout1 = Math.min(payout1, owed1);
+        if ((feesOwed0 != feeBefore0 && payout0 < owed0) || (feesOwed1 != feeBefore1 && payout1 < owed1)) complete = false;
         uint256 fraction = 1e18;
         if (!complete) {
             if (!markAvailable) revert ExitMarkUnavailable();
@@ -734,15 +789,21 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
     }
 
     function _supplyToAdapter(IMarketAdapterBinding adapter, IERC20 token, uint256 amount) private {
-        if (amount == 0 || amount > token.balanceOf(address(this)) || amount > adapter.maxSuppliable()) {
-            revert InvalidAdapter();
-        }
-        uint256 beforeBalance = token.balanceOf(address(this));
-        token.forceApprove(address(adapter), amount);
-        adapter.deposit(amount);
-        token.forceApprove(address(adapter), 0);
-        uint256 afterBalance = token.balanceOf(address(this));
-        if (beforeBalance < afterBalance || beforeBalance - afterBalance != amount) revert AdapterReceiptMismatch();
+        if (amount > _cash(token)) revert InvalidAdapter();
+        _adapterMove(adapter, token, amount, true);
+    }
+
+    function _adapterMove(IMarketAdapterBinding adapter, IERC20 token, uint256 amount, bool supply)
+        private returns (uint256 received)
+    {
+        (bool success, bytes memory output) = address(lifecycleModule).delegatecall(
+            abi.encodeCall(MintwareMarketLifecycleModule.adapterMove, (adapter, token, amount, supply))
+        );
+        if (!success) assembly ("memory-safe") { revert(add(output, 0x20), mload(output)) }
+        uint256 fee;
+        (received, fee) = abi.decode(output, (uint256, uint256));
+        if (token == token0) feesOwed0 += fee;
+        else feesOwed1 += fee;
     }
 
     function _allocateDeposit(IMarketAdapterBinding adapter, IERC20 token, uint256 amount) private {
@@ -756,13 +817,7 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
         private
         returns (uint256 received)
     {
-        uint256 beforeBalance = token.balanceOf(address(this));
-        adapter.withdraw(amount);
-        uint256 afterBalance = token.balanceOf(address(this));
-        if (afterBalance < beforeBalance) revert AdapterReceiptMismatch();
-        received = afterBalance - beforeBalance;
-        // ERC-4626 redeem(previewWithdraw(amount)) can round up. All receipts are idle
-        // portfolio assets; withdraw caps the holder's payout at their in-kind entitlement.
+        return _adapterMove(adapter, token, amount, false);
     }
 
     /// @dev NAV failure is intentionally fail-closed: exits cannot fairly size an adapter bucket or
@@ -776,9 +831,39 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
     }
 
     function _collectFees() internal returns (uint256 amount0, uint256 amount1) {
+        _adapterMove(adapter0, token0, 0, false);
+        _adapterMove(adapter1, token1, 0, false);
         if (positionLiquidity == 0) return (0, 0);
         bytes memory result = _executeUnlock(abi.encode(UnlockAction.Collect));
-        return abi.decode(result, (uint256, uint256));
+        (amount0, amount1) = abi.decode(result, (uint256, uint256));
+        (uint256 bps, address recipient) = lifecycleModule.feeTerms(policy, address(this));
+        uint256 fee0;
+        uint256 fee1;
+        if (bps <= FEE_CEILING_BPS && recipient != address(0)) {
+            fee0 = Math.mulDiv(amount0, bps, BPS);
+            fee1 = Math.mulDiv(amount1, bps, BPS);
+            feesOwed0 += fee0;
+            feesOwed1 += fee1;
+        }
+        emit TradingFeesCollected(amount0, amount1, fee0, fee1);
+    }
+
+    /// @notice Anyone may settle accrued fees to the policy's current recipient.
+    /// Failed transfers revert only this claim, preserving both owed balances and LP exits.
+    function claimFees() external nonReentrant {
+        (, address recipient) = lifecycleModule.feeTerms(policy, address(this));
+        if (recipient == address(0)) revert InvalidRecipient();
+        uint256 amount0 = feesOwed0;
+        uint256 amount1 = feesOwed1;
+        feesOwed0 = 0;
+        feesOwed1 = 0;
+        if (amount0 != 0) token0.safeTransferExact(recipient, amount0);
+        if (amount1 != 0) token1.safeTransferExact(recipient, amount1);
+        emit FeesClaimed(recipient, amount0, amount1);
+    }
+
+    function _cash(IERC20 token) private view returns (uint256) {
+        return token.balanceOf(address(this)) - (token == token0 ? feesOwed0 : feesOwed1);
     }
 
     function _executeUnlock(bytes memory data) internal returns (bytes memory result) {
@@ -795,8 +880,8 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
     }
 
     function _navAt(uint256 price0, uint256 price1, uint160 sqrtPriceX96) internal view returns (uint256 nav) {
-        uint256 assets0 = token0.balanceOf(address(this)) + _adapterAssets(adapter0);
-        uint256 assets1 = token1.balanceOf(address(this)) + _adapterAssets(adapter1);
+        uint256 assets0 = _cash(token0) + _adapterAssets(adapter0);
+        uint256 assets1 = _cash(token1) + _adapterAssets(adapter1);
         return _navFrom(assets0, assets1, positionLiquidity, price0, price1, sqrtPriceX96);
     }
 
@@ -854,19 +939,10 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
     ///      Both values use quote-token raw units, so token decimal and currency orientation differences
     ///      are handled by the shared valuation helpers rather than by a hand-built sqrt-price ratio.
     function _assertPoolSpotNearMark(uint256 price0, uint256 price1, uint160 sqrtPriceX96) internal view {
-        uint8 assetDecimals = quoteIsToken0 ? token1Decimals : token0Decimals;
-        uint256 assetUnit = 10 ** assetDecimals;
-        uint256 markedQuoteRaw = quoteIsToken0
-            ? _value1(assetUnit, price1)
-            : _value0(assetUnit, price0);
-        uint256 poolQuoteRaw = MWV4PositionMath.quoteValue(assetUnit, sqrtPriceX96, quoteIsToken0);
-        if (markedQuoteRaw == 0 || poolQuoteRaw == 0) revert PoolMarkDeviationExceeded();
-        uint256 deviation = poolQuoteRaw > markedQuoteRaw
-            ? poolQuoteRaw - markedQuoteRaw
-            : markedQuoteRaw - poolQuoteRaw;
-        if (deviation > Math.mulDiv(markedQuoteRaw, maxSpotMarkDeviationBps, BPS)) {
-            revert PoolMarkDeviationExceeded();
-        }
+        lifecycleModule.assertPoolSpotNearMark(
+            quoteIsToken0 ? price1 : price0, sqrtPriceX96, quoteIsToken0,
+            quoteIsToken0 ? token1Decimals : token0Decimals, quoteDecimals, maxSpotMarkDeviationBps
+        );
     }
 
     function _beforeShareChange() internal virtual {}

@@ -1,0 +1,248 @@
+{
+  "package": {
+    "version": "launch-v1",
+    "engineKind": "owned_pool",
+    "chainId": 84532,
+    "asset": {
+      "chainId": 84532,
+      "address": "0x1111111111111111111111111111111111111111",
+      "decimals": 18
+    },
+    "quote": {
+      "chainId": 84532,
+      "address": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+      "decimals": 6
+    },
+    "poolManager": "0x05e73354cfdd6745c338b50bcfdfa3aa6fa03408",
+    "permissions": {
+      "propertyToken": "0x1111111111111111111111111111111111111111",
+      "allowlistChecker": "0x2222222222222222222222222222222222222222",
+      "adapter": "create",
+      "factory": "create"
+    },
+    "hookConfig": {
+      "coreBandTicks": 500,
+      "specBandTicks": 1500,
+      "maxStepTicks": 500,
+      "minUpdateInterval": 3600,
+      "maxAppraisalAge": 8640000,
+      "coreFeePips": 3000,
+      "specFeePips": 10000,
+      "maxDriftTicksPerDay": 1000,
+      "oracleGraceSecs": 7776000
+    },
+    "initialAppraisal": {
+      "priceQuoteAtomic": "100000000",
+      "observedAt": 1796896800,
+      "reportHash": "0x722c995c9836fc8bf74f6d33c00ade496dda913a51138e5a14d310f0c270fd40",
+      "reportEvidenceId": "appraisal-report"
+    },
+    "roles": {
+      "owner": "HUMAN_SUPPLIED",
+      "keeper": "HUMAN_SUPPLIED",
+      "guardian": "HUMAN_SUPPLIED"
+    },
+    "caps": {
+      "principalCap": "100000000000",
+      "minimumInitialContribution": "1000000",
+      "maxPositionBps": 8000,
+      "maxSpotMarkDeviationBps": 2500
+    },
+    "exitMode": "documented_redemption",
+    "lifecycleModule": "deploy:MintwareMarketLifecycleModule",
+    "executable": false
+  },
+  "dossier": {
+    "assetId": "synthetic-land-note",
+    "tenantId": "00000000-0000-4000-8000-000000000001",
+    "version": 1,
+    "status": "published",
+    "token": {
+      "chainId": 84532,
+      "address": "0x1111111111111111111111111111111111111111",
+      "decimals": 18
+    },
+    "instrument": "debt_claim",
+    "facts": {
+      "claim": {
+        "summary": "Synthetic reviewed golden case; not a production publication.",
+        "evidenceIds": [
+          "fixture"
+        ]
+      },
+      "backing": {
+        "summary": "Synthetic reviewed golden case; not a production publication.",
+        "evidenceIds": [
+          "fixture"
+        ]
+      },
+      "eligibility": {
+        "summary": "Synthetic reviewed golden case; not a production publication.",
+        "evidenceIds": [
+          "fixture"
+        ]
+      },
+      "redemption": {
+        "summary": "Synthetic reviewed golden case; not a production publication.",
+        "evidenceIds": [
+          "fixture"
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "evidenceId": "fixture",
+        "sourceId": "fixture",
+        "contentHash": "0x1111111111111111111111111111111111111111111111111111111111111111",
+        "locator": "https://evidence.invalid/launch-fixture",
+        "observedAt": "2026-12-10T10:00:00Z",
+        "expiresAt": "2026-12-11T10:00:00Z",
+        "visibility": "public",
+        "review": {
+          "reviewerId": "fixture-reviewer",
+          "reviewedAt": "2026-12-10T11:00:00Z"
+        }
+      },
+      {
+        "evidenceId": "appraisal-report",
+        "sourceId": "appraisal-report",
+        "contentHash": "0x722c995c9836fc8bf74f6d33c00ade496dda913a51138e5a14d310f0c270fd40",
+        "locator": "fixture:synthetic-land-note-appraisal",
+        "observedAt": "2026-12-10T10:00:00Z",
+        "expiresAt": "2026-12-11T10:00:00Z",
+        "visibility": "public",
+        "review": {
+          "reviewerId": "fixture-reviewer",
+          "reviewedAt": "2026-12-10T11:00:00Z"
+        }
+      }
+    ],
+    "review": {
+      "reviewerId": "fixture-reviewer",
+      "reviewedAt": "2026-12-10T11:00:00Z"
+    },
+    "dossier": {
+      "claim": {
+        "status": "stated",
+        "value": "Synthetic secured land note claim",
+        "citations": [
+          {
+            "sourceId": "appraisal-report",
+            "page": null,
+            "quote": "SYNTHETIC appraisal report: land note valued at 100 USDC; quarterly valuation; 90-day redemption. Not a real asset."
+          }
+        ],
+        "reason": "verified_quote"
+      },
+      "backing": {
+        "status": "stated",
+        "value": "Synthetic land collateral",
+        "citations": [
+          {
+            "sourceId": "appraisal-report",
+            "page": null,
+            "quote": "SYNTHETIC appraisal report: land note valued at 100 USDC; quarterly valuation; 90-day redemption. Not a real asset."
+          }
+        ],
+        "reason": "verified_quote"
+      },
+      "eligibility": {
+        "status": "stated",
+        "value": "Issuer-run allowlist",
+        "citations": [
+          {
+            "sourceId": "appraisal-report",
+            "page": null,
+            "quote": "SYNTHETIC appraisal report: land note valued at 100 USDC; quarterly valuation; 90-day redemption. Not a real asset."
+          }
+        ],
+        "reason": "verified_quote"
+      },
+      "redemption": {
+        "status": "stated",
+        "value": "exit_processing_secs:7776000",
+        "citations": [
+          {
+            "sourceId": "appraisal-report",
+            "page": null,
+            "quote": "SYNTHETIC appraisal report: land note valued at 100 USDC; quarterly valuation; 90-day redemption. Not a real asset."
+          }
+        ],
+        "reason": "verified_quote"
+      },
+      "issuer": {
+        "status": "stated",
+        "value": "Fixture evidence",
+        "citations": [
+          {
+            "sourceId": "fixture",
+            "page": null,
+            "quote": "Fixture evidence"
+          }
+        ],
+        "reason": "verified_quote"
+      },
+      "custodian": {
+        "status": "stated",
+        "value": "Fixture evidence",
+        "citations": [
+          {
+            "sourceId": "fixture",
+            "page": null,
+            "quote": "Fixture evidence"
+          }
+        ],
+        "reason": "verified_quote"
+      },
+      "markOrNavSource": {
+        "status": "stated",
+        "value": "{\"kind\":\"appraisal\",\"valuationCadenceSecs\":7776000,\"exitProcessingSecs\":7776000,\"volatilityClass\":\"medium\",\"allowlistChecker\":\"0x2222222222222222222222222222222222222222\",\"reportEvidenceId\":\"appraisal-report\",\"priceQuoteAtomic\":\"100000000\"}",
+        "citations": [
+          {
+            "sourceId": "appraisal-report",
+            "page": null,
+            "quote": "SYNTHETIC appraisal report: land note valued at 100 USDC; quarterly valuation; 90-day redemption. Not a real asset."
+          }
+        ],
+        "reason": "verified_quote"
+      },
+      "marketHours": {
+        "status": "stated",
+        "value": "24/7",
+        "citations": [
+          {
+            "sourceId": "fixture",
+            "page": null,
+            "quote": "24/7"
+          }
+        ],
+        "reason": "verified_quote"
+      },
+      "transferRestrictions": {
+        "status": "stated",
+        "value": "permissioned",
+        "citations": [
+          {
+            "sourceId": "appraisal-report",
+            "page": null,
+            "quote": "SYNTHETIC appraisal report: land note valued at 100 USDC; quarterly valuation; 90-day redemption. Not a real asset."
+          }
+        ],
+        "reason": "verified_quote"
+      },
+      "jurisdiction": {
+        "status": "stated",
+        "value": "Fixture evidence",
+        "citations": [
+          {
+            "sourceId": "fixture",
+            "page": null,
+            "quote": "Fixture evidence"
+          }
+        ],
+        "reason": "verified_quote"
+      }
+    }
+  },
+  "reportText": "SYNTHETIC appraisal report: land note valued at 100 USDC; quarterly valuation; 90-day redemption. Not a real asset."
+}

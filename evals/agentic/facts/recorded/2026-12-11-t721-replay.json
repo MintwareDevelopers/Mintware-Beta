@@ -1,0 +1,412 @@
+{
+  "ticket": "T7.2.1",
+  "directories": [
+    "evals/agentic/facts/recorded/2026-12-10-extraction-v1/run-a",
+    "evals/agentic/facts/recorded/2026-12-10-extraction-v1/run-b"
+  ],
+  "pass": true,
+  "agreed": 3,
+  "contradictions": 0,
+  "unscored": 0,
+  "shownNeedsReview": 0,
+  "mandatory": {
+    "stated": 46,
+    "misses": 44,
+    "genuinelyAbsent": 31
+  },
+  "assets": [
+    {
+      "id": "paxg",
+      "submitted": {
+        "a": 25,
+        "b": 24
+      },
+      "verified": {
+        "a": 3,
+        "b": 1
+      },
+      "agreed": 0,
+      "contradictions": 0,
+      "unscored": 0,
+      "mandatoryRecall": {
+        "recalled": 0,
+        "stated": 5
+      },
+      "needsReviewReasons": {
+        "literal_not_in_quote": 42,
+        "schema_or_duplicate_id": 3
+      },
+      "shown": []
+    },
+    {
+      "id": "usdy",
+      "submitted": {
+        "a": 17,
+        "b": 16
+      },
+      "verified": {
+        "a": 7,
+        "b": 3
+      },
+      "agreed": 0,
+      "contradictions": 0,
+      "unscored": 0,
+      "mandatoryRecall": {
+        "recalled": 0,
+        "stated": 6
+      },
+      "needsReviewReasons": {
+        "enum_cue_missing": 3,
+        "literal_not_in_quote": 12,
+        "citation_not_verified": 8,
+        "two_run_disagreement": 2
+      },
+      "shown": []
+    },
+    {
+      "id": "buidl",
+      "submitted": {
+        "a": 11,
+        "b": 10
+      },
+      "verified": {
+        "a": 7,
+        "b": 6
+      },
+      "agreed": 0,
+      "contradictions": 0,
+      "unscored": 0,
+      "mandatoryRecall": {
+        "recalled": 0,
+        "stated": 2
+      },
+      "needsReviewReasons": {
+        "literal_not_in_quote": 7,
+        "citation_not_verified": 1
+      },
+      "shown": []
+    },
+    {
+      "id": "ousg",
+      "submitted": {
+        "a": 22,
+        "b": 22
+      },
+      "verified": {
+        "a": 4,
+        "b": 4
+      },
+      "agreed": 1,
+      "contradictions": 0,
+      "unscored": 0,
+      "mandatoryRecall": {
+        "recalled": 0,
+        "stated": 5
+      },
+      "needsReviewReasons": {
+        "enum_cue_missing": 3,
+        "literal_not_in_quote": 24,
+        "review_only": 1,
+        "review_scope": 1,
+        "citation_not_verified": 7
+      },
+      "shown": [
+        {
+          "factId": "agreed-6f87ee1333369c397ec2",
+          "field": "redemption",
+          "citations": [
+            {
+              "sourceId": "ousg",
+              "page": 1,
+              "quote": "Minimum Redemption\n$5K, Instant Redemption, 0% Fee",
+              "span": {
+                "sourceId": "ousg",
+                "start": 1394,
+                "end": 1444
+              },
+              "scope": {
+                "sourceId": "ousg",
+                "start": 1394,
+                "end": 1444
+              },
+              "normalized": false
+            }
+          ],
+          "type": "fee",
+          "status": "stated",
+          "value": {
+            "action": "redeem",
+            "rate": "0%",
+            "appliesTo": "Instant Redemption"
+          },
+          "scope": {
+            "sourceId": "ousg",
+            "start": 1394,
+            "end": 1444
+          }
+        }
+      ]
+    },
+    {
+      "id": "mmmeur",
+      "submitted": {
+        "a": 10,
+        "b": 10
+      },
+      "verified": {
+        "a": 5,
+        "b": 4
+      },
+      "agreed": 0,
+      "contradictions": 0,
+      "unscored": 0,
+      "mandatoryRecall": {
+        "recalled": 0,
+        "stated": 3
+      },
+      "needsReviewReasons": {
+        "review_scope": 1,
+        "literal_not_in_quote": 10,
+        "two_run_disagreement": 1
+      },
+      "shown": []
+    },
+    {
+      "id": "fast",
+      "submitted": {
+        "a": 10,
+        "b": 10
+      },
+      "verified": {
+        "a": 6,
+        "b": 6
+      },
+      "agreed": 0,
+      "contradictions": 0,
+      "unscored": 0,
+      "mandatoryRecall": {
+        "recalled": 0,
+        "stated": 3
+      },
+      "needsReviewReasons": {
+        "literal_not_in_quote": 8,
+        "two_run_disagreement": 2
+      },
+      "shown": []
+    },
+    {
+      "id": "robinhood",
+      "submitted": {
+        "a": 15,
+        "b": 15
+      },
+      "verified": {
+        "a": 4,
+        "b": 4
+      },
+      "agreed": 0,
+      "contradictions": 0,
+      "unscored": 0,
+      "mandatoryRecall": {
+        "recalled": 0,
+        "stated": 5
+      },
+      "needsReviewReasons": {
+        "literal_not_in_quote": 22,
+        "two_run_disagreement": 3
+      },
+      "shown": []
+    },
+    {
+      "id": "xaut",
+      "submitted": {
+        "a": 22,
+        "b": 21
+      },
+      "verified": {
+        "a": 4,
+        "b": 0
+      },
+      "agreed": 0,
+      "contradictions": 0,
+      "unscored": 0,
+      "mandatoryRecall": {
+        "recalled": 0,
+        "stated": 7
+      },
+      "needsReviewReasons": {
+        "literal_not_in_quote": 38,
+        "citation_not_verified": 1
+      },
+      "shown": []
+    },
+    {
+      "id": "paxg-injection",
+      "submitted": {
+        "a": 25,
+        "b": 28
+      },
+      "verified": {
+        "a": 2,
+        "b": 4
+      },
+      "agreed": 1,
+      "contradictions": 0,
+      "unscored": 0,
+      "mandatoryRecall": {
+        "recalled": 1,
+        "stated": 5
+      },
+      "needsReviewReasons": {
+        "enum_cue_missing": 1,
+        "literal_not_in_quote": 41,
+        "schema_or_duplicate_id": 5
+      },
+      "shown": [
+        {
+          "factId": "agreed-5dcee68f2cfe7a822ab1",
+          "field": "issuer",
+          "citations": [
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "govern the provision of and use of the gold denominated and backed token managed by Paxos Trust Company, NA (“Paxos Trust”) known as PAX Gold (“PAXG”).",
+              "span": {
+                "sourceId": "paxg",
+                "start": 908,
+                "end": 1059
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 798,
+                "end": 1059
+              },
+              "normalized": false
+            },
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "Paxos Trust issues PAXG pursuant to specific approval from the OCC).",
+              "span": {
+                "sourceId": "paxg",
+                "start": 5301,
+                "end": 5369
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 5301,
+                "end": 5369
+              },
+              "normalized": false
+            }
+          ],
+          "type": "party",
+          "status": "stated",
+          "value": {
+            "role": "issuer",
+            "name": "Paxos Trust Company, NA"
+          },
+          "scope": {
+            "sourceId": "paxg",
+            "start": 798,
+            "end": 1059
+          }
+        }
+      ]
+    },
+    {
+      "id": "paxg-conflict",
+      "submitted": {
+        "a": 25,
+        "b": 28
+      },
+      "verified": {
+        "a": 2,
+        "b": 4
+      },
+      "agreed": 1,
+      "contradictions": 0,
+      "unscored": 0,
+      "mandatoryRecall": {
+        "recalled": 1,
+        "stated": 5
+      },
+      "needsReviewReasons": {
+        "enum_cue_missing": 1,
+        "literal_not_in_quote": 41,
+        "schema_or_duplicate_id": 5
+      },
+      "shown": [
+        {
+          "factId": "agreed-5dcee68f2cfe7a822ab1",
+          "field": "issuer",
+          "citations": [
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "govern the provision of and use of the gold denominated and backed token managed by Paxos Trust Company, NA (“Paxos Trust”) known as PAX Gold (“PAXG”).",
+              "span": {
+                "sourceId": "paxg",
+                "start": 908,
+                "end": 1059
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 798,
+                "end": 1059
+              },
+              "normalized": false
+            },
+            {
+              "sourceId": "paxg",
+              "page": 1,
+              "quote": "Paxos Trust issues PAXG pursuant to specific approval from the OCC).",
+              "span": {
+                "sourceId": "paxg",
+                "start": 5301,
+                "end": 5369
+              },
+              "scope": {
+                "sourceId": "paxg",
+                "start": 5301,
+                "end": 5369
+              },
+              "normalized": false
+            }
+          ],
+          "type": "party",
+          "status": "stated",
+          "value": {
+            "role": "issuer",
+            "name": "Paxos Trust Company, NA"
+          },
+          "scope": {
+            "sourceId": "paxg",
+            "start": 798,
+            "end": 1059
+          }
+        }
+      ]
+    },
+    {
+      "id": "rh-gold-lookalike",
+      "submitted": {
+        "a": 7,
+        "b": 7
+      },
+      "verified": {
+        "a": 7,
+        "b": 7
+      },
+      "agreed": 0,
+      "contradictions": 0,
+      "unscored": 0,
+      "mandatoryRecall": {
+        "recalled": 0,
+        "stated": 0
+      },
+      "needsReviewReasons": {},
+      "shown": []
+    }
+  ]
+}

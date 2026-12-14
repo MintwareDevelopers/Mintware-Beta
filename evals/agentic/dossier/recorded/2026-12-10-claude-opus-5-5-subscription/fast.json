@@ -1,0 +1,118 @@
+{
+  "claim": {
+    "status": "stated",
+    "value": "FAST ('Fasanara MMF Token') is described as a tokenized money market fund launched by Fasanara Capital Ltd; holders acquire 'interests in FAST'. The precise legal form of those interests (fund shares vs another instrument) and the holder's contractual rights are not specified in this press release, which defers to the Information Memorandum (not supplied).",
+    "citations": [
+      {
+        "sourceId": "fast",
+        "page": 1,
+        "quote": "has launched its first tokenized Money Market Fund, the “Fasanara MMF Token” (“FAST”), held on the Polygon PoS (Proof of Stake) public blockchain."
+      },
+      {
+        "sourceId": "fast",
+        "page": 1,
+        "quote": "This Press Release is qualified in its entirety by reference to the more comprehensive information memorandum and any supplements thereof in respect of FAST (the “Information Memorandum”) (as amended or supplemented from time to time) and the subscription documents related thereto."
+      }
+    ]
+  },
+  "backing": {
+    "status": "stated",
+    "value": "Described as a money market fund (money market investments); specific holdings are not listed. Chainlink Proof of Reserve and Data Feeds are planned to verify AUM and bring NAV on-chain; custody by Stablehouse. No reserve guarantee is documented.",
+    "citations": [
+      {
+        "sourceId": "fast",
+        "page": 1,
+        "quote": "FAST integrates the stability of traditional money market investments with the operational efficiency of blockchain technology."
+      },
+      {
+        "sourceId": "fast",
+        "page": 1,
+        "quote": "Fasanara will employ the Chainlink standard, including Proof of Reserve and Data Feeds to verify AUM and bring NAV data on-chain"
+      }
+    ]
+  },
+  "eligibility": {
+    "status": "stated",
+    "value": "Interests may not be offered, sold or transferred in the United States or to/for the benefit of U.S. Persons (Rule 902(k) Reg S or excluded from 'Non-United States person' under CFTC Rule 4.7) except under registration or exemption; distribution is also restricted where contrary to local law. Products may not be available to or suitable for all investors. Onboarding requirements are not detailed. This is not an eligibility decision.",
+    "citations": [
+      {
+        "sourceId": "fast",
+        "page": 1,
+        "quote": "Interests in FAST have not been and will not be registered under the U.S. Securities Act of 1933, as amended (the “1933 Act”) or qualified under any applicable U.S. state securities statutes, and such interests may not be offered, sold or transferred in the United States of America (including its territories and possessions) or to or for the benefit of, directly or indirectly, any U.S. Person (as defined in the following sentence), except pursuant to registration or an exemption."
+      },
+      {
+        "sourceId": "fast",
+        "page": 1,
+        "quote": "Any funds or investment products described may not be available to, or suitable for, all investors."
+      }
+    ]
+  },
+  "redemption": {
+    "status": "unknown",
+    "value": null,
+    "citations": []
+  },
+  "issuer": {
+    "status": "unknown",
+    "value": null,
+    "citations": []
+  },
+  "custodian": {
+    "status": "stated",
+    "value": "Stablehouse, XBTO's regulated custodial division, is stated to act as custodian.",
+    "citations": [
+      {
+        "sourceId": "fast",
+        "page": 1,
+        "quote": "To provide secure asset custody, XBTO’s regulated custodial division, Stablehouse, will act as custodian."
+      }
+    ]
+  },
+  "markOrNavSource": {
+    "status": "stated",
+    "value": "Fasanara will employ Chainlink Data Feeds to bring NAV data on-chain and Proof of Reserve to verify AUM (stated as intended/forward-looking). Apex Group is the fund administrator.",
+    "citations": [
+      {
+        "sourceId": "fast",
+        "page": 1,
+        "quote": "Fasanara will employ the Chainlink standard, including Proof of Reserve and Data Feeds to verify AUM and bring NAV data on-chain"
+      },
+      {
+        "sourceId": "fast",
+        "page": 1,
+        "quote": "Apex Group, the fund’s administrator, uses Tokeny’s blockchain-based platform for transfer agency management."
+      }
+    ]
+  },
+  "marketHours": {
+    "status": "unknown",
+    "value": null,
+    "citations": []
+  },
+  "transferRestrictions": {
+    "status": "stated",
+    "value": "Structured with ERC-3643 smart contracts; Tokeny states compliance rules are enforced in every transaction and that Fasanara and fund administrator Apex Group have full control over FAST when necessary. Interests are subject to restrictions on transferability and resale and may not be transferred to U.S. Persons except as permitted. Specific pause/freeze/blocklist functions are not enumerated.",
+    "citations": [
+      {
+        "sourceId": "fast",
+        "page": 1,
+        "quote": "FAST is structured using ERC-3643 smart contracts, ensuring regulatory compliance and operational flexibility at the token level."
+      },
+      {
+        "sourceId": "fast",
+        "page": 1,
+        "quote": "enforce all compliance rules in every transaction, and ensure, when necessary, that Fasanara and its fund administrator Apex Group have full control over FAST."
+      },
+      {
+        "sourceId": "fast",
+        "page": 1,
+        "quote": "Interests in FAST are subject to restrictions on transferability and resale and may not be transferred or resold in the United States or to any U.S. Person except as permitted under the 1933 Act and applicable state securities laws, pursuant to registration or exemption therefrom."
+      }
+    ]
+  },
+  "jurisdiction": {
+    "status": "unknown",
+    "value": null,
+    "citations": []
+  }
+}

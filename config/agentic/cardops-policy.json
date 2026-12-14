@@ -1,0 +1,8 @@
+{
+  "version": "cardops-v1", "serviceLevelBps": 9900,
+  "lowBps": 8000, "highBps": 12000,
+  "maxRefillsPerDay": 4, "dailyAmountCap": "1000000000",
+  "minMovement": "1000000", "defaultTarget": "100000000",
+  "anomalyBps": 10000, "liquidityFloor": "10000000", "balanceTolerance": "1000",
+  "minSamples": 5, "retuneSettles": 5, "windowSecs": 2592000, "alphaBps": 3000
+}

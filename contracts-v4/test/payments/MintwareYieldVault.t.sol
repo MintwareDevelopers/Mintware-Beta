@@ -59,7 +59,7 @@ contract MintwareYieldVaultTest is Test {
     address bob = makeAddr("bob");
     address destination = makeAddr("destination");
 
-    function setUp() public {
+    function setUp() public virtual {
         token = new MockERC20("USD", "USD", 6);
         adapter = new EarnAdapter(token);
         vault = new MintwareYieldVault(address(token), address(adapter), address(this));

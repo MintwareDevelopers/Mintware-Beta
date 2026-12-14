@@ -1,0 +1,672 @@
+[
+  {
+    "name": "in range nothing due",
+    "patch": {},
+    "expected": {
+      "action": "none",
+      "mode": "none",
+      "routing": "auto",
+      "reason": "nothing_due"
+    }
+  },
+  {
+    "name": "near upper edge",
+    "patch": {
+      "tick": 185
+    },
+    "expected": {
+      "action": "recenter",
+      "mode": "execute",
+      "routing": "auto"
+    }
+  },
+  {
+    "name": "near lower edge",
+    "patch": {
+      "tick": -185
+    },
+    "expected": {
+      "action": "recenter",
+      "mode": "execute",
+      "routing": "auto"
+    }
+  },
+  {
+    "name": "outside upper range",
+    "patch": {
+      "tick": 220
+    },
+    "expected": {
+      "action": "recenter",
+      "mode": "execute",
+      "routing": "auto"
+    }
+  },
+  {
+    "name": "outside lower range",
+    "patch": {
+      "tick": -220
+    },
+    "expected": {
+      "action": "recenter",
+      "mode": "execute",
+      "routing": "auto"
+    }
+  },
+  {
+    "name": "cooldown pending",
+    "patch": {
+      "tick": 185,
+      "lastRecenterAt": "1999999999"
+    },
+    "expected": {
+      "action": "none",
+      "mode": "none",
+      "routing": "auto",
+      "reason": "recenter_cooldown_pending"
+    }
+  },
+  {
+    "name": "fees over threshold",
+    "patch": {
+      "fees": [
+        "10000000000000000",
+        "0"
+      ]
+    },
+    "expected": {
+      "action": "harvest",
+      "mode": "execute",
+      "routing": "auto"
+    }
+  },
+  {
+    "name": "fees under threshold",
+    "patch": {
+      "fees": [
+        "1",
+        "0"
+      ]
+    },
+    "expected": {
+      "action": "none",
+      "mode": "none",
+      "routing": "auto",
+      "reason": "nothing_due"
+    }
+  },
+  {
+    "name": "fee unavailable",
+    "patch": {
+      "fees": null
+    },
+    "expected": {
+      "action": "none",
+      "mode": "none",
+      "routing": "ask"
+    }
+  },
+  {
+    "name": "paused",
+    "patch": {
+      "paused": true
+    },
+    "expected": {
+      "action": "none",
+      "mode": "none",
+      "routing": "escalate",
+      "reason": "engine_paused"
+    }
+  },
+  {
+    "name": "inactive",
+    "patch": {
+      "activated": false
+    },
+    "expected": {
+      "action": "none",
+      "mode": "none",
+      "routing": "escalate"
+    }
+  },
+  {
+    "name": "stale mark",
+    "patch": {
+      "marks": null,
+      "errors": [
+        "mark_stale_or_unreadable"
+      ]
+    },
+    "expected": {
+      "action": "none",
+      "mode": "none",
+      "routing": "escalate"
+    }
+  },
+  {
+    "name": "zero mark",
+    "patch": {
+      "marks": [
+        "0",
+        "0"
+      ]
+    },
+    "expected": {
+      "action": "none",
+      "mode": "none",
+      "routing": "escalate"
+    }
+  },
+  {
+    "name": "nav unavailable",
+    "patch": {
+      "nav": null
+    },
+    "expected": {
+      "action": "none",
+      "mode": "none",
+      "routing": "escalate"
+    }
+  },
+  {
+    "name": "sequencer down",
+    "patch": {
+      "sequencerHealthy": false
+    },
+    "expected": {
+      "action": "none",
+      "mode": "none",
+      "routing": "escalate"
+    }
+  },
+  {
+    "name": "deviation beyond bound",
+    "patch": {
+      "spotQuote": "1050000000000000001"
+    },
+    "expected": {
+      "action": "none",
+      "mode": "none",
+      "routing": "escalate",
+      "reason": "pool_mark_deviation"
+    }
+  },
+  {
+    "name": "deviation at bound",
+    "patch": {
+      "spotQuote": "1050000000000000000"
+    },
+    "expected": {
+      "action": "none",
+      "mode": "none",
+      "routing": "auto",
+      "reason": "nothing_due"
+    }
+  },
+  {
+    "name": "owner changed",
+    "patch": {
+      "owner": "0x1111111111111111111111111111111111111111"
+    },
+    "expected": {
+      "action": "none",
+      "mode": "none",
+      "routing": "escalate",
+      "reason": "owner_changed"
+    }
+  },
+  {
+    "name": "code changed",
+    "patch": {
+      "codeHash": "0xdead"
+    },
+    "expected": {
+      "action": "none",
+      "mode": "none",
+      "routing": "escalate",
+      "reason": "code_hash_changed"
+    }
+  },
+  {
+    "name": "critical monitor alert",
+    "patch": {
+      "criticalAlerts": [
+        "test_alert"
+      ]
+    },
+    "expected": {
+      "action": "none",
+      "mode": "none",
+      "routing": "escalate"
+    }
+  },
+  {
+    "name": "policy missing",
+    "patch": {},
+    "expected": {
+      "action": "none",
+      "mode": "none",
+      "routing": "escalate"
+    },
+    "policy": "missing"
+  },
+  {
+    "name": "mainnet refused",
+    "patch": {
+      "chainId": 8453
+    },
+    "expected": {
+      "action": "none",
+      "mode": "none",
+      "routing": "escalate",
+      "reason": "testnet_required"
+    }
+  },
+  {
+    "name": "unadmitted refused",
+    "patch": {
+      "admitted": false
+    },
+    "expected": {
+      "action": "none",
+      "mode": "none",
+      "routing": "escalate"
+    }
+  },
+  {
+    "name": "idle excess",
+    "patch": {
+      "nav": "70000000000000000000"
+    },
+    "expected": {
+      "action": "deployLiquidity",
+      "mode": "prepare",
+      "routing": "auto"
+    }
+  },
+  {
+    "name": "pending exits",
+    "patch": {
+      "withdrawalsPending": true
+    },
+    "expected": {
+      "action": "recallIdle",
+      "mode": "execute",
+      "routing": "auto"
+    }
+  },
+  {
+    "name": "max actions one",
+    "patch": {
+      "fees": [
+        "10000000000000000",
+        "0"
+      ],
+      "nav": "70000000000000000000"
+    },
+    "expected": {
+      "action": "harvest",
+      "mode": "execute",
+      "routing": "auto"
+    }
+  },
+  {
+    "name": "float amount refused",
+    "patch": {
+      "nav": "12.5"
+    },
+    "expected": {
+      "action": "none",
+      "mode": "none",
+      "routing": "escalate",
+      "reason": "invalid_snapshot"
+    }
+  },
+  {
+    "name": "numeric amount refused",
+    "patch": {
+      "nav": 12.5
+    },
+    "expected": {
+      "action": "none",
+      "mode": "none",
+      "routing": "escalate",
+      "reason": "invalid_snapshot"
+    }
+  },
+  {
+    "name": "owner execution policy refused",
+    "patch": {},
+    "expected": {
+      "action": "none",
+      "mode": "none",
+      "routing": "escalate"
+    },
+    "policy": {
+      "ownerExecution": true
+    }
+  },
+  {
+    "name": "excessive recenter movement",
+    "patch": {
+      "tick": 300,
+      "maxRecenterTickMove": 100
+    },
+    "expected": {
+      "action": "none",
+      "mode": "none",
+      "routing": "escalate",
+      "reason": "recenter_move_exceeds_bound"
+    }
+  },
+  {
+    "name": "after recenter excess idle prepares rebalance",
+    "patch": {
+      "nav": "100000000000000000000",
+      "lastRecenterAt": "1999999999",
+      "balances": [
+        {
+          "token": "0x0000000000000000000000000000000000000001",
+          "decimals": 18,
+          "engine": "20000000000000000000",
+          "idle": "50000000000000000000"
+        },
+        {
+          "token": "0x0000000000000000000000000000000000000002",
+          "decimals": 18,
+          "engine": "0",
+          "idle": "10000000000000000000"
+        }
+      ]
+    },
+    "expected": {
+      "action": "deployLiquidity",
+      "mode": "prepare",
+      "reason": "post_recenter_idle_excess"
+    }
+  },
+  {
+    "name": "after recenter idle within target",
+    "patch": {
+      "lastRecenterAt": "1999999999"
+    },
+    "expected": {
+      "action": "none",
+      "reason": "nothing_due"
+    }
+  },
+  {
+    "name": "after recenter rebalance exceeds slippage",
+    "patch": {
+      "nav": "100000000000000000000",
+      "lastRecenterAt": "1999999999",
+      "balances": [
+        {
+          "token": "0x0000000000000000000000000000000000000001",
+          "decimals": 18,
+          "engine": "20000000000000000000",
+          "idle": "50000000000000000000"
+        },
+        {
+          "token": "0x0000000000000000000000000000000000000002",
+          "decimals": 18,
+          "engine": "0",
+          "idle": "10000000000000000000"
+        }
+      ],
+      "poolLiquidity": "1000000000000000000"
+    },
+    "expected": {
+      "action": "none",
+      "routing": "escalate",
+      "reason": "rebalance_swap_exceeds_slippage"
+    }
+  },
+  {
+    "name": "Robinhood recorded depth sizes deployment to fit",
+    "patch": {
+      "chainId": 46630,
+      "engine": "0xc5d44829a719fc4a87bd29a32839c4d92610d8d8",
+      "block": "164227778",
+      "blockHash": "0x10b514dc728cb8c25cba9a3ecbd28fea8999ca57f741f9974d080059e58987da",
+      "timestamp": 1797083539,
+      "codeHash": "0x12265465f22990958531313653ca15a6cc4e355d4bafbfc6ad9117f4abafa5d6",
+      "owner": "0x9c646C48a302f4725450669f1218d3FDb3e933AD",
+      "admitted": true,
+      "activated": true,
+      "paused": false,
+      "errors": [],
+      "marks": [
+        "1000000000000000000",
+        "1000000000000000000000000000000"
+      ],
+      "sequencerHealthy": true,
+      "quoteIndex": 0,
+      "balances": [
+        {
+          "token": "0x2A8C32E291BC90CEB8aE058B6A684be0312bb848",
+          "decimals": 6,
+          "engine": "0",
+          "idle": "751219243"
+        },
+        {
+          "token": "0x4494bBcB351a263097978f314057875E5Ec5B9a7",
+          "decimals": 18,
+          "engine": "0",
+          "idle": "3762908"
+        }
+      ],
+      "nav": "754982151",
+      "poolLiquidity": "10103228011",
+      "sqrtPriceX96": "79133371805951435495676637888",
+      "tick": -24,
+      "tickLower": -600,
+      "tickUpper": 0,
+      "tickSpacing": 60,
+      "fee": 3000,
+      "edgeTicks": 120,
+      "maxRecenterTickMove": 600,
+      "lastRecenterAt": "0",
+      "cooldown": "3600",
+      "liquidity": "0",
+      "fees": [
+        "0",
+        "0"
+      ],
+      "spotQuote": "1002397155059914366",
+      "markQuote": "1000000000000000000",
+      "bandBps": 500,
+      "criticalAlerts": [],
+      "withdrawalsPending": false
+    },
+    "expected": {
+      "action": "deployLiquidity",
+      "routing": "auto",
+      "reason": "idle_above_exit_target"
+    },
+    "policy": {
+      "minimumDeployQuote": "1000000",
+      "harvestThresholdQuote": "10000"
+    },
+    "reason": "T41: use the largest depth-fitting deployment above the minimum instead of refusing the full amount."
+  },
+  {
+    "name": "keeper within bounds",
+    "patch": {
+      "nav": "70000000000000000000",
+      "keeper": {
+        "address": "0x0000000000000000000000000000000000000b07",
+        "actionQuote": "100000000000000000000",
+        "periodQuote": "200000000000000000000",
+        "interval": 60,
+        "slippageBps": 200,
+        "reserveBps": 2000,
+        "last": "0",
+        "rollingQuote": "0"
+      }
+    },
+    "expected": {
+      "action": "deployLiquidity",
+      "mode": "prepare"
+    }
+  },
+  {
+    "name": "keeper action over cap",
+    "patch": {
+      "nav": "70000000000000000000",
+      "keeper": {
+        "address": "0x0000000000000000000000000000000000000b07",
+        "actionQuote": "1",
+        "periodQuote": "200000000000000000000",
+        "interval": 60,
+        "slippageBps": 200,
+        "reserveBps": 2000,
+        "last": "0",
+        "rollingQuote": "0"
+      }
+    },
+    "expected": {
+      "reason": "keeper_action_limit"
+    }
+  },
+  {
+    "name": "keeper rolling exhausted",
+    "patch": {
+      "nav": "70000000000000000000",
+      "keeper": {
+        "address": "0x0000000000000000000000000000000000000b07",
+        "actionQuote": "100000000000000000000",
+        "periodQuote": "200000000000000000000",
+        "interval": 60,
+        "slippageBps": 200,
+        "reserveBps": 2000,
+        "last": "0",
+        "rollingQuote": "200000000000000000000"
+      }
+    },
+    "expected": {
+      "reason": "keeper_period_limit"
+    }
+  },
+  {
+    "name": "keeper cooldown active",
+    "patch": {
+      "nav": "70000000000000000000",
+      "keeper": {
+        "address": "0x0000000000000000000000000000000000000b07",
+        "actionQuote": "100000000000000000000",
+        "periodQuote": "200000000000000000000",
+        "interval": 60,
+        "slippageBps": 200,
+        "reserveBps": 2000,
+        "last": "2000000000",
+        "rollingQuote": "0"
+      }
+    },
+    "expected": {
+      "reason": "keeper_cooldown"
+    }
+  },
+  {
+    "name": "keeper policy slip looser",
+    "patch": {
+      "nav": "70000000000000000000",
+      "keeper": {
+        "address": "0x0000000000000000000000000000000000000b07",
+        "actionQuote": "100000000000000000000",
+        "periodQuote": "200000000000000000000",
+        "interval": 60,
+        "slippageBps": 99,
+        "reserveBps": 2000,
+        "last": "0",
+        "rollingQuote": "0"
+      }
+    },
+    "expected": {
+      "reason": "keeper_policy_looser_than_chain"
+    }
+  },
+  {
+    "name": "keeper policy reserve looser",
+    "patch": {
+      "nav": "70000000000000000000",
+      "keeper": {
+        "address": "0x0000000000000000000000000000000000000b07",
+        "actionQuote": "100000000000000000000",
+        "periodQuote": "200000000000000000000",
+        "interval": 60,
+        "slippageBps": 200,
+        "reserveBps": 6001,
+        "last": "0",
+        "rollingQuote": "0"
+      }
+    },
+    "expected": {
+      "reason": "keeper_policy_looser_than_chain"
+    }
+  },
+  {
+    "name": "keeper policy action looser",
+    "patch": {
+      "nav": "70000000000000000000",
+      "keeper": {
+        "address": "0x0000000000000000000000000000000000000b07",
+        "actionQuote": "100000000000000000000",
+        "periodQuote": "200000000000000000000",
+        "interval": 60,
+        "slippageBps": 200,
+        "reserveBps": 2000,
+        "last": "0",
+        "rollingQuote": "0"
+      }
+    },
+    "expected": {
+      "reason": "keeper_policy_looser_than_chain"
+    },
+    "policy": {
+      "keeperMaxActionQuote": "101000000000000000000"
+    }
+  },
+  {
+    "name": "keeper stricter policy cap",
+    "patch": {
+      "nav": "70000000000000000000",
+      "keeper": {
+        "address": "0x0000000000000000000000000000000000000b07",
+        "actionQuote": "100000000000000000000",
+        "periodQuote": "200000000000000000000",
+        "interval": 60,
+        "slippageBps": 200,
+        "reserveBps": 2000,
+        "last": "0",
+        "rollingQuote": "0"
+      }
+    },
+    "expected": {
+      "reason": "keeper_action_limit"
+    },
+    "policy": {
+      "keeperMaxActionQuote": "1"
+    }
+  },
+  {
+    "name": "removed keeper owner preparation",
+    "patch": {
+      "nav": "70000000000000000000",
+      "keeper": {
+        "address": "0x0000000000000000000000000000000000000000",
+        "actionQuote": "0",
+        "periodQuote": "200000000000000000000",
+        "interval": 60,
+        "slippageBps": 200,
+        "reserveBps": 2000,
+        "last": "0",
+        "rollingQuote": "0"
+      }
+    },
+    "expected": {
+      "action": "deployLiquidity",
+      "mode": "prepare"
+    }
+  }
+]

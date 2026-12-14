@@ -1,0 +1,277 @@
+{
+ "facts": [
+  {
+   "factId": "issuer",
+   "field": "issuer",
+   "type": "party",
+   "status": "stated",
+   "value": {
+    "role": "issuer",
+    "name": "Ondo Global Markets (BVI) Limited"
+   },
+   "citations": [
+    {
+     "sourceId": "usdy",
+     "page": 1,
+     "quote": "USDY tokens are issued by Ondo Global Markets (BVI) Limited, a British Virgin Islands business company."
+    }
+   ]
+  },
+  {
+   "factId": "issuer_jurisdiction",
+   "field": "jurisdiction",
+   "type": "jurisdiction",
+   "status": "conflicting",
+   "value": null,
+   "citations": [],
+   "sides": [
+    {
+     "value": {
+      "basis": "incorporated_in",
+      "place": "British Virgin Islands",
+      "subject": "Ondo Global Markets (BVI) Limited"
+     },
+     "citations": [
+      {
+       "sourceId": "usdy",
+       "page": 1,
+       "quote": "USDY tokens are issued by Ondo Global Markets (BVI) Limited, a British Virgin Islands business company."
+      }
+     ]
+    },
+    {
+     "value": {
+      "basis": "domiciled_in",
+      "place": "United States",
+      "subject": "Issuer"
+     },
+     "citations": [
+      {
+       "sourceId": "usdy",
+       "page": 1,
+       "quote": "Issuer Domicile United States"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "factId": "holder_right",
+   "field": "claim",
+   "type": "holder_right",
+   "status": "stated",
+   "value": {
+    "right": "debt_claim",
+    "underlying": "Debt Issued by Bankruptcy-Remote Entity"
+   },
+   "citations": [
+    {
+     "sourceId": "usdy",
+     "page": 1,
+     "quote": "Legal Structure Debt Issued by Bankruptcy-Remote Entity"
+    }
+   ]
+  },
+  {
+   "factId": "holder_right_exposure",
+   "field": "claim",
+   "type": "holder_right",
+   "status": "stated",
+   "value": {
+    "right": "other",
+    "underlying": "economic exposure to short-term US treasuries",
+    "condition": "do not provide their holders with rights to hold or receive any US treasuries"
+   },
+   "citations": [
+    {
+     "sourceId": "usdy",
+     "page": 1,
+     "quote": "USDY tokens provide their holders with economic exposure to short-term US treasuries, but USDY tokens are not themselves US treasuries and do not provide their holders with rights to hold or receive any US treasuries."
+    }
+   ]
+  },
+  {
+   "factId": "elig_offer_nonus",
+   "field": "eligibility",
+   "type": "eligible_holders",
+   "status": "stated",
+   "value": {
+    "who": "non_us_persons",
+    "only": true,
+    "action": "buy_from_issuer"
+   },
+   "citations": [
+    {
+     "sourceId": "usdy",
+     "page": 1,
+     "quote": "This exemption requires that Ondo only offer this product to non-US individuals or entities."
+    }
+   ]
+  },
+  {
+   "factId": "elig_redeem_nonus",
+   "field": "eligibility",
+   "type": "eligible_holders",
+   "status": "stated",
+   "value": {
+    "who": "non_us_persons",
+    "only": true,
+    "action": "redeem_with_issuer"
+   },
+   "citations": [
+    {
+     "sourceId": "usdy",
+     "page": 1,
+     "quote": "Likewise, USDY can only be redeemed by non-US persons individuals or entities."
+    }
+   ]
+  },
+  {
+   "factId": "elig_buy_access",
+   "field": "eligibility",
+   "type": "eligible_holders",
+   "status": "stated",
+   "value": {
+    "who": "non_us_persons",
+    "only": false,
+    "action": "buy_from_issuer",
+    "condition": "Additional eligibility restrictions apply."
+   },
+   "citations": [
+    {
+     "sourceId": "usdy",
+     "page": 1,
+     "quote": "USDY is currently accessible to non-US individuals and institutional investors. Additional eligibility restrictions apply."
+    }
+   ]
+  },
+  {
+   "factId": "excluded_us",
+   "field": "eligibility",
+   "type": "excluded_jurisdictions",
+   "status": "stated",
+   "value": {
+    "places": [
+     "US"
+    ],
+    "condition": "unless registered under the Act or an exemption from the registration requirements thereof is available"
+   },
+   "citations": [
+    {
+     "sourceId": "usdy",
+     "page": 1,
+     "quote": "[*] USDY tokens have not been registered under the US Securities Act of 1933, as amended (the \"Act\") or the securities or financial instrument laws of any other jurisdiction, and may not be offered or sold in the US or to US persons unless registered under the Act or an exemption from the registration requirements thereof is available."
+    }
+   ]
+  },
+  {
+   "factId": "route_issuer_usd",
+   "field": "redemption",
+   "type": "redemption_route",
+   "status": "stated",
+   "value": {
+    "via": "issuer",
+    "who": "non_us_persons",
+    "payoutAsset": "USD",
+    "deliveryLocation": "non-US bank accounts",
+    "only": true
+   },
+   "citations": [
+    {
+     "sourceId": "usdy",
+     "page": 1,
+     "quote": "Creating a product that meets these requirements does impose some limitations, however—for example, we can only redeem to USD via bank wire to non-US bank accounts."
+    },
+    {
+     "sourceId": "usdy",
+     "page": 1,
+     "quote": "Likewise, USDY can only be redeemed by non-US persons individuals or entities."
+    }
+   ]
+  },
+  {
+   "factId": "route_secondary",
+   "field": "redemption",
+   "type": "redemption_route",
+   "status": "stated",
+   "value": {
+    "via": "secondary_market",
+    "who": null,
+    "payoutAsset": null,
+    "only": false
+   },
+   "citations": [
+    {
+     "sourceId": "usdy",
+     "page": 1,
+     "quote": "USDY can also be traded peer-to-peer on the blockchains on which it is issued."
+    }
+   ]
+  },
+  {
+   "factId": "redeem_hours",
+   "field": "marketHours",
+   "type": "market_hours",
+   "status": "conflicting",
+   "value": null,
+   "citations": [],
+   "sides": [
+    {
+     "value": {
+      "action": "redeem",
+      "hours": "24/7",
+      "appliesTo": null
+     },
+     "citations": [
+      {
+       "sourceId": "usdy",
+       "page": 1,
+       "quote": "Mint and redeem USDY 24/7, even on weekends and bank holidays."
+      }
+     ]
+    },
+    {
+     "value": {
+      "action": "redeem",
+      "hours": "Daily",
+      "appliesTo": null
+     },
+     "citations": [
+      {
+       "sourceId": "usdy",
+       "page": 1,
+       "quote": "Liquidity Daily Subscriptions & Redemptions"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "factId": "price_accrual",
+   "field": "markOrNavSource",
+   "type": "price_source",
+   "status": "stated",
+   "value": {
+    "kind": "accrual",
+    "publisher": "Ondo",
+    "frequency": "monthly",
+    "appliesTo": "valuation"
+   },
+   "citations": [
+    {
+     "sourceId": "usdy",
+     "page": 1,
+     "quote": "¹ APY is set monthly by Ondo in accordance with the USDY governing documents."
+    }
+   ]
+  },
+  {
+   "factId": "issuer_powers",
+   "field": "issuer",
+   "type": "issuer_powers",
+   "status": "unknown",
+   "value": null,
+   "citations": []
+  }
+ ]
+}

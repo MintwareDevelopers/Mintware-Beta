@@ -1,0 +1,32 @@
+{
+  "chainId": 1,
+  "address": "0x45804880De22913dAFE09f4980848ECE6EcbAf78",
+  "blockNumber": "26600432",
+  "observedAt": "2026-12-10T14:35:33.060Z",
+  "name": "Paxos Gold",
+  "symbol": "PAXG",
+  "decimals": 18,
+  "totalSupply": "436443540320000000000000",
+  "probes": {
+    "identityRegistry": null,
+    "compliance": null,
+    "paused": false,
+    "owner": "0x6D8B8f7eBD9860E80694665f05033dF06ddC3acC",
+    "isBlacklisted": null,
+    "isWhitelisted": null,
+    "implementation": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "admin": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "source": {
+    "sourceId": "onchain-1-0x45804880De22913dAFE09f4980848ECE6EcbAf78-26600432",
+    "url": "https://evidence.invalid/evm/1/0x45804880De22913dAFE09f4980848ECE6EcbAf78/26600432",
+    "contentHash": "0xbe727642a427ddbbabb4d0369aeafdb597900bbc222e2dde245a6efe51484f58",
+    "fetchedAt": "2026-12-10T14:35:33.060Z",
+    "sections": [
+      {
+        "page": 1,
+        "text": "{\"chainId\":1,\"address\":\"0x45804880De22913dAFE09f4980848ECE6EcbAf78\",\"blockNumber\":\"26600432\",\"observedAt\":\"2026-12-10T14:35:33.060Z\",\"name\":\"Paxos Gold\",\"symbol\":\"PAXG\",\"decimals\":18,\"totalSupply\":\"436443540320000000000000\",\"probes\":{\"identityRegistry\":null,\"compliance\":null,\"paused\":false,\"owner\":\"0x6D8B8f7eBD9860E80694665f05033dF06ddC3acC\",\"isBlacklisted\":null,\"isWhitelisted\":null,\"implementation\":\"0x0000000000000000000000000000000000000000000000000000000000000000\",\"admin\":\"0x0000000000000000000000000000000000000000000000000000000000000000\"}}"
+      }
+    ]
+  }
+}

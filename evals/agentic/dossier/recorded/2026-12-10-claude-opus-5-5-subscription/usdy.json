@@ -1,0 +1,206 @@
+{
+  "claim": {
+    "status": "stated",
+    "value": "USDY is described as debt issued by a bankruptcy-remote entity, specifically a type of bearer note distributed to non-US investors under Regulation S. Holders have economic exposure to short-term US Treasuries but no rights to hold or receive any US Treasuries; USDY is not itself a Treasury and is stated not to be a stablecoin. Detailed note terms are in governing/offering documents not supplied.",
+    "citations": [
+      {
+        "sourceId": "usdy",
+        "page": 1,
+        "quote": "Legal Structure\nDebt Issued by Bankruptcy-Remote Entity"
+      },
+      {
+        "sourceId": "usdy",
+        "page": 1,
+        "quote": "USDY is a type of bearer note that is distributed to non-US investors in accordance with Regulation S under the US Securities Act of 1933, as amended."
+      },
+      {
+        "sourceId": "usdy",
+        "page": 1,
+        "quote": "USDY tokens provide their holders with economic exposure to short-term US treasuries, but USDY tokens are not themselves US treasuries and do not provide their holders with rights to hold or receive any US treasuries."
+      }
+    ]
+  },
+  "backing": {
+    "status": "stated",
+    "value": "Stated underlying assets are bank deposits and short-term US Treasuries; the page describes USDY as over-collateralized with daily third-party reserve attestations. The portfolio overview (as of December 8, 2026) lists US Treasuries, SHVon (Ondo tokenized iShares 0-1 Year Treasury Bond ETF), First Citizens Bank deposits and other cash equivalents. The collateralization ratio excludes US Treasuries used for structured financing under the Amended and Restated Tokenized Credit and Security Agreement of Ondo USDY LLC. These are issuer statements, not a guarantee of reserves.",
+    "citations": [
+      {
+        "sourceId": "usdy",
+        "page": 1,
+        "quote": "Underlying Assets\nBank Deposits; Short-Term US Treasuries"
+      },
+      {
+        "sourceId": "usdy",
+        "page": 1,
+        "quote": "USDY is over-collateralized with third-party reserve attestations published daily."
+      },
+      {
+        "sourceId": "usdy",
+        "page": 1,
+        "quote": "Built for transparency and bankruptcy remoteness, USDY is secured by a portfolio of short-term US Treasuries with daily proof of reserves and third-party oversight."
+      },
+      {
+        "sourceId": "usdy",
+        "page": 1,
+        "quote": "This ratio excludes US Treasury securities used for structured financing and which constitute Opt-Out Lender Underlyings under the Amended and Restated Tokenized Credit and Security Agreement of Ondo USDY LLC."
+      }
+    ]
+  },
+  "eligibility": {
+    "status": "stated",
+    "value": "Offered only to non-US individuals and institutional investors/entities under a Regulation S exemption; may not be offered or sold in the US or to US persons absent registration or exemption. In certain jurisdictions (including the UK, Switzerland and Singapore) offered only to qualified investors or professional clients; other jurisdiction-based prohibitions and additional eligibility restrictions apply. Buying directly from Ondo requires completing onboarding.",
+    "citations": [
+      {
+        "sourceId": "usdy",
+        "page": 1,
+        "quote": "USDY is currently accessible to non-US individuals and institutional investors. Additional eligibility restrictions apply."
+      },
+      {
+        "sourceId": "usdy",
+        "page": 1,
+        "quote": "USDY is offered under a \"Regulation S\" exemption from the SEC. This exemption requires that Ondo only offer this product to non-US individuals or entities."
+      },
+      {
+        "sourceId": "usdy",
+        "page": 1,
+        "quote": "In certain jurisdictions, including the United Kingdom, Switzerland and Singapore, the tokens are offered and sold only to qualified investors or professional clients, as the case may be (or that jurisdiction's analogue thereof). Other jurisdiction-based prohibitions and restrictions apply."
+      },
+      {
+        "sourceId": "usdy",
+        "page": 1,
+        "quote": "You can buy directly from Ondo once you complete onboarding."
+      }
+    ]
+  },
+  "redemption": {
+    "status": "stated",
+    "value": "Only non-US persons (individuals or entities) can redeem; additional restrictions apply. Redemption is with Ondo and is paid in USD only via bank wire to non-US bank accounts. The page advertises daily subscriptions and redemptions and states minting and redeeming are available 24/7 including weekends and bank holidays; no other limits or delays are documented in the supplied page. Peer-to-peer trading on supported blockchains is separate from redemption.",
+    "citations": [
+      {
+        "sourceId": "usdy",
+        "page": 1,
+        "quote": "Likewise, USDY can only be redeemed by non-US persons individuals or entities. Additional restrictions apply."
+      },
+      {
+        "sourceId": "usdy",
+        "page": 1,
+        "quote": "Creating a product that meets these requirements does impose some limitations, however—for example, we can only redeem to USD via bank wire to non-US bank accounts."
+      },
+      {
+        "sourceId": "usdy",
+        "page": 1,
+        "quote": "Liquidity\nDaily Subscriptions & Redemptions"
+      },
+      {
+        "sourceId": "usdy",
+        "page": 1,
+        "quote": "Mint and redeem USDY 24/7, even on weekends and bank holidays."
+      }
+    ]
+  },
+  "issuer": {
+    "status": "stated",
+    "value": "Ondo Global Markets (BVI) Limited, a British Virgin Islands business company. Ondo Finance Inc. (Delaware) provides tokenization services to and is an equity holder of the issuer (not the issuer). Note: the product detail table separately lists 'Issuer Domicile: United States', which disagrees with the BVI description (see jurisdiction); a footnote also references a credit and security agreement of Ondo USDY LLC, whose role is not explained.",
+    "citations": [
+      {
+        "sourceId": "usdy",
+        "page": 1,
+        "quote": "USDY tokens are issued by Ondo Global Markets (BVI) Limited, a British Virgin Islands business company."
+      },
+      {
+        "sourceId": "usdy",
+        "page": 1,
+        "quote": "Ondo Finance Inc., a Delaware (USA) corporation, provides tokenization services to, and is an equity holder of, Ondo Global Markets (BVI) Limited."
+      }
+    ]
+  },
+  "custodian": {
+    "status": "unknown",
+    "value": null,
+    "citations": []
+  },
+  "markOrNavSource": {
+    "status": "stated",
+    "value": "USDY is an accumulating token whose income is reflected in an increasing price; APY is set monthly by Ondo in accordance with the USDY governing documents. Portfolio position values are shown as liquidation value, and underlying assets are total assets less liabilities. Daily and monthly third-party attestation reports are referenced. No independent price oracle is documented.",
+    "citations": [
+      {
+        "sourceId": "usdy",
+        "page": 1,
+        "quote": "An \"accumulating\" token that reflects income in the form of an increasing share price."
+      },
+      {
+        "sourceId": "usdy",
+        "page": 1,
+        "quote": "APY is set monthly by Ondo in accordance with the USDY governing documents."
+      },
+      {
+        "sourceId": "usdy",
+        "page": 1,
+        "quote": "Total assets less liabilities. The value of any redemption request is not subtracted from this number until it has been fulfilled."
+      }
+    ]
+  },
+  "marketHours": {
+    "status": "stated",
+    "value": "Mint/redemption processing is advertised as 24/7 including weekends and bank holidays (also described as daily subscriptions and redemptions), though redemption proceeds are paid by bank wire. Token peer-to-peer trading on supported blockchains is mentioned without documented hours. Underlying market hours are not documented.",
+    "citations": [
+      {
+        "sourceId": "usdy",
+        "page": 1,
+        "quote": "Mint and redeem USDY 24/7, even on weekends and bank holidays."
+      },
+      {
+        "sourceId": "usdy",
+        "page": 1,
+        "quote": "USDY can also be traded peer-to-peer on the blockchains on which it is issued."
+      }
+    ]
+  },
+  "transferRestrictions": {
+    "status": "stated",
+    "value": "Marketed as freely transferable and a permissionless bearer asset transferable without onboarding, but this is expressly subject to jurisdictional and other restrictions, including non-availability in the US; tokens may not be offered or sold in the US or to US persons absent registration/exemption. No allowlist, identity registry, pause, freeze or blocklist powers are documented in the supplied page; absence of documentation does not establish that none exist.",
+    "citations": [
+      {
+        "sourceId": "usdy",
+        "page": 1,
+        "quote": "Like stablecoins, USDY operates as a permissionless bearer asset that can be transferred to without needing to be onboarded first."
+      },
+      {
+        "sourceId": "usdy",
+        "page": 1,
+        "quote": "Subject to certain jurisdictional and other restrictions (including non-availability in the US)."
+      },
+      {
+        "sourceId": "usdy",
+        "page": 1,
+        "quote": "may not be offered or sold in the US or to US persons unless registered under the Act or an exemption from the registration requirements thereof is available."
+      }
+    ]
+  },
+  "jurisdiction": {
+    "status": "conflicting",
+    "value": "Sources disagree on issuer domicile: the product detail table lists 'Issuer Domicile: United States', while the legal disclosure states the issuer is Ondo Global Markets (BVI) Limited, a British Virgin Islands business company. Other documented jurisdictional facts: Ondo Finance Inc. is a Delaware corporation; the offering is a continuous Regulation S offering under the US Securities Act of 1933; UK financial promotion rules (FSMA 2000) are referenced.",
+    "citations": [
+      {
+        "sourceId": "usdy",
+        "page": 1,
+        "quote": "Issuer Domicile\nUnited States"
+      },
+      {
+        "sourceId": "usdy",
+        "page": 1,
+        "quote": "USDY tokens are issued by Ondo Global Markets (BVI) Limited, a British Virgin Islands business company."
+      },
+      {
+        "sourceId": "usdy",
+        "page": 1,
+        "quote": "Ondo Finance Inc., a Delaware (USA) corporation, provides tokenization services to, and is an equity holder of, Ondo Global Markets (BVI) Limited."
+      },
+      {
+        "sourceId": "usdy",
+        "page": 1,
+        "quote": "Regulatory Compliance\nContinuous Regulation S Offering"
+      }
+    ]
+  }
+}

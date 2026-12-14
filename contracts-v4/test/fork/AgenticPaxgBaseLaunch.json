@@ -1,0 +1,44 @@
+{
+  "version": "launch-v1",
+  "chainId": 8453,
+  "engineKind": "hookless",
+  "asset": {
+    "chainId": 8453,
+    "address": "0xe904aea5e1b110c9174728fa2effc8aed19e98ef",
+    "decimals": 18
+  },
+  "quote": {
+    "chainId": 8453,
+    "address": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "decimals": 6
+  },
+  "currency0": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+  "currency1": "0xe904aea5e1b110c9174728fa2effc8aed19e98ef",
+  "poolManager": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+  "mark": {
+    "kind": "chainlink_usd_ratio",
+    "choice": "PAXG_USD_24_7",
+    "assetFeed": "0xd49c546d32d5472a7f7704ec183128512a1b2fcb",
+    "quoteFeed": "0x7e860098f58bbfc8648a4311b374b1d669a2bc6b",
+    "maxAge": 90000,
+    "sequencerFeed": "0xbcf85224fc0756b9fa45aa7892530b47e10b6433",
+    "gracePeriod": 3600
+  },
+  "pool": {
+    "fee": 3000,
+    "tickSpacing": 60,
+    "tickLower": 192000,
+    "tickUpper": 196200
+  },
+  "principalCap": "10000000000",
+  "minimumInitialContribution": "100000000",
+  "maxSpotMarkDeviationBps": 300,
+  "maxPositionBps": 8000,
+  "recenterEdgeTicks": 120,
+  "maxRecenterTickMove": 600,
+  "recenterCooldown": 3600,
+  "lifecycleModule": "deploy:MintwareMarketLifecycleModule",
+  "owner": "HUMAN_SUPPLIED",
+  "guardian": "HUMAN_SUPPLIED",
+  "executable": false
+}

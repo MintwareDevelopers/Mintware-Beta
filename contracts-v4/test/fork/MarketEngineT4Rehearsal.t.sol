@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.26;
+import {MintwareMarketPolicy} from "../../src/vaults/MintwareMarketPolicy.sol";
 
 import {Test, console2} from "forge-std/Test.sol";
 import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
@@ -28,7 +29,7 @@ contract MarketEngineT4RehearsalTest is Test {
     address constant WETH = 0x4200000000000000000000000000000000000006;
     address constant MODULE = 0x00006A0e0564b5b4300a46a7EB7c936b44653BAD;
     address constant EXISTING_MARK = 0x693aA5Bb6E113eAf5C49580Cd2584A5584eCDB55;
-    bytes32 constant MODULE_HASH = 0x9fb68029d316c682a41b625177cc8a7431cd03df38ee5878e3c045edb634bc01;
+    bytes32 constant MODULE_HASH = 0x28815e2fe14cdfdbb34859daa3d34dcb34f1e09ab48c8ab6f9449c5c10e42172;
     uint256 constant Q96 = 1 << 96;
 
     function test_full_funded_market_rehearsal() external {
@@ -69,7 +70,7 @@ contract MarketEngineT4RehearsalTest is Test {
         c.poolKey = key;
         c.quoteAsset = USDC;
         c.nonQuoteMark = markAddress;
-        c.lifecycleModule = MODULE;
+        c.lifecycleModule = MODULE; c.policy = address(new MintwareMarketPolicy(address(this)));
         c.initialOwner = address(this);
         c.tickLower = lower;
         c.tickUpper = upper;

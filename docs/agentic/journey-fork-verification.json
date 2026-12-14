@@ -1,0 +1,117 @@
+{
+  "chainId": 84532,
+  "localOnly": true,
+  "status": "passed",
+  "verifiedAt": "2026-12-10T21:57:12.578Z",
+  "forkRpc": "https://base-sepolia-rpc.publicnode.com",
+  "block": "70089821",
+  "engine": "0xc8d6d490da6fa4451311464d154a32d876a3679b",
+  "token0": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+  "token1": "0x4200000000000000000000000000000000000006",
+  "manager": "0x05E73354cFDd6745C338b50BcFDfA3Aa6fA03408",
+  "mark": "0x11fbbDC9954A2Ca6C1eA9E5786d3725d7803dC8D",
+  "poolKey": {
+    "currency0": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+    "currency1": "0x4200000000000000000000000000000000000006",
+    "fee": 2500,
+    "tickSpacing": 50,
+    "hooks": "0x0000000000000000000000000000000000000000"
+  },
+  "codeHashes": {
+    "0xc8d6d490da6fa4451311464d154a32d876a3679b": "0xf5528888715bf1c5bf524fca3f3bd2037548f45b5449591cb45fe8c678770f02",
+    "0x05E73354cFDd6745C338b50BcFDfA3Aa6fA03408": "0x03c45db6d09b14da7c1f7239a5a49697f976d395277e6d2acb6fbed3f9e0249f",
+    "0x11fbbDC9954A2Ca6C1eA9E5786d3725d7803dC8D": "0x58e928f52ffd98e49b1bf44a9a060779c845c2f21fd68c963a39c39ac1c66d48",
+    "0x036CbD53842c5426634e7929541eC2318f3dCF7e": "0xedc5281a85c0efecd49999a1ef668390c59b88702f2d4a07029d7f5d63059d6c",
+    "0x4200000000000000000000000000000000000006": "0x83f731a17e6c0cdd04bc6f60b15d3e789e215b71403087b84b48650a1e5cbb21"
+  },
+  "prices": [
+    "1000000000000000000",
+    "2359038039004747396922"
+  ],
+  "bandBps": "500",
+  "bandVerification": "AST immutable offsets; executable runtime matches compiled template after masking all immutables (historical CBOR trailer excluded); T2 runtime allowlist passed",
+  "helper": "0xde8ec05f67078b3a056763799cc381e6e180f579",
+  "helperCodeHash": "0xbb25160a3ce98cd0e2455ae6b0349d796444a34fe1557c2705f588db8f68250f",
+  "helperDeployment": "0xc46a3c4cf0eda36a3ca24d24b75b3dffac598f14e419c1d447021ca065148bf4",
+  "arbitrageur": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+  "investor": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+  "before": {
+    "block": "70089822",
+    "sqrtPriceX96": "1693119669755768307503824037884716",
+    "tick": 199405,
+    "liquidity": "2152182427711",
+    "spotQuoteRaw": "2189696162",
+    "markedQuoteRaw": "2359038039",
+    "deviationQuoteRaw": "-169341877",
+    "deviationBps": "-717",
+    "insideBand": false
+  },
+  "swap": {
+    "zeroForOne": true,
+    "inputToken": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+    "budget": "1000000000000",
+    "targetSqrtPriceX96": "1631218400809841138953668689284837"
+  },
+  "swapHash": "0x068945d1ba85d2922e50989f7e07deb5185530ee9a2734f994b5874bc7b8ef71",
+  "swapInputSpent": "3563523",
+  "after": {
+    "block": "70089824",
+    "sqrtPriceX96": "1631218400809841138953668689284837",
+    "tick": 198660,
+    "liquidity": "1256696915742",
+    "spotQuoteRaw": "2359038038",
+    "markedQuoteRaw": "2359038039",
+    "deviationQuoteRaw": "-1",
+    "deviationBps": "0",
+    "insideBand": true
+  },
+  "deposit": {
+    "hash": "0xc9ba398a993bbba5614d9787d37230b9a928c90526f9114704ffa47f8eef72a6",
+    "settlement": {
+      "ok": true,
+      "hash": "0xc9ba398a993bbba5614d9787d37230b9a928c90526f9114704ffa47f8eef72a6",
+      "event": "Deposited",
+      "shares": "100000000000000000000",
+      "amount0": "100000000",
+      "amount1": "0"
+    },
+    "quote": {
+      "method": "simulation",
+      "shares": "100000000000000000000",
+      "amount0": "100000000",
+      "amount1": "0",
+      "minShares": "99000000000000000000",
+      "minAmount0": "0",
+      "minAmount1": "0"
+    }
+  },
+  "withdraw": {
+    "hash": "0xfad2d9ee27c73ec4a16695b5be829decc46f296879e83adcddffddc5e075ae96",
+    "settlement": {
+      "ok": true,
+      "hash": "0xfad2d9ee27c73ec4a16695b5be829decc46f296879e83adcddffddc5e075ae96",
+      "event": "Withdrawn",
+      "shares": "100000000000000000000",
+      "amount0": "100000000",
+      "amount1": "0",
+      "partial": false
+    },
+    "quote": {
+      "method": "simulation",
+      "shares": "100000000000000000000",
+      "amount0": "100000000",
+      "amount1": "0",
+      "minShares": "0",
+      "minAmount0": "99000000",
+      "minAmount1": "0"
+    }
+  },
+  "tampered": {
+    "hash": "0xcfec3eec1b8bc665102df904582fd24bd3af5f6ad667d91689384e9807898f6b",
+    "result": {
+      "ok": false,
+      "reason": "settlement_mismatch"
+    },
+    "revertedLocalSnapshot": true
+  }
+}

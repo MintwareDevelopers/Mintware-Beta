@@ -17,6 +17,8 @@ export type VerifiedSession = {
   userId: string
   /** The caller's role in their active org, re-derived from Privy custom metadata (authoritative). */
   role: TeamRole | null
+  /** Wallet addresses linked to this verified Privy user, normalized to lowercase. */
+  walletAddresses?: string[]
 }
 
 function credentials(): { appId: string; appSecret: string } | null {
@@ -30,7 +32,10 @@ function credentials(): { appId: string; appSecret: string } | null {
 // hard-depend on the package's types (it may be absent in some environments).
 type PrivyLike = {
   verifyAuthToken: (token: string) => Promise<{ userId: string }>
-  getUser: (userId: string) => Promise<{ customMetadata?: Record<string, unknown> } | null>
+  getUser: (userId: string) => Promise<{
+    customMetadata?: Record<string, unknown>
+    linkedAccounts?: Array<{ type?: string; address?: string }>
+  } | null>
 }
 
 let _client: PrivyLike | null = null
@@ -59,7 +64,10 @@ export async function verifyPrivySession(accessToken: string | undefined | null)
     const claims = await c.verifyAuthToken(accessToken)
     const user = await c.getUser(claims.userId)
     const meta = (user?.customMetadata ?? {}) as MintwareOrgMeta
-    return { userId: claims.userId, role: activeRole(meta) }
+    const walletAddresses = (user?.linkedAccounts ?? [])
+      .filter((account) => (account.type === 'wallet' || account.type === 'smart_wallet') && account.address)
+      .map((account) => account.address!.toLowerCase())
+    return { userId: claims.userId, role: activeRole(meta), walletAddresses }
   } catch {
     return null // invalid/expired token or transient error → no session
   }

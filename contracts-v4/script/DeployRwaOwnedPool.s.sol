@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.26;
+import {MintwareMarketPolicy} from "../src/vaults/MintwareMarketPolicy.sol";
 import {Script, console2} from "forge-std/Script.sol";
 import {IPoolManager} from "@uniswap/v4-core/src/interfaces/IPoolManager.sol";
 import {PoolKey} from "@uniswap/v4-core/src/types/PoolKey.sol";
@@ -37,7 +38,7 @@ contract DeployRwaOwnedPool is Script {
     function install(Install memory p) public returns (MintwareOwnedPoolMarketEngine engine, MintwareRwaAppraisalHook hook) {
         require(block.chainid == 84532 && MANAGER.code.length != 0 && USDC.code.length != 0, "Base Sepolia only");
         require(p.owner != address(0) && p.property != USDC && p.property.code.length != 0 && p.checker.code.length != 0, "issuer configuration");
-        require(p.module.codehash == 0x9fb68029d316c682a41b625177cc8a7431cd03df38ee5878e3c045edb634bc01, "lifecycle hash");
+        require(p.module.codehash == 0x28815e2fe14cdfdbb34859daa3d34dcb34f1e09ab48c8ab6f9449c5c10e42172, "lifecycle hash");
         require(p.appraisalTick % 60 == 0 && p.appraisalTick >= TickMath.MIN_TICK+600 && p.appraisalTick <= TickMath.MAX_TICK-600, "tick range/spacing");
         if (p.factory != address(0)) {
             address referenceFactory = vm.deployCode("PermissionsAdapterFactory.sol:PermissionsAdapterFactory",abi.encode(MANAGER));
@@ -58,7 +59,7 @@ contract DeployRwaOwnedPool is Script {
         }
         require(factory.verifiedPermissionsAdapterOf(address(adapter)) == p.property, "verified mapping");
         MintwareRwaAppraisalHook.Config memory cfg = MintwareRwaAppraisalHook.Config(500,1500,1000,1 hours,30 days,3000,10000,2000,7 days);
-        bytes memory args = abi.encode(IPoolManager(MANAGER),p.owner,p.keeper,p.guardian,cfg);
+        bytes memory args = abi.encode(IPoolManager(MANAGER),p.owner,p.keeper,p.guardian,cfg,MintwareRwaAppraisalHook.Mode.Appraisal,address(0));
         bytes memory code = abi.encodePacked(vm.getCode("MintwareRwaAppraisalHook.sol:MintwareRwaAppraisalHook"),args);
         bytes32 hash = keccak256(code); bytes32 salt; address predicted;
         for (uint256 i; ; ++i) {
@@ -76,7 +77,7 @@ contract DeployRwaOwnedPool is Script {
         hook.pinPoolKey(key,factory,USDC);
         hook.initAppraisal(p.appraisalTick,p.observedAt,p.reportHash);
         IPoolManager(MANAGER).initialize(key,TickMath.getSqrtPriceAtTick(p.appraisalTick));
-        MintwareMarketEngineCore.MarketConfig memory c = MintwareMarketEngineCore.MarketConfig(MANAGER,key,USDC,address(hook),p.module,p.owner,
+        MintwareMarketEngineCore.MarketConfig memory c = MintwareMarketEngineCore.MarketConfig(MANAGER,key,USDC,address(hook),p.module,address(new MintwareMarketPolicy(p.owner)),p.owner,
             p.appraisalTick-600,p.appraisalTick+600,30 days,2500,1e6,10_000_000e6,8000,120,600,1 hours);
         engine = new MintwareOwnedPoolMarketEngine(c);
         hook.setVault(address(engine));

@@ -1,0 +1,642 @@
+{
+ "facts": [
+  {
+   "factId": "ousg-1",
+   "field": "claim",
+   "type": "holder_right",
+   "status": "stated",
+   "value": {
+    "right": "fund_share",
+    "underlying": "Limited partnership interests in Ondo I LP, a 3(c)(7) fund with exposure to short-term US Treasuries and money market funds",
+    "condition": "Offered and sold in reliance on Rule 506(c); available solely to accredited investors and qualified purchasers."
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Legal Structure\nLimited Partnership Interests"
+    },
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "OUSG represents interests in a 3(c)(7) fund and is offered and sold in reliance on Rule 506(c) of the US Securities Act.",
+     "span": {
+      "sourceId": "ousg",
+      "start": 2482,
+      "end": 2602
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-2",
+   "field": "backing",
+   "type": "holder_right",
+   "status": "conflicting",
+   "value": null,
+   "sides": [
+    {
+     "value": {
+      "right": "fund_share",
+      "underlying": "Significant majority in BlackRock USD Institutional Digital Liquidity Fund (BUIDL), remainder in BlackRock FedFund (TFDXX), bank deposits and USDC",
+      "condition": "FAQ \"How is OUSG backed?\" (undated); the portfolio may in the future include other US Treasury funds and/or direct investments in US Treasuries."
+     },
+     "citations": [
+      {
+       "sourceId": "ousg",
+       "page": 1,
+       "quote": "The significant majority of this portfolio is currently in the BlackRock USD Institutional Digital Liquidity Fund (BUIDL), with the remainder in BlackRock's FedFund (TFDXX), bank deposits, and USDC for liquidity purposes.",
+       "span": {
+        "sourceId": "ousg",
+        "start": 5418,
+        "end": 5639
+       }
+      }
+     ]
+    },
+    {
+     "value": {
+      "right": "fund_share",
+      "underlying": "49.64% State Street Galaxy Onchain Liquidity Sweep Fund (SWEEP), 33.41% BUIDL, 8.80% Franklin BENJI, 6.94% Fidelity FYOXX, bank deposits, USDC and other assets",
+      "condition": "Portfolio Overview as of December 9, 2026 4:00:00pm EST."
+     },
+     "citations": [
+      {
+       "sourceId": "ousg",
+       "page": 1,
+       "quote": "Portfolio OverviewAs of December 9, 2026 4:00:00pm EST",
+       "span": {
+        "sourceId": "ousg",
+        "start": 3648,
+        "end": 3702
+       }
+      },
+      {
+       "sourceId": "ousg",
+       "page": 1,
+       "quote": "49.64%\nState Street Galaxy Onchain Liquidity Sweep FundSWEEP\n$152,386,739",
+       "span": {
+        "sourceId": "ousg",
+        "start": 3827,
+        "end": 3900
+       }
+      },
+      {
+       "sourceId": "ousg",
+       "page": 1,
+       "quote": "33.41%\nBlackRock USD Institutional Digital Liquidity FundBUIDL\n$102,563,153",
+       "span": {
+        "sourceId": "ousg",
+        "start": 3914,
+        "end": 3989
+       }
+      }
+     ]
+    }
+   ],
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "The significant majority of this portfolio is currently in the BlackRock USD Institutional Digital Liquidity Fund (BUIDL), with the remainder in BlackRock's FedFund (TFDXX), bank deposits, and USDC for liquidity purposes.",
+     "span": {
+      "sourceId": "ousg",
+      "start": 5418,
+      "end": 5639
+     }
+    },
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Portfolio OverviewAs of December 9, 2026 4:00:00pm EST",
+     "span": {
+      "sourceId": "ousg",
+      "start": 3648,
+      "end": 3702
+     }
+    },
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "49.64%\nState Street Galaxy Onchain Liquidity Sweep FundSWEEP\n$152,386,739",
+     "span": {
+      "sourceId": "ousg",
+      "start": 3827,
+      "end": 3900
+     }
+    },
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "33.41%\nBlackRock USD Institutional Digital Liquidity FundBUIDL\n$102,563,153",
+     "span": {
+      "sourceId": "ousg",
+      "start": 3914,
+      "end": 3989
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-3",
+   "field": "issuer",
+   "type": "party",
+   "status": "stated",
+   "value": {
+    "role": "issuer",
+    "name": "Ondo I LP",
+    "domicile": "Delaware (USA)",
+    "condition": "Ondo Finance Inc. is the sole member of both the general partner of the Fund and the investment adviser to the Fund, Ondo Capital Management LLC."
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "The issuer of OUSG is Ondo I LP, a Delaware (USA) limited partnership (the \"Fund\")",
+     "span": {
+      "sourceId": "ousg",
+      "start": 7583,
+      "end": 7665
+     }
+    },
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Ondo Finance Inc., a Delaware (USA) corporation, provides tokenization services to, and is also the sole member of both the general partner of the Fund and the investment adviser to the Fund, Ondo Capital Management LLC (the \"Adviser\").",
+     "span": {
+      "sourceId": "ousg",
+      "start": 7943,
+      "end": 8179
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-4",
+   "field": "jurisdiction",
+   "type": "jurisdiction",
+   "status": "stated",
+   "value": {
+    "place": "Delaware (USA), United States",
+    "condition": "Issuer stated to be a Delaware (USA) limited partnership; Issuer Domicile listed as United States."
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "The issuer of OUSG is Ondo I LP, a Delaware (USA) limited partnership (the \"Fund\")",
+     "span": {
+      "sourceId": "ousg",
+      "start": 7583,
+      "end": 7665
+     }
+    },
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Issuer Domicile\nUnited States"
+    }
+   ]
+  },
+  {
+   "factId": "ousg-5",
+   "field": "eligibility",
+   "type": "eligible_holders",
+   "status": "stated",
+   "value": {
+    "who": "qualified_purchasers",
+    "only": true,
+    "condition": "Available solely to persons who are accredited investors (Rule 501 of Regulation D) and qualified purchasers (Section 2(a)(51) of the 40 Act)."
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Eligibility\nAccredited Investor Qualified Purchasers"
+    },
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "are available solely to persons who are accredited investors (as defined in Rule 501 of Regulation D under the Act) and qualified purchasers (as defined in Section 2(a)(51) of the US Investment Company Act of 1940, as amended (the \"40 Act\")).",
+     "span": {
+      "sourceId": "ousg",
+      "start": 7340,
+      "end": 7582
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-6",
+   "field": "eligibility",
+   "type": "eligible_holders",
+   "status": "stated",
+   "value": {
+    "who": "accredited_investors",
+    "only": true,
+    "condition": "Must be both accredited investors (Rule 501 of Regulation D) and qualified purchasers (Section 2(a)(51) of the 40 Act)."
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "are available solely to persons who are accredited investors (as defined in Rule 501 of Regulation D under the Act) and qualified purchasers (as defined in Section 2(a)(51) of the US Investment Company Act of 1940, as amended (the \"40 Act\")).",
+     "span": {
+      "sourceId": "ousg",
+      "start": 7340,
+      "end": 7582
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-7",
+   "field": "eligibility",
+   "type": "eligible_holders",
+   "status": "stated",
+   "value": {
+    "who": "verified_customers",
+    "only": true,
+    "condition": "Organizations or individuals in eligible countries - including the US - who have onboarded to Ondo Qualified-Access Funds can invest in, redeem, or transfer, or receive OUSG."
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Organizations or individuals in eligible countries - including the US - who have onboarded to our Qualified-Access Funds can invest in, redeem, or transfer, or receive OUSG.",
+     "span": {
+      "sourceId": "ousg",
+      "start": 5173,
+      "end": 5346
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-8",
+   "field": "redemption",
+   "type": "redemption_route",
+   "status": "stated",
+   "value": {
+    "via": "issuer",
+    "who": "verified_customers",
+    "payout": "USDC",
+    "condition": "Instant redemption 24/7 via USDC; only for persons onboarded to Qualified-Access Funds in eligible countries."
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Liquidity\n24/7 via USDC, Daily via USD"
+    },
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Minimum Redemption\n$5K, Instant Redemption, 0% Fee",
+     "span": {
+      "sourceId": "ousg",
+      "start": 1394,
+      "end": 1444
+     }
+    },
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Organizations or individuals in eligible countries - including the US - who have onboarded to our Qualified-Access Funds can invest in, redeem, or transfer, or receive OUSG.",
+     "span": {
+      "sourceId": "ousg",
+      "start": 5173,
+      "end": 5346
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-9",
+   "field": "redemption",
+   "type": "redemption_route",
+   "status": "stated",
+   "value": {
+    "via": "issuer",
+    "who": "verified_customers",
+    "payout": "USD",
+    "condition": "Daily via USD; only for persons onboarded to Qualified-Access Funds in eligible countries."
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Liquidity\n24/7 via USDC, Daily via USD"
+    },
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Organizations or individuals in eligible countries - including the US - who have onboarded to our Qualified-Access Funds can invest in, redeem, or transfer, or receive OUSG.",
+     "span": {
+      "sourceId": "ousg",
+      "start": 5173,
+      "end": 5346
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-10",
+   "field": "redemption",
+   "type": "minimum",
+   "status": "stated",
+   "value": {
+    "action": "redeem",
+    "amount": "$5K",
+    "unit": "USD",
+    "bound": "min",
+    "appliesTo": "Instant Redemption (instant transactions)"
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Minimum Redemption\n$5K, Instant Redemption, 0% Fee",
+     "span": {
+      "sourceId": "ousg",
+      "start": 1394,
+      "end": 1444
+     }
+    },
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "For instant transactions, the minimum amount is\n$5K for both investments and redemptions.",
+     "span": {
+      "sourceId": "ousg",
+      "start": 6005,
+      "end": 6094
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-11",
+   "field": "redemption",
+   "type": "minimum",
+   "status": "stated",
+   "value": {
+    "action": "redeem",
+    "amount": "$50K",
+    "unit": "USD",
+    "bound": "min",
+    "appliesTo": "non-instant transactions"
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "For non-instant transactions, our minimum investment and redemption amounts are $100K and $50K, respectively.",
+     "span": {
+      "sourceId": "ousg",
+      "start": 6095,
+      "end": 6204
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-12",
+   "field": "eligibility",
+   "type": "minimum",
+   "status": "stated",
+   "value": {
+    "action": "subscribe",
+    "amount": "$5K",
+    "unit": "USD",
+    "bound": "min",
+    "appliesTo": "Instant Mint (instant transactions)"
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Minimum Mint\n$5K, Instant Mint, 0% Fee",
+     "span": {
+      "sourceId": "ousg",
+      "start": 1352,
+      "end": 1390
+     }
+    },
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "For instant transactions, the minimum amount is\n$5K for both investments and redemptions.",
+     "span": {
+      "sourceId": "ousg",
+      "start": 6005,
+      "end": 6094
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-13",
+   "field": "eligibility",
+   "type": "minimum",
+   "status": "stated",
+   "value": {
+    "action": "subscribe",
+    "amount": "$100K",
+    "unit": "USD",
+    "bound": "min",
+    "appliesTo": "non-instant transactions"
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "For non-instant transactions, our minimum investment and redemption amounts are $100K and $50K, respectively.",
+     "span": {
+      "sourceId": "ousg",
+      "start": 6095,
+      "end": 6204
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-14",
+   "field": "redemption",
+   "type": "fee",
+   "status": "stated",
+   "value": {
+    "action": "redeem",
+    "rate": "0%",
+    "appliesTo": "Instant Redemption"
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Minimum Redemption\n$5K, Instant Redemption, 0% Fee",
+     "span": {
+      "sourceId": "ousg",
+      "start": 1394,
+      "end": 1444
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-15",
+   "field": "eligibility",
+   "type": "fee",
+   "status": "stated",
+   "value": {
+    "action": "subscribe",
+    "rate": "0%",
+    "appliesTo": "Instant Mint"
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Minimum Mint\n$5K, Instant Mint, 0% Fee",
+     "span": {
+      "sourceId": "ousg",
+      "start": 1352,
+      "end": 1390
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-16",
+   "field": "marketHours",
+   "type": "market_hours",
+   "status": "stated",
+   "value": {
+    "action": "redeem",
+    "hours": "24/7/365, even on weekends and bank holidays",
+    "appliesTo": "Instant redemption via USDC"
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Liquidity\n24/7 via USDC, Daily via USD"
+    },
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Instantly mint and redeem OUSG, 24/7/365, even on weekends and bank holidays.",
+     "span": {
+      "sourceId": "ousg",
+      "start": 1827,
+      "end": 1904
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-17",
+   "field": "marketHours",
+   "type": "market_hours",
+   "status": "stated",
+   "value": {
+    "action": "subscribe",
+    "hours": "24/7/365, even on weekends and bank holidays",
+    "appliesTo": "Instant mint via USDC"
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Liquidity\n24/7 via USDC, Daily via USD"
+    },
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Instantly mint and redeem OUSG, 24/7/365, even on weekends and bank holidays.",
+     "span": {
+      "sourceId": "ousg",
+      "start": 1827,
+      "end": 1904
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-18",
+   "field": "redemption",
+   "type": "timing",
+   "status": "stated",
+   "value": {
+    "action": "redeem",
+    "schedule": "Daily",
+    "appliesTo": "via USD"
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Liquidity\n24/7 via USDC, Daily via USD"
+    }
+   ]
+  },
+  {
+   "factId": "ousg-19",
+   "field": "markOrNavSource",
+   "type": "price_source",
+   "status": "stated",
+   "value": {
+    "kind": "nav",
+    "publisher": "3rd-party administrator (unnamed)",
+    "frequency": "daily",
+    "condition": "Full financial reporting prepared and published daily by a 3rd-party administrator; APY generally updated each weekday, excluding holidays."
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Full financial reporting prepared and published daily by a 3rd-party administrator.",
+     "span": {
+      "sourceId": "ousg",
+      "start": 2334,
+      "end": 2417
+     }
+    },
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "¹ APY is generally updated each weekday, excluding holidays.",
+     "span": {
+      "sourceId": "ousg",
+      "start": 11690,
+      "end": 11750
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-20",
+   "field": "custodian",
+   "type": "party",
+   "status": "unknown",
+   "value": null,
+   "citations": []
+  },
+  {
+   "factId": "ousg-21",
+   "field": "issuer",
+   "type": "issuer_powers",
+   "status": "unknown",
+   "value": null,
+   "citations": []
+  },
+  {
+   "factId": "ousg-22",
+   "field": "transferRestrictions",
+   "type": "excluded_jurisdictions",
+   "status": "unknown",
+   "value": null,
+   "citations": []
+  }
+ ]
+}

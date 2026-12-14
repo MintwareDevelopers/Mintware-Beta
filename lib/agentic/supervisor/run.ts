@@ -1,0 +1,168 @@
+import { readFile } from 'node:fs/promises'
+import { servicingCacheFile } from '../servicing/service'
+import { postWeeklyMeasures, type weeklyWorker } from './weekly-delivery'
+import { servicingWorker, withServicingBudget, SERVICING_BUDGET_MS } from './servicing-worker'
+import { randomUUID } from 'node:crypto'
+import { OpsStore } from '../ops/store'
+import { assertLocalForkRpc } from '../chains'
+import { RegistrySchema, type Entry } from './registry'
+import { reconcile } from './inbox'
+import { condition, runSkill, type Runner, type RunOptions } from './adapters'
+import { supervisorStore } from './store'
+export { supervisorStore } from './store'
+export async function runOnce(
+  entries: Entry[],
+  options: Partial<RunOptions> = {},
+  dependencies: {
+    store?: OpsStore
+    runner?: Runner
+    now?: () => number
+    servicingBudgetMs?: number
+    weeklyWorker?: typeof weeklyWorker
+    weeklyBudgetMs?: number
+  } = {},
+) {
+  RegistrySchema.parse(entries)
+  if (options.refresh && options.executeLocal) throw Error('refresh_read_only_required')
+  if (options.fork) assertLocalForkRpc(options.fork)
+  if (options.localCard && !options.fork) throw Error('local_card_requires_fork')
+  if (options.executeLocal && !options.fork) throw Error('local_fork_required')
+  const store = dependencies.store ?? supervisorStore()
+  const runner = dependencies.runner ?? runSkill
+  const now = dependencies.now ?? Date.now
+  const id = randomUUID()
+  const startedAt = now()
+  const runs: Record<string, unknown>[] = []
+  // Complete every urgent entry before acquiring any independent servicing lock.
+  for (const servicing of [false, true]) for (const entry of entries) {
+    const dueSkills = entry.skills.filter(s => (s.name === 'servicing') === servicing)
+    if (!dueSkills.length) continue
+    let release: () => Promise<void>
+    try {
+      release = await store.lock(servicing ? `servicing:${entry.id}` : `entry:${entry.id}`)
+    } catch (error) {
+      if (!String(error).includes('cycle_locked')) throw error
+      runs.push({ entry: entry.id, status: 'locked' })
+      continue
+    }
+    try {
+      for (const skill of dueSkills) {
+        const history = await store.entries()
+        const last = history
+          .filter(
+            (e) => e.kind === 'supervisor_skill' && e.entry === entry.id && e.skill === skill.name,
+          )
+          .at(-1)
+        const start = now()
+        // Incomplete scans (including killed workers) retry on subsequent manual passes.
+        // Only a completed report restores the normal weekly cadence.
+        const pending = servicing &&
+          (last?.complete === false || ['error', 'progress'].includes(String(last?.status)))
+        const cadence = pending
+          ? Math.min(skill.retryCadenceSecs ?? 600, skill.cadenceSecs)
+          : skill.cadenceSecs
+        if (!options.refresh && last && start - Number(last.finishedAt) < cadence * 1000) {
+          runs.push({ entry: entry.id, skill: skill.name, status: 'not_due' })
+          continue
+        }
+        const scope = `${entry.id}:${skill.name}`
+        const cursor = async () => {
+          try { return BigInt(JSON.parse(await readFile(servicingCacheFile(entry, options.root ?? store.root, entry.chainId === 84532 ? options.fork : undefined), 'utf8')).through) }
+          catch { return -1n }
+        }
+        const before = servicing ? await cursor() : -1n
+        try {
+          const runOptions = {...options, root: options.root ?? store.root}
+          const budget = dependencies.servicingBudgetMs ?? skill.budgetMs ?? SERVICING_BUDGET_MS
+          const result = servicing
+            ? dependencies.runner
+              ? await withServicingBudget(() => runner(entry, skill.name, runOptions), budget)
+              : await servicingWorker(entry, runOptions, budget)
+            : await runner(entry, skill.name, runOptions)
+          if (skill.name === 'ops') {
+            const failed = result.reserveReadFailed
+            const streak = failed ? Number(last?.reserveFailures ?? 0) + 1 : 0
+            result.reserveFailures = streak
+            await reconcile(store, `${scope}-reserve`, streak >= 3 ? [condition(entry, 'reserve-read', 'engineer', 'escalation', 'Reserve read failed on three consecutive attempts; headroom is unknown.', ['/app/agentic/inbox'])] : [], now())
+          }
+          const finishedAt = now()
+          const record = {
+            kind: 'supervisor_skill',
+            runId: id,
+            entry: entry.id,
+            skill: skill.name,
+            startedAt: start,
+            finishedAt,
+            durationMs: finishedAt - start,
+            status: 'ok',
+            ...result,
+            modelUsage: {calls: 0, costUsd: 0},
+          }
+          await store.append(record)
+          await reconcile(store, `${scope}-error`, [], finishedAt)
+          await reconcile(
+            store,
+            scope,
+            result.conditions,
+            finishedAt,
+            result.complete,
+            undefined,
+            !!result.actionsTaken,
+          )
+          runs.push({
+            entry: entry.id,
+            skill: skill.name,
+            status: 'ok',
+            durationMs: finishedAt - start,
+          })
+        } catch (error) {
+          const finishedAt = now()
+          const message = String(error).split('\n')[0]
+          const after = servicing ? await cursor() : -1n
+          const timeout = servicing && message.includes('servicing_timeout')
+          const noProgress = timeout && after <= before ? Number(last?.noProgress ?? 0) + 1 : 0
+          const progressNotice = timeout && noProgress < 3
+          await store.append({
+            cursorBefore: String(before), cursorAfter: String(after), noProgress,
+            kind: 'supervisor_skill',
+            runId: id,
+            entry: entry.id,
+            skill: skill.name,
+            startedAt: start,
+            finishedAt,
+            durationMs: finishedAt - start,
+            status: progressNotice ? 'progress' : 'error',
+            error: message,
+            decisions: 0,
+            automatic: 0,
+            modelUsage: {calls: 0, costUsd: 0},
+          })
+          await reconcile(store, scope, [], finishedAt, false)
+          await reconcile(
+            store,
+            `${scope}-error`,
+            [
+              condition(
+                entry,
+                progressNotice ? 'servicing-progress' : `skill-error:${skill.name}`,
+                progressNotice ? 'operations' : 'engineer',
+                progressNotice ? 'notice' : 'escalation',
+                progressNotice ? `Servicing scan pending; completed through block ${after < 0n ? 'none' : after}. Retry next cadence; no partial report delivered.` : `${skill.name} stopped: ${message}`,
+                ['/app/agentic/inbox'],
+              ),
+            ],
+            finishedAt,
+            true,
+          )
+          runs.push({ entry: entry.id, skill: skill.name, status: progressNotice ? 'progress' : 'error', error: message })
+        }
+      }
+    } finally {
+      await release()
+    }
+  }
+  await postWeeklyMeasures(store, entries, now(), dependencies.weeklyWorker, dependencies.weeklyBudgetMs)
+  const record = { kind: 'supervisor_run', id, startedAt, finishedAt: now(), runs }
+  await store.append(record)
+  return record
+}

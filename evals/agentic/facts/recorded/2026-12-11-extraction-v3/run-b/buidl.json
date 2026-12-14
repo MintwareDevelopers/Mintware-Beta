@@ -1,0 +1,11 @@
+{"facts":[
+{"factId":"holder_right_fund_share","field":"claim","type":"holder_right","status":"stated","value":{"right":"fund_share","underlying":"BlackRock USD Institutional Digital Liquidity Fund (BUIDL)"},"citations":[{"sourceId":"buidl","page":1,"quote":"Today, Circle, a global digital financial technology firm and the issuer of USDC, announced new smart contract functionality that would allow holders of the BlackRock USD Institutional Digital Liquidity Fund (BUIDL) to transfer their shares to Circle for USDC."}]},
+{"factId":"route_secondary_circle_usdc","field":"redemption","type":"redemption_route","status":"stated","value":{"via":"secondary_market","who":null,"payout":"USDC","only":false},"citations":[{"sourceId":"buidl","page":1,"quote":"Circle’s breakthrough smart contract functionality enables the frictionless transfer of BUIDL shares for USDC to Circle on the secondary market."}]},
+{"factId":"hours_offramp_247","field":"marketHours","type":"market_hours","status":"stated","value":{"action":"transfer","hours":"24/7","appliesTo":"BUIDL off-ramp"},"citations":[{"sourceId":"buidl","page":1,"quote":"This smart contract provides BUIDL investors with a near-instant, 24/7 BUIDL off-ramp that brings to bear the core benefits of tokenized assets: speed, transparency and efficiency."}]},
+{"factId":"eligible_holders_unknown","field":"eligibility","type":"eligible_holders","status":"unknown","value":null,"citations":[]},
+{"factId":"issuer_route_unknown","field":"redemption","type":"redemption_route","status":"unknown","value":null,"citations":[]},
+{"factId":"issuer_party_unknown","field":"issuer","type":"party","status":"unknown","value":null,"citations":[]},
+{"factId":"issuer_powers_unknown","field":"issuer","type":"issuer_powers","status":"unknown","value":null,"citations":[]},
+{"factId":"price_source_unknown","field":"markOrNavSource","type":"price_source","status":"unknown","value":null,"citations":[]},
+{"factId":"jurisdiction_unknown","field":"jurisdiction","type":"jurisdiction","status":"unknown","value":null,"citations":[]}
+]}

@@ -1,0 +1,294 @@
+{
+ "facts": [
+  {
+   "factId": "issuer",
+   "field": "issuer",
+   "type": "party",
+   "status": "stated",
+   "value": {
+    "role": "issuer",
+    "name": "Robinhood Assets (Jersey) Limited"
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Stock Tokens are tokenised debt securities issued by Robinhood Assets (Jersey) Limited (\"RHJ\")."
+    }
+   ]
+  },
+  {
+   "factId": "holder_right",
+   "field": "claim",
+   "type": "holder_right",
+   "status": "stated",
+   "value": {
+    "right": "debt_claim",
+    "underlying": "tokenised debt securities"
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Stock Tokens are tokenised debt securities issued by Robinhood Assets (Jersey) Limited (\"RHJ\")."
+    }
+   ]
+  },
+  {
+   "factId": "holder_right_no_underlying",
+   "field": "claim",
+   "type": "holder_right",
+   "status": "stated",
+   "value": {
+    "right": "price_tracker",
+    "underlying": "underlying securities like US shares and ETFs",
+    "condition": "does not grant investors any legal or beneficial rights in, or against the issuer of, those underlying securities"
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "The Product provides economic exposure to underlying securities like US shares and ETFs, but does not grant investors any legal or beneficial rights in, or against the issuer of, those underlying securities."
+    }
+   ]
+  },
+  {
+   "factId": "token_standard",
+   "field": "claim",
+   "type": "token_standard",
+   "status": "stated",
+   "value": {
+    "standard": "ERC-20",
+    "subject": "Stock Tokens"
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Stock Tokens are issued as standard ERC-20 tokens that can be held, transferred, and composed into applications onchain."
+    }
+   ]
+  },
+  {
+   "factId": "price_source",
+   "field": "markOrNavSource",
+   "type": "price_source",
+   "status": "stated",
+   "value": {
+    "kind": "oracle",
+    "publisher": "per-asset Chainlink data feeds",
+    "frequency": null,
+    "appliesTo": "valuation"
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Prices are published onchain via per-asset Chainlink data feeds."
+    },
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Onchain prices — every Stock Token has a live Chainlink price feed, so your contracts can read prices directly onchain."
+    }
+   ]
+  },
+  {
+   "factId": "eligible_subscribe",
+   "field": "eligibility",
+   "type": "eligible_holders",
+   "status": "stated",
+   "value": {
+    "who": "institutions",
+    "only": true,
+    "action": "subscribe",
+    "condition": "Only Authorised Participants (at issuance, the only Authorised Participant is BBVI) may subscribe for Stock Tokens directly from RHJ after KYB onboarding"
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Only Authorised Participants (at issuance, the only Authorised Participant is BBVI) may subscribe for Stock Tokens directly from RHJ after KYB onboarding (the primary market), so developers build by composing with existing tokens rather than minting."
+    }
+   ]
+  },
+  {
+   "factId": "eligible_non_us",
+   "field": "eligibility",
+   "type": "eligible_holders",
+   "status": "stated",
+   "value": {
+    "who": "non_us_persons",
+    "only": true,
+    "action": "invest",
+    "condition": "may be offered, sold or otherwise delivered at any time only outside of the United States and to transferees that are not U.S. Persons"
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Stock Tokens may not be offered, sold or delivered within the United States to, or for the account or benefit of U.S. Persons (as defined in Regulation S under the Securities Act (\"Regulation S\")), and (ii) may be offered, sold or otherwise delivered at any time only outside of the United States and to transferees that are not U.S. Persons (as defined in Regulation S)."
+    }
+   ]
+  },
+  {
+   "factId": "excluded_us",
+   "field": "transferRestrictions",
+   "type": "excluded_jurisdictions",
+   "status": "stated",
+   "value": {
+    "places": [
+     "United States"
+    ]
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Stock Tokens are not registered under U.S. securities laws and may not be offered, sold, or delivered, directly or indirectly, in the United States or to, or for the account or benefit of, U.S. persons."
+    }
+   ]
+  },
+  {
+   "factId": "restricted_other",
+   "field": "transferRestrictions",
+   "type": "excluded_jurisdictions",
+   "status": "stated",
+   "value": {
+    "places": [
+     "Canada",
+     "the United Kingdom",
+     "Switzerland"
+    ],
+    "condition": "Offers and sales of Stock Tokens are subject to restrictions in other jurisdictions"
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Offers and sales of Stock Tokens are subject to restrictions in other jurisdictions, including, without limitation, Canada, the United Kingdom, and Switzerland."
+    }
+   ]
+  },
+  {
+   "factId": "secondary_route",
+   "field": "redemption",
+   "type": "redemption_route",
+   "status": "stated",
+   "value": {
+    "via": "secondary_market",
+    "who": "anyone",
+    "payoutAsset": null,
+    "only": false,
+    "condition": "End users may still buy and sell Stock Tokens on-chain outside the tokenization window."
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "End users may still buy and sell Stock Tokens on-chain outside the tokenization window."
+    }
+   ]
+  },
+  {
+   "factId": "market_hours_mint",
+   "field": "marketHours",
+   "type": "market_hours",
+   "status": "stated",
+   "value": {
+    "action": "subscribe",
+    "hours": "Monday 02:00 CET/CEST – Saturday 02:00 CET/CEST",
+    "appliesTo": "mint and burn Stock Tokens",
+    "condition": "Subject to local daylight savings schedules. Outside this window, minting and burning is not supported."
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Market makers can place orders to mint and burn Stock Tokens during the following window:"
+    },
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Monday 02:00 CET/CEST – Saturday 02:00 CET/CEST"
+    },
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "(Subject to local daylight savings schedules. Outside this window, minting and burning is not supported.)"
+    }
+   ]
+  },
+  {
+   "factId": "market_hours_burn",
+   "field": "marketHours",
+   "type": "market_hours",
+   "status": "stated",
+   "value": {
+    "action": "redeem",
+    "hours": "Monday 02:00 CET/CEST – Saturday 02:00 CET/CEST",
+    "appliesTo": "mint and burn Stock Tokens",
+    "condition": "Subject to local daylight savings schedules. Outside this window, minting and burning is not supported."
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Market makers can place orders to mint and burn Stock Tokens during the following window:"
+    },
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Monday 02:00 CET/CEST – Saturday 02:00 CET/CEST"
+    },
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "(Subject to local daylight savings schedules. Outside this window, minting and burning is not supported.)"
+    }
+   ]
+  },
+  {
+   "factId": "jur_incorporated",
+   "field": "jurisdiction",
+   "type": "jurisdiction",
+   "status": "stated",
+   "value": {
+    "basis": "incorporated_in",
+    "place": "Jersey",
+    "subject": "Robinhood Assets (Jersey) Limited"
+   },
+   "citations": [
+    {
+     "sourceId": "robinhood",
+     "page": 1,
+     "quote": "Robinhood Assets (Jersey) Limited is a private limited company incorporated in Jersey, with its registered address at First Floor, La Chasse Chambers, Ten La Chasse, St. Helier, JE2 4UE, Jersey."
+    }
+   ]
+  },
+  {
+   "factId": "issuer_route",
+   "field": "redemption",
+   "type": "redemption_route",
+   "status": "unknown",
+   "value": null,
+   "citations": []
+  },
+  {
+   "factId": "issuer_powers",
+   "field": "issuer",
+   "type": "issuer_powers",
+   "status": "unknown",
+   "value": null,
+   "citations": []
+  },
+  {
+   "factId": "custodian",
+   "field": "custodian",
+   "type": "party",
+   "status": "unknown",
+   "value": null,
+   "citations": []
+  }
+ ]
+}

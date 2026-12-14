@@ -1,0 +1,41 @@
+import { it, expect, afterEach } from 'vitest'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { OpsStore } from '@/lib/agentic/ops/store'
+import { registry, RegistrySchema, audiences } from '@/lib/agentic/supervisor/registry'
+import { reconcile, project, acknowledge, type Condition } from '@/lib/agentic/supervisor/inbox'
+import { runOnce } from '@/lib/agentic/supervisor/run'
+import { normalize, type Result } from '@/lib/agentic/supervisor/adapters'
+import { measures } from '@/lib/agentic/supervisor/measures'
+const roots:string[]=[]
+afterEach(async()=>{for(const p of roots.splice(0))await rm(p,{recursive:true,force:true})})
+async function store(){const p=await mkdtemp(join(tmpdir(),'supervisor-'));roots.push(p);return new OpsStore(p)}
+const condition:Condition={key:'blocked',audience:'operations',recipient:'operations',type:'escalation',title:'Deployment stopped',evidence:['/app/agentic/ops']}
+const result:Result={conditions:[],decisions:2,automatic:1,complete:true,evidence:{}}
+it('first run calls every configured skill once',async()=>{const s=await store(),calls:string[]=[];await runOnce(registry,{}, {store:s,runner:async(e,k)=>{calls.push(`${e.id}:${k}`);return result},now:()=>1000});expect(calls).toHaveLength(9)})
+it('cadence prevents early repeat',async()=>{const s=await store();let calls=0;const deps={store:s,runner:async()=>{calls++;return result},now:()=>1000};await runOnce(registry,{},deps);await runOnce(registry,{},deps);expect(calls).toBe(9)})
+it('monitor becomes due before ops',async()=>{const s=await store();await runOnce([registry[0]],{}, {store:s,runner:async()=>result,now:()=>1000});const r=await runOnce([registry[0]],{}, {store:s,runner:async()=>result,now:()=>301000});expect(r.runs.map(x=>x.status)).toEqual(['ok','not_due','not_due'])})
+it('exclusive entry lock skips overlapping run',async()=>{const s=await store(),release=await s.lock('entry:base-engine');try{const r=await runOnce([registry[0]],{}, {store:s,runner:async()=>{throw Error('must not call')}});expect(r.runs[0].status).toBe('locked')}finally{await release()}})
+it('throw escalates to engineering and next skill runs',async()=>{const s=await store();const r=await runOnce([registry[0]],{}, {store:s,runner:async(_,k)=>{if(k==='monitor')throw Error('RPC unavailable');return result}});expect(r.runs.map(x=>x.status)).toEqual(['error','ok','ok']);expect(project(await s.entries())[0].audience).toBe('engineer')})
+it('same escalation updates one item and sends one notice',async()=>{const s=await store();await reconcile(s,'a',[condition],1000);await reconcile(s,'a',[condition],2000);const e=await s.entries();expect(project(e)).toHaveLength(1);expect(project(e)[0].createdAt).toBe(1000);expect(e.filter(x=>x.kind==='notification')).toHaveLength(1)})
+it('cleared cause clears its item',async()=>{const s=await store();await reconcile(s,'a',[condition],1000);await reconcile(s,'a',[],2000);expect(project(await s.entries())[0].state).toBe('cleared')})
+it('acknowledgment does not clear active blocker',async()=>{const s=await store();await reconcile(s,'a',[condition],1000);await acknowledge(s,project(await s.entries())[0].id,1500);await reconcile(s,'a',[condition],2000);expect(project(await s.entries())[0]).toMatchObject({state:'acknowledged',blocking:true,createdAt:1000})})
+it('prepared transaction expires without another skill run',async()=>{const s=await store();await reconcile(s,'a',[{...condition,type:'prepared',expiresAt:2000}],1000);expect(project(await s.entries(),2000)[0]).toMatchObject({state:'expired',blocking:false})})
+it('mainnet registry refused',()=>{expect(()=>RegistrySchema.parse([{...registry[0],chainId:8453}])).toThrow()})
+it('unknown engine refused',()=>{expect(()=>RegistrySchema.parse([{...registry[0],address:'0x0000000000000000000000000000000000000001'}])).toThrow()})
+it('duplicate binding refused',()=>{expect(()=>RegistrySchema.parse([registry[0],{...registry[0],id:'other'}])).toThrow()})
+it('wrong skill and duplicate skill refused',()=>{for(const skills of [[{name:'cardops',cadenceSecs:1}],[...registry[0].skills,registry[0].skills[0]]])expect(()=>RegistrySchema.parse([{...registry[0],skills}])).toThrow()})
+it.each(audiences)('routes and measures %s',async audience=>{const s=await store();await reconcile(s,'a',[{...condition,audience,recipient:registry[0].owners[audience]}],1000);expect(measures(await s.entries(),2000).openPerAudience[audience]).toBe(1)})
+it('failed read cannot clear prior blockers',async()=>{const s=await store();await reconcile(s,'a',[condition],1000);await reconcile(s,'a',[],2000,false);expect(project(await s.entries())[0].state).toBe('open')})
+it('reopened condition resets detection time',async()=>{const s=await store();await reconcile(s,'a',[condition],1000);await reconcile(s,'a',[],2000);await reconcile(s,'a',[condition],3000);expect(project(await s.entries())[0].createdAt).toBe(3000)})
+it('critical appraisal routes issuer and owner signer',()=>{const r=normalize(registry[2],'appraisal',{decisions:[{routing:'escalate',severity:'critical',reason:'grace_expired'}]});expect(r.conditions.map(c=>c.audience)).toEqual(['issuer','owner_signer'])})
+it('fixture journal yields exact metrics and null unknowns',async()=>{const s=await store();await s.append({kind:'supervisor_skill',entry:'base-engine',skill:'ops',decisions:4,automatic:3,idleShareBps:'6000'});await reconcile(s,'a',[{...condition,type:'ask'}],1000);await reconcile(s,'a',[],5000,true,undefined,true);await reconcile(s,'b',[{...condition,type:'prepared',expiresAt:10000}],2000);const m=measures(await s.entries(),6000);expect(m.automaticShare.ops).toEqual({automatic:3,total:4,share:0.75});expect(m.automaticShare.monitor.share).toBeNull();expect(m.medianDetectionToActionOrEscalationMs).toBe(4000);expect(m.awaitingSignature[0].ageMs).toBe(4000);expect(m.idleShareBps['base-engine']).toBe('6000')})
+it('public execution and nonliteral local endpoints refused before runner',async()=>{const s=await store();for(const fork of [undefined,'https://base-sepolia-rpc.publicnode.com','http://localhost:8545'])await expect(runOnce(registry,{fork,executeLocal:true},{store:s})).rejects.toThrow()})
+it('skill error retries only on cadence and recovers',async()=>{const s=await store();await runOnce([registry[2]],{}, {store:s,runner:async()=>{throw Error('bad')},now:()=>1000});await runOnce([registry[2]],{}, {store:s,runner:async()=>result,now:()=>3601000});expect(project(await s.entries())[0].state).toBe('cleared')})
+
+it('one condition across monitor and ops stays open until both clear',async()=>{const s=await store();await reconcile(s,'engine:monitor',[condition],1000);await reconcile(s,'engine:ops',[condition],2000);expect(project(await s.entries())).toHaveLength(1);await reconcile(s,'engine:monitor',[],3000);expect(project(await s.entries())[0].state).toBe('open');await reconcile(s,'engine:ops',[],4000);expect(project(await s.entries())[0].state).toBe('cleared')})
+it('clearing without recorded action does not invent response time',async()=>{const s=await store();await reconcile(s,'a',[{...condition,type:'ask'}],1000);await reconcile(s,'a',[],5000);expect(measures(await s.entries()).medianDetectionToActionOrEscalationMs).toBeNull()})
+
+it('a higher-priority guard cannot clear an untested blocker',async()=>{const s=await store();const e=registry[3];const cap=normalize(e,'cardops',{decisions:[{routing:'escalate',reason:'cap_exhausted'}]});await reconcile(s,'card:cardops',cap.conditions,1000,cap.complete);const paused=normalize(e,'cardops',{decisions:[{routing:'escalate',reason:'paused'}]});await reconcile(s,'card:cardops',paused.conditions,2000,paused.complete);expect(project(await s.entries()).filter(i=>i.blocking)).toHaveLength(2);await reconcile(s,'card:cardops',[],3000,true);expect(project(await s.entries()).every(i=>i.state==='cleared')).toBe(true)})
+it('failed refresh withdraws signature items while preserving blockers',async()=>{const s=await store();await reconcile(s,'a',[condition,{...condition,key:'tx',type:'prepared',expiresAt:10000}],1000);await reconcile(s,'a',[],2000,false);expect(project(await s.entries(),2000).find(i=>i.key==='tx')?.state).toBe('cleared');expect(project(await s.entries(),2000).find(i=>i.key==='blocked')?.blocking).toBe(true)})

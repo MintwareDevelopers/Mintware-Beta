@@ -1,0 +1,191 @@
+{
+  "claim": {
+    "status": "stated",
+    "value": "OUSG represents limited partnership interests in a 3(c)(7) fund, Ondo I LP (fund interests, not direct ownership of the underlying Treasuries or funds). Holders get exposure to short-term US Treasuries and money market funds via the fund. Some LP interests are held in book-entry (non-tokenized) form. Detailed partnership rights are in offering documents not supplied.",
+    "citations": [
+      {
+        "sourceId": "ousg",
+        "page": 1,
+        "quote": "Legal Structure\nLimited Partnership Interests"
+      },
+      {
+        "sourceId": "ousg",
+        "page": 1,
+        "quote": "OUSG represents interests in a 3(c)(7) fund and is offered and sold in reliance on Rule 506(c) of the US Securities Act."
+      },
+      {
+        "sourceId": "ousg",
+        "page": 1,
+        "quote": "Current Value excludes OUSG limited partnership interests represented in book-entry (non-tokenized) form."
+      }
+    ]
+  },
+  "backing": {
+    "status": "conflicting",
+    "value": "The page disagrees on portfolio composition. The FAQ says the significant majority of the portfolio is in BlackRock's BUIDL, with the remainder in BlackRock FedFund (TFDXX), bank deposits and USDC. The portfolio overview (as of December 9, 2026) instead shows the largest position as the State Street Galaxy Onchain Liquidity Sweep Fund (SWEEP, 49.64%), then BUIDL (33.41%), Franklin BENJI (8.80%), Fidelity FYOXX (6.94%), First Citizens Bank deposits, Coinbase-held USDC and other assets, with no TFDXX listed. The holdings section describes investments in funds from BlackRock, Franklin Templeton, WisdomTree, Fidelity and others plus bank deposits and USDC. The portfolio may in future include other Treasury funds or direct Treasuries. Not a guarantee of reserves.",
+    "citations": [
+      {
+        "sourceId": "ousg",
+        "page": 1,
+        "quote": "The significant majority of this portfolio is currently in the BlackRock USD Institutional Digital Liquidity Fund (BUIDL), with the remainder in BlackRock's FedFund (TFDXX), bank deposits, and USDC for liquidity purposes."
+      },
+      {
+        "sourceId": "ousg",
+        "page": 1,
+        "quote": "49.64%\nState Street Galaxy Onchain Liquidity Sweep FundSWEEP\n$152,386,739"
+      },
+      {
+        "sourceId": "ousg",
+        "page": 1,
+        "quote": "33.41%\nBlackRock USD Institutional Digital Liquidity FundBUIDL\n$102,563,153"
+      },
+      {
+        "sourceId": "ousg",
+        "page": 1,
+        "quote": "The OUSG portfolio is invested in funds issued by leading asset managers such as BlackRock, Franklin Templeton, WisdomTree, Fidelity, and others, along with bank deposits and USDC for liquidity purposes."
+      }
+    ]
+  },
+  "eligibility": {
+    "status": "stated",
+    "value": "Available solely to persons who are both accredited investors (Rule 501 of Regulation D) and qualified purchasers (Section 2(a)(51) of the Investment Company Act). Organizations or individuals in eligible countries, including the US, must onboard to Ondo's Qualified-Access Funds before investing, redeeming, transferring or receiving OUSG. Offered under Rule 506(c). Minimums: $5K for instant investments; $100K for non-instant investments.",
+    "citations": [
+      {
+        "sourceId": "ousg",
+        "page": 1,
+        "quote": "are available solely to persons who are accredited investors (as defined in Rule 501 of Regulation D under the Act) and qualified purchasers (as defined in Section 2(a)(51) of the US Investment Company Act of 1940, as amended (the \"40 Act\"))."
+      },
+      {
+        "sourceId": "ousg",
+        "page": 1,
+        "quote": "Organizations or individuals in eligible countries - including the US - who have onboarded to our Qualified-Access Funds can invest in, redeem, or transfer, or receive OUSG."
+      },
+      {
+        "sourceId": "ousg",
+        "page": 1,
+        "quote": "To invest, you must first onboard to our Qualified-Access Funds."
+      }
+    ]
+  },
+  "redemption": {
+    "status": "stated",
+    "value": "Onboarded Qualified-Access Funds investors can redeem with Ondo. Instant redemption is via USDC/stablecoin 24/7 (minimum $5K, 0% fee stated); USD redemption is daily. Non-instant redemptions have a $50K minimum. No other limits or delays are documented in the supplied page.",
+    "citations": [
+      {
+        "sourceId": "ousg",
+        "page": 1,
+        "quote": "Liquidity\n24/7 via USDC, Daily via USD"
+      },
+      {
+        "sourceId": "ousg",
+        "page": 1,
+        "quote": "Minimum Redemption\n$5K, Instant Redemption, 0% Fee"
+      },
+      {
+        "sourceId": "ousg",
+        "page": 1,
+        "quote": "For non-instant transactions, our minimum investment and redemption amounts are $100K and $50K, respectively."
+      },
+      {
+        "sourceId": "ousg",
+        "page": 1,
+        "quote": "Organizations or individuals in eligible countries - including the US - who have onboarded to our Qualified-Access Funds can invest in, redeem, or transfer, or receive OUSG."
+      }
+    ]
+  },
+  "issuer": {
+    "status": "stated",
+    "value": "Ondo I LP, a Delaware limited partnership (the Fund). Ondo Finance Inc. provides tokenization services and is sole member of the fund's general partner and of the investment adviser, Ondo Capital Management LLC (an SEC-registered investment adviser); these are not the issuer.",
+    "citations": [
+      {
+        "sourceId": "ousg",
+        "page": 1,
+        "quote": "The issuer of OUSG is Ondo I LP, a Delaware (USA) limited partnership (the \"Fund\")"
+      },
+      {
+        "sourceId": "ousg",
+        "page": 1,
+        "quote": "Ondo Finance Inc., a Delaware (USA) corporation, provides tokenization services to, and is also the sole member of both the general partner of the Fund and the investment adviser to the Fund, Ondo Capital Management LLC (the \"Adviser\")."
+      }
+    ]
+  },
+  "custodian": {
+    "status": "unknown",
+    "value": null,
+    "citations": []
+  },
+  "markOrNavSource": {
+    "status": "stated",
+    "value": "Full financial reporting is prepared and published daily by an unnamed third-party administrator. APY is generally updated each weekday (excluding holidays) based on average income net of expenses over the preceding 30 calendar days; 7-day and 30-day yields use the analogous method. No specific NAV oracle is documented.",
+    "citations": [
+      {
+        "sourceId": "ousg",
+        "page": 1,
+        "quote": "Full financial reporting prepared and published daily by a 3rd-party administrator."
+      },
+      {
+        "sourceId": "ousg",
+        "page": 1,
+        "quote": "APY is calculated based on the average income, net of expenses, earned over the 30 calendar days preceding and including the day that APY is updated."
+      }
+    ]
+  },
+  "marketHours": {
+    "status": "stated",
+    "value": "Mint/redemption processing: instant 24/7/365 via USDC/stablecoins including weekends and bank holidays; via USD, daily. Token secondary trading hours and underlying fund market hours are not documented.",
+    "citations": [
+      {
+        "sourceId": "ousg",
+        "page": 1,
+        "quote": "Instantly mint and redeem OUSG, 24/7/365, even on weekends and bank holidays."
+      },
+      {
+        "sourceId": "ousg",
+        "page": 1,
+        "quote": "Liquidity\n24/7 via USDC, Daily via USD"
+      }
+    ]
+  },
+  "transferRestrictions": {
+    "status": "stated",
+    "value": "Transfers and receipt are limited to investors who have onboarded to Ondo's Qualified-Access Funds; tokens are unregistered and available solely to accredited investors who are qualified purchasers. Specific onchain mechanisms (allowlist, identity registry, pause, freeze, blocklist) are not described in the supplied page; absence of documentation does not mean unrestricted.",
+    "citations": [
+      {
+        "sourceId": "ousg",
+        "page": 1,
+        "quote": "Organizations or individuals in eligible countries - including the US - who have onboarded to our Qualified-Access Funds can invest in, redeem, or transfer, or receive OUSG."
+      },
+      {
+        "sourceId": "ousg",
+        "page": 1,
+        "quote": "OUSG tokens have not been registered under the US Securities Act of 1933, as amended (the \"Act\") or the securities or financial instrument laws of any other jurisdiction"
+      }
+    ]
+  },
+  "jurisdiction": {
+    "status": "stated",
+    "value": "Issuer Ondo I LP is a Delaware (USA) limited partnership; issuer domicile listed as United States. Offered under Regulation D Rule 506(c) of the US Securities Act as a 3(c)(7) fund; adviser registered with the US SEC; Ondo Finance Inc. is a Delaware corporation.",
+    "citations": [
+      {
+        "sourceId": "ousg",
+        "page": 1,
+        "quote": "The issuer of OUSG is Ondo I LP, a Delaware (USA) limited partnership (the \"Fund\")"
+      },
+      {
+        "sourceId": "ousg",
+        "page": 1,
+        "quote": "Issuer Domicile\nUnited States"
+      },
+      {
+        "sourceId": "ousg",
+        "page": 1,
+        "quote": "Regulatory Compliance\nContinuous Regulation D Rule 506(c) Offering"
+      },
+      {
+        "sourceId": "ousg",
+        "page": 1,
+        "quote": "The Adviser is a Registered Investment Adviser registered with the U.S. Securities and Exchange Commission (\"SEC\")."
+      }
+    ]
+  }
+}

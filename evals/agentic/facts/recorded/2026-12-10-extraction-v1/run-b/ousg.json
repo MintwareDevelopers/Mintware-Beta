@@ -1,0 +1,608 @@
+{
+ "facts": [
+  {
+   "factId": "ousg-holder-right",
+   "field": "claim",
+   "type": "holder_right",
+   "status": "stated",
+   "value": {
+    "right": "fund_share",
+    "underlying": "Limited Partnership Interests in Ondo I LP, a 3(c)(7) fund with exposure to short-term US Treasuries and money market funds",
+    "condition": "Backed by High-Quality Assets, Including BUIDL, USDC & Bank Deposits"
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Legal Structure\nLimited Partnership Interests",
+     "span": {
+      "sourceId": "ousg",
+      "start": 1149,
+      "end": 1194
+     }
+    },
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "OUSG represents interests in a 3(c)(7) fund and is offered and sold in reliance on Rule 506(c) of the US Securities Act.",
+     "span": {
+      "sourceId": "ousg",
+      "start": 2482,
+      "end": 2602
+     }
+    },
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Primary Assets\nBacked by High-Quality Assets, Including BUIDL, USDC & Bank Deposits",
+     "span": {
+      "sourceId": "ousg",
+      "start": 1022,
+      "end": 1105
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-elig-qp",
+   "field": "eligibility",
+   "type": "eligible_holders",
+   "status": "stated",
+   "value": {
+    "who": "qualified_purchasers",
+    "only": true,
+    "condition": "available solely to persons who are accredited investors (Rule 501 of Regulation D) and qualified purchasers (Section 2(a)(51) of the 40 Act)"
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Eligibility\nAccredited Investor Qualified Purchasers",
+     "span": {
+      "sourceId": "ousg",
+      "start": 966,
+      "end": 1018
+     }
+    },
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "OUSG tokens have not been registered under the US Securities Act of 1933, as amended (the \"Act\") or the securities or financial instrument laws of any other jurisdiction, and are available solely to persons who are accredited investors (as defined in Rule 501 of Regulation D under the Act) and qualified purchasers (as defined in Section 2(a)(51) of the US Investment Company Act of 1940, as amended (the \"40 Act\")).",
+     "span": {
+      "sourceId": "ousg",
+      "start": 7165,
+      "end": 7582
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-elig-ai",
+   "field": "eligibility",
+   "type": "eligible_holders",
+   "status": "stated",
+   "value": {
+    "who": "accredited_investors",
+    "only": true,
+    "condition": "available solely to persons who are accredited investors (Rule 501 of Regulation D) and qualified purchasers (Section 2(a)(51) of the 40 Act)"
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "OUSG tokens have not been registered under the US Securities Act of 1933, as amended (the \"Act\") or the securities or financial instrument laws of any other jurisdiction, and are available solely to persons who are accredited investors (as defined in Rule 501 of Regulation D under the Act) and qualified purchasers (as defined in Section 2(a)(51) of the US Investment Company Act of 1940, as amended (the \"40 Act\")).",
+     "span": {
+      "sourceId": "ousg",
+      "start": 7165,
+      "end": 7582
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-elig-onboarded",
+   "field": "eligibility",
+   "type": "eligible_holders",
+   "status": "stated",
+   "value": {
+    "who": "verified_customers",
+    "only": true,
+    "condition": "Organizations or individuals in eligible countries - including the US - who have onboarded to our Qualified-Access Funds can invest in, redeem, or transfer, or receive OUSG"
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Organizations or individuals in eligible countries - including the US - who have onboarded to our Qualified-Access Funds can invest in, redeem, or transfer, or receive OUSG.",
+     "span": {
+      "sourceId": "ousg",
+      "start": 5173,
+      "end": 5346
+     }
+    },
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "To invest, you must first onboard to our Qualified-Access Funds.",
+     "span": {
+      "sourceId": "ousg",
+      "start": 5779,
+      "end": 5843
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-redeem-usdc",
+   "field": "redemption",
+   "type": "redemption_route",
+   "status": "stated",
+   "value": {
+    "via": "issuer",
+    "who": "verified_customers",
+    "payout": "USDC (24/7 instant stablecoin redemption)",
+    "only": false,
+    "condition": "Only organizations or individuals in eligible countries who have onboarded to our Qualified-Access Funds can redeem; OUSG is available solely to accredited investors and qualified purchasers"
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Liquidity\n24/7 via USDC, Daily via USD",
+     "span": {
+      "sourceId": "ousg",
+      "start": 1108,
+      "end": 1146
+     }
+    },
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "OUSG provides Qualified Purchasers with exposure to short-term US Treasuries and money market funds with 24/7 stablecoin mints and redemptions.",
+     "span": {
+      "sourceId": "ousg",
+      "start": 678,
+      "end": 821
+     }
+    },
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Organizations or individuals in eligible countries - including the US - who have onboarded to our Qualified-Access Funds can invest in, redeem, or transfer, or receive OUSG.",
+     "span": {
+      "sourceId": "ousg",
+      "start": 5173,
+      "end": 5346
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-redeem-usd",
+   "field": "redemption",
+   "type": "redemption_route",
+   "status": "stated",
+   "value": {
+    "via": "issuer",
+    "who": "verified_customers",
+    "payout": "USD (Daily)",
+    "only": false,
+    "condition": "Only organizations or individuals in eligible countries who have onboarded to our Qualified-Access Funds can redeem; OUSG is available solely to accredited investors and qualified purchasers"
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Liquidity\n24/7 via USDC, Daily via USD",
+     "span": {
+      "sourceId": "ousg",
+      "start": 1108,
+      "end": 1146
+     }
+    },
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Organizations or individuals in eligible countries - including the US - who have onboarded to our Qualified-Access Funds can invest in, redeem, or transfer, or receive OUSG.",
+     "span": {
+      "sourceId": "ousg",
+      "start": 5173,
+      "end": 5346
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-min-sub-instant",
+   "field": "redemption",
+   "type": "minimum",
+   "status": "stated",
+   "value": {
+    "action": "subscribe",
+    "amount": "5K",
+    "unit": "USD",
+    "bound": "min",
+    "appliesTo": "Instant Mint (instant transactions)"
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Minimum Mint\n$5K, Instant Mint, 0% Fee",
+     "span": {
+      "sourceId": "ousg",
+      "start": 1352,
+      "end": 1390
+     }
+    },
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "For instant transactions, the minimum amount is\n$5K for both investments and redemptions. For non-instant transactions, our minimum investment and redemption amounts are $100K and $50K, respectively.",
+     "span": {
+      "sourceId": "ousg",
+      "start": 6005,
+      "end": 6204
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-min-red-instant",
+   "field": "redemption",
+   "type": "minimum",
+   "status": "stated",
+   "value": {
+    "action": "redeem",
+    "amount": "5K",
+    "unit": "USD",
+    "bound": "min",
+    "appliesTo": "Instant Redemption (instant transactions)"
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Minimum Redemption\n$5K, Instant Redemption, 0% Fee",
+     "span": {
+      "sourceId": "ousg",
+      "start": 1394,
+      "end": 1444
+     }
+    },
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "For instant transactions, the minimum amount is\n$5K for both investments and redemptions. For non-instant transactions, our minimum investment and redemption amounts are $100K and $50K, respectively.",
+     "span": {
+      "sourceId": "ousg",
+      "start": 6005,
+      "end": 6204
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-min-sub-noninstant",
+   "field": "redemption",
+   "type": "minimum",
+   "status": "stated",
+   "value": {
+    "action": "subscribe",
+    "amount": "100K",
+    "unit": "USD",
+    "bound": "min",
+    "appliesTo": "non-instant transactions (investment)"
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "For instant transactions, the minimum amount is\n$5K for both investments and redemptions. For non-instant transactions, our minimum investment and redemption amounts are $100K and $50K, respectively.",
+     "span": {
+      "sourceId": "ousg",
+      "start": 6005,
+      "end": 6204
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-min-red-noninstant",
+   "field": "redemption",
+   "type": "minimum",
+   "status": "stated",
+   "value": {
+    "action": "redeem",
+    "amount": "50K",
+    "unit": "USD",
+    "bound": "min",
+    "appliesTo": "non-instant transactions (redemption)"
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "For instant transactions, the minimum amount is\n$5K for both investments and redemptions. For non-instant transactions, our minimum investment and redemption amounts are $100K and $50K, respectively.",
+     "span": {
+      "sourceId": "ousg",
+      "start": 6005,
+      "end": 6204
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-fee-mint",
+   "field": "redemption",
+   "type": "fee",
+   "status": "stated",
+   "value": {
+    "action": "subscribe",
+    "rate": "0%",
+    "appliesTo": "Instant Mint"
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Minimum Mint\n$5K, Instant Mint, 0% Fee",
+     "span": {
+      "sourceId": "ousg",
+      "start": 1352,
+      "end": 1390
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-fee-redeem",
+   "field": "redemption",
+   "type": "fee",
+   "status": "stated",
+   "value": {
+    "action": "redeem",
+    "rate": "0%",
+    "appliesTo": "Instant Redemption"
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Minimum Redemption\n$5K, Instant Redemption, 0% Fee",
+     "span": {
+      "sourceId": "ousg",
+      "start": 1394,
+      "end": 1444
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-hours-usdc",
+   "field": "marketHours",
+   "type": "market_hours",
+   "status": "stated",
+   "value": {
+    "action": "redeem",
+    "hours": "24/7/365, even on weekends and bank holidays",
+    "appliesTo": "Instant mint and redemption via USDC"
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Liquidity\n24/7 via USDC, Daily via USD",
+     "span": {
+      "sourceId": "ousg",
+      "start": 1108,
+      "end": 1146
+     }
+    },
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Instantly mint and redeem OUSG, 24/7/365, even on weekends and bank holidays.",
+     "span": {
+      "sourceId": "ousg",
+      "start": 1827,
+      "end": 1904
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-hours-usd",
+   "field": "marketHours",
+   "type": "market_hours",
+   "status": "stated",
+   "value": {
+    "action": "redeem",
+    "hours": "Daily",
+    "appliesTo": "via USD"
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Liquidity\n24/7 via USDC, Daily via USD",
+     "span": {
+      "sourceId": "ousg",
+      "start": 1108,
+      "end": 1146
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-timing-instant",
+   "field": "redemption",
+   "type": "timing",
+   "status": "stated",
+   "value": {
+    "action": "redeem",
+    "within": "Instant",
+    "schedule": "24/7/365",
+    "appliesTo": "Instant Redemption (minimum $5K) via USDC/stablecoin"
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Minimum Redemption\n$5K, Instant Redemption, 0% Fee",
+     "span": {
+      "sourceId": "ousg",
+      "start": 1394,
+      "end": 1444
+     }
+    },
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Instantly mint and redeem OUSG, 24/7/365, even on weekends and bank holidays.",
+     "span": {
+      "sourceId": "ousg",
+      "start": 1827,
+      "end": 1904
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-issuer",
+   "field": "issuer",
+   "type": "party",
+   "status": "stated",
+   "value": {
+    "role": "issuer",
+    "name": "Ondo I LP",
+    "domicile": "Delaware (USA)"
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "The issuer of OUSG is Ondo I LP, a Delaware (USA) limited partnership (the \"Fund\") is not registered as an investment company under the 40 Act or as an Alternative Investment Fund or Undertaking for Collective Investment in Transferable Securities in the European Economic Area, or under the securities or financial instrument laws of any other jurisdiction.",
+     "span": {
+      "sourceId": "ousg",
+      "start": 7583,
+      "end": 7941
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-jurisdiction",
+   "field": "jurisdiction",
+   "type": "jurisdiction",
+   "status": "stated",
+   "value": {
+    "place": "Delaware (USA)",
+    "condition": "Issuer Ondo I LP is a Delaware (USA) limited partnership; Issuer Domicile stated as United States"
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "The issuer of OUSG is Ondo I LP, a Delaware (USA) limited partnership (the \"Fund\") is not registered as an investment company under the 40 Act or as an Alternative Investment Fund or Undertaking for Collective Investment in Transferable Securities in the European Economic Area, or under the securities or financial instrument laws of any other jurisdiction.",
+     "span": {
+      "sourceId": "ousg",
+      "start": 7583,
+      "end": 7941
+     }
+    },
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Issuer Domicile\nUnited States",
+     "span": {
+      "sourceId": "ousg",
+      "start": 1320,
+      "end": 1349
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-price-source",
+   "field": "markOrNavSource",
+   "type": "price_source",
+   "status": "stated",
+   "value": {
+    "kind": "nav",
+    "publisher": "a 3rd-party administrator",
+    "frequency": "daily",
+    "condition": "Full financial reporting prepared and published daily by a 3rd-party administrator; APY is generally updated each weekday, excluding holidays"
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Full financial reporting prepared and published daily by a 3rd-party administrator.",
+     "span": {
+      "sourceId": "ousg",
+      "start": 2334,
+      "end": 2417
+     }
+    },
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "¹ APY is generally updated each weekday, excluding holidays.",
+     "span": {
+      "sourceId": "ousg",
+      "start": 11690,
+      "end": 11750
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-transfer",
+   "field": "transferRestrictions",
+   "type": "eligible_holders",
+   "status": "stated",
+   "value": {
+    "who": "verified_customers",
+    "only": true,
+    "condition": "transfer, or receive OUSG: limited to organizations or individuals in eligible countries - including the US - who have onboarded to our Qualified-Access Funds"
+   },
+   "citations": [
+    {
+     "sourceId": "ousg",
+     "page": 1,
+     "quote": "Organizations or individuals in eligible countries - including the US - who have onboarded to our Qualified-Access Funds can invest in, redeem, or transfer, or receive OUSG.",
+     "span": {
+      "sourceId": "ousg",
+      "start": 5173,
+      "end": 5346
+     }
+    }
+   ]
+  },
+  {
+   "factId": "ousg-exit-secondary",
+   "field": "redemption",
+   "type": "redemption_route",
+   "status": "unknown",
+   "citations": [],
+   "value": null
+  },
+  {
+   "factId": "ousg-issuer-powers",
+   "field": "transferRestrictions",
+   "type": "issuer_powers",
+   "status": "unknown",
+   "citations": [],
+   "value": null
+  },
+  {
+   "factId": "ousg-custodian",
+   "field": "custodian",
+   "type": "party",
+   "status": "unknown",
+   "citations": [],
+   "value": null
+  }
+ ]
+}

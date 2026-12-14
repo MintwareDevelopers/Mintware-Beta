@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.26;
+import {MintwareMarketPolicy} from "../src/vaults/MintwareMarketPolicy.sol";
 
 import { Script, console2 } from "forge-std/Script.sol";
 import { MintwareMarketEngine } from "../src/vaults/MintwareMarketEngine.sol";
@@ -13,7 +14,7 @@ import { PoolId, PoolIdLibrary } from "@uniswap/v4-core/src/types/PoolId.sol";
 contract VerifyMarketEngine is Script {
     using PoolIdLibrary for PoolKey;
     bytes32 constant EXPECTED_MODULE_HASH =
-        0x9fb68029d316c682a41b625177cc8a7431cd03df38ee5878e3c045edb634bc01;
+        0x28815e2fe14cdfdbb34859daa3d34dcb34f1e09ab48c8ab6f9449c5c10e42172;
 
     function run() external {
         address engineAddress = vm.envAddress("MARKET_ENGINE");
@@ -41,7 +42,7 @@ contract VerifyMarketEngine is Script {
         c.poolKey = key;
         c.quoteAsset = expectedQuote;
         c.nonQuoteMark = expectedMark;
-        c.lifecycleModule = expectedModule;
+        c.lifecycleModule = expectedModule; c.policy = vm.envAddress("MARKET_POLICY");
         c.initialOwner = vm.envAddress("MARKET_DEPLOYER");
         c.tickLower = _int24("MARKET_TICK_LOWER");
         c.tickUpper = _int24("MARKET_TICK_UPPER");

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.26;
+import {MintwareMarketPolicy} from "../../src/vaults/MintwareMarketPolicy.sol";
 
 import {Test} from "forge-std/Test.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
@@ -102,7 +103,7 @@ contract MarketEngineBaseNeverIdleForkTest is Test {
         config.poolKey = key;
         config.quoteAsset = USDC;
         config.nonQuoteMark = address(mark);
-        config.lifecycleModule = address(module);
+        config.lifecycleModule = address(module); config.policy = address(new MintwareMarketPolicy(address(this)));
         config.initialOwner = address(this);
         config.tickLower = lower;
         config.tickUpper = upper;

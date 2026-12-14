@@ -1,0 +1,786 @@
+{
+  "snapshot": {
+    "label": "Testnet only",
+    "wallet": "0x9c646c48a302f4725450669f1218d3fdb3e933ad",
+    "blocks": {
+      "46630": {
+        "number": "164268181",
+        "hash": "0x000edc93287138aee8b965ebe27bc06596958bd8ae9c4371c77ab047d4c39c64",
+        "timestamp": 1797091695
+      },
+      "84532": {
+        "number": "70849117",
+        "hash": "0x5ebd39fd3e846e0109ea184c5e74f17abf292fc4a2de53332930a925f4d708c7",
+        "timestamp": 1797091692
+      }
+    },
+    "positions": [
+      {
+        "id": "base-engine",
+        "chainId": 84532,
+        "address": "0xC8D6D490Da6Fa4451311464d154A32D876a3679B",
+        "block": "70849117",
+        "kind": "market",
+        "shares": "3000000000000000000",
+        "value": {
+          "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "decimals": 6,
+          "amount": "3000000"
+        },
+        "transferable": true,
+        "activity": "price_stopped",
+        "source": "none",
+        "balances": [
+          {
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6,
+            "cash": "0",
+            "idle": "3000000",
+            "deployed": "0"
+          },
+          {
+            "token": "0x4200000000000000000000000000000000000006",
+            "decimals": 18,
+            "cash": "0",
+            "idle": "0",
+            "deployed": "0"
+          }
+        ],
+        "range": {
+          "lower": 197450,
+          "upper": 199850,
+          "tick": 199405
+        },
+        "fees": {
+          "amounts": null,
+          "fromBlock": null,
+          "throughBlock": "70849117",
+          "scope": "engine_lifetime",
+          "reason": "historical_logs_unavailable"
+        },
+        "appraisal": null,
+        "liquidity": null,
+        "target": null,
+        "exit": {
+          "status": "simulated",
+          "burned": "3000000000000000000",
+          "amounts": [
+            {
+              "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+              "decimals": 6,
+              "engine": "0",
+              "idle": "3000000",
+              "wallet": "346250",
+              "amount": "3000000"
+            },
+            {
+              "token": "0x4200000000000000000000000000000000000006",
+              "decimals": 18,
+              "engine": "0",
+              "idle": "0",
+              "wallet": "232915527885269",
+              "amount": "0"
+            }
+          ],
+          "partial": false,
+          "reason": null
+        },
+        "blockers": [
+          {
+            "key": "pool_mark_deviation",
+            "audience": "operations",
+            "recipient": "operations",
+            "type": "escalation",
+            "title": "Pool price differs too far from the approved mark; deployment is stopped.",
+            "evidence": [
+              "https://sepolia.basescan.org/block/70848879",
+              "/app/agentic/ops",
+              "docs/agentic/ops-first-cycle.md"
+            ],
+            "id": "d08a19710940ed1650b956ec59a1dc426cb5f4bc3f3da30bc606fa7e3383b603",
+            "scope": "base-engine",
+            "createdAt": 1797091645864,
+            "updatedAt": 1797091647493,
+            "state": "open",
+            "blocking": true,
+            "respondedAt": 1797091645864
+          }
+        ],
+        "monitoring": "available",
+        "dossier": null,
+        "prepareHref": "/app/agentic/journey/prepare?address=0x9c646C48a302f4725450669f1218d3FDb3e933AD&chainId=84532&engine=0xC8D6D490Da6Fa4451311464d154A32D876a3679B"
+      },
+      {
+        "id": "rwa-engine",
+        "chainId": 84532,
+        "address": "0xf47c43eCb582cD05D5CDCEc7f8949b2fc437198c",
+        "block": "70849117",
+        "kind": "rwa",
+        "shares": "4995513753000000000000",
+        "value": null,
+        "transferable": false,
+        "activity": "trading_disabled",
+        "source": "none",
+        "balances": [
+          {
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6,
+            "cash": "100001",
+            "idle": "0",
+            "deployed": "399998"
+          },
+          {
+            "token": "0x0bf77eeF6C09E864523AF81a09DD6601A77090e0",
+            "decimals": 18,
+            "cash": "49995996017031068888",
+            "idle": "0",
+            "deployed": "4003982968931111"
+          }
+        ],
+        "range": {
+          "lower": 229680,
+          "upper": 230880,
+          "tick": 230280
+        },
+        "fees": {
+          "amounts": null,
+          "fromBlock": null,
+          "throughBlock": "70849117",
+          "scope": "engine_lifetime",
+          "reason": "historical_logs_unavailable"
+        },
+        "appraisal": {
+          "fresh": false,
+          "ready": false,
+          "observedAt": 1793483880,
+          "exitDeadline": 1796680680
+        },
+        "liquidity": null,
+        "target": null,
+        "exit": {
+          "status": "simulated",
+          "burned": "4995513753000000000000",
+          "amounts": [
+            {
+              "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+              "decimals": 6,
+              "engine": "100001",
+              "idle": "0",
+              "wallet": "346250",
+              "amount": "499999"
+            },
+            {
+              "token": "0x0bf77eeF6C09E864523AF81a09DD6601A77090e0",
+              "decimals": 18,
+              "engine": "49995996017031068888",
+              "idle": "0",
+              "wallet": "999949999999999999999999",
+              "amount": "49999999999999999999"
+            }
+          ],
+          "partial": false,
+          "reason": null
+        },
+        "blockers": [
+          {
+            "key": "critical_grace_expired",
+            "audience": "issuer",
+            "recipient": "issuer",
+            "type": "escalation",
+            "title": "critical grace expired: obtain a new signed valuation; exit valuation unavailable",
+            "evidence": [
+              "/app/agentic/ops",
+              "docs/agentic/appraisal-ops.md"
+            ],
+            "id": "dd1018c2558174810c8a6ac919bff695af7d07eccff6b727fc92235ec4981608",
+            "scope": "rwa-engine",
+            "createdAt": 1797091653826,
+            "updatedAt": 1797091653826,
+            "state": "open",
+            "blocking": true,
+            "respondedAt": 1797091653826
+          },
+          {
+            "key": "critical_grace_expired",
+            "audience": "owner_signer",
+            "recipient": "owner signer",
+            "type": "escalation",
+            "title": "critical grace expired: obtain a new signed valuation; exit valuation unavailable",
+            "evidence": [
+              "/app/agentic/ops",
+              "docs/agentic/appraisal-ops.md"
+            ],
+            "id": "0746f3ce1efff35ef486b14da1e3b4895a7e0acc917ecb1601e4b74f4db3b88a",
+            "scope": "rwa-engine",
+            "createdAt": 1797091653826,
+            "updatedAt": 1797091653826,
+            "state": "open",
+            "blocking": true,
+            "respondedAt": 1797091653826
+          }
+        ],
+        "monitoring": "available",
+        "dossier": null,
+        "prepareHref": "/app/agentic/journey/prepare?address=0x9c646C48a302f4725450669f1218d3FDb3e933AD&chainId=84532&engine=0xf47c43eCb582cD05D5CDCEc7f8949b2fc437198c"
+      },
+      {
+        "id": "84532:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+        "chainId": 84532,
+        "address": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+        "block": "70849117",
+        "kind": "wallet",
+        "shares": "0",
+        "value": {
+          "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "decimals": 6,
+          "amount": "346250"
+        },
+        "transferable": true,
+        "activity": "wallet",
+        "source": "none",
+        "balances": [],
+        "range": null,
+        "fees": {
+          "amounts": null,
+          "fromBlock": null,
+          "throughBlock": "70849117",
+          "scope": "engine_lifetime",
+          "reason": "not_applicable"
+        },
+        "appraisal": null,
+        "liquidity": null,
+        "target": null,
+        "exit": {
+          "status": "unavailable",
+          "burned": null,
+          "amounts": [],
+          "partial": false,
+          "reason": "journey_not_supported"
+        },
+        "blockers": [],
+        "monitoring": "available",
+        "dossier": null,
+        "prepareHref": null
+      },
+      {
+        "id": "robinhood-engine",
+        "chainId": 46630,
+        "address": "0xC5d44829a719FC4A87bd29A32839c4d92610D8d8",
+        "block": "164268181",
+        "kind": "market",
+        "shares": "754982151000000000000",
+        "value": {
+          "token": "0x2A8C32E291BC90CEB8aE058B6A684be0312bb848",
+          "decimals": 6,
+          "amount": "754982151"
+        },
+        "transferable": true,
+        "activity": "idle",
+        "source": "none",
+        "balances": [
+          {
+            "token": "0x2A8C32E291BC90CEB8aE058B6A684be0312bb848",
+            "decimals": 6,
+            "cash": "0",
+            "idle": "751219243",
+            "deployed": "0"
+          },
+          {
+            "token": "0x4494bBcB351a263097978f314057875E5Ec5B9a7",
+            "decimals": 18,
+            "cash": "0",
+            "idle": "3762908",
+            "deployed": "0"
+          }
+        ],
+        "range": {
+          "lower": -600,
+          "upper": 0,
+          "tick": -24
+        },
+        "fees": {
+          "amounts": [
+            {
+              "token": "0x2A8C32E291BC90CEB8aE058B6A684be0312bb848",
+              "decimals": 6,
+              "engine": "0",
+              "idle": "751219243",
+              "wallet": "998194925789",
+              "amount": "0"
+            },
+            {
+              "token": "0x4494bBcB351a263097978f314057875E5Ec5B9a7",
+              "decimals": 18,
+              "engine": "0",
+              "idle": "3762908",
+              "wallet": "999999999999999708994280",
+              "amount": "0"
+            }
+          ],
+          "fromBlock": "146027964",
+          "throughBlock": "164268181",
+          "scope": "engine_lifetime",
+          "reason": null
+        },
+        "appraisal": null,
+        "liquidity": null,
+        "target": null,
+        "exit": {
+          "status": "simulated",
+          "burned": "754982151000000000000",
+          "amounts": [
+            {
+              "token": "0x2A8C32E291BC90CEB8aE058B6A684be0312bb848",
+              "decimals": 6,
+              "engine": "0",
+              "idle": "751219243",
+              "wallet": "998194925789",
+              "amount": "751219243"
+            },
+            {
+              "token": "0x4494bBcB351a263097978f314057875E5Ec5B9a7",
+              "decimals": 18,
+              "engine": "0",
+              "idle": "3762908",
+              "wallet": "999999999999999708994280",
+              "amount": "3762908"
+            }
+          ],
+          "partial": false,
+          "reason": null
+        },
+        "blockers": [
+          {
+            "key": "rebalance_swap_exceeds_slippage",
+            "audience": "operations",
+            "recipient": "operations",
+            "type": "escalation",
+            "title": "Pool depth cannot support the proposed deployment within the slippage limit.",
+            "evidence": [
+              "/app/agentic/ops",
+              "docs/agentic/ops-first-cycle.md"
+            ],
+            "id": "acf3996218951e5ca4bdc99136c2532460c62ba16edcb88f5bb3ceef1d879758",
+            "scope": "robinhood-engine",
+            "createdAt": 1797091652452,
+            "updatedAt": 1797091652452,
+            "state": "open",
+            "blocking": true,
+            "respondedAt": 1797091652452
+          }
+        ],
+        "monitoring": "available",
+        "dossier": null,
+        "prepareHref": "/app/agentic/journey/prepare?address=0x9c646C48a302f4725450669f1218d3FDb3e933AD&chainId=46630&engine=0xC5d44829a719FC4A87bd29A32839c4d92610D8d8"
+      },
+      {
+        "id": "46630:0x2A8C32E291BC90CEB8aE058B6A684be0312bb848",
+        "chainId": 46630,
+        "address": "0x2A8C32E291BC90CEB8aE058B6A684be0312bb848",
+        "block": "164268181",
+        "kind": "wallet",
+        "shares": "0",
+        "value": {
+          "token": "0x2A8C32E291BC90CEB8aE058B6A684be0312bb848",
+          "decimals": 6,
+          "amount": "998194925789"
+        },
+        "transferable": true,
+        "activity": "wallet",
+        "source": "none",
+        "balances": [],
+        "range": null,
+        "fees": {
+          "amounts": null,
+          "fromBlock": null,
+          "throughBlock": "164268181",
+          "scope": "engine_lifetime",
+          "reason": "not_applicable"
+        },
+        "appraisal": null,
+        "liquidity": null,
+        "target": null,
+        "exit": {
+          "status": "unavailable",
+          "burned": null,
+          "amounts": [],
+          "partial": false,
+          "reason": "journey_not_supported"
+        },
+        "blockers": [],
+        "monitoring": "available",
+        "dossier": null,
+        "prepareHref": null
+      }
+    ],
+    "unavailable": [],
+    "excluded": [
+      "card-fixture: recorded fixture, no live gateway or Earn admission"
+    ]
+  },
+  "facts": [
+    {
+      "id": "label",
+      "positionId": null,
+      "category": "risk",
+      "text": "Testnet only. Experimental software.",
+      "fields": [
+        "/label"
+      ]
+    },
+    {
+      "id": "base-engine:what",
+      "positionId": "base-engine",
+      "category": "what",
+      "text": "Market LP position: 3000000000000000000 shares.",
+      "fields": [
+        "/positions/0/kind",
+        "/positions/0/shares",
+        "/positions/0/transferable"
+      ]
+    },
+    {
+      "id": "base-engine:value",
+      "positionId": "base-engine",
+      "category": "what",
+      "text": "Current marked value: 3000000 base units of 0x036CbD53842c5426634e7929541eC2318f3dCF7e (6 decimals).",
+      "fields": [
+        "/positions/0/value"
+      ]
+    },
+    {
+      "id": "base-engine:doing",
+      "positionId": "base-engine",
+      "category": "doing",
+      "text": "Stopped: price off mark. Existing pool liquidity may remain; idle funds earn zero.",
+      "fields": [
+        "/positions/0/activity",
+        "/positions/0/range",
+        "/positions/0/balances"
+      ]
+    },
+    {
+      "id": "base-engine:source",
+      "positionId": "base-engine",
+      "category": "earns",
+      "text": "No live earnings source. Idle adapters earn zero. No APY projection.",
+      "fields": [
+        "/positions/0/source",
+        "/positions/0/balances"
+      ]
+    },
+    {
+      "id": "base-engine:fees",
+      "positionId": "base-engine",
+      "category": "earns",
+      "text": "Lifetime engine fees harvested are unavailable; no zero total is inferred.",
+      "fields": [
+        "/positions/0/fees"
+      ]
+    },
+    {
+      "id": "base-engine:exit",
+      "positionId": "base-engine",
+      "category": "exit",
+      "text": "In-kind, pro-rata exit simulated at block 70849117: 3000000 base units of 0x036CbD53842c5426634e7929541eC2318f3dCF7e (6 decimals); 0 base units of 0x4200000000000000000000000000000000000006 (18 decimals); 3000000000000000000 shares burned. Re-check in the journey before signing.",
+      "fields": [
+        "/positions/0/exit",
+        "/positions/0/block"
+      ]
+    },
+    {
+      "id": "base-engine:blocker-0",
+      "positionId": "base-engine",
+      "category": "exit",
+      "text": "Supervisor: Price deviation stops deployment; this does not itself prove withdrawals are blocked. Recorded at Unix time 1797091647; current condition must be rechecked.",
+      "fields": [
+        "/positions/0/blockers/0"
+      ]
+    },
+    {
+      "id": "base-engine:risk",
+      "positionId": "base-engine",
+      "category": "risk",
+      "text": "LP risks: price risk and impermanent loss.",
+      "fields": [
+        "/positions/0/kind"
+      ]
+    },
+    {
+      "id": "rwa-engine:what",
+      "positionId": "rwa-engine",
+      "category": "what",
+      "text": "Non-transferable RWA owned-engine claim: 4995513753000000000000 shares.",
+      "fields": [
+        "/positions/1/kind",
+        "/positions/1/shares",
+        "/positions/1/transferable"
+      ]
+    },
+    {
+      "id": "rwa-engine:value",
+      "positionId": "rwa-engine",
+      "category": "what",
+      "text": "Current marked value unavailable.",
+      "fields": [
+        "/positions/1/value"
+      ]
+    },
+    {
+      "id": "rwa-engine:doing",
+      "positionId": "rwa-engine",
+      "category": "doing",
+      "text": "Liquidity held in the RWA pool with trading disabled; no trading earnings are claimed.",
+      "fields": [
+        "/positions/1/activity",
+        "/positions/1/range",
+        "/positions/1/balances"
+      ]
+    },
+    {
+      "id": "rwa-engine:source",
+      "positionId": "rwa-engine",
+      "category": "earns",
+      "text": "No live earnings source. Idle adapters earn zero. No APY projection.",
+      "fields": [
+        "/positions/1/source",
+        "/positions/1/balances"
+      ]
+    },
+    {
+      "id": "rwa-engine:fees",
+      "positionId": "rwa-engine",
+      "category": "earns",
+      "text": "Lifetime engine fees harvested are unavailable; no zero total is inferred.",
+      "fields": [
+        "/positions/1/fees"
+      ]
+    },
+    {
+      "id": "rwa-engine:appraisal",
+      "positionId": "rwa-engine",
+      "category": "exit",
+      "text": "RWA exit valuation unavailable; contact the issuer for a new signed valuation.",
+      "fields": [
+        "/positions/1/appraisal"
+      ]
+    },
+    {
+      "id": "rwa-engine:exit",
+      "positionId": "rwa-engine",
+      "category": "exit",
+      "text": "In-kind, pro-rata exit simulated at block 70849117: 499999 base units of 0x036CbD53842c5426634e7929541eC2318f3dCF7e (6 decimals); 49999999999999999999 base units of 0x0bf77eeF6C09E864523AF81a09DD6601A77090e0 (18 decimals); 4995513753000000000000 shares burned. Re-check in the journey before signing.",
+      "fields": [
+        "/positions/1/exit",
+        "/positions/1/block"
+      ]
+    },
+    {
+      "id": "rwa-engine:blocker-0",
+      "positionId": "rwa-engine",
+      "category": "exit",
+      "text": "Supervisor: RWA valuation window closed; request a new signed valuation from the issuer. Recorded at Unix time 1797091653; current condition must be rechecked.",
+      "fields": [
+        "/positions/1/blockers/0"
+      ]
+    },
+    {
+      "id": "rwa-engine:blocker-1",
+      "positionId": "rwa-engine",
+      "category": "exit",
+      "text": "Supervisor: RWA valuation window closed; request a new signed valuation from the issuer. Recorded at Unix time 1797091653; current condition must be rechecked.",
+      "fields": [
+        "/positions/1/blockers/1"
+      ]
+    },
+    {
+      "id": "rwa-engine:risk",
+      "positionId": "rwa-engine",
+      "category": "risk",
+      "text": "RWA risks: issuer controls, stale valuations and illiquidity.",
+      "fields": [
+        "/positions/1/kind"
+      ]
+    },
+    {
+      "id": "84532:0x036CbD53842c5426634e7929541eC2318f3dCF7e:what",
+      "positionId": "84532:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+      "category": "what",
+      "text": "Plain wallet quote-asset balance.",
+      "fields": [
+        "/positions/2/kind",
+        "/positions/2/shares",
+        "/positions/2/transferable"
+      ]
+    },
+    {
+      "id": "84532:0x036CbD53842c5426634e7929541eC2318f3dCF7e:value",
+      "positionId": "84532:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+      "category": "what",
+      "text": "Current marked value: 346250 base units of 0x036CbD53842c5426634e7929541eC2318f3dCF7e (6 decimals).",
+      "fields": [
+        "/positions/2/value"
+      ]
+    },
+    {
+      "id": "84532:0x036CbD53842c5426634e7929541eC2318f3dCF7e:doing",
+      "positionId": "84532:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+      "category": "doing",
+      "text": "Held in your wallet, earning nothing.",
+      "fields": [
+        "/positions/2/activity",
+        "/positions/2/range",
+        "/positions/2/balances"
+      ]
+    },
+    {
+      "id": "84532:0x036CbD53842c5426634e7929541eC2318f3dCF7e:source",
+      "positionId": "84532:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+      "category": "earns",
+      "text": "No live earnings source. Idle adapters earn zero. No APY projection.",
+      "fields": [
+        "/positions/2/source",
+        "/positions/2/balances"
+      ]
+    },
+    {
+      "id": "84532:0x036CbD53842c5426634e7929541eC2318f3dCF7e:exit",
+      "positionId": "84532:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+      "category": "exit",
+      "text": "Already held in your wallet; no pool withdrawal is needed. Token transfer restrictions still apply.",
+      "fields": [
+        "/positions/2/exit",
+        "/positions/2/block"
+      ]
+    },
+    {
+      "id": "robinhood-engine:what",
+      "positionId": "robinhood-engine",
+      "category": "what",
+      "text": "Market LP position: 754982151000000000000 shares.",
+      "fields": [
+        "/positions/3/kind",
+        "/positions/3/shares",
+        "/positions/3/transferable"
+      ]
+    },
+    {
+      "id": "robinhood-engine:value",
+      "positionId": "robinhood-engine",
+      "category": "what",
+      "text": "Current marked value: 754982151 base units of 0x2A8C32E291BC90CEB8aE058B6A684be0312bb848 (6 decimals).",
+      "fields": [
+        "/positions/3/value"
+      ]
+    },
+    {
+      "id": "robinhood-engine:doing",
+      "positionId": "robinhood-engine",
+      "category": "doing",
+      "text": "Held idle, earning nothing.",
+      "fields": [
+        "/positions/3/activity",
+        "/positions/3/range",
+        "/positions/3/balances"
+      ]
+    },
+    {
+      "id": "robinhood-engine:source",
+      "positionId": "robinhood-engine",
+      "category": "earns",
+      "text": "No live earnings source. Idle adapters earn zero. No APY projection.",
+      "fields": [
+        "/positions/3/source",
+        "/positions/3/balances"
+      ]
+    },
+    {
+      "id": "robinhood-engine:fees",
+      "positionId": "robinhood-engine",
+      "category": "earns",
+      "text": "Engine-wide fees harvested through block 164268181: 0 base units of 0x2A8C32E291BC90CEB8aE058B6A684be0312bb848 (6 decimals); 0 base units of 0x4494bBcB351a263097978f314057875E5Ec5B9a7 (18 decimals). These are lifetime engine totals, not your personal earnings.",
+      "fields": [
+        "/positions/3/fees"
+      ]
+    },
+    {
+      "id": "robinhood-engine:exit",
+      "positionId": "robinhood-engine",
+      "category": "exit",
+      "text": "In-kind, pro-rata exit simulated at block 164268181: 751219243 base units of 0x2A8C32E291BC90CEB8aE058B6A684be0312bb848 (6 decimals); 3762908 base units of 0x4494bBcB351a263097978f314057875E5Ec5B9a7 (18 decimals); 754982151000000000000 shares burned. Re-check in the journey before signing.",
+      "fields": [
+        "/positions/3/exit",
+        "/positions/3/block"
+      ]
+    },
+    {
+      "id": "robinhood-engine:blocker-0",
+      "positionId": "robinhood-engine",
+      "category": "exit",
+      "text": "Supervisor: An unresolved supervisor condition needs review in the operations inbox. Recorded at Unix time 1797091652; current condition must be rechecked.",
+      "fields": [
+        "/positions/3/blockers/0"
+      ]
+    },
+    {
+      "id": "robinhood-engine:risk",
+      "positionId": "robinhood-engine",
+      "category": "risk",
+      "text": "LP risks: price risk and impermanent loss.",
+      "fields": [
+        "/positions/3/kind"
+      ]
+    },
+    {
+      "id": "46630:0x2A8C32E291BC90CEB8aE058B6A684be0312bb848:what",
+      "positionId": "46630:0x2A8C32E291BC90CEB8aE058B6A684be0312bb848",
+      "category": "what",
+      "text": "Plain wallet quote-asset balance.",
+      "fields": [
+        "/positions/4/kind",
+        "/positions/4/shares",
+        "/positions/4/transferable"
+      ]
+    },
+    {
+      "id": "46630:0x2A8C32E291BC90CEB8aE058B6A684be0312bb848:value",
+      "positionId": "46630:0x2A8C32E291BC90CEB8aE058B6A684be0312bb848",
+      "category": "what",
+      "text": "Current marked value: 998194925789 base units of 0x2A8C32E291BC90CEB8aE058B6A684be0312bb848 (6 decimals).",
+      "fields": [
+        "/positions/4/value"
+      ]
+    },
+    {
+      "id": "46630:0x2A8C32E291BC90CEB8aE058B6A684be0312bb848:doing",
+      "positionId": "46630:0x2A8C32E291BC90CEB8aE058B6A684be0312bb848",
+      "category": "doing",
+      "text": "Held in your wallet, earning nothing.",
+      "fields": [
+        "/positions/4/activity",
+        "/positions/4/range",
+        "/positions/4/balances"
+      ]
+    },
+    {
+      "id": "46630:0x2A8C32E291BC90CEB8aE058B6A684be0312bb848:source",
+      "positionId": "46630:0x2A8C32E291BC90CEB8aE058B6A684be0312bb848",
+      "category": "earns",
+      "text": "No live earnings source. Idle adapters earn zero. No APY projection.",
+      "fields": [
+        "/positions/4/source",
+        "/positions/4/balances"
+      ]
+    },
+    {
+      "id": "46630:0x2A8C32E291BC90CEB8aE058B6A684be0312bb848:exit",
+      "positionId": "46630:0x2A8C32E291BC90CEB8aE058B6A684be0312bb848",
+      "category": "exit",
+      "text": "Already held in your wallet; no pool withdrawal is needed. Token transfer restrictions still apply.",
+      "fields": [
+        "/positions/4/exit",
+        "/positions/4/block"
+      ]
+    }
+  ]
+}
