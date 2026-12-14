@@ -170,7 +170,11 @@ function getRedis(): Redis | null {
   return _redis
 }
 
-// Resolve Redis when handlers are created, allowing counts-only cron routes to stay silent.
+// Resolve ONCE at boot (module load) so the ACTIVE/INACTIVE line is always in the cold-start log —
+// previously it only fired lazily when the first `rateLimit`-declaring handler was built, so an
+// instance serving only unlimited routes never said anything (round-2 audit O-8 / HO-15). Skipped in
+// Vitest to keep suite output deterministic; the lazy path still resolves on first use there.
+if (process.env.NODE_ENV !== 'test' && !process.env.VITEST) getRedis()
 
 // ---------------------------------------------------------------------------
 // createHandler
@@ -181,8 +185,6 @@ export function createHandler(
   opts: HandlerOptions = {}
 ) {
   const { auth = 'none', rateLimit, action: expectedAction } = opts
-  // Preserve startup diagnostics for ordinary routes without logging from quiet cron imports.
-  if (!opts.quiet && process.env.NODE_ENV !== 'test' && !process.env.VITEST) getRedis()
 
   // Ratelimit instance created once per handler at module load (not per request).
   // Redis connection is the shared singleton above.
