@@ -24,7 +24,8 @@ handle real value. No paid model calls: evals run on recorded fixtures.
   `AGENTIC_LAUNCH_ENABLED`, `AGENTIC_MONITOR_ENABLED`, `AGENTIC_ONBOARDING_ENABLED` (+ local token/origin),
   `AGENTIC_CONSOLE_ENABLED`, `AGENTIC_LOCAL_REVIEW` (development mode, loopback host, live launcher and
   its database binding only). Unset in production ⇒ 404 before any database access.
-- No cron or scheduler. Agent runs are CLI-driven (`scripts/agentic-*.ts`). The
+- The T47 GitHub Actions supervisor runs every 15 minutes on main, read + prepare only
+  (see below). Other agent runs are CLI-driven (`scripts/agentic-*.ts`). The
   `agentic-internal-audit` GitHub workflow is `workflow_dispatch` only.
 
 ## Database
@@ -72,11 +73,34 @@ migrations, then set flags.
   service, model call, scheduler, cron, contract change, or public status surface. Existing Supabase
   storage quotas still apply; append-only history grows and capacity must be monitored. Local skill
   task artifacts/caches remain local. The local console loader remains unchanged; hosted console
-  work is T48, scheduling T47, public status T49.
+  work is T48, public status T49.
 - Tests: `lib/agentic/ops/supabase-store.postgres.test.ts` applies all eight agentic migrations
   against embedded Postgres and PGlite; each skips only unavailable engine startup. SQL and
   assertion failures fail. It covers privileges/RLS, immutability, idempotency, import replay,
   inbox/acknowledgement parity, distributed lock exclusion, bounded reads, and payload refusal.
+
+## Scheduled supervisor (T47)
+
+- `.github/workflows/agentic-supervisor.yml` runs on `*/15 * * * *` and manual
+  `workflow_dispatch`, only on default branch `main`; no PR trigger or PR-head checkout.
+  GitHub may delay scheduled runs. Concurrency group `agentic-supervisor` prevents overlap
+  without cancelling an active run; job timeout is 10 minutes. Permissions are `contents: read`.
+- After the owner applies the T46 journal migration, the owner adds repository secret
+  `SUPABASE_SERVICE_ROLE_KEY` and repository variable `NEXT_PUBLIC_SUPABASE_URL`. No signing
+  keys or Privy secrets belong in this workflow. Missing either setting prints exactly
+  `store unavailable: hosted journal not configured` and exits 0 before skills run.
+- `scripts/agentic/scheduled-runner.ts` captures the CLI's
+  `--once --refresh --store supabase`, then `--report --store supabase`. Only one summary line
+  is published: run UUID, open counts by audience/type, and known entry IDs with
+  `ok` / `notice` / `escalation`. Open escalations or failed skills escalate; other open items,
+  locks, progress or missing attempts are notices. Acknowledged/cleared/expired items do not
+  count as open. Raw stdout/stderr, titles, recipients, wallet addresses and payloads are
+  never printed or uploaded. Failures emit a fixed generic line and exit 1; no local fallback.
+- Reads use Base Sepolia publicnode and Robinhood testnet public RPCs; no broadcasts or paid
+  model calls. GitHub Actions is free for public repos on standard hosted runners. Existing
+  Supabase quotas still apply. This commit does not configure credentials, apply migrations
+  or activate the schedule before merge to main. Timed-out writers may leave journal locks;
+  follow the T46 stopped-writer recovery procedure above before releasing one.
 
 ## Contracts
 

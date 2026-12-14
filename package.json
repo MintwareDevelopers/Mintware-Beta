@@ -137,7 +137,8 @@
     "tsx": "^4.23.15",
     "tw-animate-css": "1.3.3",
     "typescript": "5.9.3",
-    "vitest": "^4.1.0"
+    "vitest": "^4.1.0",
+    "yaml": "2.9.0"
   },
   "pnpm": {
     "overrides": {
