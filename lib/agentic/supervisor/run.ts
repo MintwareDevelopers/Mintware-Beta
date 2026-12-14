@@ -3,7 +3,7 @@ import { servicingCacheFile } from '../servicing/service'
 import { postWeeklyMeasures, type weeklyWorker } from './weekly-delivery'
 import { servicingWorker, withServicingBudget, SERVICING_BUDGET_MS } from './servicing-worker'
 import { randomUUID } from 'node:crypto'
-import { OpsStore } from '../ops/store'
+import type { SupervisorStore } from '../ops/journal'
 import { assertLocalForkRpc } from '../chains'
 import { RegistrySchema, type Entry } from './registry'
 import { reconcile } from './inbox'
@@ -14,7 +14,7 @@ export async function runOnce(
   entries: Entry[],
   options: Partial<RunOptions> = {},
   dependencies: {
-    store?: OpsStore
+    store?: SupervisorStore
     runner?: Runner
     now?: () => number
     servicingBudgetMs?: number

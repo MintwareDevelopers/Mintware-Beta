@@ -1,4 +1,5 @@
-import { OpsStore, digest } from '../ops/store'
+import { digest } from '../ops/store'
+import type { SupervisorStore } from '../ops/journal'
 import type { Audience } from './registry'
 export type Condition = {
   key: string
@@ -42,7 +43,7 @@ export interface NotificationAdapter {
 }
 /** File outbox is a record of what WOULD be sent; no outbound integration. */
 export class FileNotifications implements NotificationAdapter {
-  constructor(private store: OpsStore) {}
+  constructor(private store: SupervisorStore) {}
   async notify(item: Item) {
     await this.store.append({
       kind: 'notification',
@@ -57,7 +58,7 @@ export class FileNotifications implements NotificationAdapter {
   }
 }
 export async function reconcile(
-  store: OpsStore,
+  store: SupervisorStore,
   scope: string,
   conditions: Condition[],
   now: number,
@@ -144,7 +145,7 @@ export async function reconcile(
     await release()
   }
 }
-export async function acknowledge(store: OpsStore, id: string, now = Date.now()) {
+export async function acknowledge(store: SupervisorStore, id: string, now = Date.now()) {
   const release = await store.lock('inbox-projection')
   try {
     const item = project(await store.entries(), now).find((item) => item.id === id)
