@@ -31,6 +31,8 @@ import { useMintwareIdentity } from '@/lib/web3/useMintwareIdentity'
 import { useMintwarePrivy } from '@/components/web2/providers'
 import { chainLabel, marketChain } from '@/lib/chains/marketChains'
 import type { LiveMarket } from '@/app/api/gateway/markets/route'
+import { PublicAgentStatus } from './PublicAgentStatus'
+import type { PublicAgentStatuses } from '@/lib/agentic/public-status'
 import { GlassFrame } from './GlassFrame'
 import { TokenPair } from '@/components/web2/v1/TokenPair'
 import { MARKET_ENGINE_ABI } from '@/lib/web3/artifacts/marketEngine'
@@ -84,7 +86,7 @@ function riskChip(score: number) {
   return { label: 'High', color: '#B42318' }
 }
 
-export function V1PoolDetail({ slug }: { slug: string }) {
+export function V1PoolDetail({ slug, agentStatuses = null }: { slug: string; agentStatuses?: PublicAgentStatuses }) {
   const { address, isConnected } = useMintwareIdentity()
   const privy = useMintwarePrivy()
   const { connector } = useAccount()
@@ -432,6 +434,11 @@ export function V1PoolDetail({ slug }: { slug: string }) {
           </div>
         </div>
 
+        {meta?.live && meta.engineAddress ? (
+          <PublicAgentStatus statuses={agentStatuses} engine={meta.engineAddress} chainId={meta.chainId} />
+        ) : otherChainLive && live ? (
+          <PublicAgentStatus statuses={agentStatuses} engine={live.engineAddress} chainId={live.chainId} />
+        ) : null}
         <div className="flex flex-wrap gap-5 items-start">
           {/* price (or market value when the pool has no public price) + chart */}
           <div className="flex-[1.3_1_300px] min-w-0">

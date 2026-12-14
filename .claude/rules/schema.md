@@ -170,3 +170,24 @@ inputs with bounded history and refuse results over 5,000 events / 8 MiB rather 
 Default stays local JSONL. Owner rollout: **code → migration → `AGENTIC_STORE=supabase`**.
 No remote migration application is part of this ticket. See [agentic.md](agentic.md) for import,
 read-window semantics, limits, recovery, and test commands.
+
+## Agentic public status (T49 — committed, unapplied)
+
+`20261214204959_agentic_public_status.sql` adds no table. It adds a partial journal index for
+engine/chain/skill/sequence and the read-only **`public.agentic_public_status()`** SECURITY DEFINER
+function with fixed empty search path. EXECUTE is revoked from PUBLIC/anon/authenticated and granted
+only to service_role. Existing deny-all journal table permissions are unchanged.
+
+Return columns: `engine text`, `chain_id integer`, `checked_at timestamptz`, `status text`,
+`issue_code text`, `open_escalations integer`, `appraisal_age_secs double precision`. Status and issue
+codes are fixed CASE outputs, never journal text. No raw payloads, titles, audience/recipient details,
+or addresses other than engines are returned. Latest explicit public engine-bound supervisor results
+use sequence ordering; unresolved inbox projections include acknowledged escalations. Ops/monitor
+or appraisal freshness cannot be renewed by servicing. Historical unbound and local-fork observations
+do not qualify. Price-within-limits requires numerical snapshot evidence; stale/invalid checks pause.
+
+Server read gated by `AGENTIC_PUBLIC_STATUS_ENABLED` (exactly `true`, default off), cached 60 seconds.
+Off makes no DB call. Missing function/table is discovered by the first RPC and cached as no display.
+The UI expires observations after 45 minutes even while open. Migration is **not remotely applied**;
+rollout remains code → owner-applied migrations → real hosted observation → flag. Local SQL tests use
+PGlite and the existing full agentic migration suite; see [agentic.md](agentic.md).

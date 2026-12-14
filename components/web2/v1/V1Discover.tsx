@@ -16,6 +16,8 @@ import { TokenPair } from '@/components/web2/v1/TokenPair'
 import { Sparkline } from '@/components/web2/v1/Sparkline'
 import { marketChain } from '@/lib/chains/marketChains'
 import type { LiveMarket } from '@/app/api/gateway/markets/route'
+import { PublicAgentStatus } from './PublicAgentStatus'
+import type { PublicAgentStatuses } from '@/lib/agentic/public-status'
 
 type Pool = {
   poolAddress: string
@@ -68,7 +70,7 @@ const SORTS: [SortKey, string][] = [['vol', '24h Vol'], ['apr', 'Est. APR'], ['t
 
 const COLS = '1.9fr 0.85fr 0.85fr 0.85fr 0.85fr 0.7fr 0.9fr 0.9fr'
 
-export function V1Discover() {
+export function V1Discover({ agentStatuses = null }: { agentStatuses?: PublicAgentStatuses }) {
   const [pools, setPools] = useState<Pool[]>([])
   const [markets, setMarkets] = useState<LiveMarket[] | null>(null)
   const [series, setSeries] = useState<Record<string, number[]>>({})
@@ -157,7 +159,7 @@ export function V1Discover() {
         </div>
       ) : (
         <div className="grid gap-3 mt-3" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(280px,1fr))' }}>
-          {markets.map((mk) => <LiveMarketCard key={`${mk.chainId}:${mk.poolAddress}`} m={mk} />)}
+          {markets.map((mk) => <LiveMarketCard key={`${mk.chainId}:${mk.poolAddress}`} m={mk} agentStatuses={agentStatuses} />)}
         </div>
       )}
 
@@ -375,7 +377,7 @@ function SectionHead({ title, tag, sub }: { title: string; tag: string; sub: str
   )
 }
 
-function LiveMarketCard({ m }: { m: LiveMarket }) {
+function LiveMarketCard({ m, agentStatuses }: { m: LiveMarket; agentStatuses: PublicAgentStatuses }) {
   const chain = marketChain(m.chainId)
   const pair = m.pairLabel ?? `${m.poolAddress.slice(0, 8)}…`
   const [base, quote] = pair.split('/').map((x) => x.trim())
@@ -400,6 +402,7 @@ function LiveMarketCard({ m }: { m: LiveMarket }) {
           <div className="text-[10px] uppercase tracking-[0.05em] font-semibold" style={{ color: '#62626F' }}>{m.feePct != null ? `${m.feePct}% fee · ` : ''}testnet</div>
         </div>
       </div>
+      <PublicAgentStatus statuses={agentStatuses} engine={m.engineAddress} chainId={m.chainId} />
       <div className="mt-3 pt-3 text-[12.5px] font-semibold flex justify-between" style={{ borderTop: '1px solid rgba(22,22,44,0.06)', color: '#4643D1' }}>
         <span>{m.depositable ? 'Deposit or withdraw' : 'View market'}</span><span>→</span>
       </div>
