@@ -14,6 +14,11 @@ export const EntrySchema = z
     kind: z.enum(['engine', 'rwa', 'card_fixture']),
     address,
     expectations: z.object({quoteAsset: address, owner: address, codeHashes: z.array(z.string().regex(/^0x[0-9a-fA-F]{64}$/)).min(1)}).strict().optional(),
+    newMarket: z.discriminatedUnion('status', [
+      z.object({status: z.literal('pending')}).strict(),
+      z.object({status: z.literal('launched'), engine: address, launchedAt: z.string().date(),
+        deployTx: z.string().regex(/^0x[0-9a-fA-F]{64}$/)}).strict(),
+    ]).optional(),
     hook: address.optional(),
     vault: address.optional(),
     skills: z
@@ -36,6 +41,11 @@ export const EntrySchema = z
   })
   .strict()
   .superRefine((e, ctx) => {
+    if (e.id === 'base-engine' && !e.newMarket)
+      ctx.addIssue({code: 'custom', message: 'explicit Base market launch state required'})
+    if (e.newMarket && (e.id !== 'base-engine' || e.kind !== 'engine' || e.chainId !== 84532 ||
+      (e.newMarket.status === 'launched' && e.newMarket.engine.toLowerCase() !== e.address.toLowerCase())))
+      ctx.addIssue({code: 'custom', message: 'launch state must bind to the Base engine'})
     const committed = config.find(c => c.id === e.id)?.expectations
     if (e.kind !== 'card_fixture' && (!e.expectations || !committed ||
       e.expectations.owner.toLowerCase() !== committed.owner.toLowerCase() ||

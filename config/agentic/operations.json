@@ -33,6 +33,12 @@
       "codeHashes": [
         "0x8cc7f27ce99abf45456a24e61ffdd567b702aae0f601b2d6dc5cb05e05339b2f"
       ]
+    },
+    "newMarket": {
+      "status": "launched",
+      "engine": "0x582eB19E98E6EfA732C1D8065984dF5a8baF2ff6",
+      "launchedAt": "2026-12-14",
+      "deployTx": "0xc14c193720d20c7501676384509e72ac685862a8d98951525fd6e7cc056473b8"
     }
   },
   {

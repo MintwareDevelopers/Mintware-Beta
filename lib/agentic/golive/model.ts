@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { Entry } from '../supervisor/registry'
 import { decodeFunctionData, encodeFunctionData, parseAbi, type Hex } from 'viem'
 const address = z.string().regex(/^0x[0-9a-fA-F]{40}$/)
 const hex = z.string().regex(/^0x(?:[0-9a-fA-F]{2})*$/)
@@ -19,6 +20,18 @@ export const StepSchema = z.object({id:z.string().regex(/^[a-z0-9-]+$/),market:z
   status:z.enum(['blocked','ready','satisfied','unavailable']),dependsOn:z.array(z.string()),
   detail:z.string(),bundleIds:z.array(z.string()),evidence:z.array(z.string())}).strict()
 export type Step = z.infer<typeof StepSchema>
+/** Completed launch prerequisites carry committed receipt evidence and no signing bundles. */
+export function launchedMarketSteps(entry: Entry): Step[] {
+  const launch = entry.newMarket
+  if (launch?.status !== 'launched') return []
+  const detail = `Done: engine ${launch.engine} launched ${launch.launchedAt}; deployment transaction ${launch.deployTx}.`
+  const evidence = [`https://sepolia.basescan.org/address/${launch.engine}`, `https://sepolia.basescan.org/tx/${launch.deployTx}`]
+  return [
+    {id: 'fund-owner', title: 'Fund the owner', dependsOn: []},
+    {id: 'wrap', title: 'Wrap WETH', dependsOn: ['fund-owner']},
+    {id: 'new-market', title: 'Deploy and migrate the new market', dependsOn: ['wrap']},
+  ].map(step => ({...step, market: entry.id, status: 'satisfied', detail, evidence, bundleIds: []}))
+}
 export const PackSchema = z.object({version:z.literal(1),createdAt:z.string().datetime(),mode:z.enum(['public-read-only','local-rehearsal']),
   steps:z.array(StepSchema),bundles:z.array(BundleSchema),inbox:z.array(z.record(z.unknown())),
   funding:z.record(z.string()).nullable(),errors:z.array(z.string()),}).strict().superRefine((p,ctx)=>{
@@ -65,7 +78,7 @@ export function stepFor(scope:string,key:string):string|undefined {
 }
 export function markdown(pack:Pack) {
   return `# Go-live owner pack — ${pack.createdAt}\n\n${pack.mode}. Historical snapshot; regenerate immediately before signing. No transactions sent.\n\n`+
-    (pack.funding?`Funding (raw token units unless labelled):\n\n${Object.entries(pack.funding).map(([k,v])=>`- ${k}: ${v}`).join('\n')}\n\n`:'Funding unavailable; do not use an old estimate.\n\n')+
+    (pack.funding?`Funding (raw token units unless labelled):\n\n${Object.entries(pack.funding).map(([k,v])=>`- ${k}: ${v}`).join('\n')}\n\n`:pack.steps.some(s=>s.id==='new-market'&&s.status==='satisfied')?'Market launched; no launch funding required.\n\n':'Funding unavailable; do not use an old estimate.\n\n')+
     ordered(pack.steps).map((s,i)=>`## ${i+1}. ${s.title} (${s.status})\n\nStep: ${s.id}; market: ${s.market}; dependencies: ${s.dependsOn.join(', ')||'none'}.\n\n${s.detail}\n\n${s.bundleIds.map(id=>{
       const b=pack.bundles.find(b=>b.id===id)!;return `### ${b.id}\n\nChain ${b.chainId}; sender ${b.from}; target ${b.to??'CREATE'}; value ${b.value} wei.\n\nDecode: ${b.decode}\n\nExpected: ${b.expected}\n\nSource: ${b.source}\n\n\`\`\`sh\n${castLine(b)}\n\`\`\`\n\nSafe form: ${safeBuilder(b).supported?'available; required sender must be the Safe':'unsupported for EOA CREATE'}\n`
     }).join('\n')}`).join('\n\n')+`\n\n## Observed inbox\n\n${pack.inbox.map(i=>`- ${i.scope} / ${i.key} (${i.type}, ${i.audience}): ${i.title}`).join('\n')}\n\nErrors: ${pack.errors.join('; ')||'none'}\n`

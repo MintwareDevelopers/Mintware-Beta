@@ -12,7 +12,7 @@ import { ENGINE, HOOK } from '../../lib/agentic/appraisal/policy'
 import { abi as appraisalAbi } from '../../lib/agentic/appraisal/state'
 import { decodeFunctionData } from 'viem'
 import { loadRoles } from './governance'
-import { type Pack, type Bundle, type Step, BundleSchema, PackSchema, ordered, markdown, safeBuilder, decodeRoundTrip } from '../../lib/agentic/golive/model'
+import { launchedMarketSteps, type Pack, type Bundle, type Step, BundleSchema, PackSchema, ordered, markdown, safeBuilder, decodeRoundTrip } from '../../lib/agentic/golive/model'
 import { BASE, command, artifact, requirements, localInput } from './golive-support'
 const trust=agenticChains[84532].marketTrust!
 export async function marketBundles(plan:any,chainId:84532,expiresAt:number):Promise<Bundle[]> {
@@ -36,40 +36,44 @@ export async function preflight(reportFile?:string):Promise<Pack> {
   const pack:Pack={version:1,createdAt:new Date().toISOString(),mode:'public-read-only',steps:[],bundles:[],inbox:[],funding:null,errors:[]}
   const steps:Step[]=[],expiresAt=Date.now()+900000
   const add=(id:string,market:string,title:string,dependsOn:string[],status:Step['status'],detail:string,bundleIds:string[]=[],evidence:string[]=[])=>steps.push({id,market,title,dependsOn,status,detail,bundleIds,evidence})
-  const sim=await command('bash',['scripts/agentic/new-live-price-market.sh'],{NEW_MARKET_ARTIFACT_DIR:root})
-  await writeFile(`${root}/market.log`,sim.output)
-  try {
-    const required=requirements(sim.output),client=rpcClient(BASE),blockNumber=BigInt(required.block)
-    if(await client.getChainId()!==84532)throw Error('wrong_chain')
-    const weth=agenticChains[84532].monitorMarket!.tokens[1] as Address
-    const [usdcBalance,wethBalance,ethBalance]=await Promise.all([
-      client.readContract({address:trust.quoteAsset,abi:erc20Abi,functionName:'balanceOf',args:[trust.owner],blockNumber}),
-      client.readContract({address:weth,abi:erc20Abi,functionName:'balanceOf',args:[trust.owner],blockNumber}),client.getBalance({address:trust.owner,blockNumber})])
-    const short=(a:bigint,b:bigint)=>a>b?a-b:0n
-    const wrap=short(BigInt(required.weth),wethBalance),ethRequired=BigInt(required.gas)+wrap
-    pack.funding={...required,owner:trust.owner,usdcToken:trust.quoteAsset,wethToken:weth,usdcBalance:String(usdcBalance),wethBalance:String(wethBalance),ethBalance:String(ethBalance),
-      usdcShortfall:String(short(BigInt(required.usdc),usdcBalance)),wrapWei:String(wrap),ethRequired:String(ethRequired),ethShortfall:String(short(ethRequired,ethBalance)),
-      usdcFaucet:'https://faucet.circle.com/',ethFaucet:'https://www.alchemy.com/faucets/base-sepolia'}
-    add('fund-owner','base-engine','Fund the owner',[],BigInt(pack.funding.usdcShortfall)||BigInt(pack.funding.ethShortfall)?'blocked':'satisfied',`Owner ${trust.owner}: USDC ${formatUnits(usdcBalance,6)} / ${formatUnits(BigInt(required.usdc),6)} required; WETH ${formatUnits(wethBalance,18)} / ${formatUnits(BigInt(required.weth),18)} required; ETH ${formatUnits(ethBalance,18)} / ${formatUnits(ethRequired,18)} required including wrap. Faucet shortfalls: ${formatUnits(BigInt(pack.funding.usdcShortfall),6)} USDC and ${formatUnits(BigInt(pack.funding.ethShortfall),18)} ETH. https://faucet.circle.com/ · https://www.alchemy.com/faucets/base-sepolia`,[],[`${root}/market.log`])
-    const wrapIds:string[]=[]
-    if(wrap) {
-      const abi=parseAbi(['function deposit() payable'])
-      const b:Bundle={id:'wrap-weth',chainId:84532,from:trust.owner,to:weth,data:encodeFunctionData({abi,functionName:'deposit'}),value:String(wrap),decode:'deposit()',source:'new-live-price-market.sh exact WETH shortfall',
-        expected:`Owner WETH balance equals ${wethBalance+wrap} raw units at receipt block.`,checks:[{kind:'call',to:weth,data:encodeFunctionData({abi:erc20Abi,functionName:'balanceOf',args:[trust.owner]}),expected:encodeAbiParameters([{type:'uint256'}],[wethBalance+wrap])}],expiresAt}
-      pack.bundles.push(b);wrapIds.push(b.id)
+  const completed = launchedMarketSteps(registry.find(e => e.id === 'base-engine')!)
+  if (completed.length) steps.push(...completed)
+  else {
+    const sim=await command('bash',['scripts/agentic/new-live-price-market.sh'],{NEW_MARKET_ARTIFACT_DIR:root})
+    await writeFile(`${root}/market.log`,sim.output)
+    try {
+      const required=requirements(sim.output),client=rpcClient(BASE),blockNumber=BigInt(required.block)
+      if(await client.getChainId()!==84532)throw Error('wrong_chain')
+      const weth=agenticChains[84532].monitorMarket!.tokens[1] as Address
+      const [usdcBalance,wethBalance,ethBalance]=await Promise.all([
+        client.readContract({address:trust.quoteAsset,abi:erc20Abi,functionName:'balanceOf',args:[trust.owner],blockNumber}),
+        client.readContract({address:weth,abi:erc20Abi,functionName:'balanceOf',args:[trust.owner],blockNumber}),client.getBalance({address:trust.owner,blockNumber})])
+      const short=(a:bigint,b:bigint)=>a>b?a-b:0n
+      const wrap=short(BigInt(required.weth),wethBalance),ethRequired=BigInt(required.gas)+wrap
+      pack.funding={...required,owner:trust.owner,usdcToken:trust.quoteAsset,wethToken:weth,usdcBalance:String(usdcBalance),wethBalance:String(wethBalance),ethBalance:String(ethBalance),
+        usdcShortfall:String(short(BigInt(required.usdc),usdcBalance)),wrapWei:String(wrap),ethRequired:String(ethRequired),ethShortfall:String(short(ethRequired,ethBalance)),
+        usdcFaucet:'https://faucet.circle.com/',ethFaucet:'https://www.alchemy.com/faucets/base-sepolia'}
+      add('fund-owner','base-engine','Fund the owner',[],BigInt(pack.funding.usdcShortfall)||BigInt(pack.funding.ethShortfall)?'blocked':'satisfied',`Owner ${trust.owner}: USDC ${formatUnits(usdcBalance,6)} / ${formatUnits(BigInt(required.usdc),6)} required; WETH ${formatUnits(wethBalance,18)} / ${formatUnits(BigInt(required.weth),18)} required; ETH ${formatUnits(ethBalance,18)} / ${formatUnits(ethRequired,18)} required including wrap. Faucet shortfalls: ${formatUnits(BigInt(pack.funding.usdcShortfall),6)} USDC and ${formatUnits(BigInt(pack.funding.ethShortfall),18)} ETH. https://faucet.circle.com/ · https://www.alchemy.com/faucets/base-sepolia`,[],[`${root}/market.log`])
+      const wrapIds:string[]=[]
+      if(wrap) {
+        const abi=parseAbi(['function deposit() payable'])
+        const b:Bundle={id:'wrap-weth',chainId:84532,from:trust.owner,to:weth,data:encodeFunctionData({abi,functionName:'deposit'}),value:String(wrap),decode:'deposit()',source:'new-live-price-market.sh exact WETH shortfall',
+          expected:`Owner WETH balance equals ${wethBalance+wrap} raw units at receipt block.`,checks:[{kind:'call',to:weth,data:encodeFunctionData({abi:erc20Abi,functionName:'balanceOf',args:[trust.owner]}),expected:encodeAbiParameters([{type:'uint256'}],[wethBalance+wrap])}],expiresAt}
+        pack.bundles.push(b);wrapIds.push(b.id)
+      }
+      add('wrap','base-engine','Wrap the WETH shortfall',['fund-owner'],wrap?'ready':'satisfied',`Wrap exactly ${wrap} wei. Refresh funding and rerun preflight after wrapping; this changes the deployment nonce.`,wrapIds)
+    } catch(e) {
+      pack.errors.push(`funding: ${String(e).split('\n')[0]}`)
+      add('fund-owner','base-engine','Read funding requirements',[],'unavailable','Existing script could not establish current requirements. Inspect the saved log; no amounts inferred.',[],[`${root}/market.log`])
+      add('wrap','base-engine','Wrap WETH',['fund-owner'],'blocked','Exact requirement unavailable.')
     }
-    add('wrap','base-engine','Wrap the WETH shortfall',['fund-owner'],wrap?'ready':'satisfied',`Wrap exactly ${wrap} wei. Refresh funding and rerun preflight after wrapping; this changes the deployment nonce.`,wrapIds)
-  } catch(e) {
-    pack.errors.push(`funding: ${String(e).split('\n')[0]}`)
-    add('fund-owner','base-engine','Read funding requirements',[],'unavailable','Existing script could not establish current requirements. Inspect the saved log; no amounts inferred.',[],[`${root}/market.log`])
-    add('wrap','base-engine','Wrap WETH',['fund-owner'],'blocked','Exact requirement unavailable.')
+    if(sim.ok) {
+      try {pack.bundles.push(...await marketBundles(await artifact(root),84532,expiresAt))}catch(e){pack.errors.push(`market artifact: ${e}`)}
+    }
+    const marketIds=pack.bundles.filter(b=>b.id.startsWith('new-market-')).map(b=>b.id)
+    add('new-market','base-engine','Deploy and migrate the new market',['wrap'],marketIds.length?'ready':'blocked',
+      marketIds.length?'EOA nonce-bound sequence from the existing simulation. CREATE steps require the original EOA script, not a Safe batch. Preserve partial receipts; never blindly replay.':'Rerun the existing market dry run after funding. It refuses before constructing transactions when underfunded; no predicted deployment addresses are supplied.',marketIds,[`${root}/market.log`])
   }
-  if(sim.ok) {
-    try {pack.bundles.push(...await marketBundles(await artifact(root),84532,expiresAt))}catch(e){pack.errors.push(`market artifact: ${e}`)}
-  }
-  const marketIds=pack.bundles.filter(b=>b.id.startsWith('new-market-')).map(b=>b.id)
-  add('new-market','base-engine','Deploy and migrate the new market',['wrap'],marketIds.length?'ready':'blocked',
-    marketIds.length?'EOA nonce-bound sequence from the existing simulation. CREATE steps require the original EOA script, not a Safe batch. Preserve partial receipts; never blindly replay.':'Rerun the existing market dry run after funding. It refuses before constructing transactions when underfunded; no predicted deployment addresses are supplied.',marketIds,[`${root}/market.log`])
   try {
     await runOnce(registry,{refresh:true},{store})
     pack.inbox=project(await store.entries()).filter(i=>['open','acknowledged'].includes(i.state))
