@@ -188,6 +188,6 @@ do not qualify. Price-within-limits requires numerical snapshot evidence; stale/
 
 Server read gated by `AGENTIC_PUBLIC_STATUS_ENABLED` (exactly `true`, default off), cached 60 seconds.
 Off makes no DB call. Missing function/table is discovered by the first RPC and cached as no display.
-The UI expires observations after 45 minutes even while open. Migration is **not remotely applied**;
+The UI expires observations after 26 hours even while open. Migration is **not remotely applied**;
 rollout remains code → owner-applied migrations → real hosted observation → flag. Local SQL tests use
 PGlite and the existing full agentic migration suite; see [agentic.md](agentic.md).

@@ -45,7 +45,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$
     FROM primary_checks p
   )
   SELECT p.engine, p.chain_id, p.oldest_check,
-    CASE WHEN p.invalid_time OR p.oldest_check IS NULL OR p.oldest_check<now()-interval '45 minutes' THEN 'paused'
+    CASE WHEN p.invalid_time OR p.oldest_check IS NULL OR p.oldest_check<now()-interval '26 hours' THEN 'paused'
       WHEN p.issue OR p.pending THEN 'issue'
       WHEN p.skill='ops' AND p.snapshot->>'spotQuote' ~ '^[0-9]{1,78}$'
         AND p.snapshot->>'markQuote' ~ '^[0-9]{1,78}$' AND p.snapshot->>'bandBps' ~ '^[0-9]{1,5}$'

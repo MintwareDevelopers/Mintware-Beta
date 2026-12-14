@@ -168,7 +168,7 @@ migrations, then set flags.
 - A 60-second server cache shares reads across cards/pages, including null results on missing
   function/table or read failure. Discovering absent schema requires the first RPC; it returns no UI
   and no error details, and is not retried per card. No polling, scheduler, paid call, or new service.
-- Missing observations, invalid/future times, or observations older than 45 minutes show
+- Missing observations, invalid/future times, or observations older than 26 hours (agents run once a day) show
   **Agent checks paused**. Browser time updates also expire an already-open page. Copy uses fixed public
   phrases; price-within-limits requires recorded numeric price evidence. Appraisal age advances from
   the observation. No assurance/guarantee language. Reload/navigation reads through the shared cache.

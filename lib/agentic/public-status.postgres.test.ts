@@ -51,11 +51,11 @@ it('SQL projection: service-only, fresh/stale/issues, appraisal age, isolation a
     await append({...event, finishedAt: now, conditions: [{type: 'escalation', key: 'pool_mark_deviation', title: 'PRIVATE'}]})
     expect((await read())[0]).toMatchObject({status: 'issue', issue_code: 'price_check_paused'})
     // Background servicing cannot revive stale price checks.
-    await append({...event, finishedAt: now-46*60000})
+    await append({...event, finishedAt: now-27*3600000})
     await append({...event, skill: 'servicing', finishedAt: now})
     expect((await read())[0].status).toBe('paused')
     await append({...event, finishedAt: now})
-    await append({...event, skill: 'monitor', finishedAt: now-46*60000})
+    await append({...event, skill: 'monitor', finishedAt: now-27*3600000})
     expect((await read())[0].status).toBe('paused')
     await append({...event, skill: 'monitor', finishedAt: now})
     expect((await read())[0].status).toBe('price_within_limits')

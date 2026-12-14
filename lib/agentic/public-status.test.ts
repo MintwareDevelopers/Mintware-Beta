@@ -64,7 +64,7 @@ it('renders fresh checks and RWA appraisal age in plain words', () => {
   expect(render([row])).toContain('Checked 6 min ago · price within limits · no open issues')
   expect(publicStatusCopy({...row, appraisal_age_secs: 172800}, now)).toContain('appraisal 2 days old (RWA)')
 })
-it('ages an unchanged row past 45 minutes and rejects missing, invalid or future observations', () => {
+it('ages an unchanged row past 26 hours and rejects missing, invalid or future observations', () => {
   const checked = Date.parse(row.checked_at!)
   expect(publicStatusCopy(row, checked + PUBLIC_STATUS_MAX_AGE_MS)).toContain('no open issues')
   expect(publicStatusCopy(row, checked + PUBLIC_STATUS_MAX_AGE_MS + 1)).toBe('Agent checks paused')
@@ -86,4 +86,11 @@ it('all public copy avoids guarantee language', () => {
   const copies = [publicStatusCopy(undefined, now), publicStatusCopy(row, now),
     publicStatusCopy({...row, status: 'ok', appraisal_age_secs: 86400}, now), ...Object.values(PUBLIC_ISSUE_COPY)]
   for (const copy of copies) expect(copy).not.toMatch(/\b(safe|guarantee\w*|always)\b/i)
+})
+it('describes daily-cadence ages in hours', () => {
+  const checked = Date.parse('2026-12-15T00:00:00Z')
+  const row = { engine: '0x'.padEnd(42, 'a'), chain_id: 84532, checked_at: new Date(checked).toISOString(), status: 'ok', issue_code: null, open_escalations: 0, appraisal_age_secs: null } as Row
+  expect(publicStatusCopy(row, checked + 9 * 3600_000)).toMatch(/^Checked 9 hours ago/)
+  expect(publicStatusCopy(row, checked + 61 * 60_000)).toMatch(/^Checked 1 hour ago/)
+  expect(publicStatusCopy(row, checked + 26 * 3600_000 + 1)).toBe('Agent checks paused')
 })

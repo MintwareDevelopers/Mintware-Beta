@@ -9,7 +9,8 @@ export type PublicAgentStatus = {
   appraisal_age_secs: number | null
 }
 export type PublicAgentStatuses = { rows: PublicAgentStatus[]; fetchedAt: number } | null
-export const PUBLIC_STATUS_MAX_AGE_MS = 45 * 60_000
+// Agents run once a day (Vercel Hobby cron); 26 hours = one daily run plus slack.
+export const PUBLIC_STATUS_MAX_AGE_MS = 26 * 60 * 60_000
 export const PUBLIC_ISSUE_COPY = {
   price_check_paused: 'Price check paused',
   appraisal_refresh: 'Appraisal is being refreshed',
@@ -22,7 +23,8 @@ export function publicStatusCopy(row: PublicAgentStatus | undefined, now: number
   if (!row || !Number.isFinite(age) || age < 0 || age > PUBLIC_STATUS_MAX_AGE_MS || row.status === 'paused')
     return 'Agent checks paused'
   const elapsed = Math.floor(age / 60_000)
-  const parts = [elapsed < 1 ? 'Checked just now' : `Checked ${elapsed} min ago`]
+  const hours = Math.floor(elapsed / 60)
+  const parts = [elapsed < 1 ? 'Checked just now' : elapsed < 60 ? `Checked ${elapsed} min ago` : `Checked ${hours} ${hours === 1 ? 'hour' : 'hours'} ago`]
   if (row.issue_code || row.status === 'issue' || row.open_escalations > 0) {
     parts.push(PUBLIC_ISSUE_COPY[row.issue_code ?? 'review_pending'] ?? PUBLIC_ISSUE_COPY.review_pending)
   } else {
