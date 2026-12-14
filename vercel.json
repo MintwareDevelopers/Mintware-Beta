@@ -20,6 +20,10 @@
     {
       "path": "/api/cron/gateway-discover",
       "schedule": "0 5 * * *"
+    },
+    {
+      "path": "/api/cron/agentic-supervisor",
+      "schedule": "*/15 * * * *"
     }
   ]
 }

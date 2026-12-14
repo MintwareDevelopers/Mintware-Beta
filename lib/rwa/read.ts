@@ -3,14 +3,14 @@ import { readMarketEngineSnapshot, verifyMarketEngine } from '@/lib/gateway/mark
 import { RWA_HOOK_ABI, PERMISSIONS_ADAPTER_ABI } from '@/lib/web3/artifacts/marketEngine'
 import type { ReadClient } from '@/lib/gateway/registry'
 
-export async function readRwaUnit(client: Pick<PublicClient, 'readContract' | 'getCode'> & { getBlock: () => Promise<{ number: bigint; timestamp: bigint }> }, engine: Address, account?: Address) {
+export async function readRwaUnit(client: Pick<PublicClient, 'readContract' | 'getCode'> & { getBlock: () => Promise<{ number: bigint; timestamp: bigint }> }, engine: Address, account?: Address, trust: Pick<Parameters<typeof verifyMarketEngine>[0], 'expectedQuote' | 'expectedOwner' | 'allowedCodeHashes' | 'allowedOwnedCodeHashes'> = {}) {
   const head = await client.getBlock()
   const blockNumber = head.number
   const pinned: ReadClient = {
     readContract: (args) => client.readContract({ ...args, blockNumber }),
     getCode: (args) => client.getCode({ ...args, blockNumber }),
   }
-  const verification = await verifyMarketEngine({ client: pinned, address: engine, chainId: 84532, allowInactive: true })
+  const verification = await verifyMarketEngine({ client: pinned, address: engine, chainId: 84532, allowInactive: true, ...trust })
   if (!verification.ok) throw new Error(verification.error)
   const hook = verification.poolKey.hooks
   if (/^0x0{40}$/.test(hook)) throw new Error('owned_engine_required')

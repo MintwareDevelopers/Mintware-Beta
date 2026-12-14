@@ -36,6 +36,8 @@ export const LocalCardSchema = z
   })
   .strict()
 export type RunOptions = {
+  runtime?: 'serverless'
+  deadline?: number
   refresh?: boolean
   credit?: import('../credit/state').Watch[]
   redemptionWatches?: RedemptionWatch[]

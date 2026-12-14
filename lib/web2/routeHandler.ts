@@ -87,6 +87,9 @@ export type RateLimitConfig = {
 }
 
 export type HandlerOptions = {
+  /** Counts-only cron endpoints suppress framework diagnostics and exception text. */
+  quiet?: boolean
+
   /**
    * Auth mode:
    *   'signed-message' — EIP-191 signed message, 15-min window, recovers wallet address
@@ -167,11 +170,7 @@ function getRedis(): Redis | null {
   return _redis
 }
 
-// Resolve ONCE at boot (module load) so the ACTIVE/INACTIVE line is always in the cold-start log —
-// previously it only fired lazily when the first `rateLimit`-declaring handler was built, so an
-// instance serving only unlimited routes never said anything (round-2 audit O-8 / HO-15). Skipped in
-// Vitest to keep suite output deterministic; the lazy path still resolves on first use there.
-if (process.env.NODE_ENV !== 'test' && !process.env.VITEST) getRedis()
+// Resolve Redis when handlers are created, allowing counts-only cron routes to stay silent.
 
 // ---------------------------------------------------------------------------
 // createHandler
@@ -182,6 +181,8 @@ export function createHandler(
   opts: HandlerOptions = {}
 ) {
   const { auth = 'none', rateLimit, action: expectedAction } = opts
+  // Preserve startup diagnostics for ordinary routes without logging from quiet cron imports.
+  if (!opts.quiet && process.env.NODE_ENV !== 'test' && !process.env.VITEST) getRedis()
 
   // Ratelimit instance created once per handler at module load (not per request).
   // Redis connection is the shared singleton above.
@@ -199,7 +200,7 @@ export function createHandler(
 
   return async (req: NextRequest): Promise<NextResponse> => {
     const requestId = crypto.randomUUID()
-    const log = bindLogger(requestId)
+    const log = opts.quiet ? {debug() {}, info() {}, warn() {}, error() {}} : bindLogger(requestId)
 
     // Helpers scoped to this request
     const makeResponse = <T>(data: T, status = 200): NextResponse =>
@@ -365,7 +366,7 @@ export function createHandler(
     try {
       return await fn(req, ctx)
     } catch (err) {
-      const message = err instanceof Error ? err.message : String(err)
+      const message = opts.quiet ? 'Request failed' : err instanceof Error ? err.message : String(err)
       log.error('handler', 'Unhandled error in route handler', { error: message })
       return errorResponse(message, 500, 'INTERNAL_ERROR')
     }

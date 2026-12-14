@@ -21,10 +21,10 @@ export function marketEngineConfig(env: Record<string, string | undefined> = pro
 }
 
 export type EngineVerification = { ok: true; codeHash: string; owner: string; quoteAsset: `0x${string}`; token0: `0x${string}`; token1: `0x${string}`; poolKey: MarketPoolKey } | { ok: false; error: string }
-export async function verifyMarketEngine(opts: { client: ReadClient; address: `0x${string}`; expectedPool?: string | null; expectedOwner?: string | null; allowedCodeHashes?: string[]; allowedOwnedCodeHashes?: string[]; allowInactive?: boolean; chainId?: number }): Promise<EngineVerification> {
+export async function verifyMarketEngine(opts: { client: ReadClient; address: `0x${string}`; expectedPool?: string | null; expectedOwner?: string | null; expectedQuote?: string; allowedCodeHashes?: string[]; allowedOwnedCodeHashes?: string[]; allowInactive?: boolean; chainId?: number }): Promise<EngineVerification> {
   const { client, address } = opts
   const suffix = opts.chainId == null ? '' : `_${opts.chainId}`
-  const expectedQuote = process.env[`MARKET_ENGINE_QUOTE_ASSET${suffix}`] ?? process.env.MARKET_ENGINE_QUOTE_ASSET
+  const expectedQuote = opts.expectedQuote ?? process.env[`MARKET_ENGINE_QUOTE_ASSET${suffix}`] ?? process.env.MARKET_ENGINE_QUOTE_ASSET
   const expectedOwner = opts.expectedOwner ?? process.env[`MARKET_ENGINE_OWNER${suffix}`] ?? process.env.MARKET_ENGINE_OWNER
   if (!expectedQuote || !isAddress(expectedQuote)) return { ok: false, error: 'engine_quote_env_unset' }
   if (!client.getCode) return { ok: false, error: 'codehash_unavailable' }

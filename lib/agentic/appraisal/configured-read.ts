@@ -1,7 +1,7 @@
-import { execFile } from 'node:child_process'
-import { promisify } from 'node:util'
+import { currentExecution, inProcessBudget } from '../supervisor/budget'
+import { rpcClient } from '../ops/state'
 import type { Address } from 'viem'
-import type { readRwaUnit } from '@/lib/rwa/read'
+import { readRwaUnit } from '@/lib/rwa/read'
 import config from '@/config/agentic/operations.json'
 
 /** The legacy verifier accepts quote trust only through env. Isolate it in a child;
@@ -20,8 +20,20 @@ export function trustEnvironment(engine: string, local = false) {
   return {...process.env, ...values}
 }
 export async function configuredRwaRead(engine: Address, rpc: string, block: bigint, local: boolean): Promise<Awaited<ReturnType<typeof readRwaUnit>>> {
-  const {stdout} = await promisify(execFile)(process.execPath,
-    ['--import','tsx','scripts/agentic-rwa-read.ts',JSON.stringify({engine,rpc,block:String(block),local})],
-    {env:trustEnvironment(engine,local),timeout:60000,maxBuffer:4*1024*1024})
-  return JSON.parse(stdout)
+  if (!currentExecution()) return (await import('./configured-read-process')).configuredRwaRead(engine, rpc, block, local)
+  return inProcessBudget(async () => {
+    if (local) throw Error('serverless_public_reads_only')
+    const client = rpcClient(rpc)
+    if (await client.getChainId() !== 84532) throw Error('rpc_chain_mismatch')
+    const head = await client.getBlock({ blockNumber: block })
+    return readRwaUnit({ ...client, getBlock: async () => head }, engine, undefined, configuredTrust(engine))
+  }, 60000, 'appraisal_read_timeout')
+}
+
+/** Explicit committed trust for concurrent serverless reads; no process.env mutation. */
+export function configuredTrust(engine: string) {
+  const entry = config.find(e => e.address.toLowerCase() === engine.toLowerCase())
+  if (!entry?.expectations) throw Error('engine_expectations_missing')
+  return {expectedQuote: entry.expectations.quoteAsset, expectedOwner: entry.expectations.owner,
+    allowedCodeHashes: [], allowedOwnedCodeHashes: entry.expectations.codeHashes}
 }

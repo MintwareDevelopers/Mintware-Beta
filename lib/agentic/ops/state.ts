@@ -1,3 +1,4 @@
+import { currentExecution, deadlineClient } from '../supervisor/budget'
 import { VenuesSchema, readEngineVenues } from './venues'
 import { FeePolicySchema, readFeePolicy } from './fee-policy'
 import { ReserveSchema, readReserveState } from './reserve-policy'
@@ -103,10 +104,10 @@ export const SnapshotSchema = z
   )
 export type OpsSnapshot = z.infer<typeof SnapshotSchema>
 export function rpcClient(rpc: string) {
-  return createPublicClient({
-    transport: http(rpc, { retryCount: 0, timeout: 15000, fetchOptions: { redirect: 'error' } }),
+  return deadlineClient(createPublicClient({
+    transport: http(rpc, { retryCount: 0, timeout: 15000, fetchOptions: { redirect: 'error', signal: currentExecution()?.signal } }),
     cacheTime: 0,
-  })
+  }))
 }
 export async function readSnapshot(
   chainId: number,

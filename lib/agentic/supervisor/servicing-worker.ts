@@ -4,18 +4,8 @@ import { promisify } from 'node:util'
 import type { Entry } from './registry'
 import type { Result, RunOptions } from './adapters'
 
-// Computation budget starts after the worker loads; startup has a separate ceiling.
-export const SERVICING_BUDGET_MS = 20000
-
-/** Injectable runners are test-only. Production uses a killable process, not a detached promise. */
-export async function withServicingBudget<T>(run: () => Promise<T>, budget: number, timeoutMessage = 'servicing_timeout'): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined
-  try {
-    return await Promise.race([Promise.resolve().then(run), new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(Error(timeoutMessage)), budget)
-    })])
-  } finally { clearTimeout(timer) }
-}
+import { SERVICING_BUDGET_MS } from './budget'
+export { SERVICING_BUDGET_MS, withServicingBudget } from './budget'
 
 export async function servicingWorker(entry: Entry, options: RunOptions, budget = SERVICING_BUDGET_MS): Promise<Result> {
   return servicingProcess(['--import', 'tsx', 'scripts/agentic-servicing-worker.ts', JSON.stringify({entry:entry.id,root:options.root,redemptionWatches:options.redemptionWatches,budget, fork:entry.chainId === 84532 ? options.fork : undefined})], budget + 15000, entry.kind === 'rwa' ? trustEnvironment(entry.address, !!options.fork) : undefined)
