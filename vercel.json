@@ -23,7 +23,7 @@
     },
     {
       "path": "/api/cron/agentic-supervisor",
-      "schedule": "*/15 * * * *"
+      "schedule": "45 5 * * *"
     }
   ]
 }
