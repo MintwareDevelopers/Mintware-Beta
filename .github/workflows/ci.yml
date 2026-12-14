@@ -45,6 +45,26 @@ jobs:
       - name: Fail if the branch is far behind main
         run: node scripts/branch-drift.mjs --check
 
+  typecheck:
+    name: Typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Replaces the type check Vercel's build skips (next.config.mjs `typescript`).
+      - name: tsc --noEmit
+        run: pnpm exec tsc --noEmit --incremental false
+
   js-tests:
     name: Vitest
     runs-on: ubuntu-latest
