@@ -11,5 +11,6 @@ export async function hostedConsoleSession() {
     : (await cookies()).get(PRIVY_TOKEN_COOKIE)?.value
   if (!token || token.length > 8192) return null
   const session = await verifyPrivySession(token)
-  return session && (session.role === 'owner' || session.role === 'admin') ? session : null
+  // Admin is the top existing team role; the shared RBAC ladder is deliberately unchanged.
+  return session && session.role === 'admin' ? session : null
 }

@@ -22,15 +22,15 @@ beforeEach(() => {
   for (const key of ['AGENTIC_UI_ENABLED', 'AGENTIC_CONSOLE_ENABLED']) vi.stubEnv(key, 'true')
   vi.stubEnv('AGENTIC_STORE', 'supabase')
   mocks.headers = new Headers({ host: 'mintware.test' }); mocks.cookie = 'verified-token'
-  mocks.verify.mockResolvedValue({ userId: 'owner-id', role: 'owner' })
+  mocks.verify.mockResolvedValue({ userId: 'admin-id', role: 'admin' })
   mocks.local.mockResolvedValue(null)
   mocks.entries.mockResolvedValue([{ kind: 'inbox', item }, { kind: 'supervisor_skill', entry: 'base-engine', skill: 'ops', status: 'ok', finishedAt: Date.now(), actionsTaken: 0, conditions: [], measures: { idleBps: 4000 } }])
   mocks.lock.mockResolvedValue(mocks.release); mocks.append.mockResolvedValue(undefined)
 })
 afterEach(() => vi.unstubAllEnvs())
-it.each(['no-session', 'member', 'manager', 'null-role', 'ui-off', 'console-off', 'local-store', 'no-token', 'forged-role-cookie'])('%s fails with 404 before all store calls', async mode => {
+it.each(['no-session', 'member', 'manager', 'owner-not-a-role', 'null-role', 'ui-off', 'console-off', 'local-store', 'no-token', 'forged-role-cookie'])('%s fails with 404 before all store calls', async mode => {
   if (mode === 'no-session') mocks.verify.mockResolvedValue(null)
-  if (['member', 'manager', 'null-role'].includes(mode)) mocks.verify.mockResolvedValue({ userId: 'u', role: mode === 'null-role' ? null : mode })
+  if (['member', 'manager', 'owner-not-a-role', 'null-role'].includes(mode)) mocks.verify.mockResolvedValue({ userId: 'u', role: mode === 'null-role' ? null : mode === 'owner-not-a-role' ? 'owner' : mode })
   if (mode === 'ui-off') vi.stubEnv('AGENTIC_UI_ENABLED', 'false')
   if (mode === 'console-off') vi.stubEnv('AGENTIC_CONSOLE_ENABLED', 'false')
   if (mode === 'local-store') vi.stubEnv('AGENTIC_STORE', 'local')
@@ -41,7 +41,7 @@ it.each(['no-session', 'member', 'manager', 'null-role', 'ui-off', 'console-off'
   expect(mocks.readFile).not.toHaveBeenCalled()
   expect(mocks.loadLocal).not.toHaveBeenCalled()
 })
-it.each(['owner', 'admin'])('renders hosted fixture rows for %s with bounded reads', async role => {
+it.each(['admin'])('renders hosted fixture rows for %s with bounded reads', async role => {
   mocks.verify.mockResolvedValue({ userId: 'u', role })
   for (const area of ['inbox', 'markets', 'scorecard', 'roster', 'governance', 'pipeline', 'golive']) {
     const html = renderToStaticMarkup(await page(area))
@@ -67,7 +67,7 @@ it('writes exactly one acknowledgement event and keeps the blocker under the sha
   expect((await POST(request())).status).toBe(200)
   expect(mocks.lock).toHaveBeenCalledWith('inbox-projection')
   expect(mocks.append).toHaveBeenCalledTimes(1)
-  expect(mocks.append).toHaveBeenCalledWith(expect.objectContaining({ kind: 'inbox', humanAction: 'acknowledgement', actor: 'owner-id', item: expect.objectContaining({ id, state: 'acknowledged', blocking: true }) }))
+  expect(mocks.append).toHaveBeenCalledWith(expect.objectContaining({ kind: 'inbox', humanAction: 'acknowledgement', actor: 'admin-id', item: expect.objectContaining({ id, state: 'acknowledged', blocking: true }) }))
   expect(mocks.release).toHaveBeenCalledTimes(1)
 })
 it('rejects cross-origin, oversized and non-acknowledgement requests before store access', async () => {

@@ -106,7 +106,7 @@ migrations, then set flags.
 
 - `/app/agentic/console` requires exact `AGENTIC_UI_ENABLED=true`,
   `AGENTIC_CONSOLE_ENABLED=true`, and `AGENTIC_STORE=supabase`, plus a verified Privy
-  bearer token or existing `privy-token` cookie with authoritative owner/admin membership.
+  bearer token or existing `privy-token` cookie with authoritative admin membership.
   Flags, missing/invalid sessions and other roles return 404 before any store calls. Role cookies
   grant no access. Owner is recognized by RBAC with admin-equivalent permissions.
 - The verified development local-review gate and its original file loader are unchanged.
