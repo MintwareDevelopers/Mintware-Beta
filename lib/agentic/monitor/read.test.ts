@@ -54,7 +54,7 @@ it.each([chainIds.baseSepolia, chainIds.robinhoodTestnet])('market pool arithmet
   baseline.codeHash = keccak256('0x12')
   try {
     const rpc = client(chainId), { input: { asset } } = fixture(chainId)
-    const key = [baseline.tokens[0], baseline.tokens[1], chainId === chainIds.baseSepolia ? 2500 : 3000, chainId === chainIds.baseSepolia ? 50 : 60, '0x0000000000000000000000000000000000000000']
+    const key = [baseline.tokens[0], baseline.tokens[1], chainId === chainIds.baseSepolia ? 200 : 3000, chainId === chainIds.baseSepolia ? 4 : 60, '0x0000000000000000000000000000000000000000']
     const values: Record<string, unknown> = { poolKey: key, poolManager: baseline.manager, quoteAsset: key[0], readPricesForExit: [10n ** 18n, 2000n * 10n ** 18n], extsload: '0x' + (1n << 96n).toString(16), decimals: 6 }
     rpc.readContract.mockImplementation(async (...args: unknown[]) => values[(args[0] as { functionName: string }).functionName] as never)
     mocks.markets.mockResolvedValue({ markets: [{ paused: false }], rejected: [] })

@@ -81,7 +81,7 @@ contract GovernanceHandover is Script {
         governanceSafe = deploySafe(2901);
         treasurySafe = deploySafe(2902);
         // Public immutable deployments; legacy role capabilities are not assumed.
-        handover(0xC8D6D490Da6Fa4451311464d154A32D876a3679B, governanceSafe, false);
+        handover(0x582eB19E98E6EfA732C1D8065984dF5a8baF2ff6, governanceSafe, false);
         handover(0xf47c43eCb582cD05D5CDCEc7f8949b2fc437198c, governanceSafe, false);
         handover(0x21094805d6176cC47E76C94d266D274E5439EAC0, governanceSafe, true);
         handover(0xEa2d7a3a52304558306480B2746D5D4624219b09, governanceSafe, false);
@@ -89,7 +89,7 @@ contract GovernanceHandover is Script {
         address pauseKey = vm.addr(2905);
         address operator = vm.addr(2904);
         address hook = 0x21094805d6176cC47E76C94d266D274E5439EAC0;
-        address[3] memory guarded = [0xC8D6D490Da6Fa4451311464d154A32D876a3679B, 0xf47c43eCb582cD05D5CDCEc7f8949b2fc437198c, hook];
+        address[3] memory guarded = [0x582eB19E98E6EfA732C1D8065984dF5a8baF2ff6, 0xf47c43eCb582cD05D5CDCEc7f8949b2fc437198c, hook];
         for (uint256 i; i < guarded.length; ++i) {
             safeCall(governanceSafe, guarded[i], abi.encodeWithSignature("setGuardian(address)", pauseKey));
             (bool ok, bytes memory result) = guarded[i].staticcall(abi.encodeWithSignature("guardian()"));

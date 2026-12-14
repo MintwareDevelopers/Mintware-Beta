@@ -3,7 +3,7 @@
     "id": "base-engine",
     "chainId": 84532,
     "kind": "engine",
-    "address": "0xC8D6D490Da6Fa4451311464d154A32D876a3679B",
+    "address": "0x582eB19E98E6EfA732C1D8065984dF5a8baF2ff6",
     "skills": [
       {
         "name": "monitor",
@@ -31,7 +31,7 @@
       "quoteAsset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
       "owner": "0x9c646C48a302f4725450669f1218d3FDb3e933AD",
       "codeHashes": [
-        "0xf5528888715bf1c5bf524fca3f3bd2037548f45b5449591cb45fe8c678770f02"
+        "0x8cc7f27ce99abf45456a24e61ffdd567b702aae0f601b2d6dc5cb05e05339b2f"
       ]
     }
   },

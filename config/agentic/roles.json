@@ -108,7 +108,7 @@
     {
       "id": "base-sepolia:MintwareMarketEngine",
       "chainId": 84532,
-      "address": "0xC8D6D490Da6Fa4451311464d154A32D876a3679B",
+      "address": "0x582eB19E98E6EfA732C1D8065984dF5a8baF2ff6",
       "profile": "engine",
       "status": "deployed"
     },
@@ -148,11 +148,11 @@
       "status": "deployed"
     },
     {
-      "id": "base-sepolia:planned-policy",
+      "id": "base-sepolia:MintwareMarketPolicy",
       "chainId": 84532,
-      "address": null,
+      "address": "0xEf8bf7aa674074150C7547b215D74951bF611239",
       "profile": "policy",
-      "status": "planned"
+      "status": "deployed"
     },
     {
       "id": "base-sepolia:planned-wrapper",

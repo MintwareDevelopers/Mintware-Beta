@@ -57,15 +57,15 @@ export const agenticChains: Readonly<Record<number, AgenticChain>> = {
   [chainIds.baseSepolia]: {
     chainId: chainIds.baseSepolia, name: 'Base Sepolia', kind: 'testnet', rpcEnvVar: 'BASE_SEPOLIA_RPC_URL',
     rpcUrl: 'https://base-sepolia-rpc.publicnode.com', explorerUrl: 'https://sepolia.basescan.org',
-    // T5.1 block 70089821: runtime-bound immutable band and pinned pool binding.
-    monitorMarket: { tokens: ['0x036cbd53842c5426634e7929541ec2318f3dcf7e', '0x4200000000000000000000000000000000000006'], codeHash: '0xf5528888715bf1c5bf524fca3f3bd2037548f45b5449591cb45fe8c678770f02', bandBps: 500,
-      poolId: '0x033f9c6a29740ff07044ab5e63e2dff909793801a0b1e51496d9963765052937', manager: '0x05e73354cfdd6745c338b50bcfdfa3aa6fa03408' },
+    // T44 owner broadcast 2026-12-14: verified live-mark runtime and fee-200 pool binding.
+    monitorMarket: { tokens: ['0x036cbd53842c5426634e7929541ec2318f3dcf7e', '0x4200000000000000000000000000000000000006'], codeHash: '0x8cc7f27ce99abf45456a24e61ffdd567b702aae0f601b2d6dc5cb05e05339b2f', bandBps: 500,
+      poolId: '0x19f6446b131e273224f1ab9ade160960c47e174a3ef7ad1e00276717a377d45f', manager: '0x05e73354cfdd6745c338b50bcfdfa3aa6fa03408' },
     ownedLaunch: { poolManager: '0x05e73354cfdd6745c338b50bcfdfa3aa6fa03408', quote: '0x036cbd53842c5426634e7929541ec2318f3dcf7e', quoteDecimals: 6, allowCreateFactory: true, factories: [] },
     sequencerUptimeFeed: null, knownTokens: [],
     marketTrust: {
-      engine: '0xC8D6D490Da6Fa4451311464d154A32D876a3679B',
+      engine: '0x582eB19E98E6EfA732C1D8065984dF5a8baF2ff6',
       owner: '0x9c646C48a302f4725450669f1218d3FDb3e933AD', quoteAsset: '0x036CbD53842c5426634e7929541eC2318f3dCF7e',
-      codeHashes: ['0xf5528888715bf1c5bf524fca3f3bd2037548f45b5449591cb45fe8c678770f02'], ownedCodeHashes: [], ownedVersions: {},
+      codeHashes: ['0x8cc7f27ce99abf45456a24e61ffdd567b702aae0f601b2d6dc5cb05e05339b2f'], ownedCodeHashes: [], ownedVersions: {},
     },
   },
   [chainIds.robinhood]: {
