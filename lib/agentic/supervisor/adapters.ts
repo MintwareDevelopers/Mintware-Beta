@@ -182,7 +182,7 @@ export const runSkill: Runner = async (entry, skill, options) => {
   // Ambient tenant configuration can write via the appraisal cycle. Refuse it instead of contacting a DB.
   if (process.env.AGENTIC_MONITOR_TENANT_ID)
     throw Error('supervisor_requires_local_file_mode_unset_monitor_tenant')
-  const store = new OpsStore(`${options.root}/skills/${entry.id}/${skill}`)
+  const store = new OpsStore(`${options.root}/skills/${entry.id}/${skill}`, { scratch: options.runtime === 'serverless' })
   const engine = entry.address as Address
   const fork =
     options.fork && entry.chainId === 84532 ? assertLocalForkRpc(options.fork) : undefined
