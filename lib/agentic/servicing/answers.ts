@@ -35,16 +35,16 @@ const prefixes: Record<Intent, string[]> = {
 
 /** A classifier only selects existing facts. It cannot compose prose or add figures. */
 export function answer(
-  report: Report,
+  report: Report | Sentence[],
   question: string,
   audience: Audience = 'operations',
   provider?: IntentProvider,
 ): Answer {
   const classification = classify(question, provider)
   const selected = classification.intent
-  const sentences = selected ? reportFacts(report).filter(f =>
+  const sentences = selected ? (Array.isArray(report) ? report : reportFacts(report)).filter(f =>
     prefixes[selected].some(prefix => f.id.startsWith(prefix)) &&
-    !(selected === 'exit' && report.redemptions?.some(s=>s.value.mode === 1) && f.id.startsWith('capital:')) &&
+    !(selected === 'exit' && !Array.isArray(report) && report.redemptions?.some(s=>s.value.mode === 1) && f.id.startsWith('capital:')) &&
     f.citations.length > 0 && copyAllowed(f.text),
   ) : []
   if (!selected || !sentences.length) {

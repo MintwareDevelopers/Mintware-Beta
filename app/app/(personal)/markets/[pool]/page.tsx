@@ -9,7 +9,7 @@ export default async function MarketDetailPage({ params }: { params: Promise<{ p
   const [{ pool }, agentStatuses] = await Promise.all([params, getPublicAgentStatuses()])
   return (
     <AppContainer>
-      <V1PoolDetail slug={pool} agentStatuses={agentStatuses} />
+      <V1PoolDetail slug={pool} agentStatuses={agentStatuses} questionsEnabled={process.env.AGENTIC_QUESTIONS_ENABLED === 'true'} />
     </AppContainer>
   )
 }

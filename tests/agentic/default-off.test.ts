@@ -30,6 +30,7 @@ it('imports all routes/pages against an empty database and refuses all default-p
       'app/api/agentic/monitor/route.ts',
       'app/api/agentic/monitor/run/route.ts',
       'app/api/agentic/onboarding/[assetId]/route.ts',
+      'app/api/agentic/questions/route.ts',
       'app/api/agentic/review/[assetId]/route.ts',
     ])
     for (const file of routes) {
