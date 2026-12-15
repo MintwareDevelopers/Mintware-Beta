@@ -2,13 +2,20 @@ import { it, expect } from 'vitest'
 import { spawn, execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { mkdtemp, readFile, writeFile, symlink, copyFile, rm } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
 import { tmpdir, homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { createPublicClient, http } from 'viem'
 import { intake, valueToTick } from './appraisal/report'
 
 // Entire rehearsal is isolated: plain Anvil, no upstream, credentials or dotenv.
-it('T60: T45 ephemeral signed valuation + fresh T57 wrapper + owned LP + in-kind exit', async () => {
+it('T60: T45 ephemeral signed valuation + fresh T57 wrapper + owned LP + in-kind exit', async context => {
+  if (!existsSync(join(homedir(), '.foundry/bin/anvil')) || !existsSync(join(homedir(), '.foundry/bin/forge'))) {
+    const reason = 'SKIP: Foundry absent; T60 local rehearsal not run'
+    console.warn(reason)
+    context.skip(reason)
+    return
+  }
   const root = resolve('.')
   const work = await mkdtemp(join(tmpdir(), 'mw-t60-fork-'))
   const env: NodeJS.ProcessEnv = { NODE_ENV:'test', PATH: `${homedir()}/.foundry/bin:${process.env.PATH}`, HOME: homedir() }
