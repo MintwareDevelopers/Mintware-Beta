@@ -93,6 +93,8 @@ message server-side and strict-compare — the gold standard; keep doing that fo
 - Uses Upstash Redis sliding window. **Fails open** if the URL/token are missing or invalid, or Upstash is down.
   The URL must be a plain https origin; quotes, whitespace and a bare `*.upstash.io` host are corrected.
   The cold-start log says `rate limiter ACTIVE` or `INACTIVE` with the reason.
+  ACTIVE means configured, not reachable. A failed or slow check (1 s, no retries) lets the request through and
+  pauses limiting on that instance for a minute, so a dead Redis cannot slow the site.
 - Rate limit instance created once at module load (not per request).
 
 ## Dynamic Route Segments (`[address]`, `[id]`, etc.)
