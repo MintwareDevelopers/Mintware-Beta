@@ -12,19 +12,22 @@ const holder = '0x0000000000000000000000000000000000000001'
 const listing: HolderListing = {id:'base-test-rwa-wrapper',address:'0x0000000000000000000000000000000000000002',underlying:'0x0000000000000000000000000000000000000003',chainId:84532,deployBlock:1,noticeSeconds:172800}
 const base: HolderState = { decimals:6, underlyingBalance:100n,balance:50n,allowance:0n,backingRatio:10000n,mode:1,approved:true,frozen:false,underlyingFrozen:false,custodyFrozen:false,paused:false,requestsPaused:false,pending:0n,claimable:0n,claimableAssets:0n,since:null,claimed:false,now:200,block:5n }
 afterEach(() => vi.unstubAllEnvs())
-it('gates on an exact server flag and renders pending without wallet actions', async () => {
+it('gates on an exact server flag and renders the deployed testnet wrapper', async () => {
   for (const value of [undefined, 'false', '1', 'TRUE']) {
     vi.stubEnv('AGENTIC_WRAP_UI_ENABLED',value)
     await expect(Page({params:Promise.resolve({wrapper:listing.id})})).rejects.toThrow('404')
   }
   vi.stubEnv('AGENTIC_WRAP_UI_ENABLED','true')
   const html = renderToStaticMarkup(await Page({params:Promise.resolve({wrapper:listing.id})}))
-  expect(html).toContain('Not deployed yet'); expect(html).toContain('TESTNET ONLY')
-  expect(html).not.toMatch(/button|input|holder actions/)
+  // T57 is broadcast (2026-12-15), so the catalogued record renders the wallet panel, still labelled testnet.
+  expect(html).toContain('holder actions'); expect(html).toContain('TESTNET ONLY')
+  expect(html).not.toContain('Not deployed yet')
+  expect(holderListing(listing.id, {status:'pending-broadcast'})).toBe('pending')
   await expect(Page({params:Promise.resolve({wrapper:holder})})).rejects.toThrow('404')
 })
 it('lists only explicitly catalogued, deployed testnet wrappers', () => {
-  expect(holderListing(listing.id)).toBe('pending')
+  // Real record: T57 broadcast 2026-12-15.
+  expect(holderListing(listing.id)).toMatchObject({address:'0xf41Ae71C0a88EfBf567d9F001fa4c01f67e12f65', underlying:'0x5567Be556d350B59fA029Fd602A6d0B5Ef26Da91', chainId:84532})
   expect(holderListing(listing.id,{...listing,status:'testnet'})).toEqual(listing)
   for (const status of ['live','deprecated','testnet, internal-audit-only']) expect(holderListing(listing.id,{...listing,status})).toBeNull()
   expect(holderListing('unknown',{...listing,status:'testnet'})).toBeNull()
