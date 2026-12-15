@@ -395,3 +395,56 @@ This wrapper is not a live earning product.
 The local fork journey proves the full agent path with rehearsal receipts; it does
 not satisfy the **public-testnet** live journey. Acceptance remains pending until
 Claude supplies the real holder request/claim receipts and daily-run evidence.
+
+## Holder wrap / redeem (T59)
+
+- `/app/rwas/wrap/base-test-rwa-wrapper` uses the existing RWA layout and Privy-managed wagmi
+  wallet. Exact server-only `AGENTIC_WRAP_UI_ENABLED=true` is required; default is 404. The RWA
+  overview lists the wrapper only behind that flag. No new API, server signer, service credentials,
+  or hosted-store read. The default-off inventory includes the holder page.
+- The explicit wrapper catalog reads the T57 activation record in `config/deployments.json`.
+  Only exact `status: "testnet"`, valid distinct wrapper/underlying addresses and a deployment
+  block permit actions. The pending-broadcast record renders **Not deployed yet** without mounting
+  wallet actions. Unknown wrapper IDs, mainnet and non-testnet entries are refused.
+- Balances, backing ratio, admission, underlying pause/freeze, wrapper freeze, request pause,
+  redemption mode and pending/claimable amounts come from pinned chain reads. Failed reads disable
+  actions. The ABI is copied verbatim from the repository MintwareRwaWrapper artifact into
+  `lib/web3/artifacts/mintwareRwaWrapper.ts`; a test checks parity.
+- Wrap is two explicit wallet signatures: exact-amount underlying approval, then mint. Instant
+  unwrap appears only for Sync mode. Async locks shares via requestRedeem; issuer fulfilment
+  earmarks custody backing; holder claim redeems fulfilled shares. All holder transactions use
+  `lib/agentic/holder/transactions.ts`, with the holder as payer/controller/owner/receiver, fresh
+  state checks, simulation and receipt confirmation. No operator authorization is requested.
+- Redemption-agent plain-language status is derived from observed holder queue state. Timeline:
+  Requested → Notice period (ends date) → Fulfilled by issuer → Claim. **48-hour notice is issuer
+  policy, not contract-enforced.** Dates use the oldest continuously pending controller queue,
+  replayed from deployment; partial fulfilment does not restart notice. No completion deadline is
+  promised. A partial fulfilled balance can be claimed while remaining shares await fulfilment.
+  Request pause does not prevent claims; underlying restrictions can still prevent transfer.
+- Labels throughout: TESTNET ONLY / NO VALUE / unaudited. Pending shares remain exposed to backing
+  changes. No yield or guarantee claims. The page supports only the explicitly catalogued T57
+  wrapper; adding another wrapper requires its deployment entry and reviewed policy/catalog entry.
+- Local validation: `pnpm exec tsc --noEmit`; `pnpm exec vitest run lib/agentic/holder
+  tests/agentic/default-off.test.ts`; opt-in
+  `AGENTIC_HOLDER_ANVIL=true pnpm exec vitest run lib/agentic/holder/holder.anvil.test.ts`.
+  The integration test starts its own plain loopback Anvil (no public fork), uses T57's
+  `DeployTestRwaWrapper.s.sol` in an isolated root with a sanitized environment and unlocked local
+  issuer impersonation, then drives approve → mint → request → issuer partial/full fulfilment →
+  claims through the same builders as the page. It never updates public deployment records.
+
+**Live acceptance remains pending; local rehearsal is not the mintware.finance journey.**
+After separately authorized T57 activation and hosted release, the owner should:
+
+1. Record actual public testnet receipts in the T57 activation record, enable the server flag, and
+   open `https://mintware.finance/app/rwas/wrap/base-test-rwa-wrapper`. Confirm TESTNET / NO VALUE.
+2. Use an admitted test holder with test underlying and Base Sepolia gas. Complete **1. Approve
+   underlying**, then **2. Mint wX** in that holder's wallet; verify balances and receipt hashes.
+3. Request redemption in the same holder wallet. Verify pending shares and the issuer-policy
+   notice end. Record the transaction hash and displayed timeline.
+4. After the issuer's policy notice, have the issuer fulfil through its separately authorized
+   issuer flow. The holder page deliberately exposes no issuer signer. Verify claimable shares
+   and underlying on mintware.finance, then **Claim fulfilled amount** in the holder wallet.
+5. Verify the holder underlying balance increases, claimable shares clear, and status reports
+   completion. Record URL, chain, wrapper, holder, issuer fulfilment hash and holder transaction
+   hashes as acceptance evidence. This implementation run performs no hosted release, service
+   calls, public-network transactions, or live acceptance claim.

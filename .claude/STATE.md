@@ -241,6 +241,7 @@ _Source: `config/deployments.json` (the one committed deploy record). **No entry
 | `/app/rwas/[unit]` | `app/app/(personal)/rwas/[unit]/page.tsx` |
 | `/app/rwas/how` | `app/app/(personal)/rwas/how/page.tsx` |
 | `/app/rwas/proof` | `app/app/(personal)/rwas/proof/page.tsx` |
+| `/app/rwas/wrap/[wrapper]` | `app/app/(personal)/rwas/wrap/[wrapper]/page.tsx` |
 | `/app/swap` | `app/app/(personal)/swap/page.tsx` |
 | `/app/team` | `app/app/team/page.tsx` |
 | `/app/team/cards` | `app/app/team/cards/page.tsx` |
