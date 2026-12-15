@@ -1,3 +1,4 @@
+import { consoleAlerts } from '../supervisor/alert-model'
 import { SupabaseOpsStore } from '../ops/supabase-store'
 import { digest } from '../ops/store'
 import { project } from '../supervisor/inbox'
@@ -11,7 +12,7 @@ export async function loadHostedConsole(): Promise<ConsoleData> {
   const activity = events.filter(e => e.kind === 'supervisor_skill' || e.kind === 'servicing_question')
   const items = project(events, now)
   const data: ConsoleData = {
-    mode: 'hosted', decisions: sortDecisions(inboxDecisions(events, now)), markets: [], pipeline: [],
+    mode: 'hosted', alerts: consoleAlerts(events, now), decisions: sortDecisions(inboxDecisions(events, now)), markets: [], pipeline: [],
     notices: ['Hosted journal: latest 100 runs plus retained projection history; totals describe this bounded window.',
       'Onboarding packages, demo reports, governance local files and reviewer corrections are available in local review.'],
     evidence: [{ id: 'supervisor', label: 'Hosted supervisor journal · bounded observations', value: events },

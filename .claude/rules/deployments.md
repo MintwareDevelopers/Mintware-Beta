@@ -118,3 +118,38 @@ or failed URL checks (present, HTTPS, parseable, `.upstash.io` host). Passing ch
 verify credentials or connectivity. Redeploy both Production and Preview after correcting
 the variables, then confirm the runtime cold-start line says
 `[routeHandler] rate limiter ACTIVE — Redis configured`. Runtime fail-open behavior is unchanged.
+
+## Escalation alert setup and preview acceptance (T53)
+
+Owner only; no environment variables, secrets or deployments are changed by this ticket.
+
+1. Apply `20261215010057_agentic_alert_delivery.sql` after the T46 journal migration in an
+   isolated preview database, then deploy the code to preview. The migration extends journal
+   replay retention for alert identities; do this before enabling alerts. It adds no service.
+2. Create a Slack incoming webhook or a Discord webhook with its `/slack` endpoint for the
+   team's chosen channel. Add the URL directly as server-only `AGENTIC_ALERT_WEBHOOK_URL`
+   in the preview environment, and set `AGENTIC_ALERTS_ENABLED=true`. Never paste it into
+   chat, source, screenshots or logs. Leaving the flag unset disables all webhook requests.
+   Existing hosted store/runner/console settings and authenticated admin access still apply.
+3. **Required live-journey check, not performed by this implementation:** on the isolated
+   preview deployment, have the owner use a preview-only server harness with the existing
+   `reconcile` helper to insert one synthetic escalation in `base-engine:t53-preview`, with
+   a unique key, type `escalation`, audience `engineer`, recipient `engineer`, empty evidence
+   and title `Test escalation: please verify alert delivery.` Do not create a public test route
+   or induce a real market failure. Run the preview supervisor; verify exactly one new alert
+   arrives and the console says Delivered. Run it again: no second alert.
+4. Use the same preview harness to reconcile that scope to an empty condition list. Run the
+   preview supervisor; verify exactly one cleared notice. Run again: no additional notice.
+   Save sanitized evidence: preview deployment reference, item ID, the two delivered journal
+   records and channel receipt times (never webhook URLs or credentials). Also confirm an
+   acknowledgment alone produces no cleared notice. Keep production untouched for this check.
+5. After successful preview acceptance, the owner may apply the retention migration and set
+   the same server-only settings for the intended environment. Enable only one scheduler.
+   CLI delivery uses the same process environment and selected journal; no `.env` loading.
+   Existing platform quotas apply; this adds no paid API, model call or subscription.
+
+HTTP rejections retry at most three times across runs. Uncertain delivery (timeout/crash/lost
+response or confirmation) is marked unconfirmed and is not automatically resent: Slack-compatible
+webhooks offer no transactional idempotency. Inspect the destination before any manual recovery.
+The Alerts panel remains available when delivery is off. Disable via `AGENTIC_ALERTS_ENABLED`
+unset/false; removing the URL also prevents dispatch. Do not delete delivery history to retry.

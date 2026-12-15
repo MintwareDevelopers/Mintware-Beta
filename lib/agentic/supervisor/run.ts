@@ -1,4 +1,5 @@
 import { errorClass } from './errors'
+import { deliverAlerts } from './alerts'
 import { readFile } from 'node:fs/promises'
 import { servicingCacheFile } from '../servicing/service'
 import { postWeeklyMeasures, type weeklyWorker } from './weekly-delivery'
@@ -16,6 +17,7 @@ export async function runOnce(
   entries: Entry[],
   options: Partial<RunOptions> = {},
   dependencies: {
+    alerts?: Parameters<typeof deliverAlerts>[2]
     store?: SupervisorStore
     runner?: Runner
     now?: () => number
@@ -201,5 +203,6 @@ export async function runOnce(
   else skipped.push({entry: 'supervisor', skill: 'weekly-measures'})
   const record = { kind: 'supervisor_run', id, startedAt, finishedAt: now(), runs, ...(options.runtime === 'serverless' ? {complete: skipped.length === 0, skipped} : {}) }
   await store.append(record)
+  await deliverAlerts(store, entries, {...dependencies.alerts, deadline: options.runtime === 'serverless' ? deadline + 20000 : undefined})
   return record
 }

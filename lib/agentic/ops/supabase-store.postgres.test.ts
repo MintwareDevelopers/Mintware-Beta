@@ -141,6 +141,19 @@ for (const engine of ['embedded', 'pglite'] as const) it(`${engine} Postgres: al
     const oldProjection = (events: Record<string, unknown>[]) => project(events, at).filter(item => item.scope === 'old-entry')
     expect(oldProjection(await hosted.entries({since: new Date(at).toISOString()}))).toEqual(oldProjection(await old.entries()))
     expect((await hosted.entries({since: new Date(at).toISOString()})).filter(e => e.kind === 'inbox_source' && e.scope === 'old-entry:ops')).toHaveLength(1)
+    // T53 delivery attempts survive beyond 14 days independently by item and notice kind.
+    await client.query('RESET ROLE')
+    const oldAlerts = [
+      {kind: 'alert_delivery', itemId: 'alert-a', alertKind: 'new', status: 'delivered', attempts: 1},
+      {kind: 'alert_delivery', itemId: 'alert-a', alertKind: 'cleared', status: 'failed', attempts: 2, retryable: true},
+      {kind: 'alert_delivery', itemId: 'alert-b', alertKind: 'new', status: 'failed', attempts: 3, retryable: true},
+    ]
+    for (const payload of oldAlerts) await client.query(
+      'INSERT INTO public.agentic_ops_events(created_at,digest,payload) VALUES($1,$2,$3)',
+      [new Date(oldAt).toISOString(), digest(payload), payload])
+    await client.query('SET ROLE service_role')
+    for (const options of [{latestRuns: 1}, {since: new Date(at).toISOString()}])
+      expect((await hosted.entries(options)).filter(e => e.kind === 'alert_delivery')).toEqual(oldAlerts)
     // Exercise the actual supervisor on the hosted boundary, then prove cadence survives
     // a fresh store instance without consulting a local journal.
     const entry = {...registry[0], skills: [{name: 'monitor' as const, cadenceSecs: 60}]}
