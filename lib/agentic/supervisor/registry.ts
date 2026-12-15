@@ -1,3 +1,4 @@
+import { wrappedMarket, wrappedMarketOperations } from '../wrapped-market'
 import { z } from 'zod'
 import config from '@/config/agentic/operations.json'
 import { marketAdmissions } from '../admissions'
@@ -46,14 +47,16 @@ export const EntrySchema = z
     if (e.newMarket && (e.id !== 'base-engine' || e.kind !== 'engine' || e.chainId !== 84532 ||
       (e.newMarket.status === 'launched' && e.newMarket.engine.toLowerCase() !== e.address.toLowerCase())))
       ctx.addIssue({code: 'custom', message: 'launch state must bind to the Base engine'})
-    const committed = config.find(c => c.id === e.id)?.expectations
+    const committed = [...config, ...wrappedMarketOperations].find(c => c.id === e.id)?.expectations
     if (e.kind !== 'card_fixture' && (!e.expectations || !committed ||
       e.expectations.owner.toLowerCase() !== committed.owner.toLowerCase() ||
       e.expectations.quoteAsset.toLowerCase() !== committed.quoteAsset.toLowerCase() ||
       JSON.stringify(e.expectations.codeHashes.map(h => h.toLowerCase())) !== JSON.stringify(committed.codeHashes)))
       ctx.addIssue({code:'custom',message:'committed engine expectations required'})
-    const allowed =
-      e.kind === 'engine'
+    const wrapped = e.id === 'wrapped-market' && wrappedMarket && e.chainId === 84532 && e.kind === 'rwa' &&
+      e.address.toLowerCase() === wrappedMarket.address.toLowerCase() && e.hook?.toLowerCase() === wrappedMarket.hook.toLowerCase()
+    const allowed = wrapped ||
+      (e.kind === 'engine'
         ? marketAdmissions[e.chainId]?.some(
             (a) => a.engine.toLowerCase() === e.address.toLowerCase(),
           )
@@ -63,9 +66,9 @@ export const EntrySchema = z
           e.hook?.toLowerCase() === HOOK.toLowerCase()
         : e.chainId === 84532 &&
           e.address === '0x1111111111111111111111111111111111111111' &&
-          e.vault === '0x2222222222222222222222222222222222222222'
+          e.vault === '0x2222222222222222222222222222222222222222')
     const applicable =
-      e.kind === 'engine' ? ['ops', 'monitor', 'credit', 'servicing'] : e.kind === 'rwa' ? ['appraisal', 'servicing'] : ['cardops']
+      wrapped ? ['monitor', 'ops', 'appraisal'] : e.kind === 'engine' ? ['ops', 'monitor', 'credit', 'servicing'] : e.kind === 'rwa' ? ['appraisal', 'servicing'] : ['cardops']
     if (
       !allowed ||
       e.skills.some((s) => !applicable.includes(s.name)) ||
@@ -87,4 +90,4 @@ export const RegistrySchema = z
       ctx.addIssue({ code: 'custom', message: 'duplicate entry' })
   })
 export type Entry = z.infer<typeof EntrySchema>
-export const registry = RegistrySchema.parse(config)
+export const registry = RegistrySchema.parse([...config, ...wrappedMarketOperations])

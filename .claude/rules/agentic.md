@@ -541,3 +541,91 @@ It does not represent a hosted browser or public-testnet acceptance run.
 5. Mark live acceptance complete only after those hosted receipts, console evidence
    and daily-run outputs exist. This task's local-only authorization does not permit
    performing that journey, changing hosted flags, or calling Vercel/Privy/Supabase.
+
+## Wrapped-asset market (T60)
+
+`DeployWrappedMarket.s.sol` applies the existing `DeployRwaOwnedPool.s.sol` recipe to
+T57 wX: `MintwareOwnedPoolMarketEngine`, official verified PermissionsAdapter,
+`MintwareRwaAppraisalHook`, the pinned lifecycle module, policy and two idle adapters.
+No new protocol contract. The label is **wX TEST / USDC (testnet)**.
+
+Use **Appraisal mode**, not a spot/Chainlink mark: this synthetic issuer claim has
+no independent live feed. Signed underlying valuations must account for backing
+per circulating wX; the initial test fixture assumes fully backed 1:1 wX and a
+synthetic one-USDC underlying value (both tokens have six decimals, tick zero in
+either currency ordering). A backing shortfall or changed redemption liability
+requires a new reviewed valuation, not reuse of the initial $1 assumption. Mirror
+RWA configuration: 500/1500 core/spec ticks, 1000 maximum step, one-hour minimum
+interval, 30-day mark age, seven-day exit grace, dynamic fee and owned LP only.
+An in-kind market withdrawal returns **wX and USDC**, without requesting redemption
+of wX into underlying X. Underlying redemption remains T57's separate async journey.
+
+Commands (from this worktree):
+
+```sh
+bash scripts/agentic/deploy-wrapped-market.sh
+bash scripts/agentic/deploy-wrapped-market.sh --fork
+bash scripts/agentic/deploy-wrapped-market.sh --broadcast
+```
+
+Default is unsigned simulation and refuses the pending T57 record. `--fork` starts
+its own loopback Anvil, forks that local chain inside Forge and deploys a fresh T57
+wrapper; it has no public upstream. PoolManager and USDC fixtures are installed at
+the Base Sepolia addresses only inside that rehearsal. It creates an ephemeral
+Ed25519 key outside the repository, invokes `sign-appraisal.mjs`, verifies the T45
+canonical signature/document hash (including a tamper rejection), then posts that
+hash through the keeper. It tests a funded owned LP, holder deposit, full share burn
+and in-kind exit. This is local contract evidence, **not public/UI acceptance**.
+
+For a public dry-run after T57 activation, export `BASE_SEPOLIA_RPC_URL`,
+`WRAPPED_MARKET_CHECKER`, `MARKET_LIFECYCLE_MODULE`, `WRAPPED_MARKET_TICK`,
+`WRAPPED_MARKET_OBSERVED_AT`, and `WRAPPED_MARKET_REPORT_HASH` from the reviewed T45
+valuation. Optionally supply `WRAPPED_MARKET_FACTORY` (official runtime checked).
+The wrapper is loaded from `config/deployments.json`; ambient wrapper overrides
+are ignored. The owner must hold at least **20.000001 wX and 20 USDC**, plus testnet
+gas. One atomic wX verifies the permission adapter, 20 wX + 20 USDC seeds shares,
+and up to 10 of each goes into the owned LP. The checker must allow LP activity
+for the owner, predicted engine, and test holder before activation. Use an existing
+issuer-controlled checker; never deploy the permissionless test checker publicly.
+The lifecycle runtime must match the pinned existing installer hash. Failed
+preflight/permissions/funding prevents the shell's broadcast stage.
+
+Broadcast requires the owner key already exported as `DEPLOYER_PRIVATE_KEY`, a
+successful simulation, chain 84532, and typed phrase exactly:
+`BROADCAST BASE SEPOLIA WRAPPED MARKET`. Simulation permits only 84532/31337.
+The runner isolates Foundry from workspace dotenv files and preserves receipts
+under `tmp/wrapped-market-receipts.*`; distinguish dry-run receipts from real ones.
+No public broadcast was authorized for implementation of this ticket.
+
+Post-broadcast handoff (not performed by the implementation run):
+
+1. Fill `MintwareWrappedMarket` in `config/deployments.json` from real receipts:
+   engine/wrapper/hook/adapter/factory/module/idle addresses, pool ID, runtime hashes,
+   block and tx. Verify T57 wrapper binding, owner, quote and LP permissions. Add
+   reviewer identity/date and set status `testnet` only after review. Never copy
+   rehearsal addresses. `config/agentic/wrapped-market.json` holds the prepared
+   owned-pool admission and monitor/ops/appraisal operation; incomplete activation
+   fails closed and pending records make no RPC calls.
+2. Register an appraiser public key and its validity window for `wx-test` in the
+   wrapped-market policy after owner review. Do not reuse the ephemeral key.
+   The dedicated supervisor watchers read this owned pool; they report mark/LP
+   health and request owner review, never route it into hookless automated swaps.
+   Appraisal posting remains the reviewed T45 signing + keeper submission flow.
+3. With **owner OK**, register the real engine/pool in the production market registry:
+   `node scripts/ops/register-market-engine.mjs --chain 84532 --engine "$ENGINE" --pool "$POOL_ID" --label 'wX TEST / USDC (testnet)' --apply`.
+   Check gateway trust for the deployed owned-engine hash, public agent status and
+   registry visibility. Do not replace the existing WETH market. This requires a
+   separately authorized production registry write; none was made for T60.
+4. Required acceptance: on `/app/markets`, a qualified test user connects on Base
+   Sepolia, selects **wX TEST / USDC (testnet)**, approves/deposits small wX + USDC,
+   verifies shares, then withdraws all shares in kind. Record deposit/withdraw txs,
+   blocks, amounts, resulting balances and the displayed public agent status.
+   Underlying redemption must remain untouched. **Acceptance stays open until this
+   real browser journey is recorded**; Forge evidence cannot replace it.
+5. Run `pnpm exec tsx scripts/agentic/test-wrapper-daily.ts` daily. It now includes
+   both the T57 wrapper and T60 market. The market report pins runtime/pool/hook
+   identity, freshness and LP permissions, and includes deposit/withdraw tx hashes
+   from the latest 43,200 Base blocks (~24h), in chunks. It is read-only, with no
+   paid calls. Preserve the acceptance txs separately if older than this window.
+   Confirm both journey transactions appear in that day's report and the supervisor
+   runs monitor/ops/appraisal for `wrapped-market` before closing acceptance.

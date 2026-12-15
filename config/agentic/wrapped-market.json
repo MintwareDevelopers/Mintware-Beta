@@ -1,0 +1,18 @@
+{
+  "deployment": "testnet.base-sepolia.MintwareWrappedMarket",
+  "label": "wX TEST / USDC (testnet)",
+  "operation": {
+    "id": "wrapped-market",
+    "chainId": 84532,
+    "kind": "rwa",
+    "skills": [
+      {"name": "monitor", "cadenceSecs": 300},
+      {"name": "ops", "cadenceSecs": 900},
+      {"name": "appraisal", "cadenceSecs": 3600}
+    ],
+    "owners": {"operations": "operations", "issuer": "issuer", "org_admin": "org admin", "engineer": "engineer", "owner_signer": "owner signer"}
+  },
+  "admission": {"chainId": 84532, "kind": "owned_pool", "note": "T60 explicitly reviewed wX owned pool; activate only with receipt-backed addresses, hashes and owner admission."},
+  "appraisal": {"assetId": "wx-test", "currency": "USDC", "appraisers": [], "warnWindowSecs": 259200},
+  "dailyCadenceSecs": 86400
+}
