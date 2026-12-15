@@ -24,13 +24,13 @@ handle real value. No paid model calls: evals run on recorded fixtures.
   `AGENTIC_LAUNCH_ENABLED`, `AGENTIC_MONITOR_ENABLED`, `AGENTIC_ONBOARDING_ENABLED` (+ local token/origin),
   `AGENTIC_CONSOLE_ENABLED`, `AGENTIC_LOCAL_REVIEW` (development mode, loopback host, live launcher and
   its database binding only). Unset in production ⇒ 404 before any database access.
-- The T47 GitHub Actions supervisor runs every 15 minutes on main, read + prepare only
+- The T47 GitHub Actions supervisor is scheduled every 15 minutes on main but stays inert (no `SUPABASE_SERVICE_ROLE_KEY` secret by owner choice); the live runner is the daily Vercel cron (T50). Read + prepare only
   (see below). Other agent runs are CLI-driven (`scripts/agentic-*.ts`). The
   `agentic-internal-audit` GitHub workflow is `workflow_dispatch` only.
 
 ## Database
 
-Eight `supabase/migrations/*_agentic_*.sql` files (thirteen relations: asset versions/reviewers,
+Nine `supabase/migrations/*_agentic_*.sql` files (thirteen relations: asset versions/reviewers,
 preparation tasks/plans/approvals/attempts/events, fact decisions, monitoring operators/runs/findings/
 events, ops journal). **Committed, unapplied in production.** Order when enabling: ship code first, then apply
 migrations, then set flags.
@@ -72,9 +72,9 @@ migrations, then set flags.
   `20261214203006_agentic_ops_journal.sql` is committed, **not remotely applied**. This adds no paid
   service, model call, scheduler, cron, contract change, or public status surface. Existing Supabase
   storage quotas still apply; append-only history grows and capacity must be monitored. Local skill
-  task artifacts/caches remain local. The local console loader remains unchanged; scheduling is T47, hosted
-  console T48, public status T49.
-- Tests: `lib/agentic/ops/supabase-store.postgres.test.ts` applies all eight agentic migrations
+  task artifacts/caches remain local. The local console loader remains unchanged; hosted console
+  work is T48, scheduling T47, public status T49.
+- Tests: `lib/agentic/ops/supabase-store.postgres.test.ts` applies all nine agentic migrations
   against embedded Postgres and PGlite; each skips only unavailable engine startup. SQL and
   assertion failures fail. It covers privileges/RLS, immutability, idempotency, import replay,
   inbox/acknowledgement parity, distributed lock exclusion, bounded reads, and payload refusal.
@@ -127,7 +127,7 @@ migrations, then set flags.
   Node runtime, force-dynamic, `maxDuration = 300`. `AGENTIC_RUNNER_ENABLED` defaults off;
   only exactly `true` together with `AGENTIC_STORE=supabase` permits work. Other settings
   return `{ran:false, reason}` without opening a store or contacting RPCs. Bad bearer is 401.
-- Vercel invokes it every 15 minutes (`*/15 * * * *`). It uses the existing production
+- Vercel invokes it **once a day** (`45 5 * * *`): the project is on Vercel Hobby, which rejects crons that run more than daily. It uses the existing production
   service-role configuration; do not copy keys to GitHub. Enable only one scheduled runner.
   The T47 GitHub workflow is unchanged and no-ops when its required settings are absent.
 - A hosted `supervisor-run` lock prevents concurrent Vercel passes. Contention returns
@@ -144,11 +144,38 @@ migrations, then set flags.
   directory, removed after the run. Journal size/read limits fail closed, without a local fallback.
 - Response and successful logs use exactly T47's allowlisted one-line summary. Errors return
   a fixed message, never exception text. No-op and error responses do not log report contents.
-- One 15-minute cron on the existing plan, with no additional service or subscription. The route lazy-loads
+- One daily cron on the existing Hobby plan, with no additional service or subscription. The route lazy-loads
   the supervisor inside the handler: importing it at module load ran Vercel's 8 GB build out of memory.
   Function time counts toward the plan's included usage; existing Vercel/Supabase usage limits
   still apply. Owner manages enablement and usage; this ticket sets no environment variables,
   applies no migrations, and makes no broadcasts or paid model calls.
+
+## Public market status (T49 — default OFF)
+
+- `/app/markets` live cards and `/app/markets/[pool]` live details receive a server-only read behind
+  **`AGENTIC_PUBLIC_STATUS_ENABLED === 'true'`**. Off returns null before cache/service-client access;
+  no status markup and no database call. Watchlist and retired markets receive no status label.
+- `20261214204959_agentic_public_status.sql` is **committed, unapplied**. Its SECURITY DEFINER
+  `agentic_public_status()` uses an empty search path and service-role-only EXECUTE. It projects only
+  engine, chain ID, check time, allowlisted status/issue code, open escalation count, and appraisal age.
+  No payloads, titles, recipients, audiences, internal reasons, or other addresses leave the function.
+  The server validates/strips the response again before serialization; nothing calls the journal read RPC.
+- New supervisor skill records bind engine/chain even on failure and mark public observations only
+  for non-fork runs with the real runner. Older unbound results and fixture/fork runs cannot establish
+  public freshness. Latest means journal sequence, matching T46 replay. Price freshness uses ops and
+  monitor; RWA uses appraisal. Servicing/credit cannot freshen them. Latest unresolved inbox items
+  (including acknowledged escalations) and latest skill conditions/errors prevent an all-clear label.
+- A 60-second server cache shares reads across cards/pages, including null results on missing
+  function/table or read failure. Discovering absent schema requires the first RPC; it returns no UI
+  and no error details, and is not retried per card. No polling, scheduler, paid call, or new service.
+- Missing observations, invalid/future times, or observations older than 26 hours (agents run once a day) show
+  **Agent checks paused**. Browser time updates also expire an already-open page. Copy uses fixed public
+  phrases; price-within-limits requires recorded numeric price evidence. Appraisal age advances from
+  the observation. No assurance/guarantee language. Reload/navigation reads through the shared cache.
+- Tests: `lib/agentic/public-status.test.ts` (off/no call/render, cache, fresh/stale/issues/missing
+  schema, response stripping, chain isolation, copy lint); `public-status.postgres.test.ts` executes
+  the actual SQL with PGlite for permissions, ordering, issues/clearing, fork exclusion, age and failure.
+  Rollout: code → owner-applied T46/T49 migrations → hosted real supervisor observation → flag.
 
 ## Contracts
 

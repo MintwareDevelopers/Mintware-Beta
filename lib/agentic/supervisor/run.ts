@@ -33,6 +33,9 @@ export async function runOnce(
   const now = dependencies.now ?? Date.now
   const id = randomUUID()
   const startedAt = now()
+  // Public projection needs an explicit binding even when a skill fails before a snapshot.
+  // Fixture runners and local forks must never refresh the public market's status.
+  const publicObservation = !options.fork && !dependencies.runner
   const runs: Record<string, unknown>[] = []
   const skipped: {entry: string; skill: string}[] = []
   const deadline = options.runtime === 'serverless' ? options.deadline ?? startedAt + 270000 : Infinity
@@ -113,6 +116,9 @@ export async function runOnce(
             kind: 'supervisor_skill',
             runId: id,
             entry: entry.id,
+            engine: entry.address.toLowerCase(),
+            chainId: entry.chainId,
+            publicObservation,
             skill: skill.name,
             startedAt: start,
             finishedAt,
@@ -151,6 +157,9 @@ export async function runOnce(
             kind: 'supervisor_skill',
             runId: id,
             entry: entry.id,
+            engine: entry.address.toLowerCase(),
+            chainId: entry.chainId,
+            publicObservation,
             skill: skill.name,
             startedAt: start,
             finishedAt,
