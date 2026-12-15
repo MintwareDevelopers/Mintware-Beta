@@ -27,3 +27,12 @@ current keeper limits. It expires after 15 minutes. No agent broadcasts.
 5. After the human's transaction confirms, refresh monitor/ops. Only a new read
    proving the band clear resolves the finding. If LP range maintenance is then
    needed, use the ordinary bounded recenter preparation and simulation.
+
+## Recorded run — 2026-12-15
+
+`contracts-v4/script/agentic/BaseBandRebalance.s.sol` (Base Sepolia only; one capped WETH→USDC swap
+through the Uniswap v4 `PoolSwapTest` router, sqrt-price limit at the engine's live mark). Fork rehearsal
+first, then an owner-approved broadcast with the deployer key: spot 1447.12 → 1386.17 USDC per WETH
+against mark 1386.17 (0 bps). Swap tx `0x9de1e06fccf07a47b29c69ca5ba1ff583e0514cf0c64181f1b4683248e2f4db7`
+(block 72119617; wrap, approve and approval-reset txs alongside, all status 1). The next production
+supervisor run cleared both Base pool-band escalations.

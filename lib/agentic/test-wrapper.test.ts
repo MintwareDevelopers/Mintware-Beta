@@ -12,9 +12,16 @@ const exec = promisify(execFile)
 const issuer = '0x9c646C48a302f4725450669f1218d3FDb3e933AD' as const
 const holder = '0x0000000000000000000000000000000000005757' as const
 it('keeps placeholders inactive and rejects incomplete activation',async()=>{
-  expect(testWrapperRegistry()).toEqual([])
-  expect(await runTestWrapperDaily({} as never)).toEqual({status:'pending-broadcast',reports:[]})
-  expect(()=>testWrapperRegistry({...deployments.testnet['base-sepolia'].MintwareTestRwaWrapper,status:'testnet'})).toThrow()
+  const live = deployments.testnet['base-sepolia'].MintwareTestRwaWrapper
+  const pending = {...live, address:null, underlying:null, holder:null, deployBlock:null, monitorFromBlock:null,
+    runtimeCodeHash:null, underlyingCodeHash:null, deployTx:null, status:'pending-broadcast'}
+  expect(testWrapperRegistry(pending)).toEqual([])
+  expect(await runTestWrapperDaily({} as never, pending)).toEqual({status:'pending-broadcast',reports:[]})
+  expect(()=>testWrapperRegistry({...pending,status:'testnet'})).toThrow()
+  // The real 2026-12-15 broadcast record activates exactly one watch.
+  const [entry] = testWrapperRegistry()
+  expect(entry.deployment.address.toLowerCase()).toBe(live.address!.toLowerCase())
+  expect(entry.monitor.fromBlock).toBe(String(live.monitorFromBlock))
 })
 it('requires the exact typed confirmation',async()=>{
   const file = join(process.cwd(),'scripts/agentic/deploy-test-wrapper.sh')
