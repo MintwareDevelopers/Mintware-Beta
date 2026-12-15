@@ -6,7 +6,7 @@ import { registry, EntrySchema } from './registry'
 import { runSkill } from './adapters'
 import { rpcClient } from '../ops/state'
 vi.mock('../ops/cycle', () => ({cycle: vi.fn(async () => ({decisions: [], outcomes: []}))}))
-vi.mock('../ops/state', () => ({rpcClient: vi.fn()}))
+vi.mock('../ops/state', async importOriginal => ({...await importOriginal<typeof import('../ops/state')>(),rpcClient: vi.fn()}))
 const base = registry.find(e => e.id === 'base-engine')!
 const client = {getChainId: vi.fn(async () => 84532), getBlock: vi.fn(async () => ({number: 12n})),
   readContract: vi.fn(async () => 0n), getBalance: vi.fn(async () => 0n)}

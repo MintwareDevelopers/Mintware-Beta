@@ -174,3 +174,17 @@ it('resets hosted chunks on reorg instead of joining old events to new coverage'
   expect(resumed).toEqual(current)
   expect(resumed.every(e => e.citation.blockHash === 'new')).toBe(true)
 })
+
+it.each([
+  [Object.assign(new Error('https://private-rpc/credential'), {code:'EROFS'}), 'fs_readonly'],
+  [Object.assign(new Error('private path'), {code:'ENOENT',path:'/secret/appraisal-policy.json'}), 'file_missing:appraisal-policy.json'],
+  [Object.assign(new Error('private RPC body'), {cause:{code:'ETIMEDOUT'}}), 'rpc_timeout'],
+] as const)('journals only the safe class and does not mark a failure as success: %#', async (error, label) => {
+  const journal = await store()
+  const entry = {...registry[2],skills:[{name:'appraisal' as const,cadenceSecs:1}]}
+  const run = await runOnce([entry],{runtime:'serverless'},{store:journal,runner:async()=>{throw error}})
+  const rows = await journal.entries()
+  expect(rows.find(r=>r.kind==='supervisor_skill')).toMatchObject({status:'error',complete:false,error:label})
+  expect(run.runs).toMatchObject([{status:'error',error:label}])
+  expect(JSON.stringify(rows)).not.toMatch(/private|credential|secret|skill_failed/)
+})

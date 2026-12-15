@@ -1,3 +1,6 @@
+import { errorClass } from './errors'
+import { bandRemedy } from '../ops/band-remedy'
+import { SnapshotSchema } from '../ops/state'
 import { readRedemption, type RedemptionWatch } from '../redemption/read'
 import { redemptionConditions } from '../monitor/redemption'
 import { VenuesSchema, venueProblems } from '../ops/venues'
@@ -68,6 +71,8 @@ export function normalize(entry: Entry, skill: Skill, raw: Record<string, unknow
     evidence?: {depthShortfallQuote?: string; quoteDecimals?: number}
   }[]
   const outcomes = (raw.outcomes ?? []) as { status: string; error?: string }[]
+  const bandSnapshot = skill === 'ops' ? SnapshotSchema.safeParse(raw.snapshot) : null
+  const remedy = bandSnapshot?.success && decisions.some(d => d.reason === 'pool_mark_deviation') ? bandRemedy(bandSnapshot.data) : null
   const conditions: Condition[] = []
   const evidence = [
     `/app/agentic/ops`,
@@ -124,7 +129,10 @@ export function normalize(entry: Entry, skill: Skill, raw: Record<string, unknow
       (type === 'ask'
         ? `Do you approve the next action for ${decision.reason.replaceAll('_', ' ')}?`
         : `${decision.reason.replaceAll('_', ' ')}`)
-    conditions.push(condition(entry, decision.reason.split(':')[0], role, type, title, evidence))
+    conditions.push(remedy && decision.reason === 'pool_mark_deviation'
+      ? {...condition(entry, 'pool_mark_deviation', role, 'prepared', remedy.title, [...evidence, 'docs/agentic/base-band-remedy.md']),
+          operatorStep: remedy, expiresAt: remedy.expiresAt}
+      : condition(entry, decision.reason.split(':')[0], role, type, title, evidence))
     if (skill === 'appraisal' && decision.severity === 'critical' && role !== 'owner_signer')
       conditions.push(
         condition(
@@ -357,7 +365,7 @@ export const runSkill: Runner = async (entry, skill, options) => {
           'funding-read',
           'engineer',
           'escalation',
-          `Funding prerequisite could not be checked: ${String(error).split('\n')[0]}`,
+          `Funding prerequisite could not be checked: ${options.runtime === 'serverless' ? errorClass(error) : String(error).split('\n')[0]}`,
           ['docs/agentic/new-pool-runbook.md'],
         ),
       )

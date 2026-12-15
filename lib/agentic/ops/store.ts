@@ -63,7 +63,8 @@ export class OpsStore {
   async lock(key: string) {
     await this.init()
     const path = join(this.root, `${digest(key)}.lock`)
-    const file = await open(path, 'wx', 0o600).catch(() => {
+    const file = await open(path, 'wx', 0o600).catch((error) => {
+      if (error.code !== 'EEXIST') throw error
       throw Error('cycle_locked_manual_recovery_required')
     })
     return async () => {

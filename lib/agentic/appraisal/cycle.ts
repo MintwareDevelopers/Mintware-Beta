@@ -1,3 +1,5 @@
+import { currentExecution } from '../supervisor/budget'
+import { errorClass } from '../supervisor/errors'
 import { readFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { encodeFunctionData, type Address, type PublicClient } from 'viem'
@@ -86,7 +88,7 @@ export async function cycle(
         report = intakeTrusted(parsed, await readFile(path), trustedPolicy, appraisalSnapshot.timestamp)
       }
     } catch (e) {
-      intakeError = String(e)
+      intakeError = currentExecution() ? errorClass(e) : String(e)
     }
     let decision: Decision = intakeError
       ? {
@@ -190,7 +192,7 @@ export async function cycle(
           })
         }
       } catch (e) {
-        error = String(e)
+        error = currentExecution() ? errorClass(e) : String(e)
         decision = { ...decision, mode: 'none', routing: 'escalate', reason: 'simulation_failed' }
       }
     }
@@ -241,7 +243,7 @@ export async function cycle(
       kind: 'cycle_error',
       skill: 'appraisal',
       engine: key,
-      error: String(error),
+      error: currentExecution() ? errorClass(error) : String(error),
       disclosure,
     })
     throw error
