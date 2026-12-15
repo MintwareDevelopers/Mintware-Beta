@@ -33,6 +33,7 @@ import { recoverMessageAddress } from 'viem'
 import { getServiceClient } from '@/lib/web2/supabase'
 import { bindLogger, BoundLogger } from '@/lib/logger'
 import { toJsonSafe } from '@/lib/constants'
+import { redisUrlFailure } from './redisConfigCheck'
 
 // Constant-time string compare for bearer secrets — avoids the per-character early-out of `!==`
 // that leaks token bytes via timing (audit LOW). Length mismatch is not the secret's protected
@@ -155,14 +156,14 @@ function getRedis(): Redis | null {
       _redis = new Redis({ url, token })
       // Observable on cold start — grep Vercel logs for this line instead of probing.
       console.info('[routeHandler] rate limiter ACTIVE — Redis configured')
-    } catch (err) {
+    } catch {
       _redis = null
-      console.warn('[routeHandler] rate limiter INACTIVE — Redis init failed:', String(err))
+      console.warn(`[routeHandler] rate limiter INACTIVE — Redis init failed: ${redisUrlFailure(url) ?? 'initialization failed (URL checks passed)'}`)
     }
   } else {
     _redis = null
     console.warn(
-      '[routeHandler] rate limiting INACTIVE — no Redis env found ' +
+      `[routeHandler] rate limiter INACTIVE — ${!url ? 'missing URL' : 'missing token'} ` +
         '(set UPSTASH_REDIS_REST_URL/_TOKEN or KV_REST_API_URL/_TOKEN). ' +
         'Every declared `rateLimit` is a NO-OP (fails OPEN); only routes with an in-memory floor still throttle.'
     )
