@@ -7,7 +7,7 @@ it('SQL projection: service-only, fresh/stale/issues, appraisal age, isolation a
   const db = new PGlite()
   try {
     await db.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;')
-    for (const name of ['20261214203006_agentic_ops_journal.sql', '20261214204959_agentic_public_status.sql'])
+    for (const name of ['20261214203006_agentic_ops_journal.sql', '20261214204959_agentic_public_status.sql', '20261215220000_agentic_public_status_visitor_view.sql'])
       await db.exec(await readFile(`supabase/migrations/${name}`, 'utf8'))
     const engine = `0x${'a'.repeat(40)}`
     const rwa = `0x${'b'.repeat(40)}`
@@ -45,6 +45,21 @@ it('SQL projection: service-only, fresh/stale/issues, appraisal age, isolation a
     expect(JSON.stringify(await read())).not.toMatch(/PRIVATE|owner_signer|recipient|payload|title/)
     await append({kind: 'inbox', item: {...item, state: 'cleared'}})
     expect((await read())[0]).toMatchObject({status: 'price_within_limits', open_escalations: 0})
+    // Routine prepared actions and unfinished history scans are not visitor-facing issues.
+    const prepared = {id: 'task-1', scope: 'base-engine', key: 'task:1', type: 'prepared', state: 'open'}
+    await append({kind: 'inbox', item: prepared})
+    await append({...event, skill: 'servicing', finishedAt: now, status: 'progress', complete: false})
+    expect((await read())[0]).toMatchObject({status: 'price_within_limits', issue_code: null, open_escalations: 0})
+    // A thin pool is stated as a limit; a real escalation alongside it still wins.
+    const depth = {id: 'depth-1', scope: 'base-engine', key: 'rebalance_swap_exceeds_slippage', type: 'escalation', state: 'open'}
+    await append({kind: 'inbox', item: depth})
+    await append({...event, finishedAt: now, conditions: [{type: 'escalation', key: depth.key}]})
+    expect((await read())[0]).toMatchObject({status: 'price_within_limits', issue_code: 'depth_limited', open_escalations: 0})
+    await append({kind: 'inbox', item: {...item, state: 'open'}})
+    expect((await read())[0]).toMatchObject({status: 'issue', issue_code: 'review_pending', open_escalations: 1})
+    await append({kind: 'inbox', item: {...item, state: 'cleared'}})
+    await append({kind: 'inbox', item: {...depth, state: 'cleared'}})
+    await append({...event, finishedAt: now, skill: 'ops'})
     // A new error without evidence wins over an old successful snapshot.
     await append({...event, finishedAt: now, status: 'error', complete: undefined, evidence: undefined, error: 'PRIVATE'})
     expect((await read())[0]).toMatchObject({status: 'issue', issue_code: 'price_check_paused'})

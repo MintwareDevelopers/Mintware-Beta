@@ -172,7 +172,9 @@ export function normalize(entry: Entry, skill: Skill, raw: Record<string, unknow
     idleShareBps: (raw.measures as { idleShareAfterBps?: string | null } | undefined)
       ?.idleShareAfterBps,
     complete:
-      !decisions.some((decision) => decision.routing === 'escalate') &&
+      // The depth refusal comes after every safety gate has passed, so the check itself is complete.
+      // Counting it as incomplete kept already-resolved alerts open forever.
+      !decisions.some((decision) => decision.routing === 'escalate' && decision.reason !== 'rebalance_swap_exceeds_slippage') &&
       !outcomes.some((outcome) => outcome.error) &&
       !(raw.snapshot as { errors?: unknown[] } | undefined)?.errors?.length,
     evidence: raw,

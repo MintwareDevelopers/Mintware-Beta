@@ -8,7 +8,7 @@ const rowSchema = z.object({
   chain_id: z.number().int().positive(),
   checked_at: z.string().datetime({ offset: true }).nullable(),
   status: z.enum(['ok', 'price_within_limits', 'issue', 'paused']),
-  issue_code: z.enum(['price_check_paused', 'appraisal_refresh', 'review_pending']).nullable(),
+  issue_code: z.enum(['price_check_paused', 'appraisal_refresh', 'review_pending', 'depth_limited']).nullable(),
   open_escalations: z.number().int().nonnegative(),
   appraisal_age_secs: z.number().finite().nonnegative().nullable(),
 })
