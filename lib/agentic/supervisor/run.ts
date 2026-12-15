@@ -1,7 +1,8 @@
 import { readFile } from 'node:fs/promises'
 import { servicingCacheFile } from '../servicing/service'
 import { postWeeklyMeasures, type weeklyWorker } from './weekly-delivery'
-import { servicingWorker, withServicingBudget, SERVICING_BUDGET_MS } from './servicing-worker'
+import { inProcessBudget, withServicingBudget, SERVICING_BUDGET_MS } from './budget'
+import { servicingInProcess } from './servicing-in-process'
 import { randomUUID } from 'node:crypto'
 import type { SupervisorStore } from '../ops/journal'
 import { assertLocalForkRpc } from '../chains'
@@ -33,10 +34,16 @@ export async function runOnce(
   const id = randomUUID()
   const startedAt = now()
   const runs: Record<string, unknown>[] = []
+  const skipped: {entry: string; skill: string}[] = []
+  const deadline = options.runtime === 'serverless' ? options.deadline ?? startedAt + 270000 : Infinity
   // Complete every urgent entry before acquiring any independent servicing lock.
   for (const servicing of [false, true]) for (const entry of entries) {
     const dueSkills = entry.skills.filter(s => (s.name === 'servicing') === servicing)
     if (!dueSkills.length) continue
+    if (deadline - now() < 60000) {
+      skipped.push(...dueSkills.map(skill => ({entry: entry.id, skill: skill.name})))
+      continue
+    }
     let release: () => Promise<void>
     try {
       release = await store.lock(servicing ? `servicing:${entry.id}` : `entry:${entry.id}`)
@@ -47,6 +54,10 @@ export async function runOnce(
     }
     try {
       for (const skill of dueSkills) {
+        if (deadline - now() < 60000) {
+          skipped.push({entry: entry.id, skill: skill.name})
+          continue
+        }
         const history = await store.entries()
         const last = history
           .filter(
@@ -67,17 +78,29 @@ export async function runOnce(
         }
         const scope = `${entry.id}:${skill.name}`
         const cursor = async () => {
+          if (options.runtime === 'serverless') {
+            const row = (await store.entries()).filter(e => e.kind === 'servicing_checkpoint' && e.entry === entry.id).at(-1)
+            return BigInt((row?.checkpoint as {through?: string} | undefined)?.through ?? '-1')
+          }
           try { return BigInt(JSON.parse(await readFile(servicingCacheFile(entry, options.root ?? store.root, entry.chainId === 84532 ? options.fork : undefined), 'utf8')).through) }
           catch { return -1n }
         }
         const before = servicing ? await cursor() : -1n
+        if (deadline - now() < 60000) {
+          skipped.push({entry: entry.id, skill: skill.name})
+          continue
+        }
         try {
           const runOptions = {...options, root: options.root ?? store.root}
-          const budget = dependencies.servicingBudgetMs ?? skill.budgetMs ?? SERVICING_BUDGET_MS
-          const result = servicing
+          const budget = Math.min(dependencies.servicingBudgetMs ?? skill.budgetMs ?? SERVICING_BUDGET_MS, deadline - now())
+          const result = options.runtime === 'serverless'
+            ? servicing && !dependencies.runner
+              ? await servicingInProcess(entry, runOptions, store, budget)
+              : await inProcessBudget(() => runner(entry, skill.name, runOptions), servicing ? budget : Math.min(60000, deadline - now()), servicing ? 'servicing_timeout' : 'skill_timeout')
+            : servicing
             ? dependencies.runner
               ? await withServicingBudget(() => runner(entry, skill.name, runOptions), budget)
-              : await servicingWorker(entry, runOptions, budget)
+              : await (await import('./servicing-worker')).servicingWorker(entry, runOptions, budget)
             : await runner(entry, skill.name, runOptions)
           if (skill.name === 'ops') {
             const failed = result.reserveReadFailed
@@ -117,7 +140,8 @@ export async function runOnce(
           })
         } catch (error) {
           const finishedAt = now()
-          const message = String(error).split('\n')[0]
+          const rawMessage = String(error).split('\n')[0]
+          const message = options.runtime === 'serverless' ? (rawMessage.includes('servicing_timeout') ? 'servicing_timeout' : 'skill_failed') : rawMessage
           const after = servicing ? await cursor() : -1n
           const timeout = servicing && message.includes('servicing_timeout')
           const noProgress = timeout && after <= before ? Number(last?.noProgress ?? 0) + 1 : 0
@@ -132,6 +156,7 @@ export async function runOnce(
             finishedAt,
             durationMs: finishedAt - start,
             status: progressNotice ? 'progress' : 'error',
+            ...(options.runtime === 'serverless' ? {complete: false} : {}),
             error: message,
             decisions: 0,
             automatic: 0,
@@ -161,8 +186,10 @@ export async function runOnce(
       await release()
     }
   }
-  await postWeeklyMeasures(store, entries, now(), dependencies.weeklyWorker, dependencies.weeklyBudgetMs)
-  const record = { kind: 'supervisor_run', id, startedAt, finishedAt: now(), runs }
+  if (deadline - now() >= 60000)
+    await postWeeklyMeasures(store, entries, now(), dependencies.weeklyWorker, dependencies.weeklyBudgetMs, options.runtime)
+  else skipped.push({entry: 'supervisor', skill: 'weekly-measures'})
+  const record = { kind: 'supervisor_run', id, startedAt, finishedAt: now(), runs, ...(options.runtime === 'serverless' ? {complete: skipped.length === 0, skipped} : {}) }
   await store.append(record)
   return record
 }

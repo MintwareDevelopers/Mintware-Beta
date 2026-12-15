@@ -1,5 +1,5 @@
 {
-  "buildCommand": "next build --webpack",
+  "buildCommand": "NODE_OPTIONS=--max-old-space-size=3584 next build --webpack",
   "crons": [
     {
       "path": "/api/cron/universal-pipeline",
@@ -20,6 +20,10 @@
     {
       "path": "/api/cron/gateway-discover",
       "schedule": "0 5 * * *"
+    },
+    {
+      "path": "/api/cron/agentic-supervisor",
+      "schedule": "45 5 * * *"
     }
   ]
 }

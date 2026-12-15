@@ -1,3 +1,5 @@
+import { checkDeadline } from '../supervisor/budget'
+import type { ScanCache } from './scan'
 import { readRedemption, type RedemptionWatch, type QueueSummary } from '../redemption/read'
 import { scanEvents } from './scan'
 import { parseAbi, zeroAddress, type Address, type PublicClient } from 'viem'
@@ -115,7 +117,7 @@ export type Report = {
   administratorNav?: Cited<NavSummary>
   gaps: string[]
 }
-export type ReportOptions = { client: PublicClient; entry: Entry; fromBlock: bigint; throughBlock?: bigint; wallet?: Address; journal?: Record<string,unknown>[]|null; fork?: string; cacheFile?: string; redemptionWatches?: RedemptionWatch[] }
+export type ReportOptions = { client: PublicClient; entry: Entry; fromBlock: bigint; throughBlock?: bigint; wallet?: Address; journal?: Record<string,unknown>[]|null; fork?: string; cacheFile?: string; scanCache?: ScanCache; redemptionWatches?: RedemptionWatch[] }
 export async function readReport(o: ReportOptions): Promise<Report> {
   EntrySchema.parse(o.entry)
   if (o.fork) assertLocalForkRpc(o.fork)
@@ -129,8 +131,8 @@ export async function readReport(o: ReportOptions): Promise<Report> {
   const ops = operations(o.entry,journal,Number(start.timestamp)*1000,Number(head.timestamp)*1000)
   // Checkpoint history before slower state reads, so a killed backfill makes progress.
   let events: ActivityEvent[] | null = null
-  try { events = await scanEvents(o.client, o.entry, o.fromBlock, head.number, o.cacheFile) }
-  catch { /* Report an explicit gap below; never publish a partial total. */ }
+  try { events = await scanEvents(o.client, o.entry, o.fromBlock, head.number, o.cacheFile, o.scanCache) }
+  catch { checkDeadline() /* Report an explicit gap below; never publish a partial total. */ }
   const p = await readEngine(o.entry,o.wallet ?? zeroAddress,o.client,head,{fork:o.fork,inbox:ops?.openInbox.value,skipLifetimeFees:true})
   const base = await readMarketEngineSnapshot(client,address,head.number)
   const quoteAsset = await client.readContract({address,abi:opsAbi,functionName:'quoteAsset',blockNumber:head.number})

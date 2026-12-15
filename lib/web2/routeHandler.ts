@@ -87,6 +87,9 @@ export type RateLimitConfig = {
 }
 
 export type HandlerOptions = {
+  /** Counts-only cron endpoints suppress framework diagnostics and exception text. */
+  quiet?: boolean
+
   /**
    * Auth mode:
    *   'signed-message' — EIP-191 signed message, 15-min window, recovers wallet address
@@ -199,7 +202,7 @@ export function createHandler(
 
   return async (req: NextRequest): Promise<NextResponse> => {
     const requestId = crypto.randomUUID()
-    const log = bindLogger(requestId)
+    const log = opts.quiet ? {debug() {}, info() {}, warn() {}, error() {}} : bindLogger(requestId)
 
     // Helpers scoped to this request
     const makeResponse = <T>(data: T, status = 200): NextResponse =>
@@ -365,7 +368,7 @@ export function createHandler(
     try {
       return await fn(req, ctx)
     } catch (err) {
-      const message = err instanceof Error ? err.message : String(err)
+      const message = opts.quiet ? 'Request failed' : err instanceof Error ? err.message : String(err)
       log.error('handler', 'Unhandled error in route handler', { error: message })
       return errorResponse(message, 500, 'INTERNAL_ERROR')
     }

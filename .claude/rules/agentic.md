@@ -121,6 +121,35 @@ migrations, then set flags.
 - Uses only the existing server-side Supabase service client; no new keys or browser store access.
   Deployment and flag activation remain operator work; T48 does not apply remote migrations.
 
+## Vercel supervisor runner (T50)
+
+- `GET /api/cron/agentic-supervisor` uses `createHandler` bearer auth with `CRON_SECRET`.
+  Node runtime, force-dynamic, `maxDuration = 300`. `AGENTIC_RUNNER_ENABLED` defaults off;
+  only exactly `true` together with `AGENTIC_STORE=supabase` permits work. Other settings
+  return `{ran:false, reason}` without opening a store or contacting RPCs. Bad bearer is 401.
+- Vercel invokes it every 15 minutes (`*/15 * * * *`). It uses the existing production
+  service-role configuration; do not copy keys to GitHub. Enable only one scheduled runner.
+  The T47 GitHub workflow is unchanged and no-ops when its required settings are absent.
+- A hosted `supervisor-run` lock prevents concurrent Vercel passes. Contention returns
+  `{ran:false, reason:'locked'}`. Skills use in-process execution with abortable RPCs and
+  deadline checks. The CLI retains its child processes and existing budgets.
+- A pass has a 270-second work budget and starts no new skill with less than 60 seconds
+  left. The run journal records `complete:false` and `skipped`; subsequent passes use normal
+  cadences (no forced refresh). Servicing retains its configured budget (20 seconds default),
+  appraisal reads 60 seconds, and weekly calculation 5 seconds. No partial report is delivered.
+- Complete servicing scan chunks persist as `servicing_checkpoint` journal events, including
+  coverage, block hash and events. Cold invocations reconstruct and validate those checkpoints;
+  incomplete chunks are reread. The existing 14-day journal window covers the rolling week;
+  missing/expired checkpoints safely trigger a rescan. Skill scratch uses a unique `/tmp`
+  directory, removed after the run. Journal size/read limits fail closed, without a local fallback.
+- Response and successful logs use exactly T47's allowlisted one-line summary. Errors return
+  a fixed message, never exception text. No-op and error responses do not log report contents.
+- One 15-minute cron on the existing plan, with no additional service or subscription. The route lazy-loads
+  the supervisor inside the handler: importing it at module load ran Vercel's 8 GB build out of memory.
+  Function time counts toward the plan's included usage; existing Vercel/Supabase usage limits
+  still apply. Owner manages enablement and usage; this ticket sets no environment variables,
+  applies no migrations, and makes no broadcasts or paid model calls.
+
 ## Contracts
 
 Agentic-era contract changes (keeper bounds, `MintwareMarketPolicy`, protocol and adapter-yield fees,

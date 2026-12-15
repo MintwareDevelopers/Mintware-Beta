@@ -1,3 +1,4 @@
+import { checkDeadline } from './budget'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { digest } from '../ops/store'
@@ -73,6 +74,7 @@ function decisions(row: Row): Decision[] {
 }
 
 export function weeklyMeasures(events: Event[], week: string, minutes = defaultMinutes) {
+  checkDeadline()
   weekBounds(week)
   for (const type of humanActionTypes)
     if (!finite(minutes[type]) || minutes[type] < 0) throw Error('invalid_minutes_configuration')
@@ -94,6 +96,7 @@ export function weeklyMeasures(events: Event[], week: string, minutes = defaultM
   const humans: {row: Row; type: HumanAction; entry: string}[] = []
   const humanIds = new Set<string>()
   for (const row of rows) {
+    checkDeadline()
     const e = row.event
     if (e.kind === 'inbox_source') sources.set(String(e.scope), e.conditions as Condition[])
     if (e.kind === 'human_action' && humanActionTypes.includes(e.action as HumanAction) && typeof e.id === 'string' && typeof e.entry === 'string' && !humanIds.has(e.id)) {
@@ -121,6 +124,7 @@ export function weeklyMeasures(events: Event[], week: string, minutes = defaultM
       skill: skills.includes(skill as typeof skills[number]) ? skill : 'unknown'})
   }
   function period(label: string) {
+    checkDeadline()
     const {start, end} = weekBounds(label)
     const within = (at: number) => at >= start && at < end
     const selected = rows.filter(r => within(r.at))
@@ -219,6 +223,7 @@ export function weeklyMeasures(events: Event[], week: string, minutes = defaultM
       const b = previous.questions.filter(r => r.event.status === 'routed' && (r.event.reason ?? 'unknown') === reason)
       return {reason, ...compare(figure(current.questions.length ? a.length : null, a.length ? a : current.questions), figure(previous.questions.length ? b.length : null, b.length ? b : previous.questions))}
     })
+  checkDeadline()
   return {version: 'weekly-measures-v1' as const, week, previousWeek,
     period: {...weekBounds(week), timezone: 'UTC', endExclusive: true},
     minutesPerAction: Object.fromEntries(humanActionTypes.map(type => [type, minutes[type]])), metrics, escalationReasons: reasons, questionRouteReasons: questionReasons,

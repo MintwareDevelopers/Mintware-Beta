@@ -1,4 +1,5 @@
-import { configuredRwaRead } from './configured-read'
+import { currentExecution } from '../supervisor/budget'
+import { configuredRwaRead, configuredTrust } from './configured-read'
 import { erc20Abi, parseAbi, type Address, type PublicClient } from 'viem'
 import { readRwaUnit } from '@/lib/rwa/read'
 import { RWA_HOOK_ABI } from '@/lib/web3/artifacts/marketEngine'
@@ -72,7 +73,7 @@ export async function readSnapshot(
   const block = await client.getBlock()
   const blockNumber = block.number
   const live = options.client
-    ? await readRwaUnit({ ...client, getBlock: async () => block }, engine)
+    ? await readRwaUnit({ ...client, getBlock: async () => block }, engine, undefined, currentExecution() ? configuredTrust(engine) : undefined)
     : await configuredRwaRead(engine, options.fork ?? process.env.BASE_SEPOLIA_RPC_URL ?? 'https://base-sepolia-rpc.publicnode.com', blockNumber, !!options.fork)
   if (live.hook.address.toLowerCase() !== HOOK.toLowerCase()) throw Error('hook_binding_changed')
   const read = <
