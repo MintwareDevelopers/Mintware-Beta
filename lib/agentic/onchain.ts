@@ -1,4 +1,5 @@
-import { createPublicClient, http, parseAbi, keccak256, type Address } from 'viem'
+import { agentRpcTransport } from './rpc'
+import { createPublicClient, parseAbi, keccak256, type Address } from 'viem'
 import { sha256, type Source } from './sources'
 export type OnchainEvidence = {
   chainId: number; address: Address; blockNumber: string; observedAt: string
@@ -16,7 +17,7 @@ const signatures = {
 } as const
 export async function readOnchain(chainId: number, address: Address, config: Record<number, { rpcUrl: string }>): Promise<OnchainEvidence> {
   if (!Number.isSafeInteger(chainId) || !config[chainId]) throw new Error('unsupported_chain')
-  const client = createPublicClient({ transport: http(config[chainId].rpcUrl, { retryCount: 0, timeout: 15_000 }) })
+  const client = createPublicClient({ transport: agentRpcTransport(chainId, { primary: config[chainId].rpcUrl }) })
   if (await client.getChainId() !== chainId) throw new Error('rpc_chain_mismatch')
   const blockNumber = await client.getBlockNumber()
   const code = await client.getCode({ address, blockNumber })

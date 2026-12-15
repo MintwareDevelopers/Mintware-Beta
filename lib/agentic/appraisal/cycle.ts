@@ -120,9 +120,7 @@ export async function cycle(
     const client =
       deps?.client ??
       rpcClient(
-        options.fork ??
-          process.env.BASE_SEPOLIA_RPC_URL ??
-          'https://base-sepolia-rpc.publicnode.com',
+        84532, { fork: options.fork },
       )
     let prepared: Prepared | undefined
     let error: string | undefined

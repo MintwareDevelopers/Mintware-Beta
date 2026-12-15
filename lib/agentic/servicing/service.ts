@@ -40,8 +40,7 @@ export async function getMarketReport(entryId: string, options: { fromBlock?: bi
   const entry = registry.find(e => e.id === entryId && e.kind !== 'card_fixture')
   if (!entry) throw Error('registered_engine_required')
   const fork = options.fork ? assertLocalForkRpc(options.fork) : undefined
-  const chain = agenticChains[entry.chainId]
-  const client = deadlineClient(options.client ?? rpcClient(fork ?? process.env[chain.rpcEnvVar] ?? chain.rpcUrl))
+  const client = deadlineClient(options.client ?? rpcClient(entry.chainId, { fork }))
   const head = await client.getBlock(options.throughBlock === undefined ? {} : {blockNumber:options.throughBlock})
   let journal: Record<string,unknown>[]|null = null
   try {

@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
+import { registerExecutionHooks } from '../rpc'
 
 export type Execution = { signal: AbortSignal; deadline: number; message: string }
 const execution = new AsyncLocalStorage<Execution>()
@@ -7,6 +8,7 @@ export function checkDeadline() {
   const scope = execution.getStore()
   if (scope && (scope.signal.aborted || Date.now() >= scope.deadline)) throw Error(scope.message)
 }
+registerExecutionHooks({ current: currentExecution, check: checkDeadline })
 /** Await cancellation and cleanup; never detach a writer from the lock that owns it. */
 export async function inProcessBudget<T>(run: () => Promise<T>, budget: number, message: string): Promise<T> {
   const parent = execution.getStore()

@@ -80,7 +80,7 @@ export async function cycle(
     const taskIds: string[] = []
     const client =
       deps?.client ??
-      rpcClient(options.fork ?? (await import('../chains')).agenticChains[options.chainId].rpcUrl)
+      rpcClient(options.chainId, { fork: options.fork })
     const identity = `${key}:${snapshot.block}:${snapshot.blockHash}`
     const duplicate = !!(options.executeLocal || options.prepareForReview) && !(await store.claim(identity))
     if (!duplicate)

@@ -4,7 +4,6 @@ import { pathToFileURL } from 'node:url'
 import { runOnce, supervisorStore } from '../../lib/agentic/supervisor/run'
 import { registry } from '../../lib/agentic/supervisor/registry'
 import { rpcClient } from '../../lib/agentic/ops/state'
-import { agenticChains } from '../../lib/agentic/chains'
 import { loadRoles, governanceRunner, safeTransaction, inspectRoles } from './governance'
 import type { Address, Hex } from 'viem'
 import { reconcile } from '../../lib/agentic/supervisor/inbox'
@@ -16,7 +15,7 @@ export async function main(args=process.argv.slice(2)) {
     for(const row of map.contracts.filter(r=>r.address)) {
       const template=registry.find(e=>e.chainId===row.chainId)!
       const entry={...template,id:`governance-${row.id.replace(/[^a-zA-Z0-9-]/g,'-')}`,address:row.address!}
-      const client=rpcClient(agenticChains[row.chainId].rpcUrl)
+      const client=rpcClient(row.chainId)
       const scope=`${entry.id}:roles`
       try {
         if(await client.getChainId()!==row.chainId) throw Error('chain mismatch')
@@ -26,7 +25,7 @@ export async function main(args=process.argv.slice(2)) {
         await reconcile(store,scope,[{key:'roles:unavailable',audience:'owner_signer',recipient:entry.owners.owner_signer,type:'escalation',title:`Role audit unavailable: ${row.id}`,evidence:['config/agentic/roles.json']}],Date.now(),false)
       }
     }
-    const result=await runOnce(registry,{}, {store,runner:governanceRunner(map,e=>rpcClient(agenticChains[e.chainId].rpcUrl))})
+    const result=await runOnce(registry,{}, {store,runner:governanceRunner(map,e=>rpcClient(e.chainId))})
     console.log(JSON.stringify(result,null,2));return
   }
   if(args.length===2 && args[0]==='--prepare') {
@@ -34,7 +33,7 @@ export async function main(args=process.argv.slice(2)) {
     if(![84532,46630].includes(tx.chainId) || !map.contracts.some(r=>r.chainId===tx.chainId && r.address?.toLowerCase()===tx.to.toLowerCase())) throw Error('reviewed testnet target required')
     const safe=map.identities.governanceSafe as Address|null
     if(!safe) throw Error('governance Safe unassigned; owner review required')
-    const client=rpcClient(agenticChains[tx.chainId].rpcUrl)
+    const client=rpcClient(tx.chainId)
     if(await client.getChainId()!==tx.chainId) throw Error('chain mismatch')
     const block=await client.getBlock()
     const prepared=await safeTransaction(client,safe,tx,block.number)

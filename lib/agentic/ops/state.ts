@@ -1,11 +1,11 @@
-import { currentExecution, deadlineClient } from '../supervisor/budget'
+import { agentRpcTransport, singleRpcTransport, type RpcOptions } from '../rpc'
+import { deadlineClient } from '../supervisor/budget'
 import { VenuesSchema, readEngineVenues } from './venues'
 import { FeePolicySchema, readFeePolicy } from './fee-policy'
 import { ReserveSchema, readReserveState } from './reserve-policy'
 import { z } from 'zod'
 import {
   createPublicClient,
-  http,
   parseAbi,
   keccak256,
   encodeAbiParameters,
@@ -103,9 +103,9 @@ export const SnapshotSchema = z
     'invalid_pool_bounds',
   )
 export type OpsSnapshot = z.infer<typeof SnapshotSchema>
-export function rpcClient(rpc: string) {
+export function rpcClient(chain: number | string, options: RpcOptions = {}) {
   return deadlineClient(createPublicClient({
-    transport: http(rpc, { retryCount: 0, timeout: 15000, fetchOptions: { redirect: 'error', signal: currentExecution()?.signal } }),
+    transport: typeof chain === 'number' ? agentRpcTransport(chain, options) : singleRpcTransport(chain),
     cacheTime: 0,
   }))
 }
@@ -133,7 +133,7 @@ export async function readSnapshot(
     throw Error('admitted_testnet_engine_required')
   if (options.fork) assertLocalForkRpc(options.fork)
   const client =
-    options.client ?? rpcClient(options.fork ?? process.env[chain.rpcEnvVar] ?? chain.rpcUrl)
+    options.client ?? rpcClient(chainId, { fork: options.fork })
   const actualChain = await client.getChainId()
   if (actualChain !== (options.fork ? 31337 : chainId)) throw Error('rpc_chain_mismatch')
   const block = await client.getBlock()

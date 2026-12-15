@@ -17,7 +17,7 @@ const root = dirname(path), document = resolve(root, raw.document)
 if (!document.startsWith(`${root}/`)) throw Error('document_must_be_local_sibling')
 if (!['pdf', 'csv'].includes(raw.kind)) throw Error('unsupported_document_format')
 const fork = args[3] ? assertLocalForkRpc(args[3]) : undefined
-const client = rpcClient(fork ?? 'https://base-sepolia-rpc.publicnode.com')
+const client = rpcClient(84532, { fork })
 const snapshot = await readSnapshot(84532, ENGINE, { fork, client })
 const result = await prepareNav({ input: raw.report, bytes: await readFile(document), kind: raw.kind, meta: raw.meta, approval: raw.approval }, snapshot, NavPolicySchema.parse(raw.policy), client, new OpsStore(process.env.AGENTIC_SUPERVISOR_DIR ?? 'tmp/agentic-supervisor'))
 console.log(JSON.stringify(result, null, 2))

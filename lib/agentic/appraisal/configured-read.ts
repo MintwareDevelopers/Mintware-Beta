@@ -23,7 +23,7 @@ export async function configuredRwaRead(engine: Address, rpc: string, block: big
   if (!currentExecution()) return (await import('./configured-read-process')).configuredRwaRead(engine, rpc, block, local)
   return inProcessBudget(async () => {
     if (local) throw Error('serverless_public_reads_only')
-    const client = rpcClient(rpc)
+    const client = rpcClient(84532, { primary: rpc })
     if (await client.getChainId() !== 84532) throw Error('rpc_chain_mismatch')
     const head = await client.getBlock({ blockNumber: block })
     return readRwaUnit({ ...client, getBlock: async () => head }, engine, undefined, configuredTrust(engine))

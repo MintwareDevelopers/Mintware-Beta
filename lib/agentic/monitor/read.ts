@@ -1,8 +1,9 @@
+import { agentRpcTransport } from '../rpc'
 import { errorClass } from '../supervisor/errors'
 import { currentExecution, deadlineClient } from '../supervisor/budget'
 import { readWrapperState, wrapperChanges, type WrapperWatch } from './wrapper'
 import { readLiquidFeeState, liquidHookAbi } from './liquid'
-import { createPublicClient, http, parseAbi, erc20Abi, keccak256, encodeAbiParameters, type Address, type PublicClient } from 'viem'
+import { createPublicClient, parseAbi, erc20Abi, keccak256, encodeAbiParameters, type Address, type PublicClient } from 'viem'
 import { agenticChains } from '../chains'
 import { marketAdmissions } from '../admissions'
 import { readAdmittedMarketsWithReport } from '../markets'
@@ -19,7 +20,7 @@ export type MonitorContext = { assets: AssetVersion[]; plans: { wallet: string; 
 export type MonitorConfig = { wrappers?: WrapperWatch[]; liquidPools?: { engine: Address; hook: Address; fromBlock: string }[]; watches?: Record<string, string[]>; identities?: Record<string, Source>; documents?: Record<string, Source[]>; supplyPolicies?: Record<string, Source> }
 export async function readMonitor(chainId: number, context: MonitorContext, config: MonitorConfig = {}, client?: PublicClient) {
   const chain = agenticChains[chainId]; if (!chain) throw Error('unsupported_chain')
-  const rpc = client ?? deadlineClient(createPublicClient({ transport: http(process.env[chain.rpcEnvVar] || chain.rpcUrl, { retryCount: 0, timeout: 15000, fetchOptions: { signal: currentExecution()?.signal } }) }))
+  const rpc = client ?? deadlineClient(createPublicClient({ transport: agentRpcTransport(chain) }))
   if (await rpc.getChainId() !== chainId) throw Error('rpc_chain_mismatch')
   const blockNumber = await rpc.getBlockNumber(), block = await rpc.getBlock({ blockNumber })
   const observedAt = Number(block.timestamp), snapshots: Snapshot[] = [], errors: { check: string; reason: string }[] = []

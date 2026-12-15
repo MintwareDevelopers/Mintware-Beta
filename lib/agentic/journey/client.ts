@@ -1,4 +1,5 @@
-import { createPublicClient, http, parseAbi, type PublicClient } from 'viem'
+import { agentRpcTransport } from '../rpc'
+import { createPublicClient, parseAbi, type PublicClient } from 'viem'
 import { agenticChains } from '../chains'
 export const engineAbi = parseAbi([
   'error PoolMarkDeviationExceeded()',
@@ -28,6 +29,6 @@ export function journeyClient(chainId: number): JourneyClient {
   const c = agenticChains[chainId]
   if (!c) throw Error('unsupported_chain')
   return createPublicClient({
-    transport: http(process.env[c.rpcEnvVar] || c.rpcUrl, { retryCount: 0, timeout: 10000 }),
+    transport: agentRpcTransport(c),
   })
 }

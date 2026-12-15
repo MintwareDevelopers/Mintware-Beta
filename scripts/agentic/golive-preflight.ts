@@ -13,7 +13,7 @@ import { abi as appraisalAbi } from '../../lib/agentic/appraisal/state'
 import { decodeFunctionData } from 'viem'
 import { loadRoles } from './governance'
 import { launchedMarketSteps, type Pack, type Bundle, type Step, BundleSchema, PackSchema, ordered, markdown, safeBuilder, decodeRoundTrip } from '../../lib/agentic/golive/model'
-import { BASE, command, artifact, requirements, localInput } from './golive-support'
+import { command, artifact, requirements, localInput } from './golive-support'
 const trust=agenticChains[84532].marketTrust!
 export async function marketBundles(plan:any,chainId:84532,expiresAt:number):Promise<Bundle[]> {
   if(!Array.isArray(plan?.transactions)||!plan.transactions.length) throw Error('empty_market_plan')
@@ -42,7 +42,7 @@ export async function preflight(reportFile?:string):Promise<Pack> {
     const sim=await command('bash',['scripts/agentic/new-live-price-market.sh'],{NEW_MARKET_ARTIFACT_DIR:root})
     await writeFile(`${root}/market.log`,sim.output)
     try {
-      const required=requirements(sim.output),client=rpcClient(BASE),blockNumber=BigInt(required.block)
+      const required=requirements(sim.output),client=rpcClient(84532),blockNumber=BigInt(required.block)
       if(await client.getChainId()!==84532)throw Error('wrong_chain')
       const weth=agenticChains[84532].monitorMarket!.tokens[1] as Address
       const [usdcBalance,wethBalance,ethBalance]=await Promise.all([
