@@ -77,4 +77,4 @@ export const GET = createHandler(async (req, ctx) => {
   const markets = perChain.flat().sort((a, b) => (b.navQuote ?? -1) - (a.navQuote ?? -1))
   cache = { at: Date.now(), markets }
   return ctx.json({ success: true, markets })
-}, { rateLimit: { max: 60, windowMs: 60_000 } })
+}, { rateLimit: { scope: 'gateway-markets', max: 60, windowMs: 60_000 } })

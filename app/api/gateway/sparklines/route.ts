@@ -41,4 +41,4 @@ export const GET = createHandler(async (req, ctx) => {
   const { series, hits, misses, coalesced } = await fetchSparklinesCached(ids, { log: ctx.log })
   if (invalid > 0 || truncated) ctx.log.warn('gateway.sparklines', 'ids dropped', { invalid, truncated, max: MAX_POOLS })
   return ctx.json({ success: true, series, cachedAt: Date.now(), maxIds: MAX_POOLS, truncated, invalid, stats: { hits, misses, coalesced } })
-}, { rateLimit: { max: 60, windowMs: 60_000 } })
+}, { rateLimit: { scope: 'gateway-sparklines', max: 60, windowMs: 60_000 } })

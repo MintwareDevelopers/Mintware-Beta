@@ -134,4 +134,4 @@ export const POST = createHandler(async (req, ctx) => {
 
   ctx.log.info('profile', 'updated', { addr })
   return ctx.json({ success: true })
-}, { rateLimit: { max: 10, windowMs: 60_000 } })
+}, { rateLimit: { scope: 'profile', max: 10, windowMs: 60_000 } })

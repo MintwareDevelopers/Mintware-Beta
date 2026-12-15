@@ -89,4 +89,4 @@ export const GET = createHandler(async (req, ctx) => {
     .sort((a, b) => (b.live ? 1 : 0) - (a.live ? 1 : 0) || b.vol24Usd - a.vol24Usd)
 
   return ctx.json({ success: true, pools, cachedAt: snapshot.at, usdgConfigured })
-}, { rateLimit: { max: 60, windowMs: 60_000 } })
+}, { rateLimit: { scope: 'gateway-discover', max: 60, windowMs: 60_000 } })

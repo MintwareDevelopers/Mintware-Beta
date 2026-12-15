@@ -39,4 +39,4 @@ export const POST = createHandler(async (req, ctx) => {
   }
 
   return ctx.json({ org: data })
-}, { auth: 'signed-message', action: 'mintware-org-create', rateLimit: { max: 10, windowMs: 60_000 } })
+}, { auth: 'signed-message', action: 'mintware-org-create', rateLimit: { scope: 'org-create', max: 10, windowMs: 60_000 } })

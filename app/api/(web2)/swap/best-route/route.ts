@@ -109,5 +109,5 @@ export const POST = createHandler(
       return ctx.json(lifiOnly('lifi-internal-unavailable'))
     }
   },
-  { rateLimit: { max: 30, windowMs: 60_000 } },
+  { rateLimit: { scope: 'swap-best-route', max: 30, windowMs: 60_000 } },
 )

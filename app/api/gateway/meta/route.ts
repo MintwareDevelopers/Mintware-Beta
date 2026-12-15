@@ -40,4 +40,4 @@ export const GET = createHandler(async (req, ctx) => {
     ctx.log.warn('market-engine.meta', 'engine metadata read failed', { error: String(e) })
     return ctx.json({ success: false, error: 'engine_read_failed' }, 502)
   }
-}, { rateLimit: { max: 30, windowMs: 60_000 } })
+}, { rateLimit: { scope: 'gateway-meta', max: 30, windowMs: 60_000 } })

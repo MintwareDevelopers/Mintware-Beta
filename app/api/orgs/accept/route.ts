@@ -79,4 +79,4 @@ export const POST = createHandler(async (req, ctx) => {
   }
 
   return ctx.json({ member: updated })
-}, { auth: 'signed-message', action: 'mintware-org-accept', rateLimit: { max: 10, windowMs: 60_000 } })
+}, { auth: 'signed-message', action: 'mintware-org-accept', rateLimit: { scope: 'org-accept', max: 10, windowMs: 60_000 } })

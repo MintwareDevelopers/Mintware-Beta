@@ -1,12 +1,13 @@
 import { pathToFileURL } from 'node:url'
-import { checkRedisUrl } from '../../lib/web2/redisConfigCheck'
+import { checkRedisUrl, normalizeRedisRestUrl } from '../../lib/web2/redisConfigCheck'
 
 export function rateLimitCheck(env: Record<string, string | undefined>, write: (line: string) => void): number {
   // Match getRedis's nullish precedence, including empty values and independent token fallback.
   const urlKey = ['UPSTASH_REDIS_REST_URL', 'KV_REST_API_URL', 'STORAGE_REST_API_URL']
     .find((key) => env[key] !== undefined)
   const token = env.UPSTASH_REDIS_REST_TOKEN ?? env.KV_REST_API_TOKEN ?? env.STORAGE_REST_API_TOKEN
-  const check = checkRedisUrl(urlKey ? env[urlKey] : undefined)
+  const raw = urlKey ? env[urlKey] : undefined
+  const check = checkRedisUrl(normalizeRedisRestUrl(raw) ?? raw)
   write(`URL variable: ${urlKey ?? 'none'}`)
   write(`URL: ${check.present ? 'present' : 'absent'}`)
   write(`starts with https://: ${check.https ? 'yes' : 'no'}`)

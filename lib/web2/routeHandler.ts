@@ -33,7 +33,7 @@ import { recoverMessageAddress } from 'viem'
 import { getServiceClient } from '@/lib/web2/supabase'
 import { bindLogger, BoundLogger } from '@/lib/logger'
 import { toJsonSafe } from '@/lib/constants'
-import { redisUrlFailure } from './redisConfigCheck'
+import { normalizeRedisRestUrl, redisUrlFailure } from './redisConfigCheck'
 
 // Constant-time string compare for bearer secrets — avoids the per-character early-out of `!==`
 // that leaks token bytes via timing (audit LOW). Length mismatch is not the secret's protected
@@ -81,6 +81,8 @@ export type RouteContext = {
 export type AuthMode = 'signed-message' | 'bearer-token' | 'none'
 
 export type RateLimitConfig = {
+  /** Unique per route: each scope has its own counter, so one route cannot use up another's limit. */
+  scope: string
   /** Maximum requests allowed within the window */
   max: number
   /** Window size in milliseconds */
@@ -151,14 +153,16 @@ function getRedis(): Redis | null {
     process.env.UPSTASH_REDIS_REST_TOKEN ??
     process.env.KV_REST_API_TOKEN ??
     process.env.STORAGE_REST_API_TOKEN
+  const restUrl = normalizeRedisRestUrl(url)
   if (url && token) {
     try {
-      _redis = new Redis({ url, token })
+      if (!restUrl) throw new Error('invalid_redis_url')
+      _redis = new Redis({ url: restUrl, token: token.trim() })
       // Observable on cold start — grep Vercel logs for this line instead of probing.
       console.info('[routeHandler] rate limiter ACTIVE — Redis configured')
     } catch {
       _redis = null
-      console.warn(`[routeHandler] rate limiter INACTIVE — Redis init failed: ${redisUrlFailure(url) ?? 'initialization failed (URL checks passed)'}`)
+      console.warn(`[routeHandler] rate limiter INACTIVE — Redis init failed: ${redisUrlFailure(url) ?? (restUrl ? 'initialization failed (URL checks passed)' : 'not a plain https origin')}`)
     }
   } else {
     _redis = null
@@ -196,7 +200,7 @@ export function createHandler(
         return new Ratelimit({
           redis,
           limiter: Ratelimit.slidingWindow(rateLimit.max, `${rateLimit.windowMs}ms`),
-          prefix: 'mw_rl',
+          prefix: `mw_rl:${rateLimit.scope}`,
         })
       })()
     : null
@@ -237,11 +241,12 @@ export function createHandler(
     // -------------------------------------------------------------------------
 
     if (rl) {
-      const ip = req.headers.get('x-forwarded-for') ?? 'unknown'
+      // First hop only: Vercel sets it to the client address; later hops vary per proxy.
+      const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown'
       try {
         const { success } = await rl.limit(ip)
         if (!success) {
-          log.warn('ratelimit', 'Rate limit exceeded', { ip })
+          log.warn('ratelimit', 'Rate limit exceeded', { scope: rateLimit!.scope })
           return errorResponse('Too many requests', 429, 'RATE_LIMITED')
         }
       } catch (err) {
