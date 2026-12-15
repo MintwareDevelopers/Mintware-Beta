@@ -448,3 +448,96 @@ After separately authorized T57 activation and hosted release, the owner should:
    completion. Record URL, chain, wrapper, holder, issuer fulfilment hash and holder transaction
    hashes as acceptance evidence. This implementation run performs no hosted release, service
    calls, public-network transactions, or live acceptance claim.
+
+## Issuer wrap setup (T58)
+
+- `/app/rwas/issue` follows the RWA layout, with TESTNET / NO VALUE labels. The exact
+  server flag `AGENTIC_WRAP_UI_ENABLED=true` enables it; every other value gives 404
+  before admission loading. The default-off unit inventory and production smoke
+  inventory include this page. Privy readiness, a signed-in session and a connected
+  issuer wallet are required before any checks or signing; wagmi connection alone
+  does not count as sign-in. No new API, server signing key or service call.
+- Asset check uses `prepareWrapper` / `verifyWrapperEvidence` from Template C on
+  repository-owned admissions, then pinned-block chain reads: code/hash, known admin
+  identity, metadata, non-rebasing, pause, account freeze, eligibility and transfer
+  selector. Failed/malformed reads refuse admission. Zero selectors mean documented
+  absence, never automatic inference from a reverted call. The transfer probe is
+  issuer → issuer for zero units, not proof of custody eligibility or exact deltas;
+  the contract enforces exact transfer deltas when wrapping. Proxies and unreviewed
+  administrative powers are outside this setup's admission scope.
+- `config/agentic/issuer-wrap-admissions.json` intentionally starts empty. There is no
+  public token identity/evidence fabricated from the pending T57 deployment. Before
+  a live journey, an operator commits a reviewed entry with `runtimeCodeHash`,
+  `adminSelector` (the underlying's address-returning issuer/owner view),
+  `reviewedNonUpgradeable: true`, full `WrapperEvidenceSchema` `evidence`, and
+  `SourceSchema[]` `sources`. `issuerAdmissions` validates it through `prepareWrapper`.
+  Evidence includes issuer, operators, fee sink, restrictions, custody commitment,
+  freeze powers, all selectors, non-rebasing and cited redemption/market terms.
+  Pin the actual reviewed non-upgradeable runtime; a proxy runtime hash is insufficient.
+  Unknown tokens remain refused. This is an operator code-review step, not a browser
+  checkbox or user-supplied JSON override. The connected wallet must match both the
+  reviewed issuer and the underlying's live admin view.
+- Terms fix redemption mode to Async. The issuer chooses a positive whole-hour notice
+  and nonzero surplus fee sink, reviews holder disclosures, and affirms custody and
+  forced-redemption commitments. Notice is **issuer policy, not contract-enforced**;
+  it is retained with the draft and must be copied into the operator's monitoring
+  policy. It is not an extra constructor argument. Underlying controls still gate
+  exits; issuer fulfilment is required; no settlement guarantee is made.
+- Deployment rechecks current chain state, builds constructor args from the checked
+  admission plus connected issuer and terms, and estimates gas before invoking
+  wagmi `sendTransactionAsync` in the issuer's own wallet. Creation bytecode is the
+  offline Solidity 0.8.26 / optimizer 200 / via-IR / no-metadata build; the Anvil test
+  rebuilds and compares it. No contract source changes or server signing path.
+- Drafts are versioned and scoped by wallet and Base Sepolia in localStorage. Asset,
+  terms and submitted hash survive reload; checks and consent never do. A reload
+  before submission returns to asset check. A submitted hash locks redeployment and
+  can recover its receipt; sender, creation transaction, exact creation bytecode and
+  constructor args must match the current reviewed admission and saved terms.
+  Reverted deployment unlocks retry. Browser storage is best-effort; preserve the
+  displayed hash. There is no cross-device persistence or automatic replacement-tx
+  discovery. Rejected signatures can be retried after fresh checks.
+- After confirmation, show wrapper address and explicit next steps: issuer authorizes
+  underlying custody, proposes operators, waits the separate 48-hour on-chain
+  admission timelock, then confirms operators. **Registration for monitoring is an
+  operator step in the console**, not an effect of deploying. This ticket does not
+  alter console or supervisor code. The existing T57 registry/catalog is specific
+  to its reviewed wrapper; a second wrapper requires operator registry/catalog and
+  policy support before it can appear in daily runs. Do not silently replace T57's
+  record or assume arbitrary new wrappers are already registered.
+
+Validation (local, no .env reads, public RPC, paid services or broadcasts):
+
+```
+pnpm exec tsc --noEmit
+pnpm exec vitest run lib/agentic/issuer/setup.test.ts components/rwa/IssuerWrap.test.ts tests/agentic/default-off.test.ts
+AGENTIC_ISSUER_ANVIL=true pnpm exec vitest run lib/agentic/issuer/setup.anvil.test.ts
+```
+
+The opt-in integration starts its own loopback Anvil with Base Sepolia chain ID,
+compiles offline from an isolated temporary cwd with sanitized child environment,
+deploys a mock underlying, impersonates its issuer, uses the page's check and
+transaction builder to deploy the wrapper, authorizes custody/operator admission,
+and wraps once. It checks the new issuer, Async mode, fee sink, shares and backing.
+It does not represent a hosted browser or public-testnet acceptance run.
+
+### T58 live-journey handoff (not completed by local validation)
+
+1. With separate authorization for hosted release and public testnet, activate an
+   actual test underlying and its reviewed admission. Release the page and enable
+   `AGENTIC_WRAP_UI_ENABLED=true`; verify the default-off deployment still returns
+   404 when disabled. Use `https://mintware.finance/app/rwas/issue`.
+2. Sign in with Privy and connect that underlying's issuer wallet on Base Sepolia.
+   Enter its address, retain the check results/block, review notice and fee sink,
+   reload once to verify resume/recheck, then review and sign deployment in the wallet.
+3. Save the public tx hash and new wrapper address; reload and recover confirmation.
+   Authorize underlying custody and complete mint-operator admission. Wrap test tokens
+   once. Retain all receipts; no real value or mainnet use.
+4. Operator: register the **new** wrapper and exact reviewed notice policy in the
+   console/registry using the console team's supported workflow. If generic wrapper
+   registration is unavailable, acceptance remains blocked on that operator tooling;
+   deployment alone is not success. Verify the new address in the console and all
+   three agents' daily run (monitor, redemption, capital), preserving run IDs/block
+   and reports. Retain URL, issuer, underlying, wrapper and deployment/wrap hashes.
+5. Mark live acceptance complete only after those hosted receipts, console evidence
+   and daily-run outputs exist. This task's local-only authorization does not permit
+   performing that journey, changing hosted flags, or calling Vercel/Privy/Supabase.

@@ -12,6 +12,7 @@ export default function RwasHome() {
       <h2 className="mt-2 text-xl font-semibold">Holder wrap &amp; redeem</h2>
       <p className="my-3 text-ink-mid">{wrapper === 'pending' ? 'Not deployed yet' : 'Mock issuer wrapper · Base Sepolia · unaudited'}</p>
       <Link className="mw-btn" href="/app/rwas/wrap/base-test-rwa-wrapper">View test wrapper</Link>
+      <Link className="mw-btn ml-3" href="/app/rwas/issue">Set up an issuer wrapper</Link>
     </section> : null}
   </>
 }
