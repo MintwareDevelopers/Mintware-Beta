@@ -56,6 +56,7 @@ export async function executeDecision(
   decision: Decision,
   options: {
     client: PublicClient
+    prepareForReview?: boolean
     executeLocal: boolean
     rpc?: string
     operator?: PrivateKeyAccount
@@ -92,10 +93,11 @@ export async function executeDecision(
         .includes('anvil'))
   )
     throw Error('local_anvil_required')
-  const keeperAction = ownerAction && options.executeLocal && activeKeeper(snapshot) &&
-    options.operator?.address.toLowerCase() === snapshot.keeper!.address.toLowerCase()
+  const keeperAction = ownerAction && activeKeeper(snapshot) && (
+    options.executeLocal ? options.operator?.address.toLowerCase() === snapshot.keeper!.address.toLowerCase() : !!options.prepareForReview)
   const from = venueAction ? venue!.keeper as Address : ownerAction && !keeperAction
     ? (snapshot.owner as Address)
+    : !options.executeLocal && options.prepareForReview ? (activeKeeper(snapshot) ? snapshot.keeper!.address : snapshot.owner) as Address
     : options.operator?.address ?? '0x000000000000000000000000000000000000bEEF'
   const block = BigInt(snapshot.block)
   try {
@@ -110,9 +112,9 @@ export async function executeDecision(
       blockNumber: block,
     })
     const simulation = { ok: true as const, block: snapshot.block }
-    if (!options.executeLocal) return { decision: decision, decisionHash: hash, status: 'reported', simulation }
+    if (!options.executeLocal && !options.prepareForReview) return { decision: decision, decisionHash: hash, status: 'reported', simulation }
     if (now >= snapshot.timestamp * 1000 + 15 * 60 * 1000) throw Error('snapshot_expired')
-    if (ownerAction && !keeperAction)
+    if ((!options.executeLocal && options.prepareForReview) || (ownerAction && !keeperAction))
       return {
         decision: decision, decisionHash: hash,
         status: 'prepared',
@@ -122,7 +124,7 @@ export async function executeDecision(
           to,
           data,
           value: 0,
-          from: snapshot.owner as Address,
+          from,
           simulation,
           reason: decision.reason,
           expiresAt: new Date(

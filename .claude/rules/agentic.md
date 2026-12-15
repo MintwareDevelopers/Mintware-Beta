@@ -245,3 +245,56 @@ needs its own real appraiser key; never reuse this sample key for one.
   batches, concurrent dispatch, durable intent, unsafe text, URL validation, console rendering,
   serverless/CLI integration and retention in local Postgres/PGlite. Preview acceptance remains
   owner-run: see deployments.md. A passing fixture test is not a live receipt.
+
+## Review and sign (T54)
+
+- Hosted `/app/agentic/console/review` and `/review/[id]` require the exact existing
+  console gate: `AGENTIC_UI_ENABLED=true`, `AGENTIC_CONSOLE_ENABLED=true`,
+  `AGENTIC_STORE=supabase`, verified Privy session and authoritative admin role.
+  Local-review cookies do not authorize wallet signing. The console navigation opens Review.
+- Preparations originate in ops/appraisal outcomes and local `OpsStore` tasks. The
+  supervisor copies awaiting-approval transactions into durable inbox conditions.
+  Normal supervisor ops passes may prepare transactions without sending; refresh-only
+  passes remain report-only. Hosted review performs a bounded latest-100-runs journal
+  read with retained projection history, never a local-file fallback. An action ID hashes
+  its inbox identity and complete stored preparation. Changed payloads have new IDs.
+- One action per detail screen: summary, named decoded ABI inputs from
+  `lib/web3/artifacts/preparedActions.ts`, known target label/address, chain, native value,
+  required account, agent reason/evidence, recorded simulation and expiry countdown.
+  Unknown selectors, malformed preparations and `executable:false` operator remedies
+  are manual steps, never signable. Unsigned Safe-compatible transaction data is shown;
+  Safe integration remains deferred.
+- POST `.../actions/[id]/simulate` and `.../submitted` share the gate, require same origin,
+  bounded strict JSON and the prepared account linked to the verified admin. Simulation
+  compares all transaction fields, checks expiry and RPC chain, re-reads the latest block
+  and runs pinned `eth_call`, then re-reads the journal to catch supersession during I/O.
+  The wallet provider account/chain and local expiry are checked again immediately before
+  `sendTransaction`. Only the admin's existing Privy/wagmi wallet signs/sends; server code
+  has no key, signer or send call. Simulation cannot guarantee future mining state or
+  prevent a user leaving a wallet confirmation prompt open past expiry.
+- Submission accepts only `{txHash}`. A shared journal lock records one `human_action`
+  signature per action ID; identical retries succeed and conflicting hashes fail. Wallet
+  hashes survive page reloads in local storage so a failed journal request can be retried
+  without another send. Late confirmation after expiry is recorded for verification.
+  This records a user's claimed transaction, not success or authorization to execute again.
+- Before skill cadence checks, each supervisor pass verifies pending hashes with public
+  read calls: RPC/transaction chain, receipt status/canonical block, sender, target,
+  value and calldata hash. Successful matches become `done`; reverts/mismatches become
+  `failed`. Missing receipts/RPC errors remain `submitted`. Updated signature records
+  use the same ID and the existing retained `human_action` projection; no new migration.
+  Verified success clears the inbox blocker even if a local task is replayed. Receipt
+  results appear in `supervisor_run.verifications` and the review page. At most 20 pending
+  receipts are considered per pass with a 20-second scheduling budget and 3-second RPC
+  request timeouts. A single confirming receipt is used; later deep reorgs are not monitored.
+- Local acceptance tests cover gates, strict bodies, refusal cases, idempotency, receipt
+  matches/reverts/mismatches and an unforked Anvil keeper fixture at `127.0.0.1`. The
+  fixture enforces the keeper caller and stores the reviewed appraisal tick; it is not
+  evidence of production-contract execution. Public-fork tests require separate permission.
+- Required live journey remains owner-run: deploy this branch through the normal release
+  process, enable the hosted console/runner flags, link the testnet keeper wallet to an
+  admin, produce a fresh keeper preparation in the hosted journal, open
+  `https://mintware.finance/app/agentic/console/review`, inspect and sign one action on
+  the displayed testnet, then run/wait for the next supervisor pass. Confirm the same hash
+  shows `done` and retain its explorer receipt plus run ID as acceptance evidence. No
+  deployment, remote writes, public broadcast or live-journey completion is implied by
+  the local test results.
