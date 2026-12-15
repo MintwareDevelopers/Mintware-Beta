@@ -1,0 +1,45 @@
+name: Build memory probe (temporary)
+on:
+  push:
+    branches: [agentic/build-memory]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        worker: ['on', 'off']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Toggle build worker
+        if: matrix.worker == 'off'
+        run: sed -i 's/, webpackBuildWorker: true//' next.config.mjs && grep -n "experimental:" next.config.mjs
+      - name: Build inside an 8 GB cgroup (like Vercel)
+        env:
+          VERCEL: '1'
+          NEXT_TELEMETRY_DISABLED: '1'
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: probe
+        run: |
+          set +e
+          sudo systemd-run --scope -p MemoryMax=8G -p MemorySwapMax=0 --unit=nextbuild \
+            --uid=$(id -u) --gid=$(id -g) --setenv=PATH="$PATH" --setenv=HOME="$HOME" \
+            --setenv=VERCEL=1 --setenv=NEXT_TELEMETRY_DISABLED=1 \
+            --setenv=NEXT_PUBLIC_SUPABASE_URL=https://example.supabase.co --setenv=NEXT_PUBLIC_SUPABASE_ANON_KEY=probe \
+            -- bash -c 'cd "$GITHUB_WORKSPACE" 2>/dev/null || cd '"$GITHUB_WORKSPACE"'; NODE_OPTIONS=--max-old-space-size=3584 pnpm exec next build --webpack > build.log 2>&1; echo "exit=$?" >> build.log' &
+          PID=$!
+          PEAK=0
+          while kill -0 $PID 2>/dev/null; do
+            F=/sys/fs/cgroup/system.slice/nextbuild.scope/memory.current
+            [ -f $F ] && C=$(cat $F) && [ "$C" -gt "$PEAK" ] && PEAK=$C
+            sleep 1
+          done
+          tail -15 build.log
+          echo "worker=${{ matrix.worker }} peak_memory_MB=$((PEAK/1048576))"
