@@ -50,7 +50,7 @@ it.each([
   vi.stubEnv('KV_REST_API_TOKEN', ' mock-token ')
   const { createHandler } = await import('./routeHandler')
   createHandler(async (_req, ctx) => ctx.json({ ok: true }), { rateLimit: { scope: 'test', max: 1, windowMs: 1000 } })
-  expect(redis).toHaveBeenCalledExactlyOnceWith({ url: url === 'https://custom-redis.test' ? url : 'https://db.upstash.io', token: 'mock-token' })
+  expect(redis).toHaveBeenCalledExactlyOnceWith({ url: url === 'https://custom-redis.test' ? url : 'https://db.upstash.io', token: 'mock-token', retry: false })
   expect(console.info).toHaveBeenCalledWith('[routeHandler] rate limiter ACTIVE — Redis configured')
 })
 
@@ -88,4 +88,24 @@ it('declares a unique scope for every rate-limited route', async () => {
   const scopes = globSync('app/api/**/route.ts').flatMap(f => [...readFileSync(f, 'utf8').matchAll(/rateLimit:\s*\{\s*scope: '([^']+)'/g)].map(m => m[1]))
   expect(scopes.length).toBeGreaterThanOrEqual(14)
   expect(new Set(scopes).size).toBe(scopes.length)
+})
+
+it.each(['error', 'timeout'])('an unreachable Redis (%s) costs one attempt, then is skipped for a minute', async (mode) => {
+  vi.useFakeTimers()
+  try {
+    vi.stubEnv('UPSTASH_REDIS_REST_URL', 'https://db.upstash.io')
+    vi.stubEnv('UPSTASH_REDIS_REST_TOKEN', 'mock-token')
+    const limit = vi.fn(async () => { if (mode === 'error') throw new Error('fetch failed'); return { success: true, reason: 'timeout' } })
+    limiter.mockImplementation(function () { return { limit } })
+    const { createHandler } = await import('./routeHandler')
+    const { NextRequest } = await import('next/server')
+    const route = createHandler(async (_req, ctx) => ctx.json({ ok: true }), { rateLimit: { scope: 'a', max: 1, windowMs: 1000 } })
+    const call = async () => (await route(new NextRequest('https://x.test'))).status
+    expect(limiter.mock.calls[0][0].timeout).toBe(1000)
+    expect([await call(), await call(), await call()]).toEqual([200, 200, 200])
+    expect(limit).toHaveBeenCalledTimes(1)
+    vi.advanceTimersByTime(60_001)
+    await call()
+    expect(limit).toHaveBeenCalledTimes(2)
+  } finally { vi.useRealTimers() }
 })

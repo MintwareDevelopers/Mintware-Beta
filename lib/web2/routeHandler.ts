@@ -157,8 +157,8 @@ function getRedis(): Redis | null {
   if (url && token) {
     try {
       if (!restUrl) throw new Error('invalid_redis_url')
-      _redis = new Redis({ url: restUrl, token: token.trim() })
-      // Observable on cold start — grep Vercel logs for this line instead of probing.
+      _redis = new Redis({ url: restUrl, token: token.trim(), retry: false })
+      // Configured, not proven reachable: a dead database shows up as 'Rate limit check failed' warnings.
       console.info('[routeHandler] rate limiter ACTIVE — Redis configured')
     } catch {
       _redis = null
@@ -181,6 +181,26 @@ function getRedis(): Redis | null {
 // Vitest to keep suite output deterministic; the lazy path still resolves on first use there.
 if (process.env.NODE_ENV !== 'test' && !process.env.VITEST) getRedis()
 
+// An unreachable Redis must never slow the site down (2026-12-15: default retries added ~5 s to every
+// limited route). One attempt, a short timeout, then this instance stops asking for a minute.
+const LIMIT_TIMEOUT_MS = 1_000
+const LIMIT_PAUSE_MS = 60_000
+let _limitPausedUntil = 0
+
+/** True when the request may proceed. Fails open on error, timeout or while paused. */
+async function withinLimit(rl: Ratelimit, identifier: string, warn: (err: string) => void): Promise<boolean> {
+  if (Date.now() < _limitPausedUntil) return true
+  let failure: string
+  try {
+    const result = await rl.limit(identifier)
+    if (result.reason !== 'timeout') return result.success
+    failure = 'timeout'
+  } catch (err) { failure = String(err) }
+  _limitPausedUntil = Date.now() + LIMIT_PAUSE_MS
+  warn(failure)
+  return true
+}
+
 // ---------------------------------------------------------------------------
 // createHandler
 // ---------------------------------------------------------------------------
@@ -201,6 +221,7 @@ export function createHandler(
           redis,
           limiter: Ratelimit.slidingWindow(rateLimit.max, `${rateLimit.windowMs}ms`),
           prefix: `mw_rl:${rateLimit.scope}`,
+          timeout: LIMIT_TIMEOUT_MS,
         })
       })()
     : null
@@ -243,15 +264,9 @@ export function createHandler(
     if (rl) {
       // First hop only: Vercel sets it to the client address; later hops vary per proxy.
       const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown'
-      try {
-        const { success } = await rl.limit(ip)
-        if (!success) {
-          log.warn('ratelimit', 'Rate limit exceeded', { scope: rateLimit!.scope })
-          return errorResponse('Too many requests', 429, 'RATE_LIMITED')
-        }
-      } catch (err) {
-        // Fail open — Upstash unavailable should never block legitimate traffic
-        log.warn('ratelimit', 'Rate limit check failed, failing open', { err: String(err) })
+      if (!await withinLimit(rl, ip, err => log.warn('ratelimit', 'Rate limit check failed, failing open', { err }))) {
+        log.warn('ratelimit', 'Rate limit exceeded', { scope: rateLimit!.scope })
+        return errorResponse('Too many requests', 429, 'RATE_LIMITED')
       }
     }
 
@@ -340,14 +355,9 @@ export function createHandler(
 
         // Re-key rate limiter to wallet address now that we have it
         if (rl) {
-          try {
-            const { success } = await rl.limit(`addr:${user.address}`)
-            if (!success) {
-              log.warn('ratelimit', 'Per-address rate limit exceeded', { address: user.address })
-              return errorResponse('Too many requests', 429, 'RATE_LIMITED')
-            }
-          } catch (err) {
-            log.warn('ratelimit', 'Per-address rate limit check failed, failing open', { err: String(err) })
+          if (!await withinLimit(rl, `addr:${user.address}`, err => log.warn('ratelimit', 'Per-address rate limit check failed, failing open', { err }))) {
+            log.warn('ratelimit', 'Per-address rate limit exceeded', { address: user.address })
+            return errorResponse('Too many requests', 429, 'RATE_LIMITED')
           }
         }
       } catch {
