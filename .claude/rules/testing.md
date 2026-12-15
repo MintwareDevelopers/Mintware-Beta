@@ -151,6 +151,7 @@ contracts-v4/test`.
 - `lib/agentic/onboarding/onboarding.test.ts`
 - `lib/agentic/onboarding/wrapper.fork.test.ts`
 - `lib/agentic/onboarding/wrapper.test.ts`
+- `lib/agentic/ops/band-remedy.test.ts`
 - `lib/agentic/ops/depth.test.ts`
 - `lib/agentic/ops/fee-policy.test.ts`
 - `lib/agentic/ops/fork.test.ts`
@@ -162,6 +163,7 @@ contracts-v4/test`.
 - `lib/agentic/ops/reserve-match-fork.test.ts`
 - `lib/agentic/ops/reserve-policy.test.ts`
 - `lib/agentic/ops/robinhood-fork.test.ts`
+- `lib/agentic/ops/store-errors.test.ts`
 - `lib/agentic/ops/supabase-store.postgres.test.ts`
 - `lib/agentic/ops/supabase-store.test.ts`
 - `lib/agentic/ops/venues.test.ts`
@@ -175,8 +177,10 @@ contracts-v4/test`.
 - `lib/agentic/servicing/scan.test.ts`
 - `lib/agentic/servicing/servicing.test.ts`
 - `lib/agentic/sources.test.ts`
+- `lib/agentic/supervisor/bundled-runtime.test.ts`
 - `lib/agentic/supervisor/cardops-fork.test.ts`
 - `lib/agentic/supervisor/clean-run.test.ts`
+- `lib/agentic/supervisor/errors.test.ts`
 - `lib/agentic/supervisor/isolation.test.ts`
 - `lib/agentic/supervisor/launch.test.ts`
 - `lib/agentic/supervisor/ops-fork.test.ts`
