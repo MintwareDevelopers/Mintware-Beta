@@ -1,6 +1,7 @@
 import { registry } from '../supervisor/registry'
 import { expect, it } from 'vitest'
 import { spawn } from 'node:child_process'
+import { existsSync } from 'node:fs'
 import { once } from 'node:events'
 import { createServer } from 'node:net'
 import { mkdtemp, rm } from 'node:fs/promises'
@@ -12,13 +13,20 @@ import { OpsStore } from '../ops/store'
 import { readActions, simulateAction, recordSubmission } from './actions'
 import { runOnce } from '../supervisor/run'
 
-it('local Anvil: impersonated keeper sends reviewed calldata; next supervisor pass verifies it', async () => {
+it('local Anvil: impersonated keeper sends reviewed calldata; next supervisor pass verifies it', async context => {
+  const anvil = join(homedir(), '.foundry/bin/anvil')
+  if (!existsSync(anvil)) {
+    const reason = 'SKIP: Anvil absent; local keeper round trip not run'
+    console.warn(reason)
+    context.skip(reason)
+    return
+  }
   const server = createServer()
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
   const port = (server.address() as {port: number}).port
   await new Promise<void>(resolve => server.close(() => resolve()))
   const root = await mkdtemp(join(tmpdir(), 't54-anvil-'))
-  const child = spawn(join(homedir(), '.foundry/bin/anvil'), ['--host', '127.0.0.1', '--port', String(port), '--chain-id', '31337', '--silent'], { cwd: root, stdio: 'ignore' })
+  const child = spawn(anvil, ['--host', '127.0.0.1', '--port', String(port), '--chain-id', '31337', '--silent'], { cwd: root, stdio: 'ignore' })
   const transport = http(`http://127.0.0.1:${port}`, { retryCount: 0, timeout: 1000 }), client = createPublicClient({ transport })
   const rpc = (method: string, params: unknown[]) => client.request({ method, params } as never)
   const keeper = '0x0000000000000000000000000000000000001234', target = '0x0000000000000000000000000000000000005678'
