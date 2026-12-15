@@ -313,3 +313,85 @@ needs its own real appraiser key; never reuse this sample key for one.
 - Local test replay is not live acceptance: the owner must perform the invited issuer → upload → dossier/questions
   → admin console journey on mintware.finance. Larger uploads, arbitrary-prose model extraction and local EVM
   preparation remain explicit limitations documented in the inventory.
+
+## Test RWA wrapper (T57)
+
+Prepared, **not deployed** until Claude broadcasts with the owner-approved T44 pattern.
+`contracts-v4/script/agentic/DeployTestRwaWrapper.s.sol` deploys a six-decimal
+**Mintware Test Issuer Token (testnet, no value)** and an async wrapper. Issuer and
+fee sink are `0x9c646C48a302f4725450669f1218d3FDb3e933AD`; only that issuer can
+mint, pause, freeze or change token eligibility. The script rejects all chain IDs
+except 84532 and 31337. The fixture's selectors are reused; its unrestricted
+fault-injection methods are deliberately not deployed. No changes to protocol source.
+
+Run from the repository root (RPC and keys are supplied by the operator's environment;
+never source/read `.env` files). `TEST_WRAPPER_HOLDER` defaults to the deployer;
+set it to the chosen test holder before rehearsal and broadcast.
+
+```bash
+BASE_SEPOLIA_RPC_URL=https://base-sepolia-rpc.publicnode.com bash scripts/agentic/deploy-test-wrapper.sh
+BASE_SEPOLIA_RPC_URL=https://base-sepolia-rpc.publicnode.com bash scripts/agentic/deploy-test-wrapper.sh --fork
+BASE_SEPOLIA_RPC_URL=https://base-sepolia-rpc.publicnode.com pnpm exec vitest run lib/agentic/test-wrapper.test.ts --maxWorkers=1 --no-file-parallelism
+# Claude only, after reviewing rehearsal; DEPLOYER_PRIVATE_KEY already exported securely:
+BASE_SEPOLIA_RPC_URL=https://base-sepolia-rpc.publicnode.com bash scripts/agentic/deploy-test-wrapper.sh --broadcast
+```
+
+Broadcast first simulates, then requires exactly `BROADCAST BASE SEPOLIA WRAPPER`.
+The key is read only for signing, never printed or passed as a CLI argument. The shell
+uses an isolated Foundry root so Foundry cannot automatically load a workspace `.env`.
+Receipts are retained under `tmp/test-wrapper-receipts.*`; simulation receipts are
+**not** deployment evidence. Codex must not broadcast publicly; fork tests broadcast
+only to an Anvil child bound to 127.0.0.1, without a key. The Solidity fork suite
+self-skips without `BASE_SEPOLIA_RPC_URL`; its local variant always runs.
+
+### Receipt activation and daily agents
+
+**Single place to fill real addresses:**
+`config/deployments.json → testnet.base-sepolia.MintwareTestRwaWrapper`.
+Claude fills wrapper `address`, `underlying`, `holder`, wrapper `deployBlock`,
+`deployTx`, both `runtimeCodeHash` / `underlyingCodeHash` (keccak256 of deployed
+runtime), and `monitorFromBlock`; then sets `status` to `testnet` after verifying
+receipts on 84532. `monitorFromBlock` should be the wrapper deployment block **plus one**:
+the underlying then exists at the preceding block even if both creates share a
+block. Wait for that next block before the baseline run, before any wrap. Keep that start block fixed to retain complete transfer evidence.
+Never copy local fork addresses into the committed record.
+
+`config/agentic/test-wrapper.json` declares daily cadence and the three agents.
+`lib/agentic/test-wrapper.ts` is the separate wrapper registry/admission adapter;
+it derives monitor, redemption and capital watches from that single record.
+It does not admit the wrapper as a MarketEngine or claim pool membership. Pending
+records produce an explicit `pending-broadcast` result and make no RPC calls;
+incomplete activation, wrong chain, code hash or issuer fails closed.
+The standalone watch's `market` is its own identity, not an engine admission.
+The embedded redemption source is the local test issuer policy below, not a fetched
+third-party attestation; its URL is a label, not a claim of a published document.
+
+No separate scheduler: after the real broadcast the wrapper joins the daily Vercel supervisor run.
+Until then, `node --import tsx scripts/agentic/test-wrapper-daily.ts` reports it on demand (read-only:
+backing, supply, freeze/pause alerts, redemption queue, holder capital, pinned block; no paid calls).
+This wrapper is not a live earning product.
+
+### Live journey acceptance (Claude after public broadcast)
+
+1. Save actual deployment receipts and activate the single record above. Run the
+   daily command and retain its JSON/block as baseline evidence.
+2. The script already makes the holder/token custody eligible and proposes holder
+   admission. Wait the wrapper's **48-hour admission timelock**, then issuer calls
+   `confirmAddition(holder)` on the wrapper and `issue(holder,100000000)` on the mock.
+3. Holder calls token `approve(wrapper,100000000)`, then wrapper
+   `deposit(100000000,holder)` and `requestRedeem(40000000,holder,holder)`.
+   Run the daily command again: backing 100000000, pending shares 40000000, holder
+   capital position present. Retain request receipt and queue citations.
+4. **Test issuer redemption policy: 48 hours notice.** Wait 48 hours after request;
+   issuer calls `fulfillRedeem(holder,40000000,40000000)` while fully backed.
+   This is an issuer operating policy, **not enforced by the wrapper**. It is separate
+   from admission's on-chain timelock. Retain daily output showing claimable reserve.
+5. Holder calls `redeem(40000000,holder,holder)`. Daily output must show zero pending,
+   zero claimable reserve, one claim of 40000000 and backing 60000000 (assuming no
+   other activity). Retain transaction hashes and all daily-run JSON outputs.
+6. Verify pause/freeze pass-through in the local rehearsal. Any live control exercise
+   is issuer-operated; restore controls and preserve pending/claimable balances.
+
+The local fork journey proves the full agent path with rehearsal receipts; it does
+not satisfy the **public-testnet** live journey. Acceptance remains pending until
+Claude supplies the real holder request/claim receipts and daily-run evidence.

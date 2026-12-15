@@ -1,0 +1,10 @@
+{
+  "deployment": "testnet.base-sepolia.MintwareTestRwaWrapper",
+  "id": "base-test-rwa-wrapper",
+  "chainId": 84532,
+  "cadenceSecs": 86400,
+  "agents": ["monitor", "redemption", "capital"],
+  "redemptionNoticeSeconds": 172800,
+  "label": "TESTNET ONLY — mock issuer claim, no value; no earnings promise",
+  "note": "All address placeholders and activation evidence live ONLY in config/deployments.json at deployment above. 48 hours redemption notice is issuer policy, not a contract-enforced delay. Admission separately requires the contract's 48-hour timelock."
+}
