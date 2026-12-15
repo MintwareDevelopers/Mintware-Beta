@@ -23,6 +23,7 @@ export type ConsoleData = { mode?: 'hosted'; decisions: Decision[]; markets: Mar
   governance?: ReturnType<typeof governanceQueue>; roles?: Record<string, unknown>
   roleAudit?: { name: string; chainId: number; block: string; observed: Record<string, string> }[]
   alertAges?: { week: string; at: number; alerts: ReturnType<typeof alertAges> }[]
+  alerts?: ReturnType<typeof import('../supervisor/alert-model').consoleAlerts>
   golive?: Pack
   drill?: string
 }

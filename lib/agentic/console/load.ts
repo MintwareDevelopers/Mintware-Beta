@@ -1,3 +1,4 @@
+import { consoleAlerts } from '../supervisor/alert-model'
 import publicSources from './public-sources.json'
 import { PackSchema, ordered } from '../golive/model'
 import { isoWeek } from '../supervisor/weekly'
@@ -25,6 +26,7 @@ export async function loadConsole(host: string): Promise<ConsoleData> {
     const path = stored.length ? 'tmp/agentic-supervisor/cycles.jsonl' : 'evals/agentic/supervisor/live-journal.jsonl'
     const events = stored.length ? stored : (await readFile(path, 'utf8')).trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
     supervisor = events
+    data.alerts = consoleAlerts(events)
     activity.push(...events.filter(e => e.kind === 'supervisor_skill' || e.kind === 'servicing_question'))
     data.decisions.push(...inboxDecisions(events, Date.now()))
     for (const scope of ['base-engine', 'robinhood-engine', 'rwa-engine']) evidence(`log-${scope}`, `${path} · ${scope} decision log`, events.filter(e => e.entry === scope || e.item?.scope === scope))

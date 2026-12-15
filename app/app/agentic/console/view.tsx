@@ -1,3 +1,4 @@
+import { AlertsPanel } from './alerts-panel'
 import { Source } from './source'
 import { OperationsViews } from './operations-view'
 import { AcknowledgeAction } from './AcknowledgeAction'
@@ -23,6 +24,7 @@ export function ConsoleView({ data, area, runs }: { data: ConsoleData; area: str
       </nav>
       {!!data.notices.length && <aside className="space-y-2 rounded-xl border border-[#F1CFC3] bg-[#FFF7F3] p-4" aria-label="Missing evidence">{data.notices.map(n => <p key={n}>{n}</p>)}</aside>}
       {selected === 'inbox' && <section className="space-y-5" aria-label="Decisions inbox">
+        <AlertsPanel alerts={data.alerts ?? []} hosted={data.mode === 'hosted'} />
         <div><h2 className="text-2xl font-semibold">Waiting on a person</h2><p className="mt-2 text-slate-600">Urgent blockers first, then reviews and policy requests. Scoped review opens the existing approval workflow.</p></div>
         {!data.decisions.length && <p className={card}>No pending items in the available evidence. Load supervisor records and a local fact review queue to see decisions.</p>}
         {data.decisions.map(item => <article key={item.id} className={card}>

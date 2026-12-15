@@ -29,7 +29,7 @@ export async function serverlessRun(env: Record<string, string | undefined> = pr
       throw error
     }
     try {
-      const run = await (dependencies.run ?? runOnce)(registry, {runtime: 'serverless', root, deadline}, {store})
+      const run = await (dependencies.run ?? runOnce)(registry, {runtime: 'serverless', root, deadline}, {store, alerts: {env}})
       return {ran: true as const, line: runnerSummary(run, {inbox: project(await store.entries())})}
     } finally { await release() }
   } finally { await rm(root, {recursive: true, force: true}) }

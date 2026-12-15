@@ -205,3 +205,43 @@ The Base Sepolia RWA engine's fictional test property `wcp7-fixture` was re-appr
 `config/agentic/appraisal-policy.json` (`Mintware testnet appraiser (sample)`, validFrom 1797278000). The private
 key lives outside the repo; `scripts/agentic/sign-appraisal.mjs` creates keys and signs reports. A real asset
 needs its own real appraiser key; never reuse this sample key for one.
+
+## Escalation alerts (T53)
+
+- End-of-run delivery is shared by serverless and CLI. Owner opts in with server-only
+  `AGENTIC_ALERTS_ENABLED=true` and `AGENTIC_ALERT_WEBHOOK_URL`. Defaults off; no new
+  subscription or model calls. Only HTTPS Slack incoming hooks (`hooks.slack.com/services/...`)
+  or Discord Slack-compatible hooks (`discord.com` / `discordapp.com`, ending `/slack`)
+  are accepted. Credentials in the authority, custom ports, query strings, fragments and
+  redirects are refused. Never read, echo, log or commit the configured webhook URL.
+- A shared `alert-delivery` lock serializes dispatchers. Each inbox item ID gets at most
+  one successful `new` and one successful `cleared` delivery across runs and recurrences.
+  Acknowledgment is not clearing. Never-announced already-cleared items are not sent;
+  active items present when the owner enables alerts are eligible. Clears require a
+  previously delivered new notice. At most 10 requests per run, with `+N more` on the last
+  message when the batch overflows; remaining candidates wait for subsequent runs.
+- `alert_delivery` events contain only item ID, `alertKind` (`new`/`cleared`), status
+  (`delivered`/`failed`), attempts, timestamp, retryability and a fixed reason. The new
+  `20261215010057_agentic_alert_delivery.sql` migration retains the latest record per
+  item/kind beyond the 14-day history window. It preserves service-only access, RLS,
+  append-only storage and bounded-read limits. Apply locally in tests; owner applies remotely.
+- Each attempt is journaled as failed/unconfirmed **before** I/O. An HTTP rejection retries
+  on the next run, up to three total attempts; successful responses are recorded delivered.
+  A timeout, network exception, process crash, or failed confirmation write is ambiguous:
+  automatic resend is suppressed to avoid duplicates. Plain incoming webhooks cannot provide
+  transactional exactly-once delivery. Inspect the destination and journal before operator
+  recovery; never claim delivery from an unconfirmed record or force-unlock a live dispatcher.
+  Each request times out after 2 seconds, with a 20-second total dispatch budget; serverless
+  delivery uses up to 20 seconds after its existing 270-second work deadline.
+- Outbound text uses code-owned title phrases or fixed summaries of known error/title
+  prefixes, a fixed market label, the admitted engine ID and the console link. Unknown prose
+  gets a generic review prompt: regex redaction alone cannot prove absence of secrets.
+  Recipients, evidence, transaction payloads, arbitrary exception text and webhook responses
+  never enter messages or delivery records. Engine IDs are used instead of wallet addresses.
+- Inbox **Alerts** lists only open, unacknowledged escalations newest first, with delivered,
+  not-sent, retry-pending, exhausted or unconfirmed status. Both hosted and local review work
+  without a webhook. Existing authenticated acknowledgment controls remain unchanged.
+- Local tests mock all alert requests and cover dedupe, clears, acknowledgment, retries,
+  batches, concurrent dispatch, durable intent, unsafe text, URL validation, console rendering,
+  serverless/CLI integration and retention in local Postgres/PGlite. Preview acceptance remains
+  owner-run: see deployments.md. A passing fixture test is not a live receipt.
