@@ -32,14 +32,14 @@ describe('agent RPC endpoints', () => {
     expect(fetch).toHaveBeenCalledTimes(1)
     expect(fetch.mock.calls[0]).toBeDefined()
   })
-  it.each([403, 429, 500])('fails over HTTP %s with only transient retries', async status => {
+  it.each([400, 401, 403, 404, 429, 500])('fails over HTTP %s with only transient retries', async status => {
     const seen: string[] = []
     vi.stubGlobal('fetch', vi.fn(async (url: string) => {
       seen.push(url)
       return url === primary ? new Response(primary, { status }) : ok('0x2')
     }))
     expect(await client().getBlockNumber()).toBe(2n)
-    expect(seen).toEqual(status === 403 ? [primary, secondary] : [primary, primary, secondary])
+    expect(seen).toEqual(status === 429 || status >= 500 ? [primary, primary, secondary] : [primary, secondary])
   })
   it('fails over network failures', async () => {
     vi.stubGlobal('fetch', vi.fn(async (url: string) => { if (url === primary) throw new TypeError(primary); return ok('0x2') }))
@@ -68,10 +68,10 @@ describe('agent RPC endpoints', () => {
     await expect(client(options).getBlockNumber()).rejects.toThrow('rpc_all_endpoints_failed')
     expect(seen).toEqual(['http://127.0.0.1:8545/', 'http://127.0.0.1:8545/'])
   })
-  it.each([400, 401, 404])('does not retry other HTTP %s errors', async status => {
+  it.each([400, 401, 404])('does not retry non-transient HTTP %s on the same endpoint', async status => {
     const fetch = vi.fn(async () => new Response(primary, { status })); vi.stubGlobal('fetch', fetch)
-    await expect(client().getBlockNumber()).rejects.toThrow('rpc_request_failed')
-    expect(fetch).toHaveBeenCalledTimes(1)
+    await expect(client().getBlockNumber()).rejects.toThrow('rpc_all_endpoints_failed')
+    expect(fetch).toHaveBeenCalledTimes(2)
   })
   it('does not retry semantic RPC errors and preserves revert data without provider text', async () => {
     const fetch = vi.fn(async () => new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, error: { code: 3, message: `execution reverted ${primary}`, data: '0x12345678' } })))

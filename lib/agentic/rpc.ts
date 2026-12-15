@@ -1,6 +1,13 @@
 import { BaseError, createTransport, fallback, http, type Transport } from 'viem'
 import { agenticChains, assertLocalForkRpc, type AgenticChain } from './chains'
-import { checkDeadline, currentExecution } from './supervisor/budget'
+
+// The supervisor's deadline scope (Node AsyncLocalStorage) registers itself here, so this
+// module stays importable from client pages without pulling node:async_hooks into them.
+type ExecutionHooks = { current: () => { signal: AbortSignal } | undefined; check: () => void }
+let hooks: ExecutionHooks = { current: () => undefined, check: () => {} }
+export function registerExecutionHooks(next: ExecutionHooks) { hooks = next }
+const currentExecution = () => hooks.current()
+const checkDeadline = () => hooks.check()
 
 export type RpcOptions = { env?: Record<string, string | undefined>; fork?: string; primary?: string; timeout?: number }
 
@@ -52,7 +59,7 @@ function details(error: unknown) {
 }
 
 /** Ordered failover, no background probes, bounded requests, and no provider text in errors.
- * 403 advances immediately; only 429/5xx/network failures retry the same endpoint.
+ * Any HTTP rejection advances; only 429/5xx/network failures retry the same endpoint once.
  * Splitting happens inside each endpoint so existing scan/checkpoint boundaries stay intact.
  */
 export function agentRpcTransport(chain: AgenticChain | number, options: RpcOptions = {}): Transport {
@@ -66,7 +73,7 @@ export function singleRpcTransport(url: string, timeout?: number): Transport {
   return endpointTransport([url], timeout)
 }
 
-function endpointTransport(urls: string[], timeout = 5000): Transport {
+function endpointTransport(urls: string[], timeout = 10_000): Transport {
   if (!urls.length) throw Error('agentic_rpc_override_invalid')
   const endpoints: Transport[] = urls.map(url => parameters => {
     const raw = http(url, { retryCount: 0, timeout, fetchOptions: { redirect: 'error' },
@@ -96,7 +103,9 @@ function endpointTransport(urls: string[], timeout = 5000): Transport {
         }
         const retryable = d.status === 429 || (d.status !== undefined && d.status >= 500 && d.status <= 599) || (d.status === undefined && d.network)
         if (retryable && attempt === 0) return request(args, 1)
-        if (retryable || d.status === 403) throw new EndpointFailure(retryable)
+        // Any HTTP-level rejection (401 bad key, 403, 404, 413...) moves to the next endpoint;
+        // JSON-RPC errors (no HTTP status) are real answers and are not retried elsewhere.
+        if (retryable || d.status !== undefined) throw new EndpointFailure(retryable)
         // Preserve RPC codes and hex revert data for viem decoding, but discard arbitrary text.
         throw Object.assign(new BaseError(d.reverted ? 'execution reverted' : 'rpc_request_failed'), { code: d.code, data: d.data })
       }
