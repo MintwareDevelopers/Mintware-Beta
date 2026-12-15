@@ -366,11 +366,10 @@ The standalone watch's `market` is its own identity, not an engine admission.
 The embedded redemption source is the local test issuer policy below, not a fetched
 third-party attestation; its URL is a label, not a claim of a published document.
 
-The `Test RWA wrapper daily` workflow runs at 10:20 UTC on main, independently of
-T51's supervisor. It calls `node --import tsx scripts/agentic/test-wrapper-daily.ts`:
-public JSON output includes backing, supply, freeze/pause alerts, pending/claimable
-queue, fulfilment/claim totals, citations, pinned block and holder capital. It is
-read-only and uses no paid model calls. This wrapper is not a live earning product.
+No separate scheduler: after the real broadcast the wrapper joins the daily Vercel supervisor run.
+Until then, `node --import tsx scripts/agentic/test-wrapper-daily.ts` reports it on demand (read-only:
+backing, supply, freeze/pause alerts, redemption queue, holder capital, pinned block; no paid calls).
+This wrapper is not a live earning product.
 
 ### Live journey acceptance (Claude after public broadcast)
 
