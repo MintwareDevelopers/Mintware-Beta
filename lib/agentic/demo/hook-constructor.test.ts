@@ -25,9 +25,11 @@ it('matches every TS hook deploy helper to the freshly compiled constructor ABI 
   const sources = await Promise.all(tracked.split('\0')
     .filter(path => /\.[cm]?tsx?$/.test(path) && path !== 'lib/agentic/demo/hook-constructor.test.ts')
     .map(async path => ({ path, source: await readFile(path, 'utf8') })))
-  // Archive proof.ts only checks historical receipts; it never constructs a hook.
+  // Archive proof.ts only checks historical receipts, and preparedActions.ts holds a
+  // review-only ABI subset (postAppraisal); neither constructs a hook.
+  const nonDeploying = ['config/rwa-archive/proof.ts', 'lib/web3/artifacts/preparedActions.ts']
   const references = sources.filter(({ path, source }) =>
-    source.includes(hook) && path !== 'config/rwa-archive/proof.ts' && !path.startsWith('components/docs/'))
+    source.includes(hook) && !nonDeploying.includes(path) && !path.startsWith('components/docs/'))
   expect(references.map(({ path }) => path).sort()).toEqual(callers)
 
   const output = await mkdtemp(join(tmpdir(), 'hook-constructor-'))
