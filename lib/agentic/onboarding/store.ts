@@ -1,7 +1,9 @@
+import { supervisorStore } from '../supervisor/store'
+import type { SupervisorStore } from '../ops/journal'
 import { recordCorrection } from '../console/corrections'
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod/v4'
-import { OpsStore, digest } from '../ops/store'
+import { digest } from '../ops/store'
 import { TaskPlanSchema, TaskMutationSchema } from '../tasks'
 import { OnboardingPackageSchema, fingerprint, type OnboardingPackage } from './types'
 import { packageFingerprint } from './build'
@@ -16,15 +18,17 @@ export const DecisionInputSchema = z.discriminatedUnion('action', [
     })
     .strict(),
 ])
-/** Local, append-only task-approval projection, reusing T15's synced event store and T2 task schemas.
+/** Operator package projection over the selected journal, retaining local review behavior.
  * No production approval, publication, registry admission or transaction authority is granted. */
 export class OnboardingStore {
-  private readonly log: OpsStore
-  constructor(root = 'tmp/agentic-onboarding') {
-    this.log = new OpsStore(root)
+  private readonly log: SupervisorStore
+  constructor(root = 'tmp/agentic-onboarding', private readonly tenantId?: string) {
+    if (process.env.AGENTIC_STORE === 'supabase' && !tenantId) throw Error('hosted_onboarding_tenant_required')
+    if (process.env.VERCEL && process.env.AGENTIC_STORE !== 'supabase') throw Error('hosted_store_required')
+    this.log = supervisorStore(process.env.AGENTIC_STORE ?? 'local', root)
   }
   async read(assetId: string) {
-    const events = (await this.log.entries()).filter((e) => e.assetId === assetId)
+    const events = (await this.log.entries({ since: '1970-01-01T00:00:00.000Z' })).filter((e) => e.assetId === assetId && (!this.tenantId || e.tenantId === this.tenantId))
     const last = events.filter((e) => e.kind === 'onboarding_package').at(-1)
     if (!last) throw Error('package_not_found')
     const package_ = OnboardingPackageSchema.parse(last.package)
@@ -32,7 +36,7 @@ export class OnboardingStore {
       throw Error('package_fingerprint_mismatch')
     for (const decision of events.filter(e => e.kind === 'onboarding_decision' && e.action === 'return')) {
       const original = events.slice(0, events.indexOf(decision)).findLast(e => e.kind === 'onboarding_package' && (e.package as OnboardingPackage)?.packageFingerprint === decision.packageFingerprint)
-      if (original && decision.reviewer === 'local-session-reviewer') await recordCorrection(String(decision.reviewer), {
+      if (this.log.backend !== 'supabase' && original && decision.reviewer === 'local-session-reviewer') await recordCorrection(String(decision.reviewer), {
         suite: 'onboarding', agent: 'wrap', createdAt: String(decision.createdAt),
         input: original.input ?? { assetId, intakeFingerprint: (original.package as OnboardingPackage).intakeFingerprint, missing: 'Historical save did not retain full builder input.' },
         agentOutput: original.package, correction: decision,
@@ -43,10 +47,11 @@ export class OnboardingStore {
   async save(input: OnboardingPackage, builderInput?: unknown) {
     const p = OnboardingPackageSchema.parse(input)
     if (packageFingerprint(p) !== p.packageFingerprint) throw Error('package_fingerprint_mismatch')
-    const unlock = await this.log.lock(p.assetId)
+    const unlock = await this.log.lock(this.tenantId ? `${this.tenantId}:${p.assetId}` : p.assetId)
     try {
       await this.log.append({
         kind: 'onboarding_package',
+        ...(this.tenantId ? { tenantId: this.tenantId } : {}),
         assetId: p.assetId,
         package: p,
         input: builderInput,
@@ -59,7 +64,7 @@ export class OnboardingStore {
   async decide(assetId: string, input: unknown, reviewer: string) {
     const decision = DecisionInputSchema.parse(input)
     if (!reviewer.trim()) throw Error('reviewer_required')
-    const unlock = await this.log.lock(assetId)
+    const unlock = await this.log.lock(this.tenantId ? `${this.tenantId}:${assetId}` : assetId)
     try {
       const current = await this.read(assetId)
       const p = current.package
@@ -87,6 +92,7 @@ export class OnboardingStore {
       )
       await this.log.append({
         kind: 'onboarding_decision',
+        ...(this.tenantId ? { tenantId: this.tenantId } : {}),
         id: randomUUID(),
         assetId,
         ...decision,
@@ -94,7 +100,7 @@ export class OnboardingStore {
         createdAt: new Date().toISOString(),
         plan,
         mutation,
-        localOnly: true,
+        localOnly: this.log.backend !== 'supabase',
       })
       return this.read(assetId)
     } finally {

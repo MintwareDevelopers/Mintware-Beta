@@ -1,3 +1,4 @@
+import type { SupervisorStore } from '../ops/journal'
 import { randomUUID } from 'node:crypto'
 import { encodeFunctionData, erc20Abi, parseAbi, type Address, type PublicClient } from 'viem'
 import { OpsStore, digest } from '../ops/store'
@@ -24,8 +25,8 @@ export async function readBacking(client: PublicClient, s: Pick<AppraisalSnapsho
   return { wrapper, asset, block: s.block, blockHash: s.blockHash, supply: String(supply), backing: String(backing), decimals }
 }
 /** Revalidate saved evidence on every read; no trusted boolean is persisted. */
-export async function approvedHistory(store: Pick<OpsStore, 'entries'>, engine: string, chainId: number, through: number): Promise<StoredNav[]> {
-  const rows = (await store.entries()).filter(row => row.kind === 'nav_approved' && row.engine === engine.toLowerCase() && row.chainId === chainId && Number(row.at) <= through)
+export async function approvedHistory(store: Pick<SupervisorStore, 'entries'>, engine: string, chainId: number, through: number): Promise<StoredNav[]> {
+  const rows = (await store.entries({ since: '1970-01-01T00:00:00.000Z' })).filter(row => row.kind === 'nav_approved' && row.engine === engine.toLowerCase() && row.chainId === chainId && Number(row.at) <= through)
   const result: StoredNav[] = []
   for (const row of rows) {
     const saved = row as unknown as StoredNav

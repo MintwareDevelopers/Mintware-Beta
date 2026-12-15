@@ -298,3 +298,18 @@ needs its own real appraiser key; never reuse this sample key for one.
   shows `done` and retain its explorer receipt plus run ID as acceptance evidence. No
   deployment, remote writes, public broadcast or live-journey completion is implied by
   the local test results.
+
+## Hosted issuer flows (T55)
+
+- Code first, flags off; owner applies the seven earlier migrations, T46, then T55 in the exact order in
+  `docs/agentic/hosted-issuer-t55.md`. `scripts/agentic/verify-hosted-issuer.sql` checks catalogs/grants read-only.
+- `AGENTIC_STORE=supabase` plus UI, onboarding and dossier flags select hosted issuer pages/APIs. Privy supplies
+  identity; current org membership/issuer role is checked in SQL. Admin operators see all orgs via T48 console.
+  Disabled flags return 404 before store calls. There is no local-file fallback on Vercel.
+- Private bounded document storage, existing asset draft versions and T46 audit events commit through service-only
+  RPCs. Issuer answers and intake approval confer no publication, launch, custody or transaction authority.
+- Hosted extraction uses exact labelled quotations and leaves unresolved fields as questions, without paid models
+  or claimed chain verification. NAV/issuer-pack uploads remain unvalidated submissions until separate review.
+- Local test replay is not live acceptance: the owner must perform the invited issuer → upload → dossier/questions
+  → admin console journey on mintware.finance. Larger uploads, arbitrary-prose model extraction and local EVM
+  preparation remain explicit limitations documented in the inventory.

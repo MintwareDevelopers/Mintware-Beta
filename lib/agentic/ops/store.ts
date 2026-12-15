@@ -46,7 +46,9 @@ export async function createConnectedTask(
   return repository.mutate(credentials, scope, taskRequest(transaction, snapshotHash))
 }
 export class OpsStore {
-  constructor(readonly root = directory) {}
+  constructor(readonly root = directory) {
+    if (process.env.VERCEL) throw Error('local_agentic_store_unavailable_on_vercel')
+  }
   async init() {
     await mkdir(join(this.root, 'tasks'), { recursive: true, mode: 0o700 })
   }
