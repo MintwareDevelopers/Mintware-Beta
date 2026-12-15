@@ -1,3 +1,5 @@
+import { currentExecution } from '../supervisor/budget'
+import { errorClass } from '../supervisor/errors'
 import { decisionHash, decisionRecord } from './keeper'
 import type { Address, PrivateKeyAccount, PublicClient } from 'viem'
 import { assertLocalForkRpc } from '../chains'
@@ -110,7 +112,7 @@ export async function cycle(
           }),
         )
       } catch (e) {
-        afterError = String(e)
+        afterError = currentExecution() ? errorClass(e) : String(e)
       }
     else after = idleShare(snapshot)
     const escalations = [
@@ -149,7 +151,7 @@ export async function cycle(
     await store.append({
       kind: 'cycle_error',
       engine: key,
-      error: String(error),
+      error: currentExecution() ? errorClass(error) : String(error),
       measures: {
         auto: 0,
         prepare: 0,

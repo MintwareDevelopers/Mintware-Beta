@@ -132,7 +132,11 @@ export async function readReport(o: ReportOptions): Promise<Report> {
   // Checkpoint history before slower state reads, so a killed backfill makes progress.
   let events: ActivityEvent[] | null = null
   try { events = await scanEvents(o.client, o.entry, o.fromBlock, head.number, o.cacheFile, o.scanCache) }
-  catch { checkDeadline() /* Report an explicit gap below; never publish a partial total. */ }
+  catch (error) {
+    checkDeadline()
+    if (o.scanCache) throw error // Hosted scans retain the safe error class in the supervisor journal.
+    // Local reports retain an explicit gap; never publish partial totals.
+  }
   const p = await readEngine(o.entry,o.wallet ?? zeroAddress,o.client,head,{fork:o.fork,inbox:ops?.openInbox.value,skipLifetimeFees:true})
   const base = await readMarketEngineSnapshot(client,address,head.number)
   const quoteAsset = await client.readContract({address,abi:opsAbi,functionName:'quoteAsset',blockNumber:head.number})

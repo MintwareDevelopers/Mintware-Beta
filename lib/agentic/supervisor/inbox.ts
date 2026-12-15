@@ -9,6 +9,7 @@ export type Condition = {
   title: string
   evidence: string[]
   expiresAt?: number
+  operatorStep?: NonNullable<ReturnType<typeof import('../ops/band-remedy').bandRemedy>>
   transaction?: unknown
 }
 export type Item = Condition & {

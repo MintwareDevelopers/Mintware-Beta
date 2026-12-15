@@ -1,3 +1,4 @@
+import { errorClass } from './errors'
 import { withServicingBudget, inProcessBudget } from './budget'
 import { weeklyMeasures } from './weekly'
 import type { SupervisorStore } from '../ops/journal'
@@ -46,7 +47,7 @@ export async function postWeeklyMeasures(store: SupervisorStore, entries: Entry[
       await reconcile(store, 'weekly-measures:error', [], now)
       await store.append({kind: 'weekly_measures', week, at: now, status: 'ok', report})
     } catch (error) {
-      const message = runtime === 'serverless' ? 'weekly_measures_failed' : String(error).split('\n')[0].slice(0, 500)
+      const message = runtime === 'serverless' ? errorClass(error) : String(error).split('\n')[0].slice(0, 500)
       await store.append({kind: 'weekly_measures', week, at: now, status: 'error', error: message})
       await reconcile(store, 'weekly-measures:error', [{key: 'weekly-measures-error', audience: 'engineer',
         recipient: entries[0].owners.engineer, type: 'escalation', title: `Weekly measures stopped: ${message}`,

@@ -66,3 +66,10 @@ it('finds a recent weekly boundary without probing pruned genesis history',async
   expect(await weekStart({getBlock} as unknown as PublicClient,70000000n,140000000n)).toBe(69697600n)
   expect(getBlock.mock.calls.every(([r])=>r.blockNumber>=57500000n)).toBe(true)
 })
+
+it('preserves the original hosted scan failure for safe journal classification', async () => {
+  const c = client(), error = Object.assign(new Error('private provider URL'), {code:'ETIMEDOUT'})
+  c.getContractEvents.mockRejectedValueOnce(error)
+  await expect(readReport({client:c as unknown as PublicClient,entry,fromBlock:100n,
+    scanCache:{load:async()=>undefined,save:async()=>{}}})).rejects.toBe(error)
+})

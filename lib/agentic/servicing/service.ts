@@ -49,7 +49,7 @@ export async function getMarketReport(entryId: string, options: { fromBlock?: bi
     if (rows.length) journal = rows
   } catch { /* Unknown is not a zero. */ }
   const report = await readReport({entry,client,scanCache:options.scanCache,redemptionWatches:options.redemptionWatches,fromBlock:options.fromBlock ?? await weekStart(client,head.number!,head.timestamp),throughBlock:head.number!,wallet:options.wallet,journal,fork,cacheFile:options.cache ? servicingCacheFile(entry, options.root ?? 'tmp/agentic-supervisor', fork) : undefined})
-  return attachNav(report, new OpsStore(options.root ?? process.env.AGENTIC_SUPERVISOR_DIR ?? 'tmp/agentic-supervisor'), client, entry.hook)
+  return attachNav(report, options.journalStore ?? new OpsStore(options.root ?? process.env.AGENTIC_SUPERVISOR_DIR ?? 'tmp/agentic-supervisor'), client, entry.hook)
 }
 export function servicingResult(entry: Entry, report: Report): Result {
   if (entry.id !== report.entry) throw Error('report_entry_mismatch')

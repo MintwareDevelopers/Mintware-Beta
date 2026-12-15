@@ -5,7 +5,7 @@ import { OpsStore } from '../ops/store'
 import { approvedHistory, readBacking } from './service'
 export type NavSummary = { assetId: string; navPerUnit: string; totalNav: string; currency: string; asOf: number; sourceHash: string; sourceUrl: string; administrator: string; appraisalTick: number | null; deviationBps: string | null; daysToNextReport: number; stale: boolean; issues: string[] }
 /** No fallback to rejected submissions or an engine's unrelated aggregate NAV. */
-export async function attachNav(report: Report, store: OpsStore, client?: PublicClient, hook?: string): Promise<Report> {
+export async function attachNav(report: Report, store: Pick<OpsStore, 'entries'>, client?: PublicClient, hook?: string): Promise<Report> {
   const history = await approvedHistory(store, report.engine, report.chainId, report.period.throughTimestamp)
   const latest = history.at(-1)
   if (!latest) return report

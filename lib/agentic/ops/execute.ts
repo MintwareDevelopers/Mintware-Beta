@@ -1,3 +1,5 @@
+import { currentExecution } from '../supervisor/budget'
+import { errorClass } from '../supervisor/errors'
 import { venueAbi } from './venues'
 import { activeKeeper, decisionHash, reasonCode } from './keeper'
 import {
@@ -170,9 +172,9 @@ export async function executeDecision(
       simulation: {
         ok: false,
         block: snapshot.block,
-        error: error instanceof Error ? error.message : String(error),
+        error: currentExecution() ? errorClass(error) : error instanceof Error ? error.message : String(error),
       },
-      error: error instanceof Error ? error.message : String(error),
+      error: currentExecution() ? errorClass(error) : error instanceof Error ? error.message : String(error),
     }
   }
 }

@@ -1,3 +1,4 @@
+import { errorClass } from './errors'
 import { readFile } from 'node:fs/promises'
 import { servicingCacheFile } from '../servicing/service'
 import { postWeeklyMeasures, type weeklyWorker } from './weekly-delivery'
@@ -147,7 +148,7 @@ export async function runOnce(
         } catch (error) {
           const finishedAt = now()
           const rawMessage = String(error).split('\n')[0]
-          const message = options.runtime === 'serverless' ? (rawMessage.includes('servicing_timeout') ? 'servicing_timeout' : 'skill_failed') : rawMessage
+          const message = options.runtime === 'serverless' ? errorClass(error) : rawMessage
           const after = servicing ? await cursor() : -1n
           const timeout = servicing && message.includes('servicing_timeout')
           const noProgress = timeout && after <= before ? Number(last?.noProgress ?? 0) + 1 : 0

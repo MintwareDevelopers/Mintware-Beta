@@ -1,3 +1,4 @@
+import { errorClass } from '../supervisor/errors'
 import { currentExecution, deadlineClient } from '../supervisor/budget'
 import { readWrapperState, wrapperChanges, type WrapperWatch } from './wrapper'
 import { readLiquidFeeState, liquidHookAbi } from './liquid'
@@ -24,7 +25,7 @@ export async function readMonitor(chainId: number, context: MonitorContext, conf
   const observedAt = Number(block.timestamp), snapshots: Snapshot[] = [], errors: { check: string; reason: string }[] = []
   const observe = async (kind: Snapshot['kind'], subject: Snapshot['subject'], read: () => Promise<Snapshot['values']>) => {
     try { const s = { kind, subject, chainId, blockNumber: String(blockNumber), observedAt, values: await read() }; check(s); snapshots.push(s) }
-    catch (e) { errors.push({ check: checkKey({ kind, subject, chainId }), reason: e instanceof Error ? e.message.split('\n')[0] : 'read_unavailable' }) }
+    catch (e) { errors.push({ check: checkKey({ kind, subject, chainId }), reason: currentExecution() ? errorClass(e) : e instanceof Error ? e.message.split('\n')[0] : 'read_unavailable' }) }
   }
   for (const address of Object.keys(chain.feeds ?? {}) as Address[]) await observe('feed_freshness', { type: 'feed', id: address, assets: context.assets.filter(a => a.token.address === chain.launch?.asset && [chain.launch.paxgFeed, chain.launch.quoteFeed].includes(address)).map(a => a.assetId) }, async () => {
     const [round, answer,, updatedAt, answered] = await rpc.readContract({ address, abi: parseAbi(['function latestRoundData() view returns (uint80,int256,uint256,uint256,uint80)']), functionName: 'latestRoundData', blockNumber })
