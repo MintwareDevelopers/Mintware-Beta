@@ -11,6 +11,7 @@ vi.mock('@/lib/agentic/local-review/session', async original => ({ ...await orig
 // Client components are imported to compile their modules, but are never mounted past a rejected layout.
 import Layout from '../../app/app/agentic/layout'
 import HolderWrapPage from '../../app/app/(personal)/rwas/wrap/[wrapper]/page'
+import IssuerWrapPage from '../../app/app/(personal)/rwas/issue/page'
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); state.session = null; state.db.mockReset() })
 it('imports all routes/pages against an empty database and refuses all default-production requests before DB access', async () => {
   for (const key of Object.keys(process.env).filter(k => k.startsWith('AGENTIC_'))) vi.stubEnv(key, undefined)
@@ -53,6 +54,7 @@ it('imports all routes/pages against an empty database and refuses all default-p
       await expect(Layout({ children: null })).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404')
     }
     await expect(HolderWrapPage({ params: Promise.resolve({wrapper: 'base-test-rwa-wrapper'}) })).rejects.toThrow('404')
+    await expect(IssuerWrapPage()).rejects.toThrow('404')
     expect(state.db).not.toHaveBeenCalled()
     expect(network).not.toHaveBeenCalled()
     // A query really would fail: this is an initialized SQL engine with no migrated relations.
@@ -68,4 +70,14 @@ it('accepts only the exact server flag or a verified local session', async () =>
   expect(await Layout({ children: 'page' })).toBe('page')
   vi.stubEnv('AGENTIC_UI_ENABLED', undefined); state.session = {}
   expect(await Layout({ children: 'local' })).toBe('local')
+})
+it('issuer setup requires the exact wrap flag, with no local-session bypass', async () => {
+  state.session = {}
+  for (const value of [undefined, 'false', '1', 'TRUE']) {
+    vi.stubEnv('AGENTIC_WRAP_UI_ENABLED', value)
+    await expect(IssuerWrapPage()).rejects.toThrow('404')
+  }
+  vi.stubEnv('AGENTIC_WRAP_UI_ENABLED', 'true')
+  expect(await IssuerWrapPage()).toBeTruthy()
+  expect(state.db).not.toHaveBeenCalled()
 })
