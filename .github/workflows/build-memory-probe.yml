@@ -26,7 +26,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Toggle the build worker off for the baseline
         if: matrix.worker == 'off'
-        run: sed -i 's/, webpackBuildWorker: true//' next.config.mjs && grep -n "experimental:" next.config.mjs
+        run: |
+          sed -i 's/, webpackBuildWorker: true//' next.config.mjs
+          grep -n "experimental:" next.config.mjs
       - name: next build inside an 8 GB / 2-CPU cgroup (like Vercel)
         run: |
           set +e
