@@ -21,6 +21,7 @@ try {
   }
   if (!ready) throw Error('Production server readiness timeout')
   const pages = [...globSync('app/app/agentic/**/page.tsx')].map(file => '/' + file.replace(/^app\//, '').replace(/\/page\.tsx$/, '').replace(/\[[^/]+\]/g, 'default-off-probe'))
+  pages.push('/app/rwas/wrap/base-test-rwa-wrapper')
   const routes = [...globSync('app/api/agentic/**/route.ts')].map(file => '/' + file.replace(/^app\//, '').replace(/\/route\.ts$/, '').replace(/\[[^/]+\]/g, 'default-off-probe'))
   for (const [method, paths] of [['GET', pages], ['POST', routes]]) for (const path of paths) {
     const response = await fetch(`http://127.0.0.1:${port}${path}`, { method, redirect: 'manual', signal: AbortSignal.timeout(20000) })

@@ -10,6 +10,7 @@ vi.mock('next/navigation', () => ({ notFound: () => { throw Error('NEXT_HTTP_ERR
 vi.mock('@/lib/agentic/local-review/session', async original => ({ ...await original<object>(), localReviewSession: async () => state.session }))
 // Client components are imported to compile their modules, but are never mounted past a rejected layout.
 import Layout from '../../app/app/agentic/layout'
+import HolderWrapPage from '../../app/app/(personal)/rwas/wrap/[wrapper]/page'
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); state.session = null; state.db.mockReset() })
 it('imports all routes/pages against an empty database and refuses all default-production requests before DB access', async () => {
   for (const key of Object.keys(process.env).filter(k => k.startsWith('AGENTIC_'))) vi.stubEnv(key, undefined)
@@ -51,6 +52,7 @@ it('imports all routes/pages against an empty database and refuses all default-p
       expect(page.default, file).toBeTypeOf('function')
       await expect(Layout({ children: null })).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404')
     }
+    await expect(HolderWrapPage({ params: Promise.resolve({wrapper: 'base-test-rwa-wrapper'}) })).rejects.toThrow('404')
     expect(state.db).not.toHaveBeenCalled()
     expect(network).not.toHaveBeenCalled()
     // A query really would fail: this is an initialized SQL engine with no migrated relations.
