@@ -96,3 +96,25 @@ the agent layer landed (SIGKILL in "Running TypeScript"). `next.config.mjs` sets
 `typescript.ignoreBuildErrors` only when `VERCEL === '1'`; the full `tsc --noEmit` runs as the
 **Typecheck** job in `.github/workflows/ci.yml` on every PR and push to main. Keep that job a required
 check. Local and CI `next build` still type-check.
+
+## Rate limiting
+
+If the boot log says INACTIVE, the owner should correct the Redis REST URL and matching
+REST token in Vercel Project Settings → Environment Variables for **Production and Preview**.
+Use the HTTPS REST endpoint, not a `redis://` connection string; do not include quotes or whitespace.
+`getRedis()` selects `UPSTASH_REDIS_REST_URL`, then `KV_REST_API_URL`, then
+`STORAGE_REST_API_URL` using nullish precedence (an empty higher-priority value blocks fallback).
+Tokens follow the same independent precedence with `_TOKEN` instead of `_URL`. Remove stale
+higher-priority overrides and ensure the selected URL and token belong to the same database.
+
+With the intended variables supplied securely in the owner's shell environment, run:
+
+```sh
+pnpm exec tsx scripts/agentic/rate-limit-check.ts
+```
+
+The check is offline, loads no `.env` files, prints no values, and exits 1 for missing token
+or failed URL checks (present, HTTPS, parseable, `.upstash.io` host). Passing checks cannot
+verify credentials or connectivity. Redeploy both Production and Preview after correcting
+the variables, then confirm the runtime cold-start line says
+`[routeHandler] rate limiter ACTIVE — Redis configured`. Runtime fail-open behavior is unchanged.
