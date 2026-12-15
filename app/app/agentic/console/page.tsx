@@ -11,6 +11,7 @@ export default async function ConsolePage({ searchParams }: { searchParams: Prom
   const local = await localReviewSession(host)
   if (!local && !await hostedConsoleSession()) notFound()
   const params = await searchParams
+  if (params.area === 'review') return (await import('./review/page')).default()
   const data = local ? await (await import('@/lib/agentic/console/load')).loadConsole(host!) : await loadHostedConsole()
   return <ConsoleView data={data} area={params.area ?? 'inbox'} runs={params.runs} />
 }

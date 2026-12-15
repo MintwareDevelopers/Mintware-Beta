@@ -14,10 +14,11 @@ export function ConsoleView({ data, area, runs }: { data: ConsoleData; area: str
       <header className="space-y-3">
         <p className="text-sm font-semibold uppercase tracking-widest text-[#5B5BE6]">Mintware / Operations</p>
         <h1 className="text-4xl font-semibold tracking-tight">Operator console</h1>
-        <p className="max-w-3xl text-slate-600">Decisions that need you. {data.mode === 'hosted' ? 'Recorded hosted observations.' : 'Recorded fixtures and local review only.'} Signing stays in the Safe; this console sends no transactions.</p>
+        <p className="max-w-3xl text-slate-600">Decisions that need you. {data.mode === 'hosted' ? 'Recorded hosted observations.' : 'Recorded fixtures and local review only.'} Review prepared actions and sign in your own wallet.</p>
         <p className="inline-block rounded-full bg-[#FFF0EB] px-4 py-2 text-sm text-[#9B4933]">Historical observations · Refresh evidence before acting</p>
       </header>
       <nav aria-label="Console areas" className="flex flex-wrap gap-2">
+        {data.mode === 'hosted' && <a href="/app/agentic/console/review" className="rounded-xl border bg-white px-4 py-3 text-sm">Review and sign</a>}
         {areas.map(([id, name], index) => <a key={id} href={`?area=${id}`} aria-current={selected === id ? 'page' : undefined} className={`rounded-xl border px-4 py-3 text-sm ${selected === id ? 'border-[#5B5BE6] bg-[#EEEEFF] text-[#5B5BE6]' : 'border-[#E4E4F2] bg-white text-slate-600'}`}>
           {name}
         </a>)}
@@ -30,7 +31,7 @@ export function ConsoleView({ data, area, runs }: { data: ConsoleData; area: str
         {data.decisions.map(item => <article key={item.id} className={card}>
           <div className="mb-4 flex flex-wrap items-start justify-between gap-3"><div><p className="text-sm text-slate-500">{item.kind}</p><h3 className="mt-1 text-lg font-semibold">{item.title}</h3></div><span className={`rounded-full px-3 py-1 text-sm ${item.urgency === 'Urgent' ? 'bg-[#FFF0EB] text-[#9B4933]' : 'bg-[#EEEEFF] text-[#5B5BE6]'}`}>{item.urgency}</span></div>
           <dl className="grid gap-4 md:grid-cols-3">{[['What the agent saw', item.saw], ['Rule that stopped it', item.rule], ['Recommendation', item.recommendation]].map(([label, value]) => <div key={label}><dt className="text-sm font-medium text-slate-500">{label}</dt><dd className="mt-1 break-words">{value} <Source evidence={data.evidence} id={item.source}>Evidence</Source></dd></div>)}</dl>
-          {item.transaction !== undefined && <details className="mt-4 rounded-xl bg-[#F8F8FC] p-4"><summary className="cursor-pointer text-[#5B5BE6]">Unsigned transaction and recorded simulation</summary><pre className="mt-3 overflow-auto whitespace-pre-wrap break-all text-xs">{JSON.stringify(item.transaction, null, 2)}</pre><p className="mt-3 text-sm">A missing simulation is unavailable, never success. Refresh and simulate before signing in the Safe.</p></details>}
+          {item.transaction !== undefined && <details className="mt-4 rounded-xl bg-[#F8F8FC] p-4"><summary className="cursor-pointer text-[#5B5BE6]">Unsigned transaction and recorded simulation</summary><pre className="mt-3 overflow-auto whitespace-pre-wrap break-all text-xs">{JSON.stringify(item.transaction, null, 2)}</pre><p className="mt-3 text-sm">A missing simulation is unavailable, never success. Open Review and sign to re-simulate before signing in your wallet.</p></details>}
           {item.packHref && data.golive?.steps.some(step => item.packHref === `?area=golive#pack-${step.id}`) && <a href={item.packHref} className="mt-4 inline-block text-[#5B5BE6] underline">View owner pack step</a>}
           {data.mode === 'hosted' && item.id.startsWith('inbox-') && <AcknowledgeAction id={item.id.slice(6)} />}
           {item.factFingerprint && <FactActions fingerprint={item.factFingerprint} />}

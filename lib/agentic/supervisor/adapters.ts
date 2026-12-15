@@ -74,6 +74,12 @@ export function normalize(entry: Entry, skill: Skill, raw: Record<string, unknow
   const bandSnapshot = skill === 'ops' ? SnapshotSchema.safeParse(raw.snapshot) : null
   const remedy = bandSnapshot?.success && decisions.some(d => d.reason === 'pool_mark_deviation') ? bandRemedy(bandSnapshot.data) : null
   const conditions: Condition[] = []
+  // Operator remedies carry instructions, never executable calldata.
+  const manual = raw.bandRemedy ?? (raw.diagnosis as {bandRemedy?: unknown} | undefined)?.bandRemedy
+  if (manual && typeof manual === 'object') conditions.push({
+    ...condition(entry, 'band-remedy', 'operations', 'notice', 'Manual step: review the pool band remedy', ['/app/agentic/ops']),
+    transaction: { ...manual, executable: false },
+  })
   const evidence = [
     `/app/agentic/ops`,
     `docs/agentic/${
@@ -258,6 +264,7 @@ export const runSkill: Runner = async (entry, skill, options) => {
       engine,
       fork,
       executeLocal: !!fork && options.executeLocal,
+      prepareForReview: !options.refresh,
       store,
       findings: fork ? [] : undefined,
     })

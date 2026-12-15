@@ -1,3 +1,4 @@
+import { digest } from '../ops/store'
 import { stepFor, type Pack } from '../golive/model'
 import type { roster, scorecards, governanceQueue, correctionRate, alertAges } from './operations'
 import type { Candidate } from './corrections'
@@ -35,8 +36,9 @@ export function inboxDecisions(events: Record<string, unknown>[], now: number): 
   return project(events, now).filter(i => i.blocking && ['open', 'acknowledged'].includes(i.state)).map(i => ({
     id: `inbox-${i.id}`, title: i.title, kind: i.type === 'prepared' ? 'Prepared transaction' : i.audience === 'issuer' ? 'Issuer request' : 'Escalation',
     urgency: i.type === 'escalation' ? 'Urgent' : 'Review', saw: `${i.scope}: ${i.title}`,
-    rule: i.key, recommendation: i.type === 'prepared' ? 'Review the recorded simulation. Refresh before signing in the Safe.' : `Resolve with ${i.recipient}; acknowledgement does not clear the blocker.`,
+    rule: i.key, recommendation: i.type === 'prepared' ? 'Review the recorded action and re-simulate before signing in your wallet.' : `Resolve with ${i.recipient}; acknowledgement does not clear the blocker.`,
     source: 'supervisor', transaction: i.transaction,
+    reviewHref: i.type === 'prepared' ? `/app/agentic/console/review/${digest({itemId: i.id, transaction: i.transaction})}` : undefined,
     packHref: i.audience === 'owner_signer' && stepFor(i.scope,i.key) ? `?area=golive#pack-${stepFor(i.scope,i.key)}` : undefined,
   }))
 }

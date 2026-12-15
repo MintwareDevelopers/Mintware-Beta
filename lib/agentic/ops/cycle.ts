@@ -14,6 +14,7 @@ export type CycleOptions = {
   chainId: number
   engine: Address
   fork?: string
+  prepareForReview?: boolean
   executeLocal?: boolean
   operator?: PrivateKeyAccount
   store?: OpsStore
@@ -81,7 +82,7 @@ export async function cycle(
       deps?.client ??
       rpcClient(options.fork ?? (await import('../chains')).agenticChains[options.chainId].rpcUrl)
     const identity = `${key}:${snapshot.block}:${snapshot.blockHash}`
-    const duplicate = !!options.executeLocal && !(await store.claim(identity))
+    const duplicate = !!(options.executeLocal || options.prepareForReview) && !(await store.claim(identity))
     if (!duplicate)
       for (const decision of decisions) {
         const outcome =
@@ -90,6 +91,7 @@ export async function cycle(
             : await executeDecision(snapshot, policy, decision, {
                 client,
                 executeLocal: !!options.executeLocal,
+                prepareForReview: !!options.prepareForReview,
                 rpc: options.fork,
                 operator,
                 beforeSend: async (raw, hash) => {
@@ -133,6 +135,7 @@ export async function cycle(
       invalidated,
       duplicate,
       executeLocal: !!options.executeLocal,
+      prepareForReview: !!options.prepareForReview,
       measures: {
         auto: decisions.filter((d) => d.mode === 'execute').length,
         prepare: decisions.filter((d) => d.mode === 'prepare').length,

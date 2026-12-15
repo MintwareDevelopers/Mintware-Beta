@@ -44,3 +44,13 @@ it('matching local keeper uses keeper selector; other operators prepare owner ca
  expect(decodeFunctionData({abi:state.abi,data:other.prepared!.data}).functionName).toBe('deployLiquidity')
  expect(other.decisionHash).toBe(decisionHash(s,policy,d))
 })
+
+it('T54 public preparation targets the active keeper without any signing capability', async () => {
+ const client={getBlock:async()=>({hash:s.blockHash}),call:vi.fn(async()=>({data:'0x'}))}
+ const result=await executeDecision(s,policy,decide(s,policy)[0],{
+  client:client as unknown as PublicClient,executeLocal:false,prepareForReview:true,now:s.timestamp*1000,
+ })
+ expect(result.status).toBe('prepared')
+ expect(result.prepared?.from).toBe(operator.address)
+ expect(decodeFunctionData({abi:state.abi,data:result.prepared!.data}).functionName).toBe('keeperDeployLiquidity')
+})

@@ -1,4 +1,5 @@
 import { errorClass } from './errors'
+import { verifySubmissions } from '../console/actions'
 import { deliverAlerts } from './alerts'
 import { readFile } from 'node:fs/promises'
 import { servicingCacheFile } from '../servicing/service'
@@ -17,6 +18,7 @@ export async function runOnce(
   entries: Entry[],
   options: Partial<RunOptions> = {},
   dependencies: {
+    actionClient?: Parameters<typeof verifySubmissions>[1]
     alerts?: Parameters<typeof deliverAlerts>[2]
     store?: SupervisorStore
     runner?: Runner
@@ -39,6 +41,7 @@ export async function runOnce(
   // Public projection needs an explicit binding even when a skill fails before a snapshot.
   // Fixture runners and local forks must never refresh the public market's status.
   const publicObservation = !options.fork && !dependencies.runner
+  const verifications = await verifySubmissions(store, dependencies.actionClient, now())
   const runs: Record<string, unknown>[] = []
   const skipped: {entry: string; skill: string}[] = []
   const deadline = options.runtime === 'serverless' ? options.deadline ?? startedAt + 270000 : Infinity
@@ -201,7 +204,7 @@ export async function runOnce(
   if (deadline - now() >= 60000)
     await postWeeklyMeasures(store, entries, now(), dependencies.weeklyWorker, dependencies.weeklyBudgetMs, options.runtime)
   else skipped.push({entry: 'supervisor', skill: 'weekly-measures'})
-  const record = { kind: 'supervisor_run', id, startedAt, finishedAt: now(), runs, ...(options.runtime === 'serverless' ? {complete: skipped.length === 0, skipped} : {}) }
+  const record = { kind: 'supervisor_run', id, startedAt, finishedAt: now(), runs, ...(verifications.length ? {verifications} : {}), ...(options.runtime === 'serverless' ? {complete: skipped.length === 0, skipped} : {}) }
   await store.append(record)
   await deliverAlerts(store, entries, {...dependencies.alerts, deadline: options.runtime === 'serverless' ? deadline + 20000 : undefined})
   return record

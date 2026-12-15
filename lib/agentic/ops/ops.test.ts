@@ -211,3 +211,15 @@ describe('ops safety and recorded scenarios', () => {
     await release()
   })
 })
+
+it('T54 prepares a reviewed owner action without a signer or send, while retaining report-only default', async () => {
+  const s = { ...snapshot, nav: '70000000000000000000' }
+  const client = fake()
+  const result = await executeDecision(s, policy, decide(s, policy)[0], {
+    client: client as unknown as PublicClient, executeLocal: false, prepareForReview: true, now: s.timestamp * 1000,
+  })
+  expect(result.status).toBe('prepared')
+  expect(result.prepared).toMatchObject({ chainId: s.chainId, to: s.engine, from: s.owner, value: 0, simulation: {ok: true} })
+  expect(client.sendRawTransaction).not.toHaveBeenCalled()
+  expect(client.request).not.toHaveBeenCalled()
+})

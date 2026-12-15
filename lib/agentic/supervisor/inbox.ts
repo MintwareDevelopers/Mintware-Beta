@@ -30,8 +30,16 @@ export function project(events: Record<string, unknown>[], now = Date.now()): It
       const item = event.item as Item
       items.set(item.id, item)
     }
-  return [...items.values()].map((item) =>
-    item.type === 'prepared' &&
+  // Wallet submissions remain pending across expiry; only a verified successful receipt clears them.
+  const submissions = new Map<string, Record<string, unknown>>()
+  for (const event of events) if (event.kind === 'human_action' && event.action === 'signature')
+    submissions.set(String(event.id), event)
+  return [...items.values()].map(item => {
+    const submission = submissions.get(digest({itemId: item.id, transaction: item.transaction}))
+    if (submission?.status === 'done') return { ...item, state: 'cleared' as const, blocking: false }
+    return item
+  }).map((item) =>
+    item.type === 'prepared' && submissions.get(digest({itemId: item.id, transaction: item.transaction}))?.status !== 'submitted' &&
     item.expiresAt !== undefined &&
     item.expiresAt <= now &&
     ['open', 'acknowledged'].includes(item.state)
