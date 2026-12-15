@@ -1,4 +1,6 @@
 name: Build memory probe (temporary)
+# Compares next build peak memory with and without the webpack build worker inside Vercel's
+# 2-core / 8 GB envelope. Temporary: runs only on agentic/build-memory; removed before merge.
 on:
   push:
     branches: [agentic/build-memory]
@@ -7,39 +9,41 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
         worker: ['on', 'off']
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: pnpm }
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Toggle build worker
+      - name: Toggle the build worker off for the baseline
         if: matrix.worker == 'off'
         run: sed -i 's/, webpackBuildWorker: true//' next.config.mjs && grep -n "experimental:" next.config.mjs
-      - name: Build inside an 8 GB cgroup (like Vercel)
-        env:
-          VERCEL: '1'
-          NEXT_TELEMETRY_DISABLED: '1'
-          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: probe
+      - name: next build inside an 8 GB / 2-CPU cgroup (like Vercel)
         run: |
           set +e
-          sudo systemd-run --scope -p MemoryMax=8G -p MemorySwapMax=0 --unit=nextbuild \
+          sudo systemd-run --scope --quiet -p MemoryMax=8G -p MemorySwapMax=0 -p AllowedCPUs=0-1 \
             --uid=$(id -u) --gid=$(id -g) --setenv=PATH="$PATH" --setenv=HOME="$HOME" \
-            --setenv=VERCEL=1 --setenv=NEXT_TELEMETRY_DISABLED=1 \
-            --setenv=NEXT_PUBLIC_SUPABASE_URL=https://example.supabase.co --setenv=NEXT_PUBLIC_SUPABASE_ANON_KEY=probe \
-            -- bash -c 'cd "$GITHUB_WORKSPACE" 2>/dev/null || cd '"$GITHUB_WORKSPACE"'; NODE_OPTIONS=--max-old-space-size=3584 pnpm exec next build --webpack > build.log 2>&1; echo "exit=$?" >> build.log' &
-          PID=$!
-          PEAK=0
-          while kill -0 $PID 2>/dev/null; do
-            F=/sys/fs/cgroup/system.slice/nextbuild.scope/memory.current
-            [ -f $F ] && C=$(cat $F) && [ "$C" -gt "$PEAK" ] && PEAK=$C
-            sleep 1
+            --setenv=VERCEL=1 --setenv=NEXT_TELEMETRY_DISABLED=1 --setenv=CI=1 \
+            --setenv=NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:9 --setenv=NEXT_PUBLIC_SUPABASE_ANON_KEY=build-fixture-only \
+            --working-directory="$PWD" \
+            bash -c 'NODE_OPTIONS=--max-old-space-size=3584 /usr/bin/time -v pnpm exec next build --webpack' > build.log 2>&1 &
+          pid=$!
+          peak=0
+          while kill -0 $pid 2>/dev/null; do
+            used=$(free -m | awk '/Mem:/{print $3}'); [ "$used" -gt "$peak" ] && peak=$used
+            sleep 3
           done
-          tail -15 build.log
-          echo "worker=${{ matrix.worker }} peak_memory_MB=$((PEAK/1048576))"
+          wait $pid; code=$?
+          echo "worker=${{ matrix.worker }} exit=$code peak_system_used_mb=$peak"
+          grep -E "Compiled|Generating static pages \(|Maximum resident|Elapsed|exited|SIGKILL|Killed" build.log | tail -n 12
+          sudo dmesg | grep -i -E "oom|killed process" | tail -n 5 || true
+          exit 0
