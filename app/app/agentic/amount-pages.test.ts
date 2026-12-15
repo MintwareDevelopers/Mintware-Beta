@@ -10,7 +10,8 @@ vi.mock('next/navigation', () => ({
     throw Error('not_found')
   },
 }))
-vi.mock('@/lib/agentic/ops/store', () => ({
+vi.mock('@/lib/agentic/ops/store', async importOriginal => ({
+  ...await importOriginal<typeof import('@/lib/agentic/ops/store')>(),
   OpsStore: class {
     entries = async () => fixture.entries
     tasks = async () => []
