@@ -1,3 +1,6 @@
+import { boundedJson } from '@/lib/agentic/issuer/http'
+import { issuerEnabled, issuerIdentity } from '@/lib/agentic/issuer/access'
+import { issuerRepository } from '@/lib/agentic/issuer/repository'
 import { contextForAsset } from '@/lib/agentic/facts/review'
 import { z } from 'zod'
 import { createAssetRepository } from '@/lib/agentic/assetRepository'
@@ -9,11 +12,20 @@ const limits = new Map<string,{ until:number; count:number }>()
 const reply = (body: unknown, status = 200) => Response.json(body,{ status,headers:{ 'Cache-Control':'private, no-store' } })
 export async function POST(request: Request, context: { params: Promise<{ assetId:string }> }) {
   if (process.env.AGENTIC_DOSSIER_ENABLED !== 'true') return reply({ error:'Not enabled' },404)
-  if (request.headers.get('origin') !== new URL(request.url).origin) return reply({ error:'Origin rejected' },403)
+  if (request.headers.get('origin') !== new URL(request.url).origin) return reply({ error:'Origin rejected' },process.env.AGENTIC_STORE === 'supabase' ? 404 : 403)
   const token = request.headers.get('authorization')?.match(/^Bearer (\S+)$/)?.[1]
   const wallet = request.headers.get('x-wallet-address') ?? ''
-  if (!token || token.length > 8192) return reply({ error:'Authentication required' },401)
+  if (!token || token.length > 8192) return reply({ error:'Authentication required' },process.env.AGENTIC_STORE === 'supabase' ? 404 : 401)
   try {
+    if (process.env.AGENTIC_STORE === 'supabase') {
+      if (!issuerEnabled()) return reply({ error: 'Not found' }, 404)
+      const identity = await issuerIdentity(request)
+      if (!identity) return reply({ error: 'Not found' }, 404)
+      const body = Body.parse(await boundedJson(request, 2048))
+      if (body.operation !== 'read') return reply({ error: 'Use the operator intake review' }, 404)
+      const record = await issuerRepository(identity).execute({ tenantId: body.tenantId, assetId: (await context.params).assetId }, { action: 'read' })
+      return record?.dossier && record.dossier.version === body.version ? reply({ asset: record.dossier, factDiagnostics: null }) : reply({ error: 'Not found' }, 404)
+    }
     const actor = await authenticateAssetActor(token,wallet)
     const now=Date.now()
     for (const [key,value] of limits) if (value.until<=now) limits.delete(key)
@@ -29,5 +41,5 @@ export async function POST(request: Request, context: { params: Promise<{ assetI
     const repo=createAssetRepository()
     const asset=await repo[body.operation]({ accessToken:token,wallet },{ tenantId:body.tenantId,assetId,version:body.version })
     return asset ? reply({ asset, factDiagnostics: asset.typedFacts ? reviewFactBundle(asset.typedFacts, contextForAsset(asset)) : null }) : reply({ error:'Dossier unavailable' },404)
-  } catch { return reply({ error:'Dossier operation denied or invalid' },403) }
+  } catch { return reply({ error:'Dossier operation denied or invalid' },process.env.AGENTIC_STORE === 'supabase' ? 404 : 403) }
 }

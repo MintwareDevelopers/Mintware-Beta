@@ -9,9 +9,10 @@ export default async function ConsolePage({ searchParams }: { searchParams: Prom
   const host = (await headers()).get('host')
   if (process.env.AGENTIC_CONSOLE_ENABLED !== 'true') notFound()
   const local = await localReviewSession(host)
-  if (!local && !await hostedConsoleSession()) notFound()
+  const hosted = local ? null : await hostedConsoleSession()
+  if (!local && !hosted) notFound()
   const params = await searchParams
   if (params.area === 'review') return (await import('./review/page')).default()
-  const data = local ? await (await import('@/lib/agentic/console/load')).loadConsole(host!) : await loadHostedConsole()
+  const data = local ? await (await import('@/lib/agentic/console/load')).loadConsole(host!) : await loadHostedConsole({ userId: hosted!.userId, wallets: hosted!.walletAddresses ?? [], admin: true })
   return <ConsoleView data={data} area={params.area ?? 'inbox'} runs={params.runs} />
 }

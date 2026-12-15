@@ -44,7 +44,8 @@ it('imports all routes/pages against an empty database and refuses all default-p
       }
     }
     const pages = [...globSync('app/app/agentic/**/page.tsx')]
-    expect(pages.length).toBeGreaterThanOrEqual(11)
+    expect(pages.length).toBeGreaterThanOrEqual(12)
+    expect(pages).toContain('app/app/agentic/onboarding/page.tsx') // T55 issuer entry point; GET document download is exercised above.
     for (const file of pages) {
       const page = await import(resolve(file))
       expect(page.default, file).toBeTypeOf('function')

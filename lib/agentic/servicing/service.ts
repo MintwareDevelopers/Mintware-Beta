@@ -1,3 +1,4 @@
+import { supervisorStore } from '../supervisor/store'
 import { deadlineClient } from '../supervisor/budget'
 import type { ScanCache } from './scan'
 import type { SupervisorStore } from '../ops/journal'
@@ -9,7 +10,6 @@ import { digest } from '../ops/store'
 import type { Address, PublicClient } from 'viem'
 import { agenticChains, assertLocalForkRpc } from '../chains'
 import { rpcClient } from '../ops/state'
-import { OpsStore } from '../ops/store'
 import { registry, type Entry } from '../supervisor/registry'
 import type { Result } from '../supervisor/adapters'
 import { readReport, reportMarkdown, type Report } from './report'
@@ -44,11 +44,11 @@ export async function getMarketReport(entryId: string, options: { fromBlock?: bi
   const head = await client.getBlock(options.throughBlock === undefined ? {} : {blockNumber:options.throughBlock})
   let journal: Record<string,unknown>[]|null = null
   try {
-    const rows = await (options.journalStore ?? new OpsStore(options.root ?? process.env.AGENTIC_SUPERVISOR_DIR ?? 'tmp/agentic-supervisor')).entries()
+    const rows = await (options.journalStore ?? supervisorStore(process.env.AGENTIC_STORE ?? 'local', options.root ?? process.env.AGENTIC_SUPERVISOR_DIR ?? 'tmp/agentic-supervisor')).entries()
     if (rows.length) journal = rows
   } catch { /* Unknown is not a zero. */ }
   const report = await readReport({entry,client,scanCache:options.scanCache,redemptionWatches:options.redemptionWatches,fromBlock:options.fromBlock ?? await weekStart(client,head.number!,head.timestamp),throughBlock:head.number!,wallet:options.wallet,journal,fork,cacheFile:options.cache ? servicingCacheFile(entry, options.root ?? 'tmp/agentic-supervisor', fork) : undefined})
-  return attachNav(report, options.journalStore ?? new OpsStore(options.root ?? process.env.AGENTIC_SUPERVISOR_DIR ?? 'tmp/agentic-supervisor'), client, entry.hook)
+  return attachNav(report, options.journalStore ?? supervisorStore(process.env.AGENTIC_STORE ?? 'local', options.root ?? process.env.AGENTIC_SUPERVISOR_DIR ?? 'tmp/agentic-supervisor'), client, entry.hook)
 }
 export function servicingResult(entry: Entry, report: Report): Result {
   if (entry.id !== report.entry) throw Error('report_entry_mismatch')

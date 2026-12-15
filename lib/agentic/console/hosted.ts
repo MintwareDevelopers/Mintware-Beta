@@ -1,4 +1,6 @@
 import { consoleAlerts } from '../supervisor/alert-model'
+import { issuerRepository } from '../issuer/repository'
+import type { IssuerIdentity } from '../issuer/access'
 import { SupabaseOpsStore } from '../ops/supabase-store'
 import { digest } from '../ops/store'
 import { project } from '../supervisor/inbox'
@@ -6,7 +8,7 @@ import { inboxDecisions, sortDecisions, type ConsoleData } from './model'
 import { roster, scorecards, governanceQueue, type Event } from './operations'
 
 /** Hosted observations only: one bounded journal read, no artifact/file fallback. */
-export async function loadHostedConsole(): Promise<ConsoleData> {
+export async function loadHostedConsole(identity?: IssuerIdentity): Promise<ConsoleData> {
   const events: Event[] = await new SupabaseOpsStore().entries({ latestRuns: 100 })
   const now = Date.now()
   const activity = events.filter(e => e.kind === 'supervisor_skill' || e.kind === 'servicing_question')
@@ -14,7 +16,7 @@ export async function loadHostedConsole(): Promise<ConsoleData> {
   const data: ConsoleData = {
     mode: 'hosted', alerts: consoleAlerts(events, now), decisions: sortDecisions(inboxDecisions(events, now)), markets: [], pipeline: [],
     notices: ['Hosted journal: latest 100 runs plus retained projection history; totals describe this bounded window.',
-      'Onboarding packages, demo reports, governance local files and reviewer corrections are available in local review.'],
+      'Legacy fixture packages, demo reports, governance local files and reviewer corrections remain local review artifacts.'],
     evidence: [{ id: 'supervisor', label: 'Hosted supervisor journal · bounded observations', value: events },
       { id: 'governance', label: 'Hosted governance observations', value: events }],
     roster: roster(activity, [], now), scorecards: scorecards(events), governance: governanceQueue(events, now),
@@ -42,6 +44,18 @@ export async function loadHostedConsole(): Promise<ConsoleData> {
         id: `weekly-row-${id}`, label: `Unavailable journal citation ${id}`,
         value: { missing: 'Stored report citation is outside the available hosted window.' },
       })
+    }
+  }
+  if (identity?.admin && process.env.AGENTIC_ONBOARDING_ENABLED === 'true' && process.env.AGENTIC_DOSSIER_ENABLED === 'true') {
+    for (const record of await issuerRepository(identity).list()) {
+      const source = `issuer-${record.tenantId}-${record.assetId}`
+      data.evidence.push({ id: source, label: 'Private hosted issuer intake', value: record })
+      data.pipeline.push({ id: `${record.tenantId}/${record.assetId}`, stage: record.dossier ? 'Review' : 'Documents',
+        waiting: `${record.status}; ${record.questions.filter(q => !q.answer).length} unanswered questions`, time: `Revision ${record.revision}`, source })
+      data.decisions.push({ id: source, title: `${record.assetId} · Issuer intake`, kind: 'Issuer review', urgency: 'Review',
+        saw: `${record.documents.length} private documents`, rule: 'Operator review grants no transaction or publication authority.',
+        recommendation: 'Inspect the dossier, documents and issuer answers.', source,
+        reviewHref: `/app/agentic/onboarding/${encodeURIComponent(record.assetId)}?tenantId=${record.tenantId}` })
     }
   }
   return data
