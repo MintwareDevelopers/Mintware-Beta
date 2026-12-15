@@ -158,6 +158,10 @@ export async function runOnce(
           const timeout = servicing && message.includes('servicing_timeout')
           const noProgress = timeout && after <= before ? Number(last?.noProgress ?? 0) + 1 : 0
           const progressNotice = timeout && noProgress < 3
+          // A background scan resumes from its checkpoint, so one failed pass (usually a public RPC
+          // hiccup) is a notice. Two in a row need an engineer. Price and appraisal checks escalate at once.
+          const firstScanFailure = servicing && !timeout && last?.status !== 'error'
+          const notice = progressNotice || firstScanFailure
           await store.append({
             cursorBefore: String(before), cursorAfter: String(after), noProgress,
             kind: 'supervisor_skill',
@@ -184,10 +188,10 @@ export async function runOnce(
             [
               condition(
                 entry,
-                progressNotice ? 'servicing-progress' : `skill-error:${skill.name}`,
-                progressNotice ? 'operations' : 'engineer',
-                progressNotice ? 'notice' : 'escalation',
-                progressNotice ? `Servicing scan pending; completed through block ${after < 0n ? 'none' : after}. Retry next cadence; no partial report delivered.` : `${skill.name} stopped: ${message}`,
+                notice ? 'servicing-progress' : `skill-error:${skill.name}`,
+                notice ? 'operations' : 'engineer',
+                notice ? 'notice' : 'escalation',
+                progressNotice ? `Servicing scan pending; completed through block ${after < 0n ? 'none' : after}. Retry next cadence; no partial report delivered.` : firstScanFailure ? `Servicing scan failed once (${message}); it resumes next cadence.` : `${skill.name} stopped: ${message}`,
                 ['/app/agentic/inbox'],
               ),
             ],

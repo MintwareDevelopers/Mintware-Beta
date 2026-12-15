@@ -1,6 +1,7 @@
 /** Only committed labels may cross the hosted journal boundary. Never serialize an error. */
 const labels = new Set([
-  'rpc_all_endpoints_failed',
+  'rpc_all_endpoints_failed', 'rpc_request_failed',
+  'scan_block_changed', 'scan_history_changed', 'incomplete_log', 'log_outside_period',
   'servicing_timeout', 'skill_timeout', 'appraisal_read_timeout', 'weekly_measures_timeout',
   'rpc_chain_mismatch', 'engine_expectations_missing', 'hook_binding_changed',
   'snapshot_reorg', 'report_block_changed', 'servicing_event_history_unavailable',
