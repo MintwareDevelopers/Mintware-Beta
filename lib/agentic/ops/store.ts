@@ -46,8 +46,10 @@ export async function createConnectedTask(
   return repository.mutate(credentials, scope, taskRequest(transaction, snapshotHash))
 }
 export class OpsStore {
-  constructor(readonly root = directory) {
-    if (process.env.VERCEL) throw Error('local_agentic_store_unavailable_on_vercel')
+  // On Vercel the only allowed local store is per-invocation scratch (the supervisor's mkdtemp root,
+  // deleted after the run). Durable agent state there must use the hosted journal.
+  constructor(readonly root = directory, options: { scratch?: boolean } = {}) {
+    if (process.env.VERCEL && !options.scratch) throw Error('local_agentic_store_unavailable_on_vercel')
   }
   async init() {
     await mkdir(join(this.root, 'tasks'), { recursive: true, mode: 0o700 })
