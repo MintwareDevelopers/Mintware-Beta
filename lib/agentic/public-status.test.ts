@@ -94,3 +94,10 @@ it('describes daily-cadence ages in hours', () => {
   expect(publicStatusCopy(row, checked + 61 * 60_000)).toMatch(/^Checked 1 hour ago/)
   expect(publicStatusCopy(row, checked + 26 * 3600_000 + 1)).toBe('Agent checks paused')
 })
+
+it('states a thin pool as a limit, and never hides a real issue behind it', () => {
+  const depth: Row = {...row, issue_code: 'depth_limited'}
+  expect(publicStatusCopy(depth, now)).toBe('Checked 6 min ago · price within limits · pool too small to deploy more')
+  expect(publicStatusCopy({...depth, status: 'issue'}, now)).not.toContain('price within limits')
+  expect(publicStatusCopy({...depth, status: 'paused'}, now)).toBe('Agent checks paused')
+})

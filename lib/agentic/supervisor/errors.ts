@@ -28,7 +28,7 @@ export function errorClass(error: unknown): string {
     else if (e.name === 'SyntaxError') fallback = 'invalid_json'
     else if (e.name === 'TypeError') fallback = 'type_error'
     else if (e.name === 'HttpRequestError') fallback = 'rpc_http_error'
-    else if (e.name === 'ContractFunctionRevertedError') fallback = 'rpc_reverted'
+    else if (['ContractFunctionRevertedError', 'ExecutionRevertedError'].includes(String(e.name))) fallback = 'rpc_reverted'
     else if (e.name === 'AbortError') fallback = 'rpc_aborted'
     value = e.cause
   }
