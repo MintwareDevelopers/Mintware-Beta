@@ -93,7 +93,8 @@ export const dossierChains = agenticChains
 
 /** Local execution is deliberately narrower than DNS localhost: no redirects or remote hostnames. */
 export function assertLocalForkRpc(rpc: string): string {
-  const url = new URL(rpc)
+  let url: URL
+  try { url = new URL(rpc) } catch { throw Error('local_fork_rpc_required') }
   if (url.protocol !== 'http:' || url.hostname !== '127.0.0.1' || url.username || url.password || url.search || url.hash || url.pathname !== '/') throw Error('local_fork_rpc_required')
   return url.href
 }

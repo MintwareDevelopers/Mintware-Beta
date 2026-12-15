@@ -1,5 +1,6 @@
+import { agentRpcTransport } from '../rpc'
 import pg from 'pg'
-import { createPublicClient, http } from 'viem'
+import { createPublicClient } from 'viem'
 import { readAdmittedMarkets } from '../markets'
 import { impacts, type StoredFinding } from '../monitor/checks'
 import type { ReadOptions } from '../journey/eligibility'
@@ -29,7 +30,7 @@ export function createRuntime(bundle: Bundle): Runtime {
   return { findings, close: async () => { await pool?.end() }, options: async chainId => {
     const chain = chains[chainId]
     if (!chain) throw Error('unsupported_chain')
-    const client = createPublicClient({ transport: http(chain.rpcUrl, { retryCount: 0, timeout: 10000, fetchOptions: { redirect: 'error' } }), cacheTime: 0 })
+    const client = createPublicClient({ transport: agentRpcTransport(chain, { env: {}, primary: chain.rpcUrl }), cacheTime: 0 })
     // Historical local forks use their own clock; public testnets always use wall time.
     const started = Date.now()
     const stamp = chain.kind === 'local-fork' ? Number((await client.getBlock()).timestamp) * 1000 : Date.now()

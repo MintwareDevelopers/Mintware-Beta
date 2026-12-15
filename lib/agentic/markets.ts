@@ -1,6 +1,7 @@
-import { currentExecution, deadlineClient } from './supervisor/budget'
+import { agentRpcTransport } from './rpc'
+import { deadlineClient } from './supervisor/budget'
 import { liquidHookAbi } from './monitor/liquid'
-import { BaseError, ContractFunctionRevertedError, ContractFunctionZeroDataError, createPublicClient, http, keccak256, isAddress, zeroAddress, parseAbi, type PublicClient, type Address } from 'viem'
+import { BaseError, ContractFunctionRevertedError, ContractFunctionZeroDataError, createPublicClient, keccak256, isAddress, zeroAddress, parseAbi, type PublicClient, type Address } from 'viem'
 import { readMarketEngineSnapshot, type EngineVerification } from '@/lib/gateway/marketEngine'
 import { computePoolId, type ReadClient, type MarketPoolKey } from '@/lib/gateway/registry'
 import { MARKET_ENGINE_ABI, RWA_HOOK_ABI, PERMISSIONS_ADAPTER_ABI, PERMISSIONS_FACTORY_ABI } from '@/lib/web3/artifacts/marketEngine'
@@ -121,7 +122,7 @@ export async function readAdmittedMarketsWithReport(chainId: number, options: Re
   if (!admissions.length) return { markets, rejected }
   const chain = (options.chains ?? agenticChains)[chainId]
   if (!chain || chain.chainId !== chainId) throw new Error('unsupported_chain')
-  const client = options.client ?? deadlineClient(createPublicClient({ transport: http((options.env ?? process.env)[chain.rpcEnvVar] || chain.rpcUrl, { retryCount: 0, timeout: 15_000, fetchOptions: { signal: currentExecution()?.signal } }) }))
+  const client = options.client ?? deadlineClient(createPublicClient({ transport: agentRpcTransport(chain, { env: options.env, primary: chain.rpcUrl }) }))
   if (await client.getChainId() !== chainId) throw new Error('rpc_chain_mismatch')
   const blockNumber = await client.getBlockNumber()
   let rpcFailed = false

@@ -433,7 +433,7 @@ export async function readCapital(wallet: Address, options: ReadOptions = {}): P
     const selected = entries.filter((e) => e.chainId === chainId)
     const chain = agenticChains[chainId]
     const raw =
-      options.clients?.[chainId] ?? rpcClient(process.env[chain.rpcEnvVar] ?? chain.rpcUrl)
+      options.clients?.[chainId] ?? rpcClient(chainId)
     try {
       if ((await raw.getChainId()) !== (options.fork ? 31337 : chainId))
         throw Error('rpc_chain_mismatch')

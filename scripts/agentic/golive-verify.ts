@@ -6,7 +6,7 @@ import { verifyBundle } from '../../lib/agentic/golive/verify'
 import { rpcClient } from '../../lib/agentic/ops/state'
 import { agenticChains } from '../../lib/agentic/chains'
 import { json } from '../../lib/agentic/ops/store'
-import { BASE, RH, localInput, command } from './golive-support'
+import { localInput, command } from './golive-support'
 export const ReceiptsSchema=z.object({pack:z.string(),receipts:z.array(z.object({id:z.string(),hash:z.string().regex(/^0x[0-9a-fA-F]{64}$/)}).strict()).min(1)}).strict()
 export async function verify(path:string) {
   const input=ReceiptsSchema.parse(JSON.parse(await readFile(await localInput(path),'utf8')))
@@ -17,7 +17,7 @@ export async function verify(path:string) {
   const verified=[]
   for(const bundle of pack.bundles) {
     const hash=input.receipts.find(r=>r.id===bundle.id)!.hash as Hex
-    verified.push(await verifyBundle(bundle,hash,rpcClient(bundle.chainId===84532?BASE:RH)))
+    verified.push(await verifyBundle(bundle,hash,rpcClient(bundle.chainId)))
   }
   const date=new Date().toISOString().slice(0,10),root=`tmp/t42-verified-${date}-${Date.now()}`
   await mkdir(root,{recursive:true})
@@ -26,7 +26,7 @@ export async function verify(path:string) {
   const created=pack.bundles.filter(b=>b.createdAddress)
   const engine=created.find(b=>b.contractName==='MintwareMarketEngine')
   if(engine) {
-    const client=rpcClient(BASE),old=deployments.testnet['base-sepolia'].MintwareMarketEngine
+    const client=rpcClient(84532),old=deployments.testnet['base-sepolia'].MintwareMarketEngine
     deployments.testnet['base-sepolia'].MintwareMarketEngine_T42_superseded={...old,status:'superseded',note:`${old.note} Superseded by ${engine.createdAddress}; retained for exits.`}
     for(const b of created) {
       const code=await client.getCode({address:b.createdAddress as `0x${string}`})

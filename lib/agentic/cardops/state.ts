@@ -3,7 +3,6 @@ import { z } from 'zod'
 import { erc20Abi, parseAbi, zeroAddress, keccak256, toBytes, type Address } from 'viem'
 import { amount } from '../ops/policy'
 import { rpcClient } from '../ops/state'
-import { assertLocalForkRpc } from '../chains'
 import { address, integer, policy } from './policy'
 import { bufferTargetAtomic } from '@/lib/cards/bufferSizing'
 export const abi = parseAbi([
@@ -104,9 +103,7 @@ export async function readSnapshot(
 ): Promise<Snapshot> {
   if (chainId !== 84532) throw Error('base_sepolia_required')
   const client = rpcClient(
-    fork
-      ? assertLocalForkRpc(fork)
-      : process.env.BASE_SEPOLIA_RPC_URL ?? 'https://base-sepolia-rpc.publicnode.com',
+    chainId, { fork },
   )
   if ((await client.getChainId()) !== (fork ? 31337 : chainId)) throw Error('rpc_chain_mismatch')
   const c = ContextSchema.parse(context)

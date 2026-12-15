@@ -1,4 +1,5 @@
-import { createPublicClient, http, parseAbi, type Address } from 'viem'
+import { agentRpcTransport } from '../rpc'
+import { createPublicClient, parseAbi, type Address } from 'viem'
 import type { LaunchPackage } from './types'
 import { agenticChains } from '../chains'
 const abi = parseAbi(['function decimals() view returns (uint8)', 'function description() view returns (string)', 'function latestRoundData() view returns (uint80,int256,uint256,uint256,uint80)'])
@@ -10,7 +11,7 @@ export async function readLaunchFacts(chainId: number, packageInput?: LaunchPack
   const chain = agenticChains[chainId]; const cfg = chain?.launch
   if (packageInput?.engineKind === 'owned_pool') return readOwnedFacts(packageInput)
   if (!cfg || !chain.sequencerUptimeFeed) throw Error('launch_chain_unsupported')
-  const client = createPublicClient({ transport: http(process.env[chain.rpcEnvVar] || chain.rpcUrl, { timeout: 15000, retryCount: 0 }) })
+  const client = createPublicClient({ transport: agentRpcTransport(chain) })
   if (await client.getChainId() !== chainId) throw Error('rpc_chain_mismatch')
   // Small confirmation lag avoids inconsistent latest heads across public RPC replicas.
   const head = await client.getBlockNumber()
@@ -28,7 +29,7 @@ export async function readLaunchFacts(chainId: number, packageInput?: LaunchPack
 async function readOwnedFacts(p: Extract<LaunchPackage, {engineKind: 'owned_pool'}>): Promise<LaunchFacts> {
   const chain = agenticChains[p.chainId]; const cfg = chain?.ownedLaunch
   if (!cfg) throw Error('owned_launch_chain_unsupported')
-  const client = createPublicClient({ transport: http(process.env[chain.rpcEnvVar] || chain.rpcUrl, { timeout: 15000, retryCount: 0 }) })
+  const client = createPublicClient({ transport: agentRpcTransport(chain) })
   if (await client.getChainId() !== p.chainId) throw Error('rpc_chain_mismatch')
   const head = await client.getBlockNumber(); const block = await client.getBlock({blockNumber: head > 5n ? head-5n : head})
   const code = async (address: Address) => { const value = await client.getCode({address, blockNumber: block.number}); return !!value && value !== '0x' }

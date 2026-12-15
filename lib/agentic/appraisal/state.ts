@@ -66,7 +66,7 @@ export async function readSnapshot(
   const client =
     options.client ??
     rpcClient(
-      options.fork ?? process.env.BASE_SEPOLIA_RPC_URL ?? 'https://base-sepolia-rpc.publicnode.com',
+      chainId, { fork: options.fork },
     )
   if ((await client.getChainId()) !== (options.fork ? 31337 : chainId))
     throw Error('rpc_chain_mismatch')

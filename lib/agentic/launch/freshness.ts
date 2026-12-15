@@ -1,4 +1,5 @@
-import { createPublicClient, http, parseAbi, type Address, type PublicClient } from 'viem'
+import { agentRpcTransport } from '../rpc'
+import { createPublicClient, parseAbi, type Address, type PublicClient } from 'viem'
 import { agenticChains, type FeedPolicy } from '../chains'
 
 export type FeedObservation = { address: string; updatedAt: number }
@@ -47,7 +48,7 @@ export async function readFeedFreshness(chainId: number, addresses: readonly Add
   const chain = agenticChains[chainId]
   if (!chain) throw Error('unsupported_chain')
   for (const address of addresses) if (!chain.feeds?.[address.toLowerCase()]) throw Error('feed_policy_missing')
-  const rpc = client ?? createPublicClient({ transport: http(process.env[chain.rpcEnvVar] || chain.rpcUrl, { timeout: 15000, retryCount: 0 }) })
+  const rpc = client ?? createPublicClient({ transport: agentRpcTransport(chain) })
   if (await rpc.getChainId() !== chainId) throw Error('rpc_chain_mismatch')
   const head = await rpc.getBlockNumber()
   const block = await rpc.getBlock({ blockNumber: head > 5n ? head - 5n : head })

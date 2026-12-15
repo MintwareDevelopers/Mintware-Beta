@@ -195,7 +195,7 @@ export const runSkill: Runner = async (entry, skill, options) => {
     const { creditResult } = await import('../credit/supervisor')
     const watches = (options.credit ?? []).filter(w => w.chainId === entry.chainId)
     if (!watches.length) throw Error('credit_watch_required')
-    const client = rpcClient(fork ?? process.env.BASE_SEPOLIA_RPC_URL ?? 'https://base-sepolia-rpc.publicnode.com')
+    const client = rpcClient(84532, { fork })
     const results = []
     for (const watch of watches) results.push(creditResult(entry, await cycle({client,watch,local:!!fork,store})))
     return {conditions:results.flatMap(r => r.conditions), decisions:results.length, automatic:results.reduce((n,r) => n+r.automatic,0), complete:results.every(r => r.complete), evidence:results, actionsTaken:0}
@@ -232,7 +232,7 @@ export const runSkill: Runner = async (entry, skill, options) => {
         `Critical wrapper risk: ${(f.values.changes as string[]).join(', ')}. Review custody permissions and forced redemption.`,
         [`${agenticChains[entry.chainId].explorerUrl}/block/${raw.blockNumber}`])] : []),
     ])
-    const redemptionClient = rpcClient(fork ?? process.env[agenticChains[entry.chainId].rpcEnvVar] ?? agenticChains[entry.chainId].rpcUrl)
+    const redemptionClient = rpcClient(entry.chainId, { fork })
     for (const watch of options.redemptionWatches ?? []) {
       if (watch.market.toLowerCase() !== entry.address.toLowerCase()) continue
       if (await redemptionClient.getChainId() !== (fork ? 31337 : entry.chainId)) throw Error('redemption_chain_mismatch')
@@ -327,7 +327,7 @@ export const runSkill: Runner = async (entry, skill, options) => {
     // Exact WETH and gas requirements still require the existing dry-run preflight.
     try {
       const client = rpcClient(
-        fork ?? process.env.BASE_SEPOLIA_RPC_URL ?? agenticChains[84532].rpcUrl,
+        84532, { fork },
       )
       if ((await client.getChainId()) !== (fork ? 31337 : 84532))
         throw Error('funding_rpc_chain_mismatch')

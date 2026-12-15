@@ -34,9 +34,9 @@ export async function rehearse() {
   const policy=policyFor(31337,newLivePriceForkAdmission.engine)!
   const store=new OpsStore(`${root}/supervisor`)
   try {
-    for(const rpc of [BASE,RH]) {
+    for(const [chainId,rpc] of [[84532,BASE],[46630,RH]] as const) {
       let block:bigint
-      try {block=await rpcClient(rpc).getBlockNumber()}catch(e){throw new ForkUnavailable(`not run in sandbox: upstream read unavailable: ${String(e).split('\n')[0]}`)}
+      try {block=await rpcClient(chainId).getBlockNumber()}catch(e){throw new ForkUnavailable(`not run in sandbox: upstream read unavailable: ${String(e).split('\n')[0]}`)}
       forks.push(await startFork(rpc,Number(block)))
     }
     const [base,rh]=forks
