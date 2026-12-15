@@ -22,7 +22,7 @@ handle real value. No paid model calls: evals run on recorded fixtures.
 - POST routes under `/api/agentic` (dossier, journey, launch, monitor, monitor/run, onboarding, review)
   each have their own server-only flag: `AGENTIC_DOSSIER_ENABLED`, `AGENTIC_JOURNEY_ENABLED`,
   `AGENTIC_LAUNCH_ENABLED`, `AGENTIC_MONITOR_ENABLED`, `AGENTIC_ONBOARDING_ENABLED` (+ local token/origin),
-  `AGENTIC_CONSOLE_ENABLED`, `AGENTIC_LOCAL_REVIEW` (development mode, loopback host, live launcher and
+  `AGENTIC_CONSOLE_ENABLED`, `AGENTIC_QUESTIONS_ENABLED`, `AGENTIC_LOCAL_REVIEW` (development mode, loopback host, live launcher and
   its database binding only). Unset in production ⇒ 404 before any database access.
 - The T47 GitHub Actions supervisor is scheduled every 15 minutes on main but stays inert (no `SUPABASE_SERVICE_ROLE_KEY` secret by owner choice); the live runner is the daily Vercel cron (T50). Read + prepare only
   (see below). Other agent runs are CLI-driven (`scripts/agentic-*.ts`). The
@@ -205,3 +205,54 @@ The Base Sepolia RWA engine's fictional test property `wcp7-fixture` was re-appr
 `config/agentic/appraisal-policy.json` (`Mintware testnet appraiser (sample)`, validFrom 1797278000). The private
 key lives outside the repo; `scripts/agentic/sign-appraisal.mjs` creates keys and signs reports. A real asset
 needs its own real appraiser key; never reuse this sample key for one.
+
+## Holder questions (T56)
+
+- `AGENTIC_QUESTIONS_ENABLED` is server-only and defaults OFF: POST `/api/agentic/questions`
+  returns 404 before body/limiter/database work and `/app/markets/[pool]` hides the question box.
+  The market detail covers live registered engines, including RWA engines reached through Markets.
+  The separate `/app/rwas/*` and `lib/agentic/holder/*` surfaces are intentionally untouched.
+- Public JSON `{engine, question}` only; no login, wallet, email or identity field. Plain English text,
+  1–300 characters, with a streaming 2 KiB body ceiling. Links, email/wallet/IP/postal-address patterns,
+  phone-number patterns, markup, control/invisible characters and non-ASCII text are refused without
+  storage. This conservative filter is not a general personal-data detector: the UI also asks visitors
+  to leave out personal details. Only the question and market/routing metadata are journaled.
+- Rules only: servicing `answer()` accepts reviewed public sentences as well as its original report.
+  It still uses the existing classifier, closed vocabulary, citation requirement and copy checks.
+  No model, live chain read, personal holdings, internal decision reasons or raw reports are exposed.
+- Migration `20261214215600_agentic_holder_questions.sql` is committed, **not remotely applied**.
+  It adds `agentic_question_reviewed_facts`: engine/chain-bound answer text, servicing fact ID,
+  source label/HTTPS URL/content SHA-256, reviewer, review time and expiry. Only the database owner
+  can publish/revoke these records after reviewing the exact text and source. The application has
+  neither table access nor publication privileges. No facts are seeded or claimed reviewed by this
+  change. `agentic_question_facts` returns only currently reviewed, unexpired public fields.
+  Use `status`, `appraisal`, `fees:<id>`, `wrapper-exit:<id>` or `administrator-nav` IDs as appropriate;
+  the source must substantiate the entire sentence. Re-review time-sensitive facts before expiry.
+- Missing facts or unclear/out-of-vocabulary questions call the service-only
+  `agentic_holder_question` RPC. It checks the active verified registry binding again, then atomically
+  writes `holder_question`, `inbox_source` and `inbox` records. The console displays an operations
+  `ask`; its existing acknowledgement path works. No notifications are sent. The visitor sees
+  “We've passed this to the team. We'll get back to you.” Follow-up is in the team workflow; the
+  anonymous form collects no return contact and cannot promise a direct personal reply.
+- A transaction advisory lock enforces **200 routed questions per engine per UTC day** across
+  instances (three bounded journal records per question). Answered/refused questions are not stored.
+  Journal retention/read limits remain T46's; operators must monitor append-only history growth.
+- `createHandler` uses `auth: none`, quiet diagnostics and `rateLimit` of **5/minute**, a dedicated
+  prefix, disabled Redis analytics and an HMAC of the IP as its short-lived limiter key. Raw IPs never
+  enter Redis keys, application logs or the journal on this route. `failClosed: true` deliberately
+  returns generic 503 on missing/invalid Redis config, exceptions or SDK timeout; exceeding the
+  limit returns 429. Existing routes retain default fail-open semantics.
+- T61 code-side URL handling: trim whitespace/surrounding quotes, turn a bare `*.upstash.io` REST
+  hostname into HTTPS, and reject non-HTTPS, credential-bearing or path/query URLs. Select URL/token
+  from the same Upstash/KV/Storage environment family. A `redis://` connection URL is not a REST URL.
+  Production environment repair/verification is **not performed** by this ticket (no secrets read).
+- Rollout: owner applies T46 then T56, publishes at least one genuinely reviewed public fact for an
+  active registered engine, configures a working Upstash REST URL/token, then enables the flag.
+  For the acceptance journey, logged out on that engine's `/app/markets/[pool]`, ask
+  “What is the market status?” with a reviewed `status` fact; verify its source label/link. Then ask
+  “Why is the moon purple?”; verify the routed message and, as an authorized team member, the new
+  operations ask in the hosted console. TESTNET only; this is not investment advice.
+- Local verification: `app/api/agentic/questions/route.test.ts` runs both logged-out request paths
+  against the actual migration in PGlite, with synthetic reviewed facts and mocked Redis/registry.
+  It tests privacy, permissions, expiry, cap, acknowledgement/reconciliation, validation and limiter
+  failures. This is a local integration journey, **not a production browser acceptance claim**.

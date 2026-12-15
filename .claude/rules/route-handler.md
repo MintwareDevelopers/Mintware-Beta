@@ -63,7 +63,7 @@ export const POST = createHandler(async (_req, ctx) => {
 type HandlerOptions = {
   auth?: 'signed-message' | 'bearer-token' | 'none'  // default: 'none'
   bearerSecret?: string                               // default: CRON_SECRET
-  rateLimit?: { max: number; windowMs: number }       // Upstash sliding window
+  rateLimit?: { max: number; windowMs: number; failClosed?: boolean; prefix?: string; privateKey?: boolean }       // Upstash sliding window
   action?: string                                     // signed-message: bind the signed `action` tag
 }
 ```
@@ -89,6 +89,9 @@ message server-side and strict-compare — the gold standard; keep doing that fo
 
 - Keyed by **wallet address** when `auth: 'signed-message'`; by **IP** otherwise.
 - Uses Upstash Redis sliding window. **Fails open** if `UPSTASH_REDIS_REST_URL` / `TOKEN` are unset.
+- `failClosed: true` returns generic 503 when Redis is missing, invalid, unavailable or times out.
+- `privateKey: true` hashes IP keys with HMAC; use quiet diagnostics for public questions.
+- REST URLs are normalized; Upstash/KV/Storage URL and token must come from the same family.
 - Rate limit instance created once at module load (not per request).
 
 ## Dynamic Route Segments (`[address]`, `[id]`, etc.)

@@ -26,7 +26,7 @@
 // =============================================================================
 
 import { NextRequest, NextResponse } from 'next/server'
-import { timingSafeEqual } from 'node:crypto'
+import { timingSafeEqual, createHmac } from 'node:crypto'
 import { Ratelimit } from '@upstash/ratelimit'
 import { Redis } from '@upstash/redis'
 import { recoverMessageAddress } from 'viem'
@@ -80,6 +80,11 @@ export type RouteContext = {
 export type AuthMode = 'signed-message' | 'bearer-token' | 'none'
 
 export type RateLimitConfig = {
+  /** Refuse requests if Redis is missing, unavailable or timed out. */
+  failClosed?: boolean
+  /** Isolate public write limits; hash identifiers before sending them to Redis. */
+  prefix?: string
+  privateKey?: boolean
   /** Maximum requests allowed within the window */
   max: number
   /** Window size in milliseconds */
@@ -132,8 +137,22 @@ type ApiError = { success: false; error: string; code?: string }
 // Upstash Redis — module-level singleton (connection reused across requests)
 // ---------------------------------------------------------------------------
 
+/** T61: tolerate surrounding whitespace/quotes and a bare Upstash REST hostname.
+ * A redis:// connection string is NOT a REST URL and must never silently bypass limits. */
+export function normalizeRedisRestUrl(raw?: string): string | null {
+  if (!raw) return null
+  let value = raw.trim().replace(/^(["'])(.*)\1$/, '$2').trim()
+  if (/^[a-z0-9-]+\.upstash\.io\/?$/i.test(value)) value = `https://${value}`
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' && !url.username && !url.password && !url.search && !url.hash && url.pathname === '/'
+      ? url.origin : null
+  } catch { return null }
+}
+
 let _redis: Redis | null = null
 let _redisResolved = false
+let _redisKeySecret: string | null = null
 
 function getRedis(): Redis | null {
   if (_redisResolved) return _redis
@@ -142,29 +161,29 @@ function getRedis(): Redis | null {
   // `Redis.fromEnv()` reads ONLY `UPSTASH_REDIS_REST_URL`/`_TOKEN`, so a project provisioned
   // through Vercel KV (which injects `KV_REST_API_URL`/`_TOKEN`) silently fell open — every
   // declared limit became a no-op. Read explicitly so provisioning method doesn't matter.
-  const url =
-    process.env.UPSTASH_REDIS_REST_URL ??
-    process.env.KV_REST_API_URL ??
-    process.env.STORAGE_REST_API_URL
-  const token =
-    process.env.UPSTASH_REDIS_REST_TOKEN ??
-    process.env.KV_REST_API_TOKEN ??
-    process.env.STORAGE_REST_API_TOKEN
+  const pairs = [
+    [process.env.UPSTASH_REDIS_REST_URL, process.env.UPSTASH_REDIS_REST_TOKEN],
+    [process.env.KV_REST_API_URL, process.env.KV_REST_API_TOKEN],
+    [process.env.STORAGE_REST_API_URL, process.env.STORAGE_REST_API_TOKEN],
+  ]
+  const [rawUrl, token] = pairs.find(([url, token]) => url?.trim() && token?.trim()) ?? []
+  const url = normalizeRedisRestUrl(rawUrl)
   if (url && token) {
     try {
       _redis = new Redis({ url, token })
+      _redisKeySecret = token
       // Observable on cold start — grep Vercel logs for this line instead of probing.
       console.info('[routeHandler] rate limiter ACTIVE — Redis configured')
-    } catch (err) {
+    } catch {
       _redis = null
-      console.warn('[routeHandler] rate limiter INACTIVE — Redis init failed:', String(err))
+      console.warn('[routeHandler] rate limiter INACTIVE — Redis init failed')
     }
   } else {
     _redis = null
     console.warn(
       '[routeHandler] rate limiting INACTIVE — no Redis env found ' +
         '(set UPSTASH_REDIS_REST_URL/_TOKEN or KV_REST_API_URL/_TOKEN). ' +
-        'Every declared `rateLimit` is a NO-OP (fails OPEN); only routes with an in-memory floor still throttle.'
+        'Default rate limits fail OPEN; failClosed routes refuse requests.'
     )
   }
   return _redis
@@ -195,7 +214,8 @@ export function createHandler(
         return new Ratelimit({
           redis,
           limiter: Ratelimit.slidingWindow(rateLimit.max, `${rateLimit.windowMs}ms`),
-          prefix: 'mw_rl',
+          prefix: rateLimit.prefix ?? 'mw_rl',
+          analytics: false,
         })
       })()
     : null
@@ -235,16 +255,23 @@ export function createHandler(
     // Rate limiting
     // -------------------------------------------------------------------------
 
+    if (rateLimit?.failClosed && !rl) return errorResponse('Temporarily unavailable', 503)
     if (rl) {
-      const ip = req.headers.get('x-forwarded-for') ?? 'unknown'
+      const ip = (req.headers.get('x-forwarded-for') ?? 'unknown').split(',')[0].trim()
+      const identifier = rateLimit?.privateKey
+        ? createHmac('sha256', _redisKeySecret!).update(ip).digest('hex')
+        : ip
       try {
-        const { success } = await rl.limit(ip)
+        const result = await rl.limit(identifier)
+        if (rateLimit?.failClosed && result.reason === 'timeout') return errorResponse('Temporarily unavailable', 503)
+        const { success } = result
         if (!success) {
           log.warn('ratelimit', 'Rate limit exceeded', { ip })
           return errorResponse('Too many requests', 429, 'RATE_LIMITED')
         }
       } catch (err) {
-        // Fail open — Upstash unavailable should never block legitimate traffic
+        if (rateLimit?.failClosed) return errorResponse('Temporarily unavailable', 503)
+        // Existing routes retain their fail-open behavior.
         log.warn('ratelimit', 'Rate limit check failed, failing open', { err: String(err) })
       }
     }
@@ -335,12 +362,15 @@ export function createHandler(
         // Re-key rate limiter to wallet address now that we have it
         if (rl) {
           try {
-            const { success } = await rl.limit(`addr:${user.address}`)
+            const result = await rl.limit(`addr:${user.address}`)
+            if (rateLimit?.failClosed && result.reason === 'timeout') return errorResponse('Temporarily unavailable', 503)
+            const { success } = result
             if (!success) {
               log.warn('ratelimit', 'Per-address rate limit exceeded', { address: user.address })
               return errorResponse('Too many requests', 429, 'RATE_LIMITED')
             }
           } catch (err) {
+            if (rateLimit?.failClosed) return errorResponse('Temporarily unavailable', 503)
             log.warn('ratelimit', 'Per-address rate limit check failed, failing open', { err: String(err) })
           }
         }

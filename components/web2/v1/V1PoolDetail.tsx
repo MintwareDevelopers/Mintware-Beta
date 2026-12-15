@@ -31,6 +31,7 @@ import { useMintwareIdentity } from '@/lib/web3/useMintwareIdentity'
 import { useMintwarePrivy } from '@/components/web2/providers'
 import { chainLabel, marketChain } from '@/lib/chains/marketChains'
 import type { LiveMarket } from '@/app/api/gateway/markets/route'
+import { MarketQuestions } from './MarketQuestions'
 import { PublicAgentStatus } from './PublicAgentStatus'
 import type { PublicAgentStatuses } from '@/lib/agentic/public-status'
 import { GlassFrame } from './GlassFrame'
@@ -86,7 +87,7 @@ function riskChip(score: number) {
   return { label: 'High', color: '#B42318' }
 }
 
-export function V1PoolDetail({ slug, agentStatuses = null }: { slug: string; agentStatuses?: PublicAgentStatuses }) {
+export function V1PoolDetail({ slug, agentStatuses = null, questionsEnabled = false }: { slug: string; agentStatuses?: PublicAgentStatuses; questionsEnabled?: boolean }) {
   const { address, isConnected } = useMintwareIdentity()
   const privy = useMintwarePrivy()
   const { connector } = useAccount()
@@ -383,6 +384,7 @@ export function V1PoolDetail({ slug, agentStatuses = null }: { slug: string; age
   // A registry market on a chain this deployment doesn't route deposits through still IS live — label it so.
   const chainId = meta?.chainId ?? live?.chainId ?? null
   const otherChainLive = metaState === 'not_live' && live != null
+  const questionEngine = meta?.live && meta.engineAddress ? meta.engineAddress : otherChainLive ? live?.engineAddress : undefined
   const liveChip = meta?.live || otherChainLive
     ? { text: 'Live', style: { color: '#0F7A43', background: 'rgba(22,163,74,0.12)' } }
     : isDevRig
@@ -434,6 +436,7 @@ export function V1PoolDetail({ slug, agentStatuses = null }: { slug: string; age
           </div>
         </div>
 
+        {questionsEnabled && questionEngine ? <MarketQuestions key={questionEngine} engine={questionEngine} /> : null}
         {meta?.live && meta.engineAddress ? (
           <PublicAgentStatus statuses={agentStatuses} engine={meta.engineAddress} chainId={meta.chainId} />
         ) : otherChainLive && live ? (
