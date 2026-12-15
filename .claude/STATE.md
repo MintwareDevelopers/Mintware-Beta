@@ -214,6 +214,7 @@ _Source: `config/deployments.json` (the one committed deploy record). **No entry
 | `/app/agentic/journey/prepare` | `app/app/agentic/journey/prepare/page.tsx` |
 | `/app/agentic/launch/[taskId]` | `app/app/agentic/launch/[taskId]/page.tsx` |
 | `/app/agentic/monitor` | `app/app/agentic/monitor/page.tsx` |
+| `/app/agentic/onboarding` | `app/app/agentic/onboarding/page.tsx` |
 | `/app/agentic/onboarding/[assetId]` | `app/app/agentic/onboarding/[assetId]/page.tsx` |
 | `/app/agentic/ops` | `app/app/agentic/ops/page.tsx` |
 | `/app/agentic/review/[assetId]` | `app/app/agentic/review/[assetId]/page.tsx` |

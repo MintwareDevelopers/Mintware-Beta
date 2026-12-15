@@ -111,6 +111,7 @@ contracts-v4/test`.
 - `lib/agentic/golive/fork.test.ts`
 - `lib/agentic/golive/golive.test.ts`
 - `lib/agentic/golive/preflight.test.ts`
+- `lib/agentic/issuer/hosted.test.ts`
 - `lib/agentic/journey/explain.test.ts`
 - `lib/agentic/journey/faithful.test.ts`
 - `lib/agentic/journey/fork.test.ts`
