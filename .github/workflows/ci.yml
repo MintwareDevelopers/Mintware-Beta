@@ -16,6 +16,51 @@ permissions:
   contents: read
 
 jobs:
+  # Which areas a PR touches, so slow jobs run only when they can find something. Pushes to main
+  # always run everything. Skipped jobs count as passing for required checks.
+  changes:
+    name: Changed areas
+    runs-on: ubuntu-latest
+    outputs:
+      contracts: ${{ steps.diff.outputs.contracts }}
+      agent: ${{ steps.diff.outputs.agent }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then
+            echo "contracts=true" >> "$GITHUB_OUTPUT"; echo "agent=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          files=$(git diff --name-only "$BASE"...HEAD)
+          has() { echo "$files" | grep -qE "$1" && echo true || echo false; }
+          echo "contracts=$(has '^(contracts-v4/|contracts-ai/|foundry\.toml|remappings\.txt|\.gitmodules|\.github/workflows/ci\.yml)')" >> "$GITHUB_OUTPUT"
+          echo "agent=$(has '^(lib/agentic/|lib/web2/|config/|app/api/cron/|scripts/agentic/|package\.json|pnpm-lock\.yaml|next\.config\.mjs|\.github/workflows/ci\.yml)')" >> "$GITHUB_OUTPUT"
+
+  # The daily agent run exactly as Vercel executes it (VERCEL=1, serverless path, throwaway journal),
+  # read-only against live testnets with no secrets. Catches code that only breaks on Vercel.
+  agent-vercel-smoke:
+    name: Agent run (Vercel-style)
+    needs: changes
+    if: needs.changes.outputs.agent == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Vercel-style agent run
+        run: node --import tsx scripts/agentic/vercel-smoke.ts
+
   context-drift:
     name: Context drift (AUTO blocks)
     runs-on: ubuntu-latest
@@ -86,6 +131,8 @@ jobs:
 
   forge-tests:
     name: Foundry
+    needs: changes
+    if: needs.changes.outputs.contracts == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:

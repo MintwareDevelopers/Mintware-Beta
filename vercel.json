@@ -1,4 +1,5 @@
 {
+  "ignoreCommand": "bash scripts/vercel-ignore-build.sh",
   "buildCommand": "NODE_OPTIONS=--max-old-space-size=3584 next build --webpack",
   "crons": [
     {

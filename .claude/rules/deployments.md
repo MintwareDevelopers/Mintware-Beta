@@ -89,6 +89,12 @@ A deployed address belongs in [`config/deployments.json`](../../config/deploymen
 when supported by a broadcast or an on-chain read; `eth_getCode` confirms code presence, not constructor state or
 product readiness. Do not treat a source file as proof of deployment.
 
+## Doc-only changes skip the Vercel build (2026-12-15)
+
+`vercel.json` `ignoreCommand` runs `scripts/vercel-ignore-build.sh`: when every change since
+`VERCEL_GIT_PREVIOUS_SHA` is under `docs/`, `.claude/` or `*.md`, nothing is built. An unknown base always
+builds. The site reads no markdown at runtime; if that ever changes, narrow the exclusions.
+
 ## Build type check (2026-12-14)
 
 Vercel's 2-core / 8 GB build container ran out of memory during Next.js's built-in TypeScript step once
