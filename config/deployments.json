@@ -446,6 +446,29 @@
         "verified": "2026-12-14",
         "source": "base-sepolia-launch-receipts.json (owner Foundry broadcast, 20/20 successful); read-only https://base-sepolia-rpc.publicnode.com eth_getCode/eth_call/eth_getLogs",
         "note": "T15.2/T15.3 owner broadcast; T44 verified deployment record."
+      },
+      "MintwareWrappedMarket": {
+        "address": null,
+        "chainId": 84532,
+        "status": "pending-broadcast",
+        "label": "wX TEST / USDC (testnet)",
+        "wrapper": null,
+        "hook": null,
+        "permissionsAdapter": null,
+        "factory": null,
+        "lifecycleModule": null,
+        "idle0": null,
+        "idle1": null,
+        "poolId": null,
+        "runtimeCodeHash": null,
+        "hookCodeHash": null,
+        "deployTx": null,
+        "deployBlock": null,
+        "owner": "0x9c646C48a302f4725450669f1218d3FDb3e933AD",
+        "quoteAsset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+        "admittedBy": null,
+        "admittedAt": null,
+        "note": "T60: fill only from real Base Sepolia receipts and reviewed admission; pending creates no public market. Register production market with owner OK; complete /app/markets deposit and in-kind exit before acceptance."
       }
     },
     "robinhood-testnet": {

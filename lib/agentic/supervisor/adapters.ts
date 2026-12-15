@@ -186,6 +186,16 @@ export const runSkill: Runner = async (entry, skill, options) => {
   const engine = entry.address as Address
   const fork =
     options.fork && entry.chainId === 84532 ? assertLocalForkRpc(options.fork) : undefined
+  if (entry.id === 'wrapped-market') {
+    if (fork || options.executeLocal) throw Error('wrapped_market_watch_read_only')
+    const { runWrappedMarketDaily } = await import('../wrapped-market')
+    const evidence = await runWrappedMarketDaily(rpcClient(process.env.BASE_SEPOLIA_RPC_URL ?? agenticChains[84532].rpcUrl), {journey:false})
+    const conditions = evidence.reports.flatMap(report => report.alerts.map(alert => condition(entry,
+      `${skill}:${alert}`, alert.includes('apprais') ? 'issuer' : 'operations', 'escalation',
+      `${report.label}: ${alert}`, [`block:${report.block}`, `engine:${report.engine}`])))
+    // Owned-pool actions remain owner-reviewed; the hookless swap planner is inapplicable.
+    return {conditions,decisions:conditions.length,automatic:0,actionsTaken:0,complete:evidence.status === 'observed',evidence}
+  }
   if (skill === 'servicing') {
     const { getMarketReport, servicingResult } = await import('../servicing/service')
     return servicingResult(entry, await getMarketReport(entry.id, {fork,root:options.root,redemptionWatches:options.redemptionWatches}))
