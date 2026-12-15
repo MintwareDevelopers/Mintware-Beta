@@ -12,6 +12,16 @@ below is derived from source; do not hand-edit it.
 Do not interpret historical test counts in archived reports as current results. Testnet deployment does not mean
 contracts are audited; external audit gates real value.
 
+## CI flow (2026-12-15)
+
+- **Changed areas** decides which slow jobs a PR needs. **Foundry** runs only when contracts (or CI) change;
+  **Agent run (Vercel-style)** only when agent code, config, cron routes or dependencies change. Pushes to
+  `main` always run everything. A job skipped this way counts as passing for required checks.
+- **Agent run (Vercel-style)** = `node --import tsx scripts/agentic/vercel-smoke.ts`: the daily agent run's
+  serverless path with `VERCEL=1`, read-only against live testnets, throwaway journal, no secrets. It fails on
+  code errors and only warns on network/time-budget classes. Added after three Vercel-only failures in two
+  days (RPC rejection, build memory, the #590 local-store guard) all passed every other check.
+
 ## MarketEngine and payment contract suites
 
 MarketEngine tests are in `contracts-v4/test/market-engine/`; Earn and refill gateway tests are in
