@@ -206,6 +206,8 @@ _Source: `config/deployments.json` (the one committed deploy record). **No entry
 | `/app` | `app/app/page.tsx` |
 | `/app/agentic/capital` | `app/app/agentic/capital/page.tsx` |
 | `/app/agentic/console` | `app/app/agentic/console/page.tsx` |
+| `/app/agentic/console/review` | `app/app/agentic/console/review/page.tsx` |
+| `/app/agentic/console/review/[id]` | `app/app/agentic/console/review/[id]/page.tsx` |
 | `/app/agentic/dossier/[assetId]` | `app/app/agentic/dossier/[assetId]/page.tsx` |
 | `/app/agentic/inbox` | `app/app/agentic/inbox/page.tsx` |
 | `/app/agentic/journey/[taskId]` | `app/app/agentic/journey/[taskId]/page.tsx` |
