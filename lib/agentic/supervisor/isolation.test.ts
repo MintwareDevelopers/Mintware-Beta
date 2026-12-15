@@ -44,7 +44,20 @@ it.each(['hang','fail','late'] as const)('%s servicing cannot change urgent resu
     expect(urgent(bad.records)).toEqual(urgent(good.records))
     expect(bad.output.runs.slice(0,3)).toEqual(good.output.runs.slice(0,3))
     expect(bad.records.at(-1)).toMatchObject({skill:'servicing',status:mode==='fail'?'error':'progress',decisions:0,error:mode==='fail'?'Error: fixture_failure':'Error: servicing_timeout'})
-    expect(project(await bad.store.entries()).filter(i=>i.type==='escalation').map(i=>i.key)).toEqual(mode === 'fail' ? ['skill-error:servicing'] : []) // T41: timeouts escalate only after three no-progress attempts.
+    expect(project(await bad.store.entries()).filter(i=>i.type==='escalation').map(i=>i.key)).toEqual([]) // One failed background pass is a notice; timeouts escalate after three no-progress attempts.
+  } finally {await rm(root,{recursive:true,force:true})}
+})
+it('escalates a background scan only on the second failure in a row, and other skills at once',async()=>{
+  const root=await mkdtemp(join(tmpdir(),'servicing-hiccup-')), store=new OpsStore(root)
+  const scan:Entry[]=[{...registry[0],skills:[{name:'servicing',cadenceSecs:604800}]}]
+  const open=async()=>project(await store.entries()).filter(i=>i.state==='open'&&i.type==='escalation').map(i=>i.key)
+  const pass=(time:number,broken:boolean,on=scan)=>runOnce(on,{refresh:true},{store,now:()=>time,runner:async()=>{if(broken)throw Error('hiccup');return result}})
+  try {
+    await pass(1000,true); expect(await open()).toEqual([])
+    await pass(2000,false); await pass(3000,true); expect(await open()).toEqual([])
+    await pass(4000,true); expect(await open()).toEqual(['skill-error:servicing'])
+    await pass(5000,false); expect(await open()).toEqual([])
+    await pass(6000,true,[{...registry[0],skills:[{name:'ops',cadenceSecs:1}]}]); expect(await open()).toEqual(['skill-error:ops'])
   } finally {await rm(root,{recursive:true,force:true})}
 })
 it('an active servicing lock does not lock out the next urgent pass',async()=>{
