@@ -127,7 +127,7 @@ migrations, then set flags.
   Node runtime, force-dynamic, `maxDuration = 300`. `AGENTIC_RUNNER_ENABLED` defaults off;
   only exactly `true` together with `AGENTIC_STORE=supabase` permits work. Other settings
   return `{ran:false, reason}` without opening a store or contacting RPCs. Bad bearer is 401.
-- Vercel invokes it every 15 minutes (`*/15 * * * *`). It uses the existing production
+- Vercel invokes it **once a day** (`45 5 * * *`): the project is on Vercel Hobby, which rejects crons that run more than daily. It uses the existing production
   service-role configuration; do not copy keys to GitHub. Enable only one scheduled runner.
   The T47 GitHub workflow is unchanged and no-ops when its required settings are absent.
 - A hosted `supervisor-run` lock prevents concurrent Vercel passes. Contention returns
@@ -144,7 +144,7 @@ migrations, then set flags.
   directory, removed after the run. Journal size/read limits fail closed, without a local fallback.
 - Response and successful logs use exactly T47's allowlisted one-line summary. Errors return
   a fixed message, never exception text. No-op and error responses do not log report contents.
-- One 15-minute cron on the existing plan, with no additional service or subscription. The route lazy-loads
+- One daily cron on the existing Hobby plan, with no additional service or subscription. The route lazy-loads
   the supervisor inside the handler: importing it at module load ran Vercel's 8 GB build out of memory.
   Function time counts toward the plan's included usage; existing Vercel/Supabase usage limits
   still apply. Owner manages enablement and usage; this ticket sets no environment variables,
