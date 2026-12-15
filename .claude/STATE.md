@@ -135,6 +135,7 @@ _Source: `config/deployments.json` (the one committed deploy record). **No entry
 | `MintwareTreasuryVault` | testnet · base-sepolia | `0x06a894cb97b3f032b0a9b3365d62da392b7f4c2b` | deprecated |
 | `MintwareTreasuryVaultFactory` | testnet · base-sepolia | `0x45e4f020A002C9B4302C6F2DA59e61C2a85b44F7` | testnet |
 | `MintwareTreasuryVaultRegistry` | testnet · base-sepolia | `0x0f6a05666c554671bbffa2079778ae47ec3f30e4` | testnet |
+| `MintwareWrappedMarket` | testnet · base-sepolia | ⚠ **address missing** | pending-broadcast |
 | `MintwareYieldVault` | testnet · base-sepolia | `0x09cda8519737a60fd16d263f94fb56237cdb7e42` | testnet |
 | `MWAmAuction` | testnet · base-sepolia | `0x11d7bda166a62ac9edb65152f8cf035c219c5e00` | testnet |
 | `MwTreasuryAddress` | testnet · base-sepolia | `0xcf2EA99639C038a475B710b2Be82b974D777C306` | testnet |
@@ -149,7 +150,7 @@ _Source: `config/deployments.json` (the one committed deploy record). **No entry
 | `ULVHook` | testnet · base-sepolia | `0x9f3c27B16e152f8dbf2A16Ce7DA4045Bd6100AC8` | deprecated |
 | `ULVVault` | testnet · base-sepolia | `0x6c0D6460b7Eb094864F6b557506f5519B0c75132` | deprecated |
 
-**57 recorded with a full address, 0 flagged as a GAP** (truncated in the rules — complete from the broadcast).
+**57 recorded with a full address, 1 flagged as a GAP** (truncated in the rules — complete from the broadcast).
 **17 of 23 `src` contracts have NO deploy record** (testnet-only stack, libraries, abstracts, or genuinely undeployed — assume NOT deployed unless listed above).
 <!-- /AUTO:build-status -->
 
