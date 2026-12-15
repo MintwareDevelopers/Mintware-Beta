@@ -75,5 +75,5 @@ export async function POST(
     }
 
     return ctx.json({ invite: data })
-  }, { auth: 'signed-message', action: 'mintware-org-invite', rateLimit: { max: 30, windowMs: 60_000 } })(req)
+  }, { auth: 'signed-message', action: 'mintware-org-invite', rateLimit: { scope: 'org-invite', max: 30, windowMs: 60_000 } })(req)
 }

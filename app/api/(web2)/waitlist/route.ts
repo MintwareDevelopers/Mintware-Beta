@@ -37,7 +37,7 @@ export const POST = createHandler(async (req, ctx) => {
   }
 
   return ctx.json({ ok: true })
-}, { rateLimit: { max: 5, windowMs: 60_000 } })
+}, { rateLimit: { scope: 'waitlist', max: 5, windowMs: 60_000 } })
 
 function isMissingSourceColumn(error: { code?: string; message?: string; details?: string; hint?: string }) {
   const text = [error.message, error.details, error.hint].filter(Boolean).join(' ').toLowerCase()

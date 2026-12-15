@@ -63,7 +63,7 @@ export const POST = createHandler(async (_req, ctx) => {
 type HandlerOptions = {
   auth?: 'signed-message' | 'bearer-token' | 'none'  // default: 'none'
   bearerSecret?: string                               // default: CRON_SECRET
-  rateLimit?: { max: number; windowMs: number }       // Upstash sliding window
+  rateLimit?: { scope: string; max: number; windowMs: number } // Upstash sliding window
   action?: string                                     // signed-message: bind the signed `action` tag
 }
 ```
@@ -87,8 +87,12 @@ message server-side and strict-compare — the gold standard; keep doing that fo
 
 ### Rate Limiting
 
-- Keyed by **wallet address** when `auth: 'signed-message'`; by **IP** otherwise.
-- Uses Upstash Redis sliding window. **Fails open** if `UPSTASH_REDIS_REST_URL` / `TOKEN` are unset.
+- Checked by the **first** `x-forwarded-for` IP, then also by **wallet address** when `auth: 'signed-message'`.
+- `scope` is required and unique per route: each route has its own counter (2026-12-15; before this all routes
+  shared one, so ordinary browsing would have used up the strictest route's allowance).
+- Uses Upstash Redis sliding window. **Fails open** if the URL/token are missing or invalid, or Upstash is down.
+  The URL must be a plain https origin; quotes, whitespace and a bare `*.upstash.io` host are corrected.
+  The cold-start log says `rate limiter ACTIVE` or `INACTIVE` with the reason.
 - Rate limit instance created once at module load (not per request).
 
 ## Dynamic Route Segments (`[address]`, `[id]`, etc.)

@@ -24,7 +24,7 @@ export const GET = createHandler(async (_req, ctx) => {
     .order('created_at', { ascending: true })
     .limit(100)
   return ctx.json({ success: true, queue: data ?? [] })
-}, { rateLimit: { max: 30, windowMs: 60_000 } }) // round-4 audit fix (Low, HO-15): matches discover/sparklines
+}, { rateLimit: { scope: 'gateway-curate-read', max: 30, windowMs: 60_000 } }) // round-4 audit fix (Low, HO-15): matches discover/sparklines
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 // POST — curator actions: approve (optionally + register the deployed instance), reject, deactivate.
@@ -194,7 +194,7 @@ const curatorPost = createHandler(
     }
     return curate(b, ctx, { kind: 'curator', address })
   },
-  { auth: 'signed-message', action: GATEWAY_CURATE_ACTION, rateLimit: { max: 30, windowMs: 60_000 } },
+  { auth: 'signed-message', action: GATEWAY_CURATE_ACTION, rateLimit: { scope: 'gateway-curate-write', max: 30, windowMs: 60_000 } },
 )
 
 // Server-to-server path — bearer, approve/reject only. Built per request so the secret is read at

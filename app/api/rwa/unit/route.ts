@@ -30,4 +30,4 @@ export const GET = createHandler(async (req, ctx) => {
     ctx.log.warn('rwa', 'owned engine read failed', { error: String(error) })
     return previous ? ctx.json({ ...previous.body, source: 'cached' }) : ctx.json({ ok: false, error: 'read_unavailable' }, 503)
   }
-}, { rateLimit: { max: 60, windowMs: 60_000 } })
+}, { rateLimit: { scope: 'rwa-unit', max: 60, windowMs: 60_000 } })

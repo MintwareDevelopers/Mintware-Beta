@@ -32,7 +32,7 @@ it.each([
   vi.stubEnv('UPSTASH_REDIS_REST_TOKEN', token)
   redis.mockImplementation(function () { throw new Error(`secret input ${url} ${token}`) })
   const { createHandler } = await import('./routeHandler')
-  createHandler(async (_req, ctx) => ctx.json({ ok: true }), { rateLimit: { max: 1, windowMs: 1000 } })
+  createHandler(async (_req, ctx) => ctx.json({ ok: true }), { rateLimit: { scope: 'test', max: 1, windowMs: 1000 } })
   const output = vi.mocked(console.warn).mock.calls.flat().join(' ')
   expect(output).toContain(`rate limiter INACTIVE`)
   expect(output).toContain(reason)
@@ -40,16 +40,52 @@ it.each([
   expect(output).not.toContain('mock-token')
   expect(console.warn).toHaveBeenCalledTimes(1)
   expect(limiter).not.toHaveBeenCalled()
-  expect(redis).toHaveBeenCalledTimes(url && token ? 1 : 0)
+  expect(redis).toHaveBeenCalledTimes(reason.startsWith('initialization') ? 1 : 0)
 })
 
-it('keeps constructor acceptance and fallback behavior unchanged', async () => {
-  // Diagnostics must not add an HTTPS/host enforcement gate to getRedis.
-  vi.stubEnv('KV_REST_API_URL', 'http://custom-redis.test')
-  vi.stubEnv('STORAGE_REST_API_TOKEN', 'mock-token')
+it.each([
+  ' https://db.upstash.io ', '"https://db.upstash.io"', "'https://db.upstash.io/'", 'db.upstash.io', 'https://custom-redis.test',
+])('activates for a correctable or plain https address: %s', async (url) => {
+  vi.stubEnv('KV_REST_API_URL', url)
+  vi.stubEnv('KV_REST_API_TOKEN', ' mock-token ')
   const { createHandler } = await import('./routeHandler')
-  createHandler(async (_req, ctx) => ctx.json({ ok: true }), { rateLimit: { max: 1, windowMs: 1000 } })
-  expect(redis).toHaveBeenCalledExactlyOnceWith({ url: 'http://custom-redis.test', token: 'mock-token' })
+  createHandler(async (_req, ctx) => ctx.json({ ok: true }), { rateLimit: { scope: 'test', max: 1, windowMs: 1000 } })
+  expect(redis).toHaveBeenCalledExactlyOnceWith({ url: url === 'https://custom-redis.test' ? url : 'https://db.upstash.io', token: 'mock-token' })
   expect(console.info).toHaveBeenCalledWith('[routeHandler] rate limiter ACTIVE — Redis configured')
-  expect(limiter).toHaveBeenCalledTimes(1)
+})
+
+it.each(['http://db.upstash.io', 'https://user:pass@db.upstash.io', 'https://db.upstash.io/path'])('stays inactive for %s', async (url) => {
+  vi.stubEnv('UPSTASH_REDIS_REST_URL', url)
+  vi.stubEnv('UPSTASH_REDIS_REST_TOKEN', 'mock-token')
+  const { createHandler } = await import('./routeHandler')
+  createHandler(async (_req, ctx) => ctx.json({ ok: true }), { rateLimit: { scope: 'test', max: 1, windowMs: 1000 } })
+  expect(redis).not.toHaveBeenCalled()
+  expect(vi.mocked(console.warn).mock.calls.flat().join(' ')).not.toContain('user:pass')
+})
+
+it('counts per route by first IP, returns 429, and never logs the IP', async () => {
+  vi.stubEnv('UPSTASH_REDIS_REST_URL', 'https://db.upstash.io')
+  vi.stubEnv('UPSTASH_REDIS_REST_TOKEN', 'mock-token')
+  const limit = vi.fn().mockResolvedValue({ success: false })
+  limiter.mockImplementation(function () { return { limit } })
+  const { createHandler } = await import('./routeHandler')
+  const ok = async (_req: unknown, ctx: { json: (d: unknown) => never }) => ctx.json({ ok: true })
+  const a = createHandler(ok as never, { rateLimit: { scope: 'a', max: 1, windowMs: 1000 } })
+  createHandler(ok as never, { rateLimit: { scope: 'b', max: 1, windowMs: 1000 } })
+  expect(limiter.mock.calls.map(([c]) => c.prefix)).toEqual(['mw_rl:a', 'mw_rl:b'])
+  const { NextRequest } = await import('next/server')
+  const request = () => new NextRequest('https://x.test', { headers: { 'x-forwarded-for': '203.0.113.7, 10.0.0.1' } })
+  expect((await a(request())).status).toBe(429)
+  expect(limit).toHaveBeenCalledWith('203.0.113.7')
+  expect(vi.mocked(console.warn).mock.calls.flat().map(x => JSON.stringify(x)).join(' ')).not.toContain('203.0.113.7')
+  // An Upstash outage must not block visitors.
+  limit.mockRejectedValue(new Error('down'))
+  expect((await a(request())).status).toBe(200)
+})
+
+it('declares a unique scope for every rate-limited route', async () => {
+  const { globSync, readFileSync } = await import('node:fs')
+  const scopes = globSync('app/api/**/route.ts').flatMap(f => [...readFileSync(f, 'utf8').matchAll(/rateLimit:\s*\{\s*scope: '([^']+)'/g)].map(m => m[1]))
+  expect(scopes.length).toBeGreaterThanOrEqual(14)
+  expect(new Set(scopes).size).toBe(scopes.length)
 })
