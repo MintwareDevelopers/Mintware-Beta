@@ -57,7 +57,9 @@ for (const engine of ['embedded', 'pglite'] as const) it(`${engine} Postgres: al
   try {
     await client.query('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS; CREATE TABLE public.orgs(id uuid PRIMARY KEY,owner_wallet text); CREATE TABLE public.org_members(org_id uuid,wallet text,status text);')
     const migrations = (await readdir('supabase/migrations')).filter(f => /_agentic_.*\.sql$/.test(f)).sort()
-    expect(migrations).toHaveLength(9)
+    // Count-free: every later agentic migration must still apply cleanly in order.
+    expect(migrations).toContain('20261214203006_agentic_ops_journal.sql')
+    expect(migrations.length).toBeGreaterThanOrEqual(9)
     for (const file of migrations) await client.query(await readFile(join('supabase/migrations', file), 'utf8'))
     await client.query('SET ROLE service_role')
     const hosted = new SupabaseOpsStore(join(directory, 'hosted-cache'), rpc)
