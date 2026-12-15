@@ -24,7 +24,7 @@ handle real value. No paid model calls: evals run on recorded fixtures.
   `AGENTIC_LAUNCH_ENABLED`, `AGENTIC_MONITOR_ENABLED`, `AGENTIC_ONBOARDING_ENABLED` (+ local token/origin),
   `AGENTIC_CONSOLE_ENABLED`, `AGENTIC_LOCAL_REVIEW` (development mode, loopback host, live launcher and
   its database binding only). Unset in production ⇒ 404 before any database access.
-- The T47 GitHub Actions supervisor runs every 15 minutes on main, read + prepare only
+- The T47 GitHub Actions supervisor is scheduled every 15 minutes on main but stays inert (no `SUPABASE_SERVICE_ROLE_KEY` secret by owner choice); the live runner is the daily Vercel cron (T50). Read + prepare only
   (see below). Other agent runs are CLI-driven (`scripts/agentic-*.ts`). The
   `agentic-internal-audit` GitHub workflow is `workflow_dispatch` only.
 
