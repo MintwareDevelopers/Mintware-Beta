@@ -14,6 +14,20 @@
   },
   "testnet": {
     "base-sepolia": {
+      "MintwareTestRwaWrapper": {
+        "address": null,
+        "underlying": null,
+        "holder": null,
+        "deployBlock": null,
+        "monitorFromBlock": null,
+        "runtimeCodeHash": null,
+        "underlyingCodeHash": null,
+        "deployTx": null,
+        "chainId": 84532,
+        "status": "pending-broadcast",
+        "issuer": "0x9c646C48a302f4725450669f1218d3FDb3e933AD",
+        "note": "T57 SINGLE ACTIVATION RECORD: Claude fills addresses, receipt block/tx and runtime hashes from real broadcast, then status=testnet. monitorFromBlock must be after token deployment and before any wrap. TESTNET ONLY, NO VALUE. No simulated address is a public deployment."
+      },
       "MintwareMarketEngine": {
         "address": "0x582eB19E98E6EfA732C1D8065984dF5a8baF2ff6",
         "chainId": 84532,
