@@ -48,7 +48,10 @@ const nextConfig = {
 
   // Vercel's 2-core / 8 GB build container also ran out of memory while generating static pages
   // (T50 PR). Next's webpack memory optimizations lower the build's peak memory.
-  experimental: { webpackMemoryOptimizations: true },
+  // A custom webpack() config turns Next's separate build worker off by default; turning it back on
+  // lowered peak build memory ~8% (5.2 GB -> 4.8 GB system, 4.0 -> 3.8 GB RSS) under an 8 GB / 2-CPU
+  // cgroup, 2026-12-15, after a borderline Vercel preview OOM.
+  experimental: { webpackMemoryOptimizations: true, webpackBuildWorker: true },
 
   // Disable Turbopack for production builds (use webpack) — Turbopack panics on 16.1.6 prod build
   bundlePagesRouterDependencies: true,
