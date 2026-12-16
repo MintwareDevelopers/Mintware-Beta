@@ -94,6 +94,7 @@ product readiness. Do not treat a source file as proof of deployment.
 `vercel.json` `ignoreCommand` runs `scripts/vercel-ignore-build.sh`: when every change since
 `VERCEL_GIT_PREVIOUS_SHA` is under `docs/`, `.claude/` or `*.md`, nothing is built. An unknown base always
 builds. The site reads no markdown at runtime; if that ever changes, narrow the exclusions.
+Redeploying an already-deployed commit always builds, so changed environment variables go live.
 
 ## Build type check (2026-12-14)
 
