@@ -20,6 +20,7 @@ export interface LifiQuoteParams {
   sellAmount:   string   // in wei (decimal string)
   taker:        string   // wallet address
   feeBps?:      number   // e.g. 10 = 0.1%
+  slippagePercent?: number // e.g. 0.5 = 0.5%
   campaignId?:  string
   referrer?:    string
 }
@@ -63,7 +64,7 @@ function safeBigInt(val: string | undefined): bigint {
 // ─── getQuote ─────────────────────────────────────────────────────────────────
 
 export async function getQuote(params: LifiQuoteParams): Promise<LifiQuote> {
-  const { chainId, sellToken, buyToken, sellAmount, taker } = params
+  const { chainId, sellToken, buyToken, sellAmount, taker, slippagePercent } = params
 
   // Go through our server proxy — the API key and fee are injected there.
   // `feeBps` is intentionally NOT forwarded: the fee is a server decision so a
@@ -71,7 +72,7 @@ export async function getQuote(params: LifiQuoteParams): Promise<LifiQuote> {
   const res = await fetch('/api/swap/quote', {
     method:  'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body:    JSON.stringify({ chainId, sellToken, buyToken, sellAmount, taker }),
+    body:    JSON.stringify({ chainId, sellToken, buyToken, sellAmount, taker, slippagePercent }),
     cache:   'no-store',
   })
 
