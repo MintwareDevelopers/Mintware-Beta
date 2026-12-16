@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { existsSync, globSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
+import { ConsoleSignIn } from '@/app/app/agentic/console/sign-in'
 
 vi.mock('next/headers', () => ({ headers: async () => new Headers({ host: 'mintware.finance' }), cookies: async () => ({ get: () => undefined }) }))
 vi.mock('@/lib/web2/supabase', () => ({ getServiceClient: () => { throw Error('Unexpected DB access') } }))
@@ -30,7 +31,10 @@ it('switching on the console publishes no agentic page to a signed-out visitor',
     if (!refused) {
       const page = (await import(resolve(file))).default
       expect(page.constructor.name, `${file} is a client page without a gated layout`).toBe('AsyncFunction')
-      await expect(page({ params: Promise.resolve({ assetId: 'x', taskId: 'x', id: 'a'.repeat(64) }), searchParams: Promise.resolve({}) }), file).rejects.toThrow('404')
+      const open = () => page({ params: Promise.resolve({ assetId: 'x', taskId: 'x', id: 'a'.repeat(64) }), searchParams: Promise.resolve({}) })
+      // The console offers a sign-in screen (no data, and the DB/network stubs above throw); all else is a 404.
+      if (file.startsWith(`${root}/console/`)) expect((await open()).type, file).toBe(ConsoleSignIn)
+      else await expect(open(), file).rejects.toThrow('404')
     }
   }
 }, 60_000)
