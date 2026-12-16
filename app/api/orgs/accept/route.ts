@@ -1,28 +1,27 @@
 // =============================================================================
 // POST /api/orgs/accept
 //
-// Claim a pending email invite once the invitee has a wallet (via Privy login)
-// and issue their OrgMembership EAS attestation. The signed-message auth proves
-// wallet ownership; the email is taken from the request body as claimed by the
-// client (Privy already gated login to that email — we don't re-verify it here,
-// same trust boundary the rest of the app uses for Privy-authenticated email).
+// Claim a pending invite once the invitee has a wallet (via Privy login) and issue
+// their OrgMembership EAS attestation. The signed-message auth proves wallet ownership;
+// the invite key from the link (lib/org/inviteKey.ts) proves they were given the invite.
 //
-// Body: { authMessage, authSignature, issuedAt, address, org_id, email }
+// Body: { authMessage, authSignature, issuedAt, address, org_id, invite }
 // =============================================================================
 
 import { attestOrgMembership } from '@/lib/rewards/eas'
 import { createHandler } from '@/lib/web2/routeHandler'
+import { inviteIdFromKey } from '@/lib/org/inviteKey'
 
 export const POST = createHandler(async (req, ctx) => {
   const body   = await req.clone().json().catch(() => null) as Record<string, unknown> | null
   const orgId  = body?.org_id
-  const email  = body?.email
+  const inviteId = inviteIdFromKey(body?.invite)
 
   if (!orgId || typeof orgId !== 'string') {
     return ctx.json({ error: 'org_id required' }, 400)
   }
-  if (!email || typeof email !== 'string') {
-    return ctx.json({ error: 'email required' }, 400)
+  if (!inviteId) {
+    return ctx.json({ error: 'This invite link is not valid. Ask your team for a new one.' }, 403)
   }
 
   const wallet = ctx.user!.address.toLowerCase()
@@ -38,12 +37,12 @@ export const POST = createHandler(async (req, ctx) => {
     .from('org_members')
     .select('id, role, status')
     .eq('org_id', orgId)
-    .eq('invited_email', email.toLowerCase())
+    .eq('id', inviteId)
     .eq('status', 'invited')
     .maybeSingle()
 
   if (inviteErr || !invite) {
-    return ctx.json({ error: 'no pending invite for this email at this org' }, 404)
+    return ctx.json({ error: 'This invite has already been used or was withdrawn.' }, 404)
   }
 
   // Attest first — if this fails we haven't mutated the invite row yet, so it
@@ -68,6 +67,7 @@ export const POST = createHandler(async (req, ctx) => {
     .from('org_members')
     .update({ wallet, status: 'active', eas_uid: uid, accepted_at: new Date().toISOString() })
     .eq('id', invite.id)
+    .eq('status', 'invited') // a second claim of the same link must not replace the member
     .select('id, org_id, wallet, role, status, eas_uid, accepted_at')
     .single()
 

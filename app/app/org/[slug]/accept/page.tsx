@@ -1,6 +1,6 @@
 'use client'
-// Accept an invitation. PUBLIC (no auth guard — the invitee lands here logged-out). Reads ?email from the
-// invite link, shows WHAT they're joining (org · role · card · spend cap), prompts Privy login, then claims
+// Accept an invitation. PUBLIC (no auth guard — the invitee lands here logged-out). Reads the ?invite key from
+// the link, shows WHAT they're joining (org · role · card · spend cap), prompts Privy login, then claims
 // the pending invite → wallet attached + OrgMembership EAS attestation minted (POST /api/orgs/accept).
 // On success it persists team mode + routes to the org so a returning cardholder is never orphaned.
 
@@ -14,7 +14,7 @@ import { useMintwareIdentity } from '@/lib/web3/useMintwareIdentity'
 import { signedOrgFetch } from '@/lib/org/signedFetch'
 import { policyForRole } from '@/lib/org/rolePresets'
 import { persistAppMode } from '@/components/web2/AppMode'
-import { StatusChip, FIELD } from '@/components/web2/TeamKit'
+import { StatusChip } from '@/components/web2/TeamKit'
 
 function capLabel(role: string | null): string {
   const cap = policyForRole(role ?? 'contributor').dailyCapUsdc
@@ -28,38 +28,38 @@ export default function AcceptPage({ params }: { params: Promise<{ slug: string 
   const { address, isConnected } = useMintwareIdentity()
   const { login } = usePrivy()
   const { signMessageAsync } = useSignMessage()
-  const [email, setEmail] = useState('')
+  const [key, setKey] = useState<string | null>(null)
   const [invite, setInvite] = useState<{ id: string; name: string; role: string | null } | null>(null)
   const [state, setState] = useState<'idle' | 'accepting' | 'done' | 'error'>('idle')
   const [msg, setMsg] = useState('')
 
   useEffect(() => {
-    const e = new URLSearchParams(window.location.search).get('email')
-    if (e) setEmail(e.toLowerCase())
+    setKey(new URLSearchParams(window.location.search).get('invite') ?? '')
   }, [])
 
-  // Resolve org + the pending role for this email in one call (public pre-login peek).
+  // Resolve org + the pending role for this invite in one call (public pre-login peek).
   useEffect(() => {
-    const q = email ? `?email=${encodeURIComponent(email)}` : ''
+    if (key === null) return
+    const q = key ? `?invite=${encodeURIComponent(key)}` : ''
     fetch(`/api/orgs/${slug}/invite${q}`).then((r) => r.json()).then((d) => {
       if (d?.orgId) setInvite({ id: d.orgId, name: d.orgName, role: d.role })
     }).catch(() => {})
-  }, [slug, email])
+  }, [slug, key])
 
   const role = invite?.role ?? 'contributor'
   const roleLabel = policyForRole(role).label
   const isVendor = policyForRole(role).dailyCapUsdc === 0n
 
   const accept = useCallback(async () => {
-    if (!invite || !address || !email) return
+    if (!invite || !address || !key) return
     setState('accepting'); setMsg('')
     try {
-      const res = await signedOrgFetch({ path: '/api/orgs/accept', action: 'mintware-org-accept', payload: { org_id: invite.id, email }, address, signMessageAsync })
+      const res = await signedOrgFetch({ path: '/api/orgs/accept', action: 'mintware-org-accept', payload: { org_id: invite.id, invite: key }, address, signMessageAsync })
       const d = await res.json()
       if (res.ok) { persistAppMode('team'); setState('done') }
-      else { setState('error'); setMsg(d.error ?? 'Could not accept — is this the email the invite was sent to?') }
+      else { setState('error'); setMsg(d.error ?? 'Could not accept this invite.') }
     } catch (e) { setState('error'); setMsg((e as Error)?.message ?? String(e)) }
-  }, [invite, address, email, signMessageAsync])
+  }, [invite, address, key, signMessageAsync])
 
   return (
     <div className="min-h-screen font-geist text-ink" style={{ background: 'var(--mw-ground)' }}>
@@ -89,16 +89,12 @@ export default function AcceptPage({ params }: { params: Promise<{ slug: string 
               {!isConnected ? (
                 <div className="relative mt-6">
                   <button onClick={() => login({ loginMethods: ['email', 'wallet'], walletChainType: 'ethereum-only' })} className="w-full mw-btn !min-h-[48px]">Sign in to accept</button>
-                  <p className="text-[13px] text-ink-soft mt-3">{email ? `with ${email} — the email this invite was sent to` : 'with the email this invite was sent to'}</p>
+                  <p className="text-[13px] text-ink-soft mt-3">Use your email or your own wallet.</p>
                 </div>
               ) : (
                 <div className="relative mt-6">
-                  {!email && (
-                    <label className="block text-left mb-3"><span className="text-[13px] font-semibold text-ink-mid">Your invited email</span>
-                      <input value={email} onChange={(e) => setEmail(e.target.value.toLowerCase())} placeholder="you@team.xyz" className="mt-1.5 w-full rounded-[12px] border-0 bg-[#EEEEF4] shadow-[inset_0_1px_2px_rgba(21,21,29,.08),inset_0_0_0_1px_rgba(21,21,29,.05)] min-h-[44px] px-3.5 outline-none focus-visible:outline-2 focus-visible:outline-[#5B5BE6] text-[14px]" />
-                    </label>
-                  )}
-                  <button onClick={accept} disabled={state === 'accepting' || !email} className="w-full mw-btn !min-h-[48px] disabled:opacity-50">
+                  {invite && !invite.role && <p role="status" className="mb-3 text-[13.5px] text-ink-mid">This invite link is not valid or was already used. Ask your team for a new one.</p>}
+                  <button onClick={accept} disabled={state === 'accepting' || !invite?.role} className="w-full mw-btn !min-h-[48px] disabled:opacity-50">
                     {state === 'accepting' ? 'Signing + attesting…' : 'Accept invitation'}
                   </button>
                   {state === 'error' && <p role="status" className="mt-3 rounded-[14px] bg-[#FBE9E7] px-4 py-3 text-[13.5px] text-[#B42318]">{msg}</p>}

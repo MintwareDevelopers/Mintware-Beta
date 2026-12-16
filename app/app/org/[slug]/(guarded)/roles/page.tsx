@@ -58,7 +58,7 @@ export default function RolesPage({ params }: { params: Promise<{ slug: string }
       const res = await signedOrgFetch({ path: `/api/orgs/${orgId}/invite`, action: 'mintware-org-invite', payload: { email, role: inviteRole }, address, signMessageAsync })
       const d = await res.json()
       if (res.ok) {
-        const url = `${window.location.origin}/app/org/${slug}/accept?email=${encodeURIComponent(email)}`
+        const url = `${window.location.origin}/app/org/${slug}/accept?invite=${encodeURIComponent(d.inviteKey)}`
         setLastLink({ email, url }); setCopied(false); setMsg(''); setEmail(''); refresh()
       } else setMsg(d.error ?? 'invite failed')
     } catch (e) { setMsg(String(e)) } finally { setBusy('') }
@@ -117,7 +117,7 @@ export default function RolesPage({ params }: { params: Promise<{ slug: string }
         {msg && <div role="status" className="mt-3 rounded-[14px] bg-[#FBE9E7] px-4 py-3 text-[13.5px] text-[#B42318]">{msg}</div>}
         {lastLink && (
           <div className="mw-raise rounded-[20px] p-5 mt-3" style={{ outline: '1.5px solid rgba(15,122,67,.25)', outlineOffset: -1.5 }}>
-            <div className="text-[14px] text-ink"><span className="font-semibold">{lastLink.email}</span> invited. Send them this link to accept — sign-in is gated to their email, and accepting mints their membership.</div>
+            <div className="text-[14px] text-ink"><span className="font-semibold">{lastLink.email}</span> invited. Send this link only to them: whoever opens it first can join with this role.</div>
             <div className="flex items-center gap-2 mt-2.5 max-[560px]:flex-col max-[560px]:items-stretch">
               <code className="flex-1 font-geist-mono text-[12.5px] text-ink-mid rounded-[12px] px-3.5 py-2.5 overflow-x-auto whitespace-nowrap" style={{ background: 'var(--mw-well)', boxShadow: 'var(--mw-inset)' }}>{lastLink.url}</code>
               <button onClick={() => { navigator.clipboard?.writeText(lastLink.url).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500) }) }} className="shrink-0 mw-btn !min-h-[40px]">{copied ? 'Copied ✓' : 'Copy link'}</button>
