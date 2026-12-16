@@ -14,7 +14,7 @@ export default async function ReviewPage() {
   return <main className="mx-auto max-w-3xl space-y-6 p-8">
     <a href="/app/agentic/console">Operator console</a>
     <h1 className="text-3xl font-semibold">Review prepared actions</h1>
-    <p>Review one action at a time. Your wallet signs and sends. The agent verifies the receipt on its next run.</p>
+    <p>Review one action at a time. Nothing is sent until you approve it. The agent then verifies the receipt.</p>
     {!actions.length && <p>No prepared actions in the available hosted journal.</p>}
     {actions.map(a => <article key={a.id} className="rounded-xl border p-5">
       <h2 className="text-xl font-semibold">{a.title}</h2>

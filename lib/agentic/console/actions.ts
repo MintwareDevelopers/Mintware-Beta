@@ -1,10 +1,11 @@
-import { createPublicClient, http, keccak256, type Hex, type Address, type PublicClient } from 'viem'
+import { createPublicClient, http, keccak256, recoverTransactionAddress, type Hex, type Address, type PublicClient } from 'viem'
 import { agenticChains } from '../chains'
 import { digest } from '../ops/store'
 import type { SupervisorStore } from '../ops/journal'
 import { project } from '../supervisor/inbox'
 import { registry } from '../supervisor/registry'
 import { PreparationSchema, assertReview, decodedAction, actionSummary, type ReviewAction, type SimulationRequest } from './action-model'
+import { privyConsoleSigner, privyWalletFor } from './privy-signing'
 import type { z } from 'zod'
 
 export function reviewActions(events: Record<string, unknown>[], now = Date.now()): ReviewAction[] {
@@ -61,6 +62,40 @@ export async function recordSubmission(store: SupervisorStore, id: string, txHas
     await store.append({ kind: 'human_action', id, entry: action.entry, action: 'signature', at: now,
       actor, evidence: action.evidence, txHash, status: 'submitted', transaction: action.transaction, itemId: action.itemId })
   } finally { await release() }
+}
+const MAX_GAS = 3_000_000n
+/** Operator-approved Privy signing. The signed hash is journaled under the store lock BEFORE broadcast, so an
+ * action is sent at most once: a concurrent or repeated approval finds it submitted (or conflicts) and stops. */
+export async function approveAction(store: SupervisorStore, id: string, actor: string, clientFor = actionClient, signerFor = privyConsoleSigner, walletFor = privyWalletFor, now = Date.now) {
+  const action = (await readActions(store, now())).find(a => a.id === id)
+  if (!action) throw Error('preparation_changed_or_missing')
+  const wallet = walletFor(action), p = action.transaction
+  if (!wallet || !p) throw Error('privy_signing_not_allowed')
+  const input = { account: p.from, chainId: p.chainId, to: p.to, data: p.data, value: p.value }
+  const signer = await signerFor(wallet)
+  const simulated = await simulateAction(store, id, input, clientFor, now)
+  if (!simulated.ok) throw Error('simulation_failed')
+  const client = clientFor(p.chainId)
+  const account = p.from as Address, to = p.to as Address, data = p.data as Hex
+  const [estimate, fees, nonce] = await Promise.all([
+    client.estimateGas({ account, to, data }), client.estimateFeesPerGas(), client.getTransactionCount({ address: account, blockTag: 'pending' })])
+  const gas = estimate * 12n / 10n
+  if (gas > MAX_GAS) throw Error('gas_above_limit')
+  const raw = await signer.signTransaction({ type: 'eip1559', chainId: p.chainId, to, data, value: 0n, gas, nonce, ...fees })
+  if ((await recoverTransactionAddress({ serializedTransaction: raw as `0x02${string}` })).toLowerCase() !== wallet) throw Error('signer_mismatch')
+  const txHash = keccak256(raw)
+  const latest = (await readActions(store, now())).find(a => a.id === id)
+  if (!latest) throw Error('preparation_changed_or_missing')
+  assertReview(latest, input, now())
+  await recordSubmission(store, id, txHash, actor, [wallet], now())
+  try { await client.sendRawTransaction({ serializedTransaction: raw }) } catch (error) {
+    // Ambiguous: the node may have accepted it. Keep it submitted; the hash is verified on chain either way.
+    console.warn(`[console] broadcast of ${txHash} not confirmed: ${error instanceof Error ? error.message.slice(0, 200) : 'unknown'}`)
+    return { txHash, status: 'submitted' as const }
+  }
+  try { await client.waitForTransactionReceipt({ hash: txHash, timeout: 20_000, pollingInterval: 1_000 }) } catch { return { txHash, status: 'submitted' as const } }
+  const result = (await verifySubmissions(store, clientFor, now())).find(r => r.id === id)
+  return { txHash, status: (result?.status ?? 'submitted') as 'submitted' | 'done' | 'failed' }
 }
 export async function verifySubmissions(store: SupervisorStore, clientFor = actionClient, now = Date.now()) {
   const deadline = Date.now() + 20000

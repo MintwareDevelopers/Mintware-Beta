@@ -83,7 +83,8 @@ export const agenticChains: Readonly<Record<number, AgenticChain>> = {
     sequencerUptimeFeed: null, knownTokens: [],
     marketTrust: {
       engine: '0xC5d44829a719FC4A87bd29A32839c4d92610D8d8',
-      owner: '0x9c646C48a302f4725450669f1218d3FDb3e933AD', quoteAsset: '0x2A8C32E291BC90CEB8aE058B6A684be0312bb848',
+      // Privy server wallet since 2026-12-16; console approvals sign with it (console/privy-signing.ts).
+      owner: '0x18AE027cF105393BF9Fe6a9F0d06A761D2a0663c', quoteAsset: '0x2A8C32E291BC90CEB8aE058B6A684be0312bb848',
       codeHashes: ['0x12265465f22990958531313653ca15a6cc4e355d4bafbfc6ad9117f4abafa5d6'], ownedCodeHashes: [], ownedVersions: {},
     },
   },

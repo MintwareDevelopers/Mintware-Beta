@@ -14,6 +14,7 @@ import List from '@/app/app/agentic/console/review/page'
 import Detail from '@/app/app/agentic/console/review/[id]/page'
 import { POST as simulate } from '@/app/api/agentic/console/actions/[id]/simulate/route'
 import { POST as submitted } from '@/app/api/agentic/console/actions/[id]/submitted/route'
+import { POST as approve } from '@/app/api/agentic/console/actions/[id]/approve/route'
 import { reviewActions } from './actions'
 const from = '0x0000000000000000000000000000000000001234', to = '0x0000000000000000000000000000000000005678'
 const p = () => ({ chainId: 84532, from, to, value: 0, reason: 'Update approved appraisal', expiresAt: new Date(Date.now() + 900000).toISOString(), simulation: {ok: true, block: '1'}, snapshotBlock: '1', data: encodeFunctionData({abi: PREPARED_ACTION_ABI, functionName: 'recenter', args: [1n]}) })
@@ -40,7 +41,7 @@ it.each(['ui-off','console-off','local-store','org-admin-not-listed','missing','
     if (['org-admin-not-listed','missing','no-token'].includes(mode)) expect((await open()).type).toBe(ConsoleSignIn)
     else await expect(open()).rejects.toThrow('404')
   }
-  for (const route of [simulate, submitted]) expect((await route(request(input()),context())).status).toBe(404)
+  for (const route of [simulate, submitted, approve]) expect((await route(request(input()),context())).status).toBe(404)
   expect(m.entries).not.toHaveBeenCalled(); expect(m.append).not.toHaveBeenCalled(); expect(m.call).not.toHaveBeenCalled()
 })
 it('renders one action with named arguments, target, chain, evidence, simulation, expiry and unsigned Safe output', async () => {
@@ -72,4 +73,10 @@ it('simulates and records a hash idempotently through the authenticated routes',
   expect((await submitted(req(),context())).status).toBe(200)
   expect(m.append).toHaveBeenCalledTimes(1)
   expect(m.append).toHaveBeenCalledWith(expect.objectContaining({kind:'human_action',actor:'admin',status:'submitted'}))
+})
+it('approval takes no transaction input and refuses targets outside the Privy list', async () => {
+  expect((await approve(request({to}),context())).status).toBe(400)
+  expect((await approve(request({},'https://evil.test'),context())).status).toBe(403)
+  expect((await approve(request({}),context())).status).toBe(409)
+  expect(m.call).not.toHaveBeenCalled(); expect(m.append).not.toHaveBeenCalled()
 })

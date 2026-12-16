@@ -476,7 +476,7 @@
         "address": "0xC5d44829a719FC4A87bd29A32839c4d92610D8d8",
         "chainId": 46630,
         "status": "testnet",
-        "note": "tUSDG/tPONS MarketEngine on pool 0x07340da7…0dfa2 (fee 3000, spacing 60). PR #551 audit fixes (MW-01 exit fairness, MW-02 4626 rounding). Activated; owner/guardian 0x9c64…33AD; runtime codehash 0x12265465f22990958531313653ca15a6cc4e355d4bafbfc6ad9117f4abafa5d6; idle-custody adapters; same fixed test mark, lifecycle module and config as the engine it replaced. Deploy/migrate: activate 0x5f458e00ac2632d9956a6d400e6a9736c3ca91e09e0f6428e570ea44e850c176, deposit 0x5a790ae51c724894e51c1109acd1916b734d9dfa5da7a4de8961a84cde15b932.",
+        "note": "tUSDG/tPONS MarketEngine on pool 0x07340da7…0dfa2 (fee 3000, spacing 60). PR #551 audit fixes (MW-01 exit fairness, MW-02 4626 rounding). Activated; owner moved to Privy server wallet 0x18AE…663c (2026-12-16), guardian 0x9c64…33AD; runtime codehash 0x12265465f22990958531313653ca15a6cc4e355d4bafbfc6ad9117f4abafa5d6; idle-custody adapters; same fixed test mark, lifecycle module and config as the engine it replaced. Deploy/migrate: activate 0x5f458e00ac2632d9956a6d400e6a9736c3ca91e09e0f6428e570ea44e850c176, deposit 0x5a790ae51c724894e51c1109acd1916b734d9dfa5da7a4de8961a84cde15b932.",
         "verified": "2026-10-31",
         "source": "scripts/ops/redeploy-engines.sh output + register-market-engine.mjs on-chain verification"
       },
