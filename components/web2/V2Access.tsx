@@ -73,7 +73,7 @@ export function V2Access({ variant = 'app' }: { variant?: keyof typeof COPY }) {
           </ul>
         </div>
 
-        <form onSubmit={submit} className="rounded-[24px] border border-hair bg-white p-8 shadow-[0_16px_48px_rgba(23,23,31,0.08)]">
+        <form onSubmit={submit} className="rounded-[24px] border border-hair bg-white p-8 shadow-[0_16px_48px_rgba(11, 20, 64,0.08)]">
           <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-soft">{c.tag}</div>
           <h2 className="mt-2 font-atx-display text-[24px] font-semibold tracking-[-0.02em]">Enter your access code</h2>
           <p className="mt-2 text-[13.5px] leading-[1.55] text-ink-mid">{c.sub}</p>

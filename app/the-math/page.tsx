@@ -51,7 +51,7 @@ export default function TheMath() {
 
     <CTA title="Put your balance" soft="to work.">
       <Link href="/app/markets" className="mw-btn mw-btn-lg">Explore live markets <Arrow /></Link>
-      <Link href="/markets" className="mw-btn-quiet mw-btn-lg">How markets work</Link>
+      <Link href="/app/markets" className="mw-btn-quiet mw-btn-lg">How markets work</Link>
     </CTA>
   </Page>
 }

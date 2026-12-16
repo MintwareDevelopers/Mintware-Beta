@@ -18,9 +18,9 @@ const PRIVY_ENABLED = PRIVY_APP_ID.length > 0
 const PRIVY_CONFIG: PrivyProviderProps['config'] = {
   appearance: {
     theme: 'light',
-    accentColor: '#0052FF',
-    landingHeader: 'Bring a wallet or start with email',
-    loginMessage: 'Privy helps onboarding, but Mintware still keys reputation to your wallet address.',
+    accentColor: '#2746FF',
+    landingHeader: 'Connect to Mintware',
+    loginMessage: 'Use your email or a wallet. Only you can move what’s in it.',
     showWalletLoginFirst: false,
     walletChainType: 'ethereum-only',
     walletList: ['detected_wallets', 'metamask', 'coinbase_wallet', 'rainbow', 'wallet_connect'],

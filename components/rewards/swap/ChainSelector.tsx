@@ -34,7 +34,7 @@ export function ChainSelector() {
           {SUPPORTED_CHAINS.map(cfg => (
             <div
               key={cfg.chain.id}
-              className="flex items-center gap-[9px] px-[12px] py-[9px] rounded-[11px] text-[14px] font-medium text-ink cursor-pointer transition-colors duration-100 hover:bg-[#F6F6FA]"
+              className="flex items-center gap-[9px] px-[12px] py-[9px] rounded-[11px] text-[14px] font-medium text-ink cursor-pointer transition-colors duration-100 hover:bg-[#F6F8FF]"
               style={cfg.chain.id === chainId ? { background: 'var(--mw-band)' } : undefined}
               tabIndex={0}
               onMouseDown={() => {

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
-import { Plus_Jakarta_Sans, Space_Grotesk, JetBrains_Mono, Geist, Geist_Mono } from 'next/font/google'
+import { Plus_Jakarta_Sans, Space_Grotesk, JetBrains_Mono, Geist, Geist_Mono, Funnel_Display } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { Providers } from '@/components/web2/providers'
 import { Toaster } from 'sonner'
@@ -32,11 +32,14 @@ const jetbrainsMono = JetBrains_Mono({
 const geist = Geist({ subsets: ['latin'], variable: '--font-geist', weight: ['400', '500', '600', '700'] })
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono', weight: ['400', '500', '600'] })
 
+// Blue redesign (2026-12): Funnel Display for headings and large figures
+const funnel = Funnel_Display({ subsets: ['latin'], variable: '--font-funnel', weight: ['400', '500', '600'] })
+
 const BASE_URL = 'https://mintware.finance'
 
 export const metadata: Metadata = {
-  title:       'Mintware — The liquidity layer for on-chain value.',
-  description: 'Never idle. Never locked. Always yours. Mintware gives on-chain assets deep, fair markets.',
+  title:       'Mintware — Put your tokens to work',
+  description: 'Crypto today, real-world assets next. Open markets on public test networks, with test money only.',
   metadataBase: new URL(BASE_URL),
   icons: {
     icon: [
@@ -52,16 +55,16 @@ export const metadata: Metadata = {
     type:        'website',
     url:         BASE_URL,
     siteName:    'Mintware',
-    title:       'Mintware — The liquidity layer for on-chain value.',
-    description: 'Never idle. Never locked. Always yours. Mintware gives on-chain assets deep, fair markets.',
+    title:       'Mintware — Put your tokens to work',
+    description: 'Crypto today, real-world assets next. Open markets on public test networks, with test money only.',
     images: [{ url: '/opengraph-image', width: 1200, height: 630 }],
   },
   twitter: {
     card:        'summary_large_image',
     site:        '@Mintware_Fi',
     creator:     '@Mintware_Fi',
-    title:       'Mintware — The liquidity layer for on-chain value.',
-    description: 'Never idle. Never locked. Always yours. Mintware gives on-chain assets deep, fair markets.',
+    title:       'Mintware — Put your tokens to work',
+    description: 'Crypto today, real-world assets next. Open markets on public test networks, with test money only.',
     images:      ['/opengraph-image'],
   },
 }
@@ -72,7 +75,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const nonce = (await headers()).get('x-nonce') ?? undefined
   return (
     <html lang="en">
-      <body className={`${jakarta.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} ${geist.variable} ${geistMono.variable} antialiased`}>
+      <body className={`${jakarta.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} ${geist.variable} ${geistMono.variable} ${funnel.variable} antialiased`}>
         {/* Enable motion before paint so scroll-reveal never flashes hidden and
             degrades to fully-visible content when JS is off. */}
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js-motion')" }} />

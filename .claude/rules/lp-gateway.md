@@ -47,6 +47,6 @@ authorization; see [`deployments.md`](deployments.md) and `rg -n 'LP_GATEWAY_' a
 - Contracts: `contracts-v4/src/vaults/MintwareMarketEngineCore.sol`, `MintwareMarketEngine.sol`,
   `MintwareMarketLifecycleModule.sol`, `MintwareIdleYieldAdapter.sol`.
 - App integration and registry: `lib/gateway/marketEngine.ts`, `lib/gateway/registry.ts`,
-  `app/api/gateway/*`, `app/(web2)/v1/*`, and `components/web2/v1/*`.
+  `app/api/gateway/*`, and the screens in `components/earn/*` (money path: `components/earn/useMarket.ts`).
 - Discover: `lib/gateway/discovery.ts`, `lib/gateway/riskScore.ts`, and the scheduled Discover route.
 - Deployment truth: [`config/deployments.json`](../../config/deployments.json).

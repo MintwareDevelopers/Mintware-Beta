@@ -119,8 +119,8 @@ export default function TreasuryYieldPage({ params }: { params: Promise<{ slug: 
             <code className="block font-geist-mono text-[12.5px] text-ink-mid rounded-[12px] px-3.5 py-3 overflow-x-auto whitespace-nowrap" style={{ background: 'var(--mw-well)', boxShadow: 'var(--mw-inset)' }}>forge script contracts-v4/script/DeployEarnSepolia.s.sol --rpc-url base_sepolia</code>
             {isOwner ? (
               <div className="flex gap-2 mt-4 max-[520px]:flex-col">
-                <input value={recAddr} onChange={(e) => setRecAddr(e.target.value)} placeholder="0x… yield vault address" className="flex-1 rounded-[12px] border-0 bg-[#EEEEF4] shadow-[inset_0_1px_2px_rgba(21,21,29,.08),inset_0_0_0_1px_rgba(21,21,29,.05)] min-h-[44px] px-3.5 outline-none focus-visible:outline-2 focus-visible:outline-[#5B5BE6] text-[13px] font-mono" />
-                <select value={recChain} onChange={(e) => setRecChain(Number(e.target.value))} className="rounded-[12px] border-0 bg-[#EEEEF4] shadow-[inset_0_1px_2px_rgba(21,21,29,.08),inset_0_0_0_1px_rgba(21,21,29,.05)] min-h-[44px] px-3.5 outline-none focus-visible:outline-2 focus-visible:outline-[#5B5BE6] text-[13px] bg-white">{CHAINS.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
+                <input value={recAddr} onChange={(e) => setRecAddr(e.target.value)} placeholder="0x… yield vault address" className="flex-1 rounded-[12px] border-0 bg-[#E9EEFB] shadow-[inset_0_1px_2px_rgba(11, 20, 64,.08),inset_0_0_0_1px_rgba(11, 20, 64,.05)] min-h-[44px] px-3.5 outline-none focus-visible:outline-2 focus-visible:outline-[#2746FF] text-[13px] font-mono" />
+                <select value={recChain} onChange={(e) => setRecChain(Number(e.target.value))} className="rounded-[12px] border-0 bg-[#E9EEFB] shadow-[inset_0_1px_2px_rgba(11, 20, 64,.08),inset_0_0_0_1px_rgba(11, 20, 64,.05)] min-h-[44px] px-3.5 outline-none focus-visible:outline-2 focus-visible:outline-[#2746FF] text-[13px] bg-white">{CHAINS.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
                 <button onClick={record} className="mw-btn !min-h-[40px]">Record</button>
               </div>
             ) : <p className="text-[12px] text-ink-soft mt-3">Only the org owner can set up Treasury yield.</p>}
@@ -134,7 +134,7 @@ export default function TreasuryYieldPage({ params }: { params: Promise<{ slug: 
 
             <div className="mw-raise rounded-[24px] p-6 mt-3">
               <label className="block"><span className="text-[13px] font-semibold text-ink-mid">Amount (USDC)</span>
-                <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" placeholder="0.00" className="mt-1.5 w-full rounded-[12px] border-0 bg-[#EEEEF4] shadow-[inset_0_1px_2px_rgba(21,21,29,.08),inset_0_0_0_1px_rgba(21,21,29,.05)] min-h-[56px] px-4 outline-none focus-visible:outline-2 focus-visible:outline-[#5B5BE6] text-[24px] font-geist-mono" />
+                <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" placeholder="0.00" className="mt-1.5 w-full rounded-[12px] border-0 bg-[#E9EEFB] shadow-[inset_0_1px_2px_rgba(11, 20, 64,.08),inset_0_0_0_1px_rgba(11, 20, 64,.05)] min-h-[56px] px-4 outline-none focus-visible:outline-2 focus-visible:outline-[#2746FF] text-[24px] font-geist-mono" />
               </label>
               <div className="flex gap-2 mt-4 max-[520px]:flex-col">
                 <button onClick={deposit} className="flex-1 mw-btn !min-h-[48px]">Supply</button>

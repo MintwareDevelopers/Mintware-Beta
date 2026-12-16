@@ -94,7 +94,7 @@ export function BandGauge({ unit }: { unit: RwaUnitLive }) {
     <div role="img" aria-label={`Spot tick ${h.spotTick}; appraisal tick ${h.appraisalTick}; core band plus or minus ${h.coreBandTicks}, outer band plus or minus ${h.specBandTicks} ticks${unit.source === 'cached' ? ', cached snapshot' : ''}`}>
       <div className="flex justify-between gap-3 text-[12px] text-ink-soft"><span>Outer band</span><span>Core band</span><span>Outer band</span></div>
       <div className="relative mt-3 h-10 rounded-full" style={{ background: 'var(--mw-ground)', boxShadow: 'var(--mw-inset)' }}>
-        <span className="absolute inset-y-0 rounded-full bg-[#EDE9FB]" style={{ left: `${x(h.appraisalTick - h.specBandTicks)}%`, width: `${h.specBandTicks / extent * 100}%` }} />
+        <span className="absolute inset-y-0 rounded-full bg-[#E6ECFF]" style={{ left: `${x(h.appraisalTick - h.specBandTicks)}%`, width: `${h.specBandTicks / extent * 100}%` }} />
         <span className="absolute inset-y-0 rounded-full bg-[#C9C0F4]" style={{ left: `${x(h.appraisalTick - h.coreBandTicks)}%`, width: `${h.coreBandTicks / extent * 100}%` }} />
         <span className="absolute -top-2 h-14 border-l border-dashed border-peri-deep" style={{ left: '50%' }} />
         <span className="absolute -top-1 h-12 w-1 rounded-full bg-ink" style={{ left: `${x(h.spotTick)}%` }} />

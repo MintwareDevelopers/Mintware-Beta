@@ -132,7 +132,7 @@ export default function ActivityPage({ params }: { params: Promise<{ slug: strin
     document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url)
   }
 
-  const inputCls = 'rounded-[12px] border-0 bg-[#EEEEF4] shadow-[inset_0_1px_2px_rgba(21,21,29,.08),inset_0_0_0_1px_rgba(21,21,29,.05)] min-h-[42px] px-3 text-[14px] outline-none focus-visible:outline-2 focus-visible:outline-[#5B5BE6]'
+  const inputCls = 'rounded-[12px] border-0 bg-[#E9EEFB] shadow-[inset_0_1px_2px_rgba(11, 20, 64,.08),inset_0_0_0_1px_rgba(11, 20, 64,.05)] min-h-[42px] px-3 text-[14px] outline-none focus-visible:outline-2 focus-visible:outline-[#2746FF]'
 
   return (
     <MwAuthGuard>
@@ -172,7 +172,7 @@ export default function ActivityPage({ params }: { params: Promise<{ slug: strin
                   return (
                     <div key={k} className="flex items-center gap-3">
                       <span className="text-[13px] text-ink w-[112px] truncate">{k}</span>
-                      <span className="flex-1 h-2.5 rounded-full overflow-hidden" style={{ background: 'var(--mw-well)', boxShadow: 'var(--mw-inset)' }}><span className="block h-full rounded-full" style={{ width: `${Math.max(4, pct)}%`, background: '#7C7AF0' }} /></span>
+                      <span className="flex-1 h-2.5 rounded-full overflow-hidden" style={{ background: 'var(--mw-well)', boxShadow: 'var(--mw-inset)' }}><span className="block h-full rounded-full" style={{ width: `${Math.max(4, pct)}%`, background: '#4B7BFF' }} /></span>
                       <span className="text-[13px] font-geist-mono text-ink-mid w-[90px] text-right">${usd(v)}</span>
                     </div>
                   )
@@ -199,7 +199,7 @@ export default function ActivityPage({ params }: { params: Promise<{ slug: strin
               <thead>
                 <tr style={{ background: 'var(--mw-ground)' }}>
                   {['Date', 'Type', 'Recipient', 'Category', 'By', 'Amount', 'Status'].map((h) => (
-                    <th key={h} className={`text-[12px] font-semibold text-ink-soft px-4 py-3 border-b border-[rgba(21,21,29,.08)] ${h === 'Amount' ? 'text-right' : 'text-left'}`}>{h}</th>
+                    <th key={h} className={`text-[12px] font-semibold text-ink-soft px-4 py-3 border-b border-[rgba(11, 20, 64,.08)] ${h === 'Amount' ? 'text-right' : 'text-left'}`}>{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -209,7 +209,7 @@ export default function ActivityPage({ params }: { params: Promise<{ slug: strin
                 ) : filtered.length === 0 ? (
                   <tr><td colSpan={7} className="px-4 py-12 text-center text-ink-soft text-[14px]">{err || 'No spend matches these filters yet.'}</td></tr>
                 ) : filtered.map((r) => (
-                  <tr key={`${r.source}-${r.id}`} className="border-b border-[rgba(21,21,29,.06)] last:border-0">
+                  <tr key={`${r.source}-${r.id}`} className="border-b border-[rgba(11, 20, 64,.06)] last:border-0">
                     <td className="px-4 py-3 text-ink-mid whitespace-nowrap">{fmtDate(r.createdAt)}</td>
                     <td className="px-4 py-3"><StatusChip tone="muted">{TYPE_LABEL[r.spendType] ?? r.spendType}</StatusChip></td>
                     <td className="px-4 py-3 font-geist-mono text-[13px] text-ink">{r.source === 'card' ? (r.recipient ?? '—') : short(r.recipient)}{r.memo && <span className="block font-sans text-[11px] text-ink-soft not-italic truncate max-w-[220px]">{r.memo}</span>}</td>

@@ -67,6 +67,6 @@ export function rwaStatus(unit: RwaUnitLive | null): RwaStatus | null {
 }
 export const STATUS_CLS: Record<RwaStatus['tone'], string> = {
   good: 'text-[#0F7A43] bg-[#E3F4EA]',
-  info: 'text-peri-deep bg-[#EDE9FB]',
+  info: 'text-peri-deep bg-[#E6ECFF]',
   warn: 'text-[#9A3F1C] bg-[#FBEEE7]',
 }

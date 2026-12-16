@@ -35,7 +35,7 @@ export function ApproveAction({ id, expiresAt }: { id: string; expiresAt: string
   return <section className="space-y-3 rounded-xl border p-5">
     <p>Privy signs this for the pool’s wallet. You do not need your own wallet or test gas.</p>
     <p aria-live="off">{seconds === null ? '' : seconds ? `Expires in ${Math.floor(seconds / 60)} min ${seconds % 60} s` : 'This proposal has expired'}</p>
-    <button className="rounded-lg bg-[#5B5BE6] px-4 py-3 text-white disabled:opacity-50" disabled={busy || sent || !seconds} onClick={approve}>
+    <button className="rounded-lg bg-[#2746FF] px-4 py-3 text-white disabled:opacity-50" disabled={busy || sent || !seconds} onClick={approve}>
       {busy ? 'Working…' : sent ? 'Approved' : 'Approve and send'}
     </button>
     <p role="status" className="break-all">{message}</p>

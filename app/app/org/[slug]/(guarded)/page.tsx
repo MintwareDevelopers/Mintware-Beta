@@ -118,7 +118,7 @@ export default function OrgHome({ params }: { params: Promise<{ slug: string }> 
             </div>
 
             {!data.funded && (
-              <div className="mw-raise rounded-[18px] p-4 mt-3 flex items-center justify-between gap-4 max-[600px]:flex-col max-[600px]:items-start" style={{ outline: '1.5px solid rgba(91,91,230,.26)', outlineOffset: -1.5 }}>
+              <div className="mw-raise rounded-[18px] p-4 mt-3 flex items-center justify-between gap-4 max-[600px]:flex-col max-[600px]:items-start" style={{ outline: '1.5px solid rgba(39, 70, 255,.26)', outlineOffset: -1.5 }}>
                 <div className="text-[14px] text-ink-mid">New here? Start with <span className="font-semibold text-ink">Treasury yield</span>: supply USDC once and it starts earning a variable rate.</div>
                 {(isOwner || policy.canManageTreasury) && <Link href={`/app/org/${slug}/fund`} className="shrink-0 mw-btn !min-h-[40px]">Set up Treasury yield</Link>}
               </div>

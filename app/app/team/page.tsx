@@ -23,9 +23,9 @@ const KPIS = [
 
 // Where the money sits. Solid = deployed, dotted = prefunded card balances, hatched = unallocated reserve.
 const ALLOC = [
-  { name: 'Treasury yield (USDC lending)', pct: 68, bg: '#7C7AF0', tex: '' },
-  { name: 'Market liquidity (TSLA / USDG)', pct: 18, bg: '#A9A7FA', tex: '' },
-  { name: 'Card balances', pct: 6, bg: '#E1DBFA', tex: 'mw-tex-dots' },
+  { name: 'Treasury yield (USDC lending)', pct: 68, bg: '#4B7BFF', tex: '' },
+  { name: 'Market liquidity (TSLA / USDG)', pct: 18, bg: '#9CC7FF', tex: '' },
+  { name: 'Card balances', pct: 6, bg: '#DCE6FF', tex: 'mw-tex-dots' },
   { name: 'Reserve (unallocated)', pct: 8, bg: '#ECECF2', tex: 'mw-tex-hatch' },
 ]
 
@@ -74,8 +74,8 @@ export default function TreasuryOverview() {
         </div>
         <svg viewBox="0 0 400 64" preserveAspectRatio="none" className="relative block w-full h-[72px] mt-5" aria-hidden>
           <defs>
-            <linearGradient id="tov-l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#5B5BE6" /><stop offset="1" stopColor="#E8794F" /></linearGradient>
-            <linearGradient id="tov-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#A9A7FA" stopOpacity=".35" /><stop offset="1" stopColor="#A9A7FA" stopOpacity="0" /></linearGradient>
+            <linearGradient id="tov-l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#2746FF" /><stop offset="1" stopColor="#FF8F6B" /></linearGradient>
+            <linearGradient id="tov-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#9CC7FF" stopOpacity=".35" /><stop offset="1" stopColor="#9CC7FF" stopOpacity="0" /></linearGradient>
           </defs>
           <path d="M0,48 40,44 80,46 120,38 160,40 200,30 240,33 280,24 320,26 360,16 400,18 400,64 0,64Z" fill="url(#tov-a)" />
           <polyline points="0,48 40,44 80,46 120,38 160,40 200,30 240,33 280,24 320,26 360,16 400,18" fill="none" stroke="url(#tov-l)" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
@@ -105,7 +105,7 @@ export default function TreasuryOverview() {
         {/* Recent payments — same shape as the real Activity ledger */}
         <Panel title="Recent payments" right={<Link href="/app/org" className="text-[13px] font-semibold no-underline" style={{ color: 'var(--mw-peri-deep)' }}>Activity →</Link>} pad={false}>
           {PAYMENTS.map((p) => (
-            <div key={p.who} className="flex items-center gap-3 px-5 py-3.5 border-b border-[rgba(21,21,29,.06)] last:border-0">
+            <div key={p.who} className="flex items-center gap-3 px-5 py-3.5 border-b border-[rgba(11, 20, 64,.06)] last:border-0">
               <div className="min-w-0 flex-1">
                 <div className="text-[14.5px] font-medium text-ink truncate">{p.who}</div>
                 <div className="text-[12.5px] text-ink-soft mt-0.5">{p.type} · {p.when}</div>
@@ -121,8 +121,8 @@ export default function TreasuryOverview() {
         {/* Market activity on the pool the treasury provides */}
         <Panel title="Market activity" right={<StatusChip tone="preview">Example</StatusChip>} pad={false}>
           {MARKET.map((m, i) => (
-            <div key={i} className="flex items-center gap-3 px-5 py-3.5 border-b border-[rgba(21,21,29,.06)] last:border-0">
-              <span className="w-8 h-8 rounded-full shrink-0" style={{ background: i % 2 ? 'var(--mw-well)' : 'linear-gradient(160deg,#E4E4FE,#A9A7FA)', boxShadow: i % 2 ? 'var(--mw-inset)' : 'inset 0 1px 0 #fff' }} aria-hidden />
+            <div key={i} className="flex items-center gap-3 px-5 py-3.5 border-b border-[rgba(11, 20, 64,.06)] last:border-0">
+              <span className="w-8 h-8 rounded-full shrink-0" style={{ background: i % 2 ? 'var(--mw-well)' : 'linear-gradient(160deg,#E4E4FE,#9CC7FF)', boxShadow: i % 2 ? 'var(--mw-inset)' : 'inset 0 1px 0 #fff' }} aria-hidden />
               <div className="min-w-0 flex-1">
                 <div className="text-[13.5px] text-ink truncate"><span className="font-geist-mono">{m.who}</span> <span className="text-ink-mid">{m.what}</span></div>
                 <div className="text-[12px] text-ink-soft mt-0.5">{m.when}</div>

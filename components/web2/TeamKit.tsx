@@ -7,7 +7,7 @@ import type { ReactNode } from 'react'
 
 /** Inset input/select/textarea — the Mineral "place you put something". */
 export const FIELD =
-  'w-full min-h-[46px] rounded-[12px] border-0 bg-[#EEEEF4] shadow-[inset_0_1px_2px_rgba(21,21,29,.08),inset_0_0_0_1px_rgba(21,21,29,.05)] px-3.5 text-[15px] text-ink outline-none focus-visible:outline-2 focus-visible:outline-[#5B5BE6]'
+  'w-full min-h-[46px] rounded-[12px] border-0 bg-[#E9EEFB] shadow-[inset_0_1px_2px_rgba(11, 20, 64,.08),inset_0_0_0_1px_rgba(11, 20, 64,.05)] px-3.5 text-[15px] text-ink outline-none focus-visible:outline-2 focus-visible:outline-[#2746FF]'
 
 export type Status = 'live' | 'building' | 'planned' | 'preview' | 'warn' | 'bad' | 'muted'
 
@@ -15,12 +15,12 @@ export type Status = 'live' | 'building' | 'planned' | 'preview' | 'warn' | 'bad
 // non-text fills like allocation bars.
 const CHIP: Record<Status, { cls: string; bg?: string; dot?: string }> = {
   live: { cls: 'bg-[#E3F4EA] text-[#0F7A43]', dot: '#22A45D' },
-  building: { cls: 'text-[#4B2FA0]', bg: '#EDE9FB' },
-  preview: { cls: 'text-[#4B2FA0]', bg: '#EDE9FB' },
+  building: { cls: 'text-[#1F3BE0]', bg: '#E6ECFF' },
+  preview: { cls: 'text-[#1F3BE0]', bg: '#E6ECFF' },
   planned: { cls: 'text-ink-mid', bg: '#F2F2F5' },
   warn: { cls: 'bg-[#FDF1DE] text-[#8A5300]' },
-  bad: { cls: 'bg-[#FBE9E7] text-[#B42318]' },
-  muted: { cls: 'text-ink-mid', bg: '#EEEEF4' },
+  bad: { cls: 'bg-[#FBE9E7] text-[#B8431C]' },
+  muted: { cls: 'text-ink-mid', bg: '#E9EEFB' },
 }
 
 export function StatusChip({ tone, children, className = '' }: { tone: Status; children: ReactNode; className?: string }) {

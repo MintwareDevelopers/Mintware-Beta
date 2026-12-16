@@ -29,16 +29,15 @@ const STEPS: [string, string, ReactNode][] = [
 function SwapContent() {
   return (
     <div className="font-geist text-ink overflow-x-clip">
-      <div className="max-w-[1120px] mx-auto px-[clamp(16px,4vw,32px)] pt-8 pb-20">
+      <div className="max-w-[1240px] mx-auto px-6 max-sm:px-4 py-10 max-sm:py-6">
         <div className="max-w-[640px]">
-          <div className="text-[13px] font-semibold uppercase tracking-[0.08em]" style={{ color: 'var(--mw-peri-deep)' }}>Swap</div>
-          <h1 className="m-0 mt-2 font-semibold text-[clamp(30px,4vw,44px)] leading-[1.04] tracking-[-0.04em]">
-            Trade any token, <span className="text-ink-soft">at the best route.</span>
+          <h1 className="m-0 text-[clamp(34px,4.6vw,52px)] leading-[1.04]">
+            Swap
           </h1>
-          <p className="mt-3 mb-0 text-[16px] leading-[1.55] text-ink-mid">LI.FI searches routes across chains and DEXs. You see the price, the fees and the network before you sign.</p>
+          <p className="mt-3 mb-0 text-[16px] leading-[1.55] text-ink-mid">Change one token for another. We look for a good price through LI.FI, and you see every fee before you say yes.</p>
           <div className="mt-5 flex gap-3 items-start rounded-[16px] px-4 py-3.5 text-[14px] leading-[1.5]" style={{ background: '#FBEEE7', color: '#7A3416' }} role="note">
-            <span className="mt-[3px] w-2 h-2 rounded-full shrink-0" style={{ background: '#C9572B' }} aria-hidden />
-            <span><b className="font-semibold">Real funds, on mainnet.</b> This swap trades real tokens on Ethereum, Base and Arbitrum. Markets elsewhere in the app run on testnet with mock tokens; this does not.</span>
+            <span className="mt-[3px] w-2 h-2 rounded-full shrink-0" style={{ background: '#B8431C' }} aria-hidden />
+            <span><b className="font-semibold">This page uses real money.</b> It trades real tokens on Ethereum, Base and Arbitrum. The markets in the rest of the app use test money.</span>
           </div>
         </div>
 
@@ -53,7 +52,7 @@ function SwapContent() {
           {/* ── Beside it: what to know, then the other way to use a token ── */}
           <aside className="flex flex-col gap-4">
             <div className="mw-raise rounded-[22px] p-5">
-              <div className="text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-soft">Before you sign</div>
+              <div className="text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-soft">Before you say yes</div>
               <ol className="mt-4 p-0 list-none flex flex-col gap-4">
                 {STEPS.map(([t, d, icon]) => (
                   <li key={t} className="flex gap-3.5">
@@ -66,9 +65,9 @@ function SwapContent() {
 
             <Link href="/app/markets" className="mw-raise mw-lift relative overflow-hidden rounded-[22px] p-5 no-underline text-ink block">
               <div aria-hidden="true" className="absolute -right-16 -bottom-20 w-52 h-52 rounded-full opacity-30 blur-[40px]" style={{ background: 'var(--mw-sheen)' }} />
-              <div className="relative flex items-center gap-3"><IconTile><IconDepth size={20} /></IconTile><span className="font-semibold text-[16px]">Or provide liquidity</span></div>
-              <p className="relative text-[13.5px] text-ink-mid leading-[1.5] mt-3 mb-0">Put a token into a market instead and earn a share of the fee on every trade. Testnet, with mock tokens.</p>
-              <span className="relative inline-flex items-center gap-1.5 mt-3 text-[14px] font-semibold" style={{ color: 'var(--mw-peri-deep)' }}>Browse markets <Arrow size={15} /></span>
+              <div className="relative flex items-center gap-3"><IconTile><IconDepth size={20} /></IconTile><span className="font-semibold text-[16px]">Or put it to work</span></div>
+              <p className="relative text-[13.5px] text-ink-mid leading-[1.5] mt-3 mb-0">Put dollars into a market instead and share the trading fees. That part uses test money.</p>
+              <span className="relative inline-flex items-center gap-1.5 mt-3 text-[14px] font-semibold" style={{ color: 'var(--mw-peri-deep)' }}>See the market <Arrow size={15} /></span>
             </Link>
           </aside>
         </div>

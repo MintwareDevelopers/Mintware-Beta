@@ -53,7 +53,7 @@ export function SignAction({ action }: { action: ReviewAction }) {
   }
   return <section className="space-y-3 rounded-xl border p-5">
     <p aria-live="off">{seconds ? `Expires in ${seconds} seconds` : 'Preparation expired'}</p>
-    <button className="rounded-lg bg-[#5B5BE6] px-4 py-3 text-white disabled:opacity-50" disabled={busy || (!hash && (!seconds || !wallet))} onClick={sign}>
+    <button className="rounded-lg bg-[#2746FF] px-4 py-3 text-white disabled:opacity-50" disabled={busy || (!hash && (!seconds || !wallet))} onClick={sign}>
       {busy ? 'Working…' : hash ? 'Record transaction hash again' : 'Re-simulate and sign in my wallet'}
     </button>
     {hash && <p className="break-all">Sent transaction: {hash}</p>}

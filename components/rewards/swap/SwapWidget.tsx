@@ -299,7 +299,7 @@ export function SwapWidget({ preselectBuy, preselectChainId }: {
   // Mineral styles: wells (inset) hold what you type; the raised pieces are what you press.
   const WELL = { background: 'var(--mw-well)', boxShadow: 'var(--mw-inset)' }
   const NOTE = 'px-[14px] py-[11px] rounded-[14px] text-[13px] leading-[1.5]'
-  const WARN = `${NOTE} text-[#B42318]`
+  const WARN = `${NOTE} text-[#B8431C]`
   const WARN_STYLE = { background: '#FDF1EF', boxShadow: 'inset 0 0 0 1px rgba(180,35,24,.18)' }
 
   function tokenButton(token: Token | null, onClick: () => void) {
@@ -338,7 +338,7 @@ export function SwapWidget({ preselectBuy, preselectChainId }: {
         <div className="bg-white p-[20px] flex flex-col gap-[10px]">
 
           {/* You pay */}
-          <div className="rounded-[18px] p-[16px] transition-shadow duration-150 focus-within:shadow-[inset_0_1px_2px_rgba(21,21,29,.08),inset_0_0_0_2px_rgba(91,91,230,.45)]" style={WELL}>
+          <div className="rounded-[18px] p-[16px] transition-shadow duration-150 focus-within:shadow-[inset_0_1px_2px_rgba(11, 20, 64,.08),inset_0_0_0_2px_rgba(39, 70, 255,.45)]" style={WELL}>
             <div className="flex items-center justify-between mb-[8px]">
               <span className="text-[13px] text-ink-mid font-medium">You pay</span>
               {balanceFormatted && sellToken && (
@@ -441,7 +441,7 @@ export function SwapWidget({ preselectBuy, preselectChainId }: {
                 onChange={e => setCustomSlippage(e.target.value)}
               />
             </div>
-            {tolerance === null && <span role="alert" className="text-[12.5px] text-[#B42318]">Enter {MIN_SLIPPAGE_PERCENT}% to {MAX_SLIPPAGE_PERCENT}%.</span>}
+            {tolerance === null && <span role="alert" className="text-[12.5px] text-[#B8431C]">Enter {MIN_SLIPPAGE_PERCENT}% to {MAX_SLIPPAGE_PERCENT}%.</span>}
           </div>
 
           {/* Route info strip — includes estimated network fee */}
@@ -461,7 +461,7 @@ export function SwapWidget({ preselectBuy, preselectChainId }: {
                   } {buyToken.symbol}
                 </span>
                 {priceImpact !== null && (
-                  <span className={`font-geist-mono text-[12px] px-[7px] py-[2px] rounded-full ${priceImpact > 2 ? 'bg-[#FDF1EF] text-[#B42318]' : 'bg-white text-ink-mid'}`}>
+                  <span className={`font-geist-mono text-[12px] px-[7px] py-[2px] rounded-full ${priceImpact > 2 ? 'bg-[#FDF1EF] text-[#B8431C]' : 'bg-white text-ink-mid'}`}>
                     {priceImpact > 0 ? '-' : ''}{Math.abs(priceImpact).toFixed(2)}%
                   </span>
                 )}

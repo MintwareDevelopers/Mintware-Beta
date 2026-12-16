@@ -30,7 +30,7 @@ export default function ProofPage() {
   }
 
   return (
-    <div className="min-h-screen font-geist bg-[#F6F6FA] text-ink">
+    <div className="min-h-screen font-geist bg-[#F6F8FF] text-ink">
       <V2Nav />
       <main className="mx-auto max-w-[900px] px-6 max-[700px]:px-4 py-[44px]">
         {/* hero */}
@@ -175,7 +175,7 @@ export default function ProofPage() {
                   <span className="font-atx-display font-semibold text-[15px] tracking-[-0.01em]">{p.label}</span>
                   <span className={chip(
                     p.status === 'proven' ? 'text-mw-green bg-[rgba(22,163,74,0.10)]'
-                    : p.status === 'service' ? 'text-peri-deep bg-[rgba(108,108,240,0.10)]'
+                    : p.status === 'service' ? 'text-peri-deep bg-[rgba(39, 70, 255,0.10)]'
                     : 'text-mw-amber bg-[rgba(196,122,0,0.10)]')}>
                     <span className="w-1.5 h-1.5 rounded-full bg-current" />
                     {p.status === 'planned' ? 'In development' : 'Past testnet record'}
@@ -185,7 +185,7 @@ export default function ProofPage() {
                   <p className="text-[13.5px] text-ink-mid leading-[1.55]">{p.note}</p>
                   {p.txHash && (p.chain ?? 'base-sepolia') !== 'arc' && (
                     <a href={txUrl(p.chain ?? 'base-sepolia', p.txHash)} target="_blank" rel="noopener"
-                      className="inline-block mt-1.5 font-mono text-[12px] rounded-lg px-2.5 py-1 no-underline text-peri-deep bg-[rgba(108,108,240,0.10)] hover:bg-[rgba(108,108,240,0.18)]">
+                      className="inline-block mt-1.5 font-mono text-[12px] rounded-lg px-2.5 py-1 no-underline text-peri-deep bg-[rgba(39, 70, 255,0.10)] hover:bg-[rgba(39, 70, 255,0.18)]">
                       {shortHash(p.txHash)} · {(p.chain ?? 'base-sepolia') === 'arc' ? 'arcscan' : 'basescan'} ↗
                     </a>
                   )}
@@ -214,7 +214,7 @@ export default function ProofPage() {
           <div className="mt-6 flex flex-col gap-2.5">
             {FORMAL_VERIFICATION.props.map((p) => (
               <div key={p.claim} className="soft-card p-4 flex items-start gap-3.5 max-[560px]:flex-col max-[560px]:gap-2">
-                <span className={`${chip(p.method === 'coq' ? 'text-mw-green bg-[rgba(22,163,74,0.10)]' : 'text-peri-deep bg-[rgba(108,108,240,0.10)]')} shrink-0 min-w-[168px] justify-center`}>
+                <span className={`${chip(p.method === 'coq' ? 'text-mw-green bg-[rgba(22,163,74,0.10)]' : 'text-peri-deep bg-[rgba(39, 70, 255,0.10)]')} shrink-0 min-w-[168px] justify-center`}>
                   <span className="w-1.5 h-1.5 rounded-full bg-current" />
                   {p.method === 'coq' ? 'Coq · machine-checked' : 'Halmos · symbolic'}
                 </span>
@@ -511,11 +511,11 @@ function LegCard({ leg }: { leg: ProofLeg }) {
     <div className="soft-card p-6 max-[560px]:p-4">
       <div className="flex items-center gap-3 flex-wrap">
         <span className="font-atx-display font-bold text-[15px] text-white w-[32px] h-[32px] rounded-[10px] grid place-items-center shrink-0"
-          style={{ background: 'linear-gradient(135deg,var(--color-peri-mid),var(--color-peri))', boxShadow: '0 3px 10px rgba(108,108,240,.35)' }}>
+          style={{ background: 'linear-gradient(135deg,var(--color-peri-mid),var(--color-peri))', boxShadow: '0 3px 10px rgba(39, 70, 255,.35)' }}>
           {leg.n}
         </span>
         <h2 className="font-atx-display font-semibold text-[17px] tracking-[-0.02em]">{leg.title}</h2>
-        <span className={chip(leg.status === 'proven' ? 'text-mw-green bg-[rgba(22,163,74,0.10)]' : 'text-peri-deep bg-[rgba(108,108,240,0.10)]')}>
+        <span className={chip(leg.status === 'proven' ? 'text-mw-green bg-[rgba(22,163,74,0.10)]' : 'text-peri-deep bg-[rgba(39, 70, 255,0.10)]')}>
           <span className="w-1.5 h-1.5 rounded-full bg-current" />{leg.statusLabel}
         </span>
         <span className="font-mono text-[11px] text-ink-soft w-full">{leg.where}</span>
@@ -568,7 +568,7 @@ function LegCard({ leg }: { leg: ProofLeg }) {
               <span className="font-atx-display font-semibold text-[11px] uppercase tracking-[0.06em] text-ink-soft min-w-[108px]">{t.label}</span>
               {t.chain === 'arc' ? <span className="font-mono text-[12px] rounded-lg px-2.5 py-1 text-ink-soft">{shortHash(t.hash)}</span> : (
                 <a href={txUrl(t.chain, t.hash)} target="_blank" rel="noopener"
-                  className="font-mono text-[12px] rounded-lg px-2.5 py-1 no-underline text-peri-deep bg-[rgba(108,108,240,0.10)] hover:bg-[rgba(108,108,240,0.18)]">
+                  className="font-mono text-[12px] rounded-lg px-2.5 py-1 no-underline text-peri-deep bg-[rgba(39, 70, 255,0.10)] hover:bg-[rgba(39, 70, 255,0.18)]">
                   {shortHash(t.hash)}
                 </a>
               )}

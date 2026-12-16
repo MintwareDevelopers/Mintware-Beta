@@ -64,7 +64,7 @@ export default function CardsPage() {
 
     <CTA title="Spend from a balance" soft="that stays yours.">
       <div className="w-full max-w-[480px] mx-auto text-left"><WaitlistForm source="card" /></div>
-      <div className="w-full flex justify-center"><Link href="/markets" className="mw-btn-quiet">Explore markets <Arrow size={16} /></Link></div>
+      <div className="w-full flex justify-center"><Link href="/app/markets" className="mw-btn-quiet">Explore markets <Arrow size={16} /></Link></div>
     </CTA>
   </Page>
 }

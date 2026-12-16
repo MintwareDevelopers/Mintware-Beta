@@ -48,7 +48,7 @@ export default function TeamRoles() {
       <SLabel>Members · {MEMBERS.length}</SLabel>
       <div className="mw-raise rounded-[22px] overflow-hidden">
         {MEMBERS.map((m) => (
-          <div key={m.email} className="flex items-center gap-4 px-5 py-4 border-b border-[rgba(21,21,29,.06)] last:border-0">
+          <div key={m.email} className="flex items-center gap-4 px-5 py-4 border-b border-[rgba(11, 20, 64,.06)] last:border-0">
             <span className="w-10 h-10 rounded-full grid place-items-center text-[12px] font-semibold shrink-0" style={{ background: 'var(--mw-sheen)', color: '#2E2BA8', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.6)' }}>{m.name.split(' ').map((x) => x[0]).join('').slice(0, 2)}</span>
             <div className="min-w-0 flex-1">
               <div className="font-semibold text-[15px] text-ink truncate">{m.name}</div>

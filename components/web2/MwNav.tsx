@@ -47,7 +47,7 @@ export function MwNav() {
   return (
     <nav
       className="sticky top-0 z-[200] flex items-center justify-between gap-3 px-[clamp(16px,4vw,40px)] h-[64px] font-geist"
-      style={{ background: 'rgba(246,246,250,0.82)', backdropFilter: 'saturate(1.4) blur(14px)', WebkitBackdropFilter: 'saturate(1.4) blur(14px)', borderBottom: '1px solid var(--mw-line)' }}
+      style={{ background: 'rgba(246, 248, 255,0.82)', backdropFilter: 'saturate(1.4) blur(14px)', WebkitBackdropFilter: 'saturate(1.4) blur(14px)', borderBottom: '1px solid var(--mw-line)' }}
     >
       <div className="flex items-center gap-3 shrink-0 min-w-0">
         <Link href="/" className="flex items-center gap-2.5 no-underline text-ink shrink-0">
@@ -92,7 +92,7 @@ export function MwNav() {
             >
               <span className="w-6 h-6 rounded-full shrink-0" style={{ background: 'var(--mw-sheen)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.6)' }} aria-hidden />
               <span className="font-geist-mono">{shortAddr(address)}</span>
-              <span className="text-ink-soft group-hover:text-[#B42318] text-[12px]" aria-hidden>✕</span>
+              <span className="text-ink-soft group-hover:text-[#B8431C] text-[12px]" aria-hidden>✕</span>
             </button>
           )}
 
@@ -138,7 +138,7 @@ export function MwNav() {
       ) : (
         <div className="flex items-center gap-3">
           <Link
-            href="/markets"
+            href="/app/markets"
             className="text-[14px] font-medium text-ink-mid no-underline hover:text-ink max-[560px]:hidden"
           >
             Markets

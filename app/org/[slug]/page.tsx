@@ -90,7 +90,7 @@ export default function OrgTreasuryPage({ params }: { params: Promise<{ slug: st
                 href={explorer(data.treasuryChainId, data.treasuryVaultAddress)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="shrink-0 inline-flex items-center gap-2 rounded-full bg-white border border-[rgba(108,108,240,0.3)] px-4 py-2 no-underline text-peri-deep font-medium text-[13px] hover:border-peri transition-colors"
+                className="shrink-0 inline-flex items-center gap-2 rounded-full bg-white border border-[rgba(39, 70, 255,0.3)] px-4 py-2 no-underline text-peri-deep font-medium text-[13px] hover:border-peri transition-colors"
               >
                 <span className="font-mono text-[12px]">{short(data.treasuryVaultAddress)}</span> View on explorer →
               </a>

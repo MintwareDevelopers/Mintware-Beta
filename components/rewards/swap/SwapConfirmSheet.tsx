@@ -65,7 +65,7 @@ export function SwapConfirmSheet({
 
   return (
     <div
-      className="fixed inset-0 z-[1000] bg-[rgba(21,21,29,.32)] backdrop-blur-[6px] flex items-center justify-center p-[16px] font-geist"
+      className="fixed inset-0 z-[1000] bg-[rgba(11, 20, 64,.32)] backdrop-blur-[6px] flex items-center justify-center p-[16px] font-geist"
       onClick={(e) => { if (e.target === e.currentTarget && !isSwapping) onCancel() }}
     >
       <div className="mw-raise-lg rounded-[26px] w-full max-w-[400px] overflow-hidden">
@@ -144,7 +144,7 @@ export function SwapConfirmSheet({
               <Row
                 label="Price impact"
                 value={`${priceImpact.toFixed(2)}%`}
-                valueClass={priceImpact > 2 ? '!text-[#B42318]' : ''}
+                valueClass={priceImpact > 2 ? '!text-[#B8431C]' : ''}
               />
             )}
             <Row label="Route" value="LI.FI aggregator" valueClass="!text-ink-mid" />
@@ -154,7 +154,7 @@ export function SwapConfirmSheet({
         {/* Warnings */}
         {highImpact && (
           <div className="mx-[24px] mt-[12px] px-[14px] py-[11px] rounded-[14px]" style={{ background: '#FDF1EF', boxShadow: 'inset 0 0 0 1px rgba(180,35,24,.18)' }}>
-            <p className="text-[13px] text-[#B42318] m-0 leading-[1.45]">
+            <p className="text-[13px] text-[#B8431C] m-0 leading-[1.45]">
               High price impact ({priceImpact?.toFixed(1)}%) — you may receive significantly less than expected.
             </p>
           </div>
@@ -170,7 +170,7 @@ export function SwapConfirmSheet({
 
         {showWalletHint && (
           <div className="mx-[24px] mt-[12px] px-[14px] py-[11px] rounded-[14px]" style={{ background: '#FDF1EF', boxShadow: 'inset 0 0 0 1px rgba(180,35,24,.18)' }}>
-            <p className="text-[13px] text-[#B42318] leading-[1.5] m-0">
+            <p className="text-[13px] text-[#B8431C] leading-[1.5] m-0">
               Still waiting? Check your wallet app or browser extension. If you do not see a prompt,
               open your wallet manually and look for a pending confirmation request.
             </p>

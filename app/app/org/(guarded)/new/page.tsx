@@ -49,10 +49,10 @@ export default function NewOrgPage() {
 
         <div className="mw-raise rounded-[24px] p-6 mt-7 flex flex-col gap-5">
           <label className="block"><span className="text-[13px] font-semibold text-ink-mid">Org name</span>
-            <input value={name} onChange={(e) => { setName(e.target.value); if (!slug) setSlug('') }} placeholder="Acme Labs" className="mt-1.5 w-full rounded-[12px] border-0 bg-[#EEEEF4] shadow-[inset_0_1px_2px_rgba(21,21,29,.08),inset_0_0_0_1px_rgba(21,21,29,.05)] min-h-[44px] px-3.5 outline-none focus-visible:outline-2 focus-visible:outline-[#5B5BE6] text-[15px]" />
+            <input value={name} onChange={(e) => { setName(e.target.value); if (!slug) setSlug('') }} placeholder="Acme Labs" className="mt-1.5 w-full rounded-[12px] border-0 bg-[#E9EEFB] shadow-[inset_0_1px_2px_rgba(11, 20, 64,.08),inset_0_0_0_1px_rgba(11, 20, 64,.05)] min-h-[44px] px-3.5 outline-none focus-visible:outline-2 focus-visible:outline-[#2746FF] text-[15px]" />
           </label>
           <label className="block"><span className="text-[13px] font-semibold text-ink-mid">Public slug</span>
-            <div className="mt-1.5 flex items-center rounded-[12px] overflow-hidden bg-[#EEEEF4] shadow-[inset_0_1px_2px_rgba(21,21,29,.08),inset_0_0_0_1px_rgba(21,21,29,.05)] focus-within:outline-2 focus-within:outline-[#5B5BE6]">
+            <div className="mt-1.5 flex items-center rounded-[12px] overflow-hidden bg-[#E9EEFB] shadow-[inset_0_1px_2px_rgba(11, 20, 64,.08),inset_0_0_0_1px_rgba(11, 20, 64,.05)] focus-within:outline-2 focus-within:outline-[#2746FF]">
               <span className="pl-3.5 text-[14px] text-ink-soft font-geist-mono select-none">/org/</span>
               <input value={slug} onChange={(e) => setSlug(slugify(e.target.value))} placeholder={autoSlug || 'acme-labs'} className="flex-1 bg-transparent px-1.5 min-h-[44px] text-[14px] font-geist-mono outline-none" />
             </div>
@@ -62,7 +62,7 @@ export default function NewOrgPage() {
             {busy ? 'Creating…' : isConnected ? 'Create org' : 'Connect a wallet to create'}
           </button>
         </div>
-        {err && <div className="mt-4 rounded-[16px] bg-[#FBE9E7] px-4 py-3 text-[14px] text-[#B42318]">{err}</div>}
+        {err && <div className="mt-4 rounded-[16px] bg-[#FBE9E7] px-4 py-3 text-[14px] text-[#B8431C]">{err}</div>}
       </div>
     </MwAuthGuard>
   )

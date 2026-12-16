@@ -1,0 +1,41 @@
+'use client'
+import Link from 'next/link'
+import { marketChain } from '@/lib/chains/marketChains'
+import { pairSymbols, tokenName } from '@/lib/earn/labels'
+import { dollars, marketHref, useMarkets, usePositions } from './useEarn'
+import { Skeleton, TestTag, TokenDot } from './ui'
+
+// What we're working on. Nothing here can be used yet, and the page says so.
+const NEXT: [string, string][] = [['Stock Tokens', 'Tokens that follow share prices'], ['Gold', 'Tokens that follow the gold price'], ['Property', 'Tokens wrapped by the company that owns the building']]
+
+export function MarketList() {
+  const m = useMarkets(), p = usePositions()
+  return (
+    <div>
+      <h1 className="text-[clamp(34px,4.8vw,56px)] leading-[1.02]">Put your tokens to work</h1>
+      <p className="mt-3 text-[18px] max-w-[60ch]" style={{ color: 'var(--mw-ink-3)' }}>Put dollars into a market and share the fees people pay to trade there. Look around freely; you only connect when you act.</p>
+      <div className="flex items-center gap-3 mt-8"><h2 className="text-[26px]">Open now</h2><TestTag /></div>
+      {m.state === 'loading' ? <Skeleton rows={2} /> : m.state === 'failed' ? (
+        <div role="alert" className="ew-card p-7 mt-4 max-w-[640px]"><h3 className="text-[22px] font-medium">We can’t load the markets right now</h3><p className="mt-1.5 text-[16px]" style={{ color: 'var(--mw-ink-2)' }}>Your tokens haven’t moved. This only affects what you can see.</p><button onClick={m.reload} className="ew-btn mt-5">Try again</button></div>
+      ) : m.data.length === 0 ? <div className="ew-card p-7 mt-4 max-w-[640px] text-[16px]">No market is open right now.</div> : (
+        <div className="ew-card mt-4 px-6 max-sm:px-5">
+          {m.data.map((x, i) => {
+            const [base] = pairSymbols(x.pairLabel), name = tokenName(base), mine = p.data.some((h) => h.poolAddress.toLowerCase() === x.poolAddress.toLowerCase() && h.live)
+            return (
+              <div key={`${x.chainId}:${x.poolAddress}`} className="grid items-center gap-x-6 gap-y-3 py-5 sm:grid-cols-[minmax(0,1.6fr)_1fr_1fr_auto] grid-cols-2" style={i ? { borderTop: '1px solid #E0E6F6' } : undefined}>
+                <span className="flex items-center gap-3.5 max-sm:col-span-2"><TokenDot symbol={base} size={44} /><span><Link href={marketHref(x.poolAddress, x.pairLabel)} className="font-semibold text-[17px] no-underline" style={{ color: 'var(--mw-ink)' }}>{name}</Link><small className="block text-[14px]" style={{ color: 'var(--mw-ink-3)' }}>Paired with {x.quoteSymbol ?? 'dollars'} on {marketChain(x.chainId)?.short ?? `network ${x.chainId}`}{mine ? '. You’re in this one' : ''}</small></span></span>
+                <span><small className="block text-[13.5px]" style={{ color: 'var(--mw-ink-3)' }}>In this market</small><b className="font-semibold">{x.navQuote == null ? 'Unavailable' : dollars(x.navQuote)}</b></span>
+                <span><small className="block text-[13.5px]" style={{ color: 'var(--mw-ink-3)' }}>Trading fee</small><b className="font-semibold">{x.feePct == null ? 'Unavailable' : `${x.feePct}%`}</b></span>
+                <Link href={marketHref(x.poolAddress, x.pairLabel)} className="ew-btn-2 max-sm:col-span-2" aria-label={`Open ${name}`}>{mine ? 'Open' : 'Earn'}</Link>
+              </div>
+            )
+          })}
+        </div>
+      )}
+      <h2 className="text-[26px] mt-12">Being worked on</h2>
+      <p className="mt-1 text-[16px]" style={{ color: 'var(--mw-ink-3)' }}>These aren’t open, and there’s no date yet.</p>
+      <div className="grid gap-3 mt-4 sm:grid-cols-3">{NEXT.map(([a, b]) => <div key={a} className="rounded-[20px] p-5" style={{ background: '#EEF2FD' }}><b className="font-semibold text-[16px]">{a}</b><p className="text-[14.5px] mt-1" style={{ color: 'var(--mw-ink-3)' }}>{b}</p></div>)}</div>
+      <p className="mt-6 text-[15px]" style={{ color: 'var(--mw-ink-3)' }}>Want to see how property could work? <Link href="/app/rwas" className="underline" style={{ color: '#2746FF' }}>Open the property demo</Link></p>
+    </div>
+  )
+}

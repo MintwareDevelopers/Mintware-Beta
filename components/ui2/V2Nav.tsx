@@ -1,105 +1,65 @@
 'use client'
-
-// V2Nav — the one public header for every marketing page, the landing included (2026-10-31: the landing's own
-// MineralNav and the app-style MwNav on /proof, /legal and the agent pages were retired so every public page
-// shows the same links). Mineral styling: frosted porcelain bar, the three-disc mark, quiet links with a raised
-// pill on the current one, one solid primary action. Collapses to a menu button below 960px, where six links no
-// longer fit beside the logo and the button.
-
+// The one public header: a floating bar whose menus say what each link does, search, and one way in. Collapses to
+// a single menu button on narrow screens.
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useState } from 'react'
-import { MineralMark } from '@/components/ui2/MineralMark'
+import { useEffect, useRef, useState } from 'react'
+import { MintwareLogo } from '@/components/ui2/MintwareLogo'
 
-const LINKS = [
-  { key: 'markets', href: '/markets', label: 'Markets' },
-  { key: 'rwas', href: '/rwas', label: 'RWAs' },
-  { key: 'issuers', href: '/issuers', label: 'Issuers' },
-  { key: 'cards', href: '/cards', label: 'Card' },
-  { key: 'agents', href: '/agents', label: 'Agents' },
-  { key: 'docs', href: '/docs', label: 'Docs' },
-] as const
+export type V2NavActive = 'markets' | 'rwas' | 'issuers' | 'cards' | 'agents' | 'docs'
+type Item = [href: string, title: string, what: string, icon: string]
+const MENUS: { key: string; label: string; items: Item[] }[] = [
+  { key: 'products', label: 'Products', items: [
+    ['/app/markets', 'Earn', 'Put tokens to work and share trading fees', 'M4 14l4-5 4 3 5-7'],
+    ['/app/swap', 'Swap', 'Change one token for another, with real money', 'M4 7h11l-3-3M16 13H5l3 3'],
+    ['/app/portfolio', 'Portfolio', 'What’s working and what’s sitting still', 'M3 6h14v10H3zM3 9h14'],
+    ['/app/rwas', 'Property demo', 'How a building could have a market', 'M4 17V8l6-4 6 4v9zM8 17v-5h4v5'],
+  ] },
+  { key: 'issuers', label: 'For issuers', items: [
+    ['/issuers', 'Bring an asset', 'Give your token somewhere to trade', 'M10 4v12M4 10h12'],
+    ['/app/rwas/how', 'How property works', 'The steps, from deed to market', 'M5 3h7l3 3v11H5zM8 9h4M8 12h4'],
+  ] },
+]
+const PLAIN: [string, string][] = [['/#how', 'How it works'], ['/#safety', 'Safety'], ['/docs', 'Docs']]
+export const openSearch = () => document.dispatchEvent(new Event('mw:search'))
+const Glass = () => <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="M13.500 13.500L17 17" /></svg>
 
-export type V2NavActive = (typeof LINKS)[number]['key']
+const Links = ({ items, close }: { items: Item[]; close: () => void }) => <>{items.map(([href, t, d, i]) => (
+  <Link key={href} href={href} onClick={close} className="flex gap-3.5 items-center p-3 rounded-[15px] no-underline hover:bg-[#F1F4FD]" style={{ color: 'var(--mw-ink)' }}>
+    <span className="w-11 h-11 rounded-[14px] grid place-items-center shrink-0" style={{ background: 'var(--mw-pale)', color: '#1F3BE0' }}><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={i} /></svg></span>
+    <span><b className="font-semibold">{t}</b><small className="block text-[14px]" style={{ color: 'var(--mw-ink-3)' }}>{d}</small></span>
+  </Link>))}</>
 
-/** The link for the current page: its own path or anything under it (/agents/leaderboard → Agents). */
-function activeFor(pathname: string): V2NavActive | undefined {
-  return LINKS.find((l) => pathname === l.href || pathname.startsWith(l.href + '/'))?.key
-}
-
-export function V2Nav({ active }: { active?: V2NavActive }) {
-  const pathname = usePathname() ?? ''
-  const current = active ?? activeFor(pathname)
-  const [open, setOpen] = useState(false)
-  useEffect(() => { setOpen(false) }, [pathname])
+export function V2Nav(_: { active?: V2NavActive } = {}) {
+  const path = usePathname() ?? ''
+  const [open, setOpen] = useState<string | null>(null)
+  const ref = useRef<HTMLElement>(null)
+  useEffect(() => { setOpen(null) }, [path])
   useEffect(() => {
     if (!open) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(null) }
+    const out = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(null) }
+    document.addEventListener('keydown', key); document.addEventListener('pointerdown', out)
+    return () => { document.removeEventListener('keydown', key); document.removeEventListener('pointerdown', out) }
   }, [open])
-
+  const close = () => setOpen(null), menu = MENUS.find((m) => m.key === open)
+  const item = 'min-h-[42px] px-3.5 rounded-[12px] inline-flex items-center gap-1.5 text-[15px] font-medium bg-transparent border-0 cursor-pointer no-underline hover:bg-[#F1F4FD]'
   return (
-    <header
-      className="font-geist sticky top-0 z-50"
-      style={{ background: 'rgba(246,246,250,0.82)', backdropFilter: 'saturate(1.4) blur(14px)', WebkitBackdropFilter: 'saturate(1.4) blur(14px)', borderBottom: '1px solid var(--mw-line)' }}
-    >
-      <div className="mx-auto max-w-[1200px] px-[clamp(16px,4vw,40px)] h-[64px] flex items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-2.5 no-underline shrink-0" style={{ color: 'var(--mw-ink)' }}>
-          <MineralMark size={28} />
-          <span className="font-semibold text-[18px] tracking-[-0.02em]">Mintware</span>
-        </Link>
-
-        <nav aria-label="Primary" className="max-[959px]:hidden flex items-center gap-1 rounded-[14px] p-1" style={{ background: 'var(--mw-well)', boxShadow: 'var(--mw-inset)' }}>
-          {LINKS.map((f) => {
-            const on = current === f.key
-            return (
-              <Link
-                key={f.key}
-                href={f.href}
-                aria-current={on ? 'page' : undefined}
-                className="px-3.5 py-1.5 rounded-[10px] text-[14px] font-medium no-underline transition-colors hover:!text-[var(--mw-ink)]"
-                style={on ? { background: '#fff', boxShadow: 'var(--mw-raise-sm)', color: 'var(--mw-ink)' } : { color: 'var(--mw-ink-2)' }}
-              >
-                {f.label}
-              </Link>
-            )
-          })}
-        </nav>
-
-        <div className="flex items-center gap-2.5">
-          <span className="max-[480px]:hidden rounded-full px-2.5 py-1 text-[12px] font-semibold" style={{ background: 'var(--mw-band)', color: 'var(--mw-ink-2)' }}>Testnet</span>
-          <button
-            onClick={() => setOpen((o) => !o)}
-            aria-label={open ? 'Close menu' : 'Menu'}
-            aria-expanded={open}
-            aria-controls="site-menu"
-            className="min-[960px]:hidden mw-btn-quiet !w-11 !h-11 !min-h-0 !px-0"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              {open ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
-            </svg>
-          </button>
-          <Link href="/app/markets" className="mw-btn !min-h-[40px] text-[14px] whitespace-nowrap">Launch app</Link>
+    <header ref={ref} className="sticky top-2.5 z-50 mx-auto mt-3 w-[calc(100%-24px)] max-w-[1240px]">
+      <nav aria-label="Mintware" className="flex items-center gap-1 min-h-[62px] pl-4 pr-2.5 rounded-[18px]" style={{ background: 'rgba(255,255,255,.86)', backdropFilter: 'blur(18px) saturate(1.4)', WebkitBackdropFilter: 'blur(18px) saturate(1.4)', boxShadow: '0 14px 40px -22px rgba(26,47,176,.55),0 0 0 1px #E3E9F8', color: 'var(--mw-ink)' }}>
+        <Link href="/" aria-label="Mintware home" className="mr-4 inline-flex min-h-[44px] items-center" style={{ color: 'inherit' }}><MintwareLogo /></Link>
+        <div className="max-[1023px]:hidden flex items-center gap-0.5">
+          {MENUS.map((m) => <button key={m.key} onClick={() => setOpen(open === m.key ? null : m.key)} aria-expanded={open === m.key} className={item}>{m.label}<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M2.500 4.500L6 8l3.500-3.500" /></svg></button>)}
+          {PLAIN.map(([h, t]) => <Link key={h} href={h} className={item} style={{ color: 'inherit' }}>{t}</Link>)}
         </div>
-      </div>
-
+        <span className="flex-1" />
+        <button onClick={openSearch} className="flex items-center gap-2 min-h-[42px] px-3 rounded-[12px] border-0 cursor-pointer text-[15px]" style={{ background: '#EEF2FF', color: '#4A5580' }} aria-label="Search"><Glass /><span className="max-[1023px]:hidden">Search</span></button>
+        <Link href="/app/start" className="ew-btn !min-h-[42px] !px-4 ml-1.5 whitespace-nowrap">Get started</Link>
+        <button onClick={() => setOpen(open === 'all' ? null : 'all')} aria-expanded={open === 'all'} aria-label={open === 'all' ? 'Close menu' : 'Menu'} className="min-[1024px]:hidden w-11 h-11 grid place-items-center rounded-[12px] border-0 bg-transparent cursor-pointer" style={{ color: 'inherit' }}><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">{open === 'all' ? <path d="M5 5l10 10M15 5L5 15" /> : <path d="M3 7h14M3 13h14" />}</svg></button>
+      </nav>
       {open && (
-        <div id="site-menu" className="min-[960px]:hidden px-4 pb-4">
-          <nav aria-label="Primary" className="mw-raise rounded-[18px] p-2 flex flex-col">
-            {LINKS.map((f) => (
-              <Link
-                key={f.key}
-                href={f.href}
-                onClick={() => setOpen(false)}
-                aria-current={current === f.key ? 'page' : undefined}
-                className="px-4 py-3 rounded-[12px] text-[15px] font-medium no-underline"
-                style={current === f.key ? { background: 'var(--mw-band)', color: 'var(--mw-ink)' } : { color: 'var(--mw-ink-2)' }}
-              >
-                {f.label}
-              </Link>
-            ))}
-          </nav>
+        <div className="ew-in absolute inset-x-0 top-[calc(100%+8px)] bg-white rounded-[22px] p-3.5 max-h-[calc(100dvh-110px)] overflow-auto" style={{ boxShadow: '0 40px 80px -30px rgba(26,47,176,.65),0 0 0 1px #E3E9F8' }}>
+          {menu ? <div className="grid grid-cols-2 gap-1"><Links items={menu.items} close={close} /></div> : <>{MENUS.map((m) => <div key={m.key}><b className="block px-3 pt-2 pb-1 text-[14px] font-semibold" style={{ color: 'var(--mw-ink-3)' }}>{m.label}</b><div className="grid min-[640px]:grid-cols-2 gap-1"><Links items={m.items} close={close} /></div></div>)}<div className="flex flex-wrap gap-1 mt-2 pt-2" style={{ borderTop: '1px solid #E0E6F6' }}>{PLAIN.map(([h, t]) => <Link key={h} href={h} onClick={close} className={item} style={{ color: 'var(--mw-ink)' }}>{t}</Link>)}</div></>}
         </div>
       )}
     </header>

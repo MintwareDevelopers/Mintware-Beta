@@ -97,7 +97,7 @@ export default function AcceptPage({ params }: { params: Promise<{ slug: string 
                   <button onClick={accept} disabled={state === 'accepting' || !invite?.role} className="w-full mw-btn !min-h-[48px] disabled:opacity-50">
                     {state === 'accepting' ? 'Signing + attesting…' : 'Accept invitation'}
                   </button>
-                  {state === 'error' && <p role="status" className="mt-3 rounded-[14px] bg-[#FBE9E7] px-4 py-3 text-[13.5px] text-[#B42318]">{msg}</p>}
+                  {state === 'error' && <p role="status" className="mt-3 rounded-[14px] bg-[#FBE9E7] px-4 py-3 text-[13.5px] text-[#B8431C]">{msg}</p>}
                 </div>
               )}
             </>

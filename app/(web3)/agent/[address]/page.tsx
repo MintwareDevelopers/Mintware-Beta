@@ -153,7 +153,7 @@ function AgentProfileContent() {
               <div className="flex items-center gap-1.5 text-[11px] font-semibold text-ink-soft tracking-[0.1em] uppercase mb-[14px]">
                 ERC-8004 Identity
                 {agent.metadata_url && (
-                  <a href={agent.metadata_url} target="_blank" rel="noopener noreferrer" className="ml-auto text-[11px] text-peri-deep no-underline font-semibold inline-flex items-center gap-1 px-[10px] py-1 rounded-full bg-ground-cool border border-hair hover:border-[rgba(108,108,240,0.4)]">
+                  <a href={agent.metadata_url} target="_blank" rel="noopener noreferrer" className="ml-auto text-[11px] text-peri-deep no-underline font-semibold inline-flex items-center gap-1 px-[10px] py-1 rounded-full bg-ground-cool border border-hair hover:border-[rgba(39, 70, 255,0.4)]">
                     View metadata ↗
                   </a>
                 )}

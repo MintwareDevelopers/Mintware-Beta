@@ -55,7 +55,7 @@ export function TeamOrgBar() {
             {/* Status in the material: solid = live, dotted = still being set up. */}
             {active?.funded
               ? <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold rounded-full px-2.5 py-0.5 bg-[#E3F4EA] text-[#0F7A43]"><span className="w-1.5 h-1.5 rounded-full bg-[#22A45D]" aria-hidden />Treasury live</span>
-              : <span className="mw-tex-dots text-[11.5px] font-semibold rounded-full px-2.5 py-0.5 text-[#4B2FA0]" style={{ backgroundColor: '#EDE9FB' }}>No treasury yet</span>}
+              : <span className="mw-tex-dots text-[11.5px] font-semibold rounded-full px-2.5 py-0.5 text-[#1F3BE0]" style={{ backgroundColor: '#E6ECFF' }}>No treasury yet</span>}
           </span>
           {orgs.length > 1 && (
             <Link href="/app/org" className="text-[12px] text-ink-soft hover:text-ink no-underline">+{orgs.length - 1} more org{orgs.length - 1 > 1 ? 's' : ''} →</Link>
@@ -74,7 +74,7 @@ export function TeamOrgBar() {
 
 function Bar({ tone, children }: { tone: 'muted' | 'peri' | 'live'; children: React.ReactNode }) {
   // Muted states (no wallet, loading) sit recessed; an org the wallet belongs to is a raised card you act on.
-  const accent = tone === 'live' ? 'rgba(15,122,67,.28)' : tone === 'peri' ? 'rgba(91,91,230,.26)' : null
+  const accent = tone === 'live' ? 'rgba(15,122,67,.28)' : tone === 'peri' ? 'rgba(39, 70, 255,.26)' : null
   return (
     <div
       className={`mb-6 rounded-[18px] px-4 py-3 flex items-center justify-between gap-3 flex-wrap text-[14px] ${accent ? 'mw-raise' : 'mw-inset'}`}

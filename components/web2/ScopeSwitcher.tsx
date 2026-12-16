@@ -14,7 +14,7 @@ type Ws = { mode: AppMode; label: string; sub: string; glyph: string; tile: stri
 function useWorkspaces(): Ws[] {
   const { active } = useActiveOrg()
   const list: Ws[] = [
-    { mode: 'user', label: 'Personal', sub: 'Markets and portfolio', glyph: 'P', tile: 'linear-gradient(160deg,#E4E4FE,#A9A7FA)', ink: '#2E2BA8' },
+    { mode: 'user', label: 'Personal', sub: 'Markets and portfolio', glyph: 'P', tile: 'linear-gradient(160deg,#E4E4FE,#9CC7FF)', ink: '#2E2BA8' },
     { mode: 'team', label: active?.name ?? 'Team', sub: active ? 'Treasury' : 'Treasury · preview', glyph: (active?.name ?? 'T').slice(0, 1).toUpperCase(), tile: 'linear-gradient(160deg,#FDE3D7,#F2B79C)', ink: '#8A3A17' },
   ]
   return list

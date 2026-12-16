@@ -74,10 +74,10 @@ export function V1Card() {
             </div>
             {/* The card balance as a level in a well: solid is what's ready to spend, dotted is what the next refill tops up. */}
             <div className="mt-4 h-3.5 rounded-full overflow-hidden flex" style={{ background: 'var(--mw-well)', boxShadow: 'var(--mw-inset)' }} aria-hidden="true">
-              <div className="h-full rounded-l-full" style={{ width: '48%', background: '#7C7AF0' }} />
-              <div className="h-full mw-tex-dots" style={{ width: '22%', backgroundColor: '#E1DBFA' }} />
+              <div className="h-full rounded-l-full" style={{ width: '48%', background: '#4B7BFF' }} />
+              <div className="h-full mw-tex-dots" style={{ width: '22%', backgroundColor: '#DCE6FF' }} />
             </div>
-            <div className="flex justify-between text-[12.5px] mt-2" style={{ color: '#62626F' }}><span>Ready to spend</span><span>Only what you spent is refilled</span></div>
+            <div className="flex justify-between text-[12.5px] mt-2" style={{ color: '#566089' }}><span>Ready to spend</span><span>Only what you spent is refilled</span></div>
           </div>
           <div className="rounded-[20px] p-5" style={PLAIN}>
             <div className="flex items-center gap-3">
@@ -89,7 +89,7 @@ export function V1Card() {
             </div>
             <input type="range" min={100} max={5000} step={100} value={limit} onChange={(e) => setLimit(Number(e.target.value))} className="mw-range w-full mt-4" style={{ ['--mw-fill' as string]: `${((limit - 100) / 4900) * 100}%` }} aria-label="Daily refill limit" />
             <div className="flex items-center justify-between mt-4">
-              <span className="inline-flex items-center gap-2 text-[13px] font-semibold" style={{ color: frozen ? '#454552' : '#0F7A43' }}>
+              <span className="inline-flex items-center gap-2 text-[13px] font-semibold" style={{ color: frozen ? '#3F4A73' : '#0F7A43' }}>
                 <span className={`w-2 h-2 rounded-full ${frozen ? 'mw-tex-hatch' : ''}`} style={{ background: frozen ? '#D9D9E2' : '#22A45D' }} />{frozen ? 'Card frozen' : 'Card active'}
               </span>
               <button onClick={() => setFrozen((f) => !f)} aria-pressed={frozen} className="mw-btn-quiet !min-h-[40px]">{frozen ? 'Unfreeze' : 'Freeze card'}</button>
@@ -107,17 +107,17 @@ export function V1Card() {
                 <span
                   className="flex-none w-10 h-10 rounded-full grid place-items-center text-[13px] font-semibold"
                   style={t.kind === 'refill'
-                    ? { background: 'linear-gradient(160deg,#E4E4FE,#A9A7FA)', color: '#2E2BA8', boxShadow: 'inset 0 1px 0 #fff' }
-                    : { background: 'var(--mw-well)', color: '#454552', boxShadow: 'var(--mw-inset)' }}
+                    ? { background: 'linear-gradient(160deg,#E4E4FE,#9CC7FF)', color: '#2E2BA8', boxShadow: 'inset 0 1px 0 #fff' }
+                    : { background: 'var(--mw-well)', color: '#3F4A73', boxShadow: 'var(--mw-inset)' }}
                   aria-hidden="true"
                 >
                   {t.kind === 'refill' ? '↺' : t.merchant.charAt(0)}
                 </span>
                 <span className="flex-1 min-w-0">
                   <span className="block font-semibold truncate">{t.merchant}</span>
-                  <span className="block text-[12.5px] mt-0.5" style={{ color: '#62626F' }}>{t.when} · {t.kind === 'refill' ? 'Auto-refill' : 'Purchase'}</span>
+                  <span className="block text-[12.5px] mt-0.5" style={{ color: '#566089' }}>{t.when} · {t.kind === 'refill' ? 'Auto-refill' : 'Purchase'}</span>
                 </span>
-                <span className="font-mono" style={{ color: t.kind === 'refill' ? '#0F7A43' : '#15151D' }}>
+                <span className="font-mono" style={{ color: t.kind === 'refill' ? '#0F7A43' : '#0B1440' }}>
                   {t.kind === 'refill' ? '+' : '−'}{money(t.amount)}
                 </span>
               </li>

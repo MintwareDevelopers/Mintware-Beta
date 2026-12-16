@@ -42,7 +42,7 @@ function Progress({ signed, need }: { signed: number; need: number }) {
   return (
     <span className="inline-flex items-center gap-1.5">
       {Array.from({ length: need }).map((_, k) => (
-        <span key={k} className={`w-3 h-3 rounded-full ${k < signed ? '' : 'mw-tex-dots'}`} style={k < signed ? { background: '#7C7AF0' } : { backgroundColor: '#EDE9FB', boxShadow: 'inset 0 0 0 1px rgba(91,91,230,.25)' }} />
+        <span key={k} className={`w-3 h-3 rounded-full ${k < signed ? '' : 'mw-tex-dots'}`} style={k < signed ? { background: '#4B7BFF' } : { backgroundColor: '#E6ECFF', boxShadow: 'inset 0 0 0 1px rgba(39, 70, 255,.25)' }} />
       ))}
       <span className="text-[12.5px] text-ink-mid ml-1">{signed} of {need} signed</span>
     </span>
@@ -105,7 +105,7 @@ export default function TeamPolicy() {
 
       <div className="mw-raise rounded-[22px] overflow-hidden">
         {(view === 'pending' ? PENDING : HISTORY).map((item, i) => (
-          <div key={i} className="flex items-center gap-4 px-5 py-4 border-b border-[rgba(21,21,29,.06)] last:border-0 flex-wrap">
+          <div key={i} className="flex items-center gap-4 px-5 py-4 border-b border-[rgba(11, 20, 64,.06)] last:border-0 flex-wrap">
             <div className="min-w-0 flex-1">
               <div className="font-semibold text-[15px] text-ink truncate">{item.title}</div>
               <div className="text-[13.5px] text-ink-mid mt-0.5 truncate">{item.detail}</div>

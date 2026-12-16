@@ -5,7 +5,7 @@ import { WaitlistForm } from '@/components/marketing/WaitlistForm'
 import { Page, Section, SectionHead, Hero, GlassList, IconTile, Arrow, CTA } from '@/components/marketing/Story'
 import { IconRules, IconStocks, IconCurated, IconDepth, IconHolders, IconTrade } from '@/components/ui2/MineralIcons'
 
-export const metadata = { title: 'Issuers — Mintware', description: 'Your token. Real liquidity. Deep, fair markets for tokenized stocks and real-world assets, funded by your own holders.' }
+export const metadata = { title: 'Issuers — Mintware', description: 'Your token. Real liquidity. Somewhere for your token to trade, starting with a test market.' }
 
 // The page argues: a thin market makes a good asset look bad → the usual fix is rented, ours is owned → here is
 // how a market goes live → your compliance comes with you → talk to us.
@@ -16,7 +16,7 @@ const DEEP = [92, 80, 70, 62, 54]
 function Book({ rows, deep }: { rows: number[]; deep?: boolean }) {
   return <div className="flex flex-col gap-1.5">
     {rows.map((w, i) => <div key={i} className="h-3 rounded-full" style={{ background: 'var(--mw-well)', boxShadow: 'var(--mw-inset)' }}>
-      <div className={`h-full rounded-full ${deep ? '' : 'mw-tex-hatch'}`} style={{ width: `${w}%`, backgroundColor: deep ? '#7C7AF0' : '#D9D9E2' }} />
+      <div className={`h-full rounded-full ${deep ? '' : 'mw-tex-hatch'}`} style={{ width: `${w}%`, backgroundColor: deep ? '#4B7BFF' : '#D9D9E2' }} />
     </div>)}
   </div>
 }
@@ -27,7 +27,7 @@ function DepthCompare() {
       <div className="text-[13px] text-ink-soft mt-1">Wide spread, little depth</div>
       <div className="mt-5"><Book rows={THIN} /></div>
     </div>
-    <div className="mw-raise-lg rounded-[22px] p-5" style={{ outline: '2px solid rgba(91,91,230,.28)', outlineOffset: -2 }}>
+    <div className="mw-raise-lg rounded-[22px] p-5" style={{ outline: '2px solid rgba(39, 70, 255,.28)', outlineOffset: -2 }}>
       <div className="text-[13px] font-semibold">With Mintware</div>
       <div className="text-[13px] mt-1" style={{ color: 'var(--mw-gain)' }}>Tight spread, depth on every level</div>
       <div className="mt-5"><Book rows={DEEP} deep /></div>
@@ -87,7 +87,7 @@ export default function IssuersPage() {
           <div className="flex justify-between items-center"><div className="font-semibold text-ink-mid">Rented market maker</div><span className="text-[12px] text-ink-soft">The usual fix</span></div>
           <div className="mt-[18px]">{COMPARE.map(([k, a]) => <div key={k} className="grid grid-cols-[1fr_1.2fr] gap-3 py-3.5 text-[15px]" style={{ borderTop: '1px solid var(--mw-line)' }}><span className="text-ink-soft">{k}</span><span className="text-ink-mid">{a}</span></div>)}</div>
         </div>
-        <div className="mw-raise-lg rounded-[26px] p-[clamp(22px,3vw,32px)]" style={{ outline: '2px solid rgba(91,91,230,.28)', outlineOffset: -2 }}>
+        <div className="mw-raise-lg rounded-[26px] p-[clamp(22px,3vw,32px)]" style={{ outline: '2px solid rgba(39, 70, 255,.28)', outlineOffset: -2 }}>
           <div className="flex justify-between items-center"><div className="font-semibold">Your holders as the market</div><span className="text-[12px] font-semibold px-2.5 py-1 rounded-full text-white" style={{ background: 'var(--mw-btn)' }}>Mintware</span></div>
           <div className="mt-[18px]">{COMPARE.map(([k, , b]) => <div key={k} className="grid grid-cols-[1fr_1.2fr] gap-3 py-3.5 text-[15px]" style={{ borderTop: '1px solid var(--mw-line)' }}><span className="text-ink-soft">{k}</span><span className="font-medium">{b}</span></div>)}</div>
         </div>
@@ -106,7 +106,7 @@ export default function IssuersPage() {
         <ol className="mt-12 p-0 list-none grid gap-4 grid-cols-1 min-[560px]:grid-cols-2 min-[1100px]:grid-cols-4">
           {STAGES.map((s, i) => (
             <li key={s.t} className="mw-raise rounded-[22px] p-6 flex flex-col">
-              <div className="h-2 rounded-full overflow-hidden" style={{ background: 'var(--mw-well)', boxShadow: 'var(--mw-inset)' }} aria-hidden="true"><div className="h-full rounded-full" style={{ width: `${(i + 1) * 25}%`, background: '#7C7AF0' }} /></div>
+              <div className="h-2 rounded-full overflow-hidden" style={{ background: 'var(--mw-well)', boxShadow: 'var(--mw-inset)' }} aria-hidden="true"><div className="h-full rounded-full" style={{ width: `${(i + 1) * 25}%`, background: '#4B7BFF' }} /></div>
               <div className="flex items-center justify-between mt-5"><IconTile>{s.icon}</IconTile><span className="font-geist-mono text-[12px] text-ink-soft">Step {i + 1}</span></div>
               <div className="font-semibold text-[18px] tracking-[-0.02em] mt-5">{s.t}</div>
               <div className="text-[14.5px] text-ink-mid leading-[1.5] mt-1.5">{s.d}</div>
@@ -127,9 +127,9 @@ export default function IssuersPage() {
         </div>
         <div className="mw-raise rounded-[26px] p-[clamp(24px,3.4vw,40px)]">
           <IconTile><IconTrade /></IconTile>
-          <h3 className="font-semibold text-[clamp(24px,2.6vw,32px)] tracking-[-0.03em] leading-[1.12] mt-6 mb-0">Built where tokenized stocks trade.</h3>
+          <h3 className="font-semibold text-[clamp(24px,2.6vw,32px)] tracking-[-0.03em] leading-[1.12] mt-6 mb-0">Built on the networks Stock Tokens use.</h3>
           <p className="text-[15.5px] text-ink-mid leading-[1.6] mt-4">Mintware runs on Robinhood Chain, where tokenized equities already trade in on-chain pools, and on Base. Both on testnet today, ahead of an external audit.</p>
-          <Link href="/markets" className="mw-btn-quiet mt-4">See the markets <Arrow size={16} /></Link>
+          <Link href="/app/markets" className="mw-btn-quiet mt-4">See the markets <Arrow size={16} /></Link>
         </div>
       </div>
     </Section>

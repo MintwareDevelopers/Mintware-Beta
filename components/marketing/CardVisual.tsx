@@ -14,9 +14,9 @@ function Card({ tone, className = '' }: { tone: 'peri' | 'coral'; className?: st
       className={`absolute w-[300px] h-[188px] rounded-[22px] p-6 overflow-hidden ${className}`}
       style={{
         background: peri ? '#4E4CD8' : '#FBEEE7',
-        color: peri ? '#fff' : '#15151D',
+        color: peri ? '#fff' : '#0B1440',
         boxShadow: peri
-          ? '0 0 0 1px rgba(40,36,140,.6), 0 2px 2px rgba(21,21,29,.08), 0 30px 60px -24px rgba(40,36,120,.55), inset 0 1px 0 rgba(255,255,255,.25)'
+          ? '0 0 0 1px rgba(40,36,140,.6), 0 2px 2px rgba(11, 20, 64,.08), 0 30px 60px -24px rgba(40,36,120,.55), inset 0 1px 0 rgba(255,255,255,.25)'
           : 'var(--mw-raise-lg)',
       }}
     >
