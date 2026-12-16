@@ -1,11 +1,11 @@
 'use client'
 
 import { useState } from 'react'
-import { parseUnits } from 'viem'
 import { useChainId, useWalletClient, usePublicClient } from 'wagmi'
 import { getChainConfig } from '@/config/chains'
 import { executeSwap as executeLifi } from '@/lib/web2/providers/lifi'
 import { executeSwap as executeInternal } from '@/lib/web2/providers/mwInternal'
+import { approvalAmounts } from '@/lib/web2/swapParams'
 import { createTxToast, type TxToast } from '@/lib/web3/txToast'
 import type { LifiQuote } from '@/lib/web2/providers/lifi'
 import type { Quote } from './useQuote'
@@ -38,6 +38,7 @@ interface ExecuteArgs {
   quote:       Quote
   sellToken:   Token
   buyToken:    Token
+  /** Base units (wei), as a decimal string. */
   sellAmount:  string
 }
 
@@ -111,19 +112,18 @@ export function useSwap(): SwapState {
       // The aggregator's transactionRequest assumes the router already has
       // allowance; without this an ERC-20 sell reverts on first use.
       if (!isNative(args.sellToken.address)) {
-        const sellWei = parseUnits(args.sellAmount, args.sellToken.decimals)
         const allowance = await publicClient.readContract({
           address: args.sellToken.address as `0x${string}`,
           abi: ERC20_ABI, functionName: 'allowance', args: [owner, spender],
         }) as bigint
 
-        if (allowance < sellWei) {
+        for (const amount of approvalAmounts({ chainId, token: args.sellToken.address, sellAmountBase: args.sellAmount, allowance })) {
           setStatus('approving')
           const appr = createTxToast({ chainId, label: `Approve ${args.sellToken.symbol}` })
           try {
             const approveHash = await walletClient.writeContract({
               address: args.sellToken.address as `0x${string}`,
-              abi: ERC20_ABI, functionName: 'approve', args: [spender, sellWei],
+              abi: ERC20_ABI, functionName: 'approve', args: [spender, amount],
               account: walletClient.account, chain: walletClient.chain,
             })
             appr.submitted(approveHash)

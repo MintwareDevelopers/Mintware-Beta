@@ -8,6 +8,7 @@
 
 import { createHandler } from '@/lib/web2/routeHandler'
 import { TREASURY_ADDRESS } from '@/lib/constants'
+import { DEFAULT_SLIPPAGE_PERCENT, MAX_SLIPPAGE_PERCENT, MIN_SLIPPAGE_PERCENT } from '@/lib/web2/swapParams'
 
 const LIFI_QUOTE_URL = 'https://li.quest/v1/quote'
 const LIFI_FEE       = 0.005  // 0.5% — the ONLY fee source; client input is ignored
@@ -15,7 +16,7 @@ const INTEGRATOR     = process.env.LIFI_INTEGRATOR || process.env.NEXT_PUBLIC_LI
 
 interface QuoteBody {
   chainId: number; sellToken: string; buyToken: string
-  sellAmount: string; taker: string
+  sellAmount: string; taker: string; slippagePercent?: number
 }
 
 function validateBody(b: unknown): b is QuoteBody {
@@ -26,7 +27,9 @@ function validateBody(b: unknown): b is QuoteBody {
     typeof p.sellToken === 'string' && p.sellToken.length > 0 &&
     typeof p.buyToken === 'string' && p.buyToken.length > 0 &&
     typeof p.sellAmount === 'string' && p.sellAmount.length > 0 &&
-    typeof p.taker === 'string' && (p.taker as string).startsWith('0x')
+    typeof p.taker === 'string' && (p.taker as string).startsWith('0x') &&
+    (p.slippagePercent === undefined || (typeof p.slippagePercent === 'number' &&
+      p.slippagePercent >= MIN_SLIPPAGE_PERCENT && p.slippagePercent <= MAX_SLIPPAGE_PERCENT))
   )
 }
 
@@ -51,6 +54,7 @@ export const POST = createHandler(async (req, ctx) => {
     fromAmount:   body.sellAmount,
     fromAddress:  body.taker,
     integrator:   INTEGRATOR,
+    slippage:     String((body.slippagePercent ?? DEFAULT_SLIPPAGE_PERCENT) / 100),
   })
 
   // Fee is injected here, server-side, and CANNOT be removed by the client.

@@ -28,6 +28,7 @@ interface UseQuoteParams {
   taker: string
   feeRecipient?: string
   feeBps?: number
+  slippagePercent: number | null // null = unusable value: no quote
   enabled?: boolean
 }
 
@@ -47,7 +48,7 @@ export function useQuote(params: UseQuoteParams): QuoteState {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const abortRef = useRef<AbortController | null>(null)
 
-  const { sellToken, buyToken, sellAmount, taker, feeRecipient, feeBps, enabled = true } = params
+  const { sellToken, buyToken, sellAmount, taker, feeRecipient, feeBps, slippagePercent, enabled = true } = params
 
   useEffect(() => {
     // Clear previous timer
@@ -56,6 +57,7 @@ export function useQuote(params: UseQuoteParams): QuoteState {
     // Reset if inputs invalid
     if (
       !enabled ||
+      slippagePercent === null ||
       !sellToken ||
       !buyToken ||
       !sellAmount ||
@@ -97,6 +99,7 @@ export function useQuote(params: UseQuoteParams): QuoteState {
           sellAmount: sellAmountWei,
           taker,
           feeBps:     feeBps ?? chainConfig.feeBps,
+          slippagePercent,
         })
 
         // Meta-router augmentation (flag-gated). fetchBestRoute asks whether a Mintware V4 pool
@@ -112,6 +115,7 @@ export function useQuote(params: UseQuoteParams): QuoteState {
           lifiBuyAmount:  lifi.buyAmount,
           lifiGasCostUsd: lifi.gasCostUSD  != null ? parseFloat(lifi.gasCostUSD)  : null,
           fromAmountUsd:  lifi.fromAmountUSD != null ? parseFloat(lifi.fromAmountUSD) : null,
+          slippageBps: Math.round(slippagePercent * 100),
           signal: abortRef.current.signal,
         }).catch(() => null)
 
@@ -149,7 +153,7 @@ export function useQuote(params: UseQuoteParams): QuoteState {
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current)
     }
-  }, [chainId, sellToken?.address, buyToken?.address, sellAmount, taker, enabled, feeRecipient, feeBps]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [chainId, sellToken?.address, buyToken?.address, sellAmount, taker, enabled, feeRecipient, feeBps, slippagePercent]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return state
 }

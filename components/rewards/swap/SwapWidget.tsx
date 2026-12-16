@@ -14,6 +14,7 @@
 
 import { useState, useCallback, useMemo, useEffect, useRef } from 'react'
 import { useAccount, useBalance, useReadContract, useChainId, useSwitchChain } from 'wagmi'
+import { MAX_SLIPPAGE_PERCENT, MIN_SLIPPAGE_PERCENT, slippagePercent } from '@/lib/web2/swapParams'
 import { useQuote } from '@/hooks/useQuote'
 import { useSwap } from '@/hooks/useSwap'
 import { useTokenList } from '@/hooks/useTokenList'
@@ -109,6 +110,8 @@ export function SwapWidget({ preselectBuy, preselectChainId }: {
       ? (Number(erc20BalanceRaw) / 10 ** sellToken.decimals).toFixed(6)
       : null
 
+  const tolerance = slippagePercent(customSlippage, slippage)
+
   // Quote
   const { quote, buyAmount, priceImpact, isLoading: isQuoting, error: quoteError, highImpactWarning } = useQuote({
     sellToken,
@@ -117,6 +120,7 @@ export function SwapWidget({ preselectBuy, preselectChainId }: {
     taker: address ?? '',
     feeRecipient: chainConfig?.feeRecipient || undefined,
     feeBps: chainConfig?.feeBps ?? 50,
+    slippagePercent: tolerance,
     enabled: isConnected && !!sellToken && !!buyToken && !!sellAmount,
   })
 
@@ -198,6 +202,7 @@ export function SwapWidget({ preselectBuy, preselectChainId }: {
     if (!isConnected) return 'Connect Wallet'
     if (!sellToken || !buyToken) return 'Select Token'
     if (!sellAmount || parseFloat(sellAmount) <= 0) return 'Enter an Amount'
+    if (tolerance === null) return 'Check Slippage'
     if (isQuoting) return 'Getting quote…'
     if (quoteError) return 'Retry Quote'
     if (!quote) return 'Enter an Amount'
@@ -239,8 +244,6 @@ export function SwapWidget({ preselectBuy, preselectChainId }: {
     const raw = BigInt(whole || '0') * BigInt(10 ** decimals) + BigInt(fracPadded || '0')
     return raw.toString()
   }
-
-  const activeSlippage = customSlippage ? parseFloat(customSlippage) : slippage
 
   useEffect(() => {
     if (!showConfirm || !isSwapping) {
@@ -428,8 +431,9 @@ export function SwapWidget({ preselectBuy, preselectChainId }: {
               <input
                 className="w-[64px] px-[6px] min-h-[30px] rounded-[9px] border-0 bg-white font-geist-mono text-[12.5px] text-ink text-center outline-none focus-visible:outline-2 focus-visible:outline-[var(--mw-btn)]"
                 type="number"
-                min="0.01"
-                max="50"
+                min={MIN_SLIPPAGE_PERCENT}
+                max={MAX_SLIPPAGE_PERCENT}
+                aria-invalid={tolerance === null}
                 step="0.1"
                 placeholder="Custom"
                 aria-label="Custom slippage percent"
@@ -437,6 +441,7 @@ export function SwapWidget({ preselectBuy, preselectChainId }: {
                 onChange={e => setCustomSlippage(e.target.value)}
               />
             </div>
+            {tolerance === null && <span role="alert" className="text-[12.5px] text-[#B42318]">Enter {MIN_SLIPPAGE_PERCENT}% to {MAX_SLIPPAGE_PERCENT}%.</span>}
           </div>
 
           {/* Route info strip — includes estimated network fee */}
