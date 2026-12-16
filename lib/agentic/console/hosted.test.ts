@@ -14,6 +14,7 @@ vi.mock('../ops/supabase-store', () => ({ SupabaseOpsStore: class { entries = mo
 import ConsolePage from '@/app/app/agentic/console/page'
 import { POST } from '@/app/api/agentic/console/ack/route'
 const id = 'a'.repeat(64)
+const operator = '0x000000000000000000000000000000000000abcd'
 const item = { id, scope: 'base-engine', key: 'band', title: 'Outside recorded band', audience: 'operations', recipient: 'operator', type: 'escalation', state: 'open', blocking: true, createdAt: Date.now(), updatedAt: Date.now(), evidence: [] }
 const page = (area = 'inbox') => ConsolePage({ searchParams: Promise.resolve({ area }) })
 const request = (body: unknown = { id }, origin = 'https://mintware.test') => new Request('https://mintware.test/api/agentic/console/ack', { method: 'POST', headers: { origin }, body: JSON.stringify(body) })
@@ -22,15 +23,20 @@ beforeEach(() => {
   for (const key of ['AGENTIC_UI_ENABLED', 'AGENTIC_CONSOLE_ENABLED']) vi.stubEnv(key, 'true')
   vi.stubEnv('AGENTIC_STORE', 'supabase')
   mocks.headers = new Headers({ host: 'mintware.test' }); mocks.cookie = 'verified-token'
-  mocks.verify.mockResolvedValue({ userId: 'admin-id', role: 'admin' })
+  vi.stubEnv('AGENTIC_CONSOLE_WALLETS', operator.toUpperCase().replace('0X', '0x'))
+  mocks.verify.mockResolvedValue({ userId: 'admin-id', role: null, walletAddresses: [operator] })
   mocks.local.mockResolvedValue(null)
   mocks.entries.mockResolvedValue([{ kind: 'inbox', item }, { kind: 'supervisor_skill', entry: 'base-engine', skill: 'ops', status: 'ok', finishedAt: Date.now(), actionsTaken: 0, conditions: [], measures: { idleBps: 4000 } }])
   mocks.lock.mockResolvedValue(mocks.release); mocks.append.mockResolvedValue(undefined)
 })
 afterEach(() => vi.unstubAllEnvs())
-it.each(['no-session', 'member', 'manager', 'owner-not-a-role', 'null-role', 'ui-off', 'console-off', 'local-store', 'no-token', 'forged-role-cookie'])('%s fails with 404 before all store calls', async mode => {
+it.each(['no-session', 'org-admin-not-listed', 'no-wallets', 'empty-list', 'malformed-list', 'ui-off', 'console-off', 'local-store', 'no-token', 'forged-role-cookie'])('%s fails with 404 before all store calls', async mode => {
   if (mode === 'no-session') mocks.verify.mockResolvedValue(null)
-  if (['member', 'manager', 'owner-not-a-role', 'null-role'].includes(mode)) mocks.verify.mockResolvedValue({ userId: 'u', role: mode === 'null-role' ? null : mode === 'owner-not-a-role' ? 'owner' : mode })
+  // A customer's org admin is not a Mintware operator.
+  if (mode === 'org-admin-not-listed') mocks.verify.mockResolvedValue({ userId: 'u', role: 'admin', walletAddresses: [`0x${'9'.repeat(40)}`] })
+  if (mode === 'no-wallets') mocks.verify.mockResolvedValue({ userId: 'u', role: 'admin' })
+  if (mode === 'empty-list') vi.stubEnv('AGENTIC_CONSOLE_WALLETS', ' , ')
+  if (mode === 'malformed-list') vi.stubEnv('AGENTIC_CONSOLE_WALLETS', `${operator},0x123`)
   if (mode === 'ui-off') vi.stubEnv('AGENTIC_UI_ENABLED', 'false')
   if (mode === 'console-off') vi.stubEnv('AGENTIC_CONSOLE_ENABLED', 'false')
   if (mode === 'local-store') vi.stubEnv('AGENTIC_STORE', 'local')
@@ -41,8 +47,7 @@ it.each(['no-session', 'member', 'manager', 'owner-not-a-role', 'null-role', 'ui
   expect(mocks.readFile).not.toHaveBeenCalled()
   expect(mocks.loadLocal).not.toHaveBeenCalled()
 })
-it.each(['admin'])('renders hosted fixture rows for %s with bounded reads', async role => {
-  mocks.verify.mockResolvedValue({ userId: 'u', role })
+it('renders hosted fixture rows for a listed operator with bounded reads', async () => {
   for (const area of ['inbox', 'markets', 'scorecard', 'roster', 'governance', 'pipeline', 'golive']) {
     const html = renderToStaticMarkup(await page(area))
     expect(html).toContain('Hosted journal: latest 100 runs')

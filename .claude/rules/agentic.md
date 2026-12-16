@@ -106,9 +106,12 @@ migrations, then set flags.
 
 - `/app/agentic/console` requires exact `AGENTIC_UI_ENABLED=true`,
   `AGENTIC_CONSOLE_ENABLED=true`, and `AGENTIC_STORE=supabase`, plus a verified Privy
-  bearer token or existing `privy-token` cookie with authoritative admin membership.
-  Flags, missing/invalid sessions and other roles return 404 before any store calls. Role cookies
-  grant no access. Only the existing admin team role is accepted; the shared RBAC ladder is unchanged (no owner role).
+  bearer token or existing `privy-token` cookie belonging to a user who has linked a wallet listed in
+  `AGENTIC_CONSOLE_WALLETS` (comma-separated; empty or malformed closes the console). Flags, missing/invalid
+  sessions and unlisted users return 404 before any store calls. Team roles are NOT used (2026-12-15): they are per
+  customer organization, so an org admin must never reach Mintware's operator console.
+- The shared `AGENTIC_UI_ENABLED` flag never publishes a page on its own: journey, launch, monitor and review have
+  their own layouts requiring their feature flag (`lib/agentic/ui/featureGate.ts`; `tests/agentic/console-only.test.ts`).
 - The verified development local-review gate and its original file loader are unchanged.
   Hosted loading never falls back to local artifacts. One `entries({latestRuns: 100})` read supplies
   inbox, recorded market measures, roster, T35 scorecards and journal governance observations.
@@ -250,7 +253,7 @@ needs its own real appraiser key; never reuse this sample key for one.
 
 - Hosted `/app/agentic/console/review` and `/review/[id]` require the exact existing
   console gate: `AGENTIC_UI_ENABLED=true`, `AGENTIC_CONSOLE_ENABLED=true`,
-  `AGENTIC_STORE=supabase`, verified Privy session and authoritative admin role.
+  `AGENTIC_STORE=supabase`, verified Privy session and a wallet listed in `AGENTIC_CONSOLE_WALLETS`.
   Local-review cookies do not authorize wallet signing. The console navigation opens Review.
 - Preparations originate in ops/appraisal outcomes and local `OpsStore` tasks. The
   supervisor copies awaiting-approval transactions into durable inbox conditions.

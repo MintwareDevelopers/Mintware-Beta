@@ -21,17 +21,18 @@ const request = (body: unknown, origin = 'https://mintware.test') => new Request
 const input = () => { const {chainId,to,data,value} = p(); return {account: from,chainId,to,data,value} }
 beforeEach(() => {
   vi.clearAllMocks(); m.cookie = 'token'; m.headers = new Headers()
-  m.session = { userId: 'admin', role: 'admin', walletAddresses: [from] }
+  vi.stubEnv('AGENTIC_CONSOLE_WALLETS', `${from},${to}`)
+  m.session = { userId: 'admin', role: null, walletAddresses: [from] }
   vi.stubEnv('AGENTIC_UI_ENABLED', 'true'); vi.stubEnv('AGENTIC_CONSOLE_ENABLED', 'true'); vi.stubEnv('AGENTIC_STORE', 'supabase')
   m.events = [{kind:'inbox',item:{id:'a'.repeat(64),scope:'engine',type:'prepared',title:'Recenter market liquidity',state:'open',transaction:p(),evidence:['recorded snapshot']}}]
   m.entries.mockImplementation(async () => m.events); m.append.mockImplementation(async e => {m.events.push(e)}); m.call.mockResolvedValue({})
 })
 afterEach(() => vi.unstubAllEnvs())
-it.each(['ui-off','console-off','local-store','member','missing','no-token'])('gates list/detail and both routes before store access: %s', async mode => {
+it.each(['ui-off','console-off','local-store','org-admin-not-listed','missing','no-token'])('gates list/detail and both routes before store access: %s', async mode => {
   if (mode === 'ui-off') vi.stubEnv('AGENTIC_UI_ENABLED','false')
   if (mode === 'console-off') vi.stubEnv('AGENTIC_CONSOLE_ENABLED','false')
   if (mode === 'local-store') vi.stubEnv('AGENTIC_STORE','local')
-  if (mode === 'member') m.session = { role: 'member' }
+  if (mode === 'org-admin-not-listed') m.session = { role: 'admin', walletAddresses: [`0x${'9'.repeat(40)}`] }
   if (mode === 'missing') m.session = null
   if (mode === 'no-token') m.cookie = undefined
   await expect(List()).rejects.toThrow('404'); await expect(Detail(context())).rejects.toThrow('404')
@@ -56,7 +57,7 @@ it('requires same origin, strict bounded body, and linked prepared account', asy
   expect((await simulate(request({...input(),rpc:'http://evil.test'}),context())).status).toBe(400)
   expect((await submitted(request({txHash:'x'.repeat(40000)}),context())).status).toBe(413)
   expect(m.entries).not.toHaveBeenCalled()
-  m.session = {role:'admin',userId:'admin',walletAddresses:[to]}
+  m.session = {role:null,userId:'admin',walletAddresses:[to]}
   expect((await simulate(request(input()),context())).status).toBe(403)
   expect(m.call).not.toHaveBeenCalled()
 })
