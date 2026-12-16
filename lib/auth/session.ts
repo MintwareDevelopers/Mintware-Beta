@@ -23,7 +23,12 @@ export type VerifiedSession = {
 
 function credentials(): { appId: string; appSecret: string } | null {
   const appId = process.env.NEXT_PUBLIC_PRIVY_APP_ID?.trim()
-  const appSecret = process.env.PRIVY_APP_SECRET?.trim()
+  // Visitors may log in through a different Privy app than the one holding the server wallets
+  // (PRIVY_APP_ID / PRIVY_APP_SECRET). A secret only works for its own app, so the server-wallet secret is
+  // reused only when both are the same app.
+  const serverAppId = process.env.PRIVY_APP_ID?.trim()
+  const appSecret = process.env.PRIVY_LOGIN_APP_SECRET?.trim()
+    || (!serverAppId || serverAppId === appId ? process.env.PRIVY_APP_SECRET?.trim() : undefined)
   if (!appId || !appSecret) return null // unconfigured → fail closed
   return { appId, appSecret }
 }
