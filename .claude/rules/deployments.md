@@ -29,7 +29,10 @@ also falls back to `LP_GATEWAY_CURATORS`.
 
 - `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` configure browser Supabase access;
   `SUPABASE_SERVICE_ROLE_KEY` is server-only.
-- `PRIVY_APP_ID` / `PRIVY_APP_SECRET` configure wallet and server session integration.
+- `PRIVY_APP_ID` / `PRIVY_APP_SECRET` configure the server (oracle) wallets.
+- `PRIVY_LOGIN_APP_SECRET` is the secret of the app visitors log in through (`NEXT_PUBLIC_PRIVY_APP_ID`),
+  which in production is a different Privy app. Server session checks use it; `PRIVY_APP_SECRET` is reused
+  only when both ids match. Without it every server-side sign-in check fails closed.
 - `V2_PASSWORD` gates guarded `/app` workspaces; it does not change on-chain deployment status.
 - `ADMIN_SECRET` protects admin diagnostic routes.
 - `EDGE_AUTH_URL` / `EDGE_AUTH_SECRET` configure the edge-auth service where referenced. They do not enable a
