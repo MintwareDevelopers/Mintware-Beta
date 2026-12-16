@@ -64,16 +64,23 @@ async function client(): Promise<PrivyLike | null> {
 export async function verifyPrivySession(accessToken: string | undefined | null): Promise<VerifiedSession | null> {
   if (!accessToken) return null
   const c = await client()
-  if (!c) return null
+  if (!c) {
+    console.warn('[auth] session check unavailable: login app credentials or Privy package missing')
+    return null
+  }
+  let step = 'token'
   try {
     const claims = await c.verifyAuthToken(accessToken)
+    step = 'user lookup'
     const user = await c.getUser(claims.userId)
     const meta = (user?.customMetadata ?? {}) as MintwareOrgMeta
     const walletAddresses = (user?.linkedAccounts ?? [])
       .filter((account) => (account.type === 'wallet' || account.type === 'smart_wallet') && account.address)
       .map((account) => account.address!.toLowerCase())
     return { userId: claims.userId, role: activeRole(meta), walletAddresses }
-  } catch {
+  } catch (error) {
+    // Privy's message names the cause (expired token, wrong app secret); it never contains the token or secret.
+    console.warn(`[auth] session check failed at ${step}: ${error instanceof Error ? error.message.slice(0, 200) : 'unknown'}`)
     return null // invalid/expired token or transient error → no session
   }
 }

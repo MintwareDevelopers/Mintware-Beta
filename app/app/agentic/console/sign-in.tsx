@@ -6,7 +6,7 @@ import type { ConsoleDenial } from '@/lib/agentic/console/access'
 
 const REASON = {
   signed_out: 'Your browser did not send a sign-in for this address. Sign out, then sign in again here.',
-  unverified: 'The site could not verify your sign-in. Sign out, then sign in again here.',
+  unverified: 'The site could not verify your sign-in. Sign out, then sign in again here. If this message comes back, the problem is in the site setup, not your wallet.',
   not_operator: 'You are signed in, but none of the wallets linked to this login can open this page.',
 } satisfies Record<Exclude<ConsoleDenial, 'off'>, string>
 
