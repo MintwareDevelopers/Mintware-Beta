@@ -23,12 +23,14 @@ export type VerifiedSession = {
 
 function credentials(): { appId: string; appSecret: string } | null {
   const appId = process.env.NEXT_PUBLIC_PRIVY_APP_ID?.trim()
-  // Visitors may log in through a different Privy app than the one holding the server wallets
-  // (PRIVY_APP_ID / PRIVY_APP_SECRET). A secret only works for its own app, so the server-wallet secret is
-  // reused only when both are the same app.
+  const appSecret = process.env.PRIVY_APP_SECRET?.trim()
+  // One Privy app serves both site logins and server wallets. A secret only works for its own app, so two
+  // different ids mean every check would fail: refuse here, where the reason can be logged.
   const serverAppId = process.env.PRIVY_APP_ID?.trim()
-  const appSecret = process.env.PRIVY_LOGIN_APP_SECRET?.trim()
-    || (!serverAppId || serverAppId === appId ? process.env.PRIVY_APP_SECRET?.trim() : undefined)
+  if (serverAppId && serverAppId !== appId) {
+    console.warn('[auth] NEXT_PUBLIC_PRIVY_APP_ID and PRIVY_APP_ID are different Privy apps')
+    return null
+  }
   if (!appId || !appSecret) return null // unconfigured → fail closed
   return { appId, appSecret }
 }
@@ -64,16 +66,23 @@ async function client(): Promise<PrivyLike | null> {
 export async function verifyPrivySession(accessToken: string | undefined | null): Promise<VerifiedSession | null> {
   if (!accessToken) return null
   const c = await client()
-  if (!c) return null
+  if (!c) {
+    console.warn('[auth] session check unavailable: login app credentials or Privy package missing')
+    return null
+  }
+  let step = 'token'
   try {
     const claims = await c.verifyAuthToken(accessToken)
+    step = 'user lookup'
     const user = await c.getUser(claims.userId)
     const meta = (user?.customMetadata ?? {}) as MintwareOrgMeta
     const walletAddresses = (user?.linkedAccounts ?? [])
       .filter((account) => (account.type === 'wallet' || account.type === 'smart_wallet') && account.address)
       .map((account) => account.address!.toLowerCase())
     return { userId: claims.userId, role: activeRole(meta), walletAddresses }
-  } catch {
+  } catch (error) {
+    // Privy's message names the cause (expired token, wrong app secret); it never contains the token or secret.
+    console.warn(`[auth] session check failed at ${step}: ${error instanceof Error ? error.message.slice(0, 200) : 'unknown'}`)
     return null // invalid/expired token or transient error → no session
   }
 }
