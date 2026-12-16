@@ -12,6 +12,7 @@ vi.mock('../local-review/session', () => ({ localReviewSession: mocks.local }))
 vi.mock('./load', () => ({ loadConsole: mocks.loadLocal }))
 vi.mock('../ops/supabase-store', () => ({ SupabaseOpsStore: class { entries = mocks.entries; append = mocks.append; lock = mocks.lock } }))
 import ConsolePage from '@/app/app/agentic/console/page'
+import { ConsoleSignIn } from '@/app/app/agentic/console/sign-in'
 import { POST } from '@/app/api/agentic/console/ack/route'
 const id = 'a'.repeat(64)
 const operator = '0x000000000000000000000000000000000000abcd'
@@ -30,7 +31,7 @@ beforeEach(() => {
   mocks.lock.mockResolvedValue(mocks.release); mocks.append.mockResolvedValue(undefined)
 })
 afterEach(() => vi.unstubAllEnvs())
-it.each(['no-session', 'org-admin-not-listed', 'no-wallets', 'empty-list', 'malformed-list', 'ui-off', 'console-off', 'local-store', 'no-token', 'forged-role-cookie'])('%s fails with 404 before all store calls', async mode => {
+it.each(['no-session', 'org-admin-not-listed', 'no-wallets', 'empty-list', 'malformed-list', 'ui-off', 'console-off', 'local-store', 'no-token', 'forged-role-cookie'])('%s is refused before all store calls', async mode => {
   if (mode === 'no-session') mocks.verify.mockResolvedValue(null)
   // A customer's org admin is not a Mintware operator.
   if (mode === 'org-admin-not-listed') mocks.verify.mockResolvedValue({ userId: 'u', role: 'admin', walletAddresses: [`0x${'9'.repeat(40)}`] })
@@ -41,7 +42,10 @@ it.each(['no-session', 'org-admin-not-listed', 'no-wallets', 'empty-list', 'malf
   if (mode === 'console-off') vi.stubEnv('AGENTIC_CONSOLE_ENABLED', 'false')
   if (mode === 'local-store') vi.stubEnv('AGENTIC_STORE', 'local')
   if (mode === 'no-token' || mode === 'forged-role-cookie') { mocks.cookie = undefined; mocks.headers.set('cookie', 'mw-role=owner') }
-  await expect(page()).rejects.toThrow('404')
+  // On but not authorized: a data-free sign-in screen that names the reason. Off or misconfigured: 404.
+  const denied = ({ 'no-session': 'unverified', 'org-admin-not-listed': 'not_operator', 'no-wallets': 'not_operator', 'no-token': 'signed_out', 'forged-role-cookie': 'signed_out' } as Record<string, string>)[mode]
+  if (denied) expect(await page()).toMatchObject({ type: ConsoleSignIn, props: { denied } })
+  else await expect(page()).rejects.toThrow('404')
   expect((await POST(request())).status).toBe(404)
   expect(mocks.entries).not.toHaveBeenCalled(); expect(mocks.append).not.toHaveBeenCalled(); expect(mocks.lock).not.toHaveBeenCalled()
   expect(mocks.readFile).not.toHaveBeenCalled()
@@ -66,7 +70,7 @@ it('renders hosted fixture rows for a listed operator with bounded reads', async
 it('accepts verified bearer auth without falling back from an invalid header to a cookie', async () => {
   mocks.headers.set('authorization', 'Bearer header-token'); await page()
   expect(mocks.verify).toHaveBeenCalledWith('header-token')
-  mocks.headers.set('authorization', 'invalid'); await expect(page()).rejects.toThrow('404')
+  mocks.headers.set('authorization', 'invalid'); expect(await page()).toMatchObject({ type: ConsoleSignIn, props: { denied: 'signed_out' } })
 })
 it('writes exactly one acknowledgement event and keeps the blocker under the shared lock', async () => {
   expect((await POST(request())).status).toBe(200)

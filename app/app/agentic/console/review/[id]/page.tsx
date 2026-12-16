@@ -1,13 +1,18 @@
 import { notFound } from 'next/navigation'
-import { hostedConsoleSession } from '@/lib/agentic/console/access'
+import { hostedConsoleAccess } from '@/lib/agentic/console/access'
 import { readActions } from '@/lib/agentic/console/actions'
 import { SupabaseOpsStore } from '@/lib/agentic/ops/supabase-store'
 import { decodedAction, safeOutput } from '@/lib/agentic/console/action-model'
 import { agenticChains } from '@/lib/agentic/chains'
 import { SignAction } from '../sign-action'
+import { ConsoleSignIn } from '../../sign-in'
 export const dynamic = 'force-dynamic'
 export default async function ActionPage({ params }: { params: Promise<{ id: string }> }) {
-  if (!await hostedConsoleSession()) notFound()
+  const access = await hostedConsoleAccess()
+  if (!access.session) {
+    if (access.denied === 'off') notFound()
+    return <ConsoleSignIn denied={access.denied} />
+  }
   const { id } = await params
   const action = (await readActions(new SupabaseOpsStore())).find(a => a.id === id)
   if (!action) notFound()

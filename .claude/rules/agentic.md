@@ -107,8 +107,10 @@ migrations, then set flags.
 - `/app/agentic/console` requires exact `AGENTIC_UI_ENABLED=true`,
   `AGENTIC_CONSOLE_ENABLED=true`, and `AGENTIC_STORE=supabase`, plus a verified Privy
   bearer token or existing `privy-token` cookie belonging to a user who has linked a wallet listed in
-  `AGENTIC_CONSOLE_WALLETS` (comma-separated; empty or malformed closes the console). Flags, missing/invalid
-  sessions and unlisted users return 404 before any store calls. Team roles are NOT used (2026-12-15): they are per
+  `AGENTIC_CONSOLE_WALLETS` (comma-separated; empty or malformed closes the console). Off or
+  misconfigured returns 404. On, a missing/invalid session or unlisted user gets a data-free sign-in screen
+  (`console/sign-in.tsx`) before any store calls; APIs still return 404. The screen exists because the Privy cookie
+  is per-host (www and apex differ), SameSite=Strict and short-lived: it renews the token and re-asks the server once. Team roles are NOT used (2026-12-15): they are per
   customer organization, so an org admin must never reach Mintware's operator console.
 - The shared `AGENTIC_UI_ENABLED` flag never publishes a page on its own: journey, launch, monitor and review have
   their own layouts requiring their feature flag (`lib/agentic/ui/featureGate.ts`; `tests/agentic/console-only.test.ts`).

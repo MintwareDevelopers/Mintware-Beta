@@ -4,11 +4,12 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { PREPARED_ACTION_ABI } from '@/lib/web3/artifacts/preparedActions'
 const m = vi.hoisted(() => ({ headers: new Headers(), cookie: 'token' as string | undefined, session: {} as unknown, events: [] as Record<string, unknown>[], entries: vi.fn(), append: vi.fn(), call: vi.fn() }))
 vi.mock('next/headers', () => ({ headers: async () => m.headers, cookies: async () => ({ get: () => m.cookie ? {value: m.cookie} : undefined }) }))
-vi.mock('next/navigation', () => ({ notFound: () => { throw Error('404') } }))
+vi.mock('next/navigation', () => ({ notFound: () => { throw Error('404') }, useRouter: () => ({ refresh() {} }) }))
 vi.mock('@/lib/auth/session', () => ({ verifyPrivySession: async () => m.session, PRIVY_TOKEN_COOKIE: 'token' }))
 vi.mock('../ops/supabase-store', () => ({ SupabaseOpsStore: class { root = '/tmp/t54'; entries = m.entries; append = m.append; lock = async () => async () => {} } }))
 vi.mock('@/app/app/agentic/console/review/sign-action', () => ({ SignAction: () => null }))
 vi.mock('viem', async original => ({ ...await original<object>(), createPublicClient: () => ({ getChainId: async () => 84532, getBlock: async () => ({ number: 10n, timestamp: BigInt(Math.floor(Date.now() / 1000)), hash: '0x1234' }), call: m.call }) }))
+import { ConsoleSignIn } from '@/app/app/agentic/console/sign-in'
 import List from '@/app/app/agentic/console/review/page'
 import Detail from '@/app/app/agentic/console/review/[id]/page'
 import { POST as simulate } from '@/app/api/agentic/console/actions/[id]/simulate/route'
@@ -35,7 +36,10 @@ it.each(['ui-off','console-off','local-store','org-admin-not-listed','missing','
   if (mode === 'org-admin-not-listed') m.session = { role: 'admin', walletAddresses: [`0x${'9'.repeat(40)}`] }
   if (mode === 'missing') m.session = null
   if (mode === 'no-token') m.cookie = undefined
-  await expect(List()).rejects.toThrow('404'); await expect(Detail(context())).rejects.toThrow('404')
+  for (const open of [List, () => Detail(context())]) {
+    if (['org-admin-not-listed','missing','no-token'].includes(mode)) expect((await open()).type).toBe(ConsoleSignIn)
+    else await expect(open()).rejects.toThrow('404')
+  }
   for (const route of [simulate, submitted]) expect((await route(request(input()),context())).status).toBe(404)
   expect(m.entries).not.toHaveBeenCalled(); expect(m.append).not.toHaveBeenCalled(); expect(m.call).not.toHaveBeenCalled()
 })
