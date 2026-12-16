@@ -26,6 +26,7 @@ it('imports all routes/pages against an empty database and refuses all default-p
     // exercised below with every method, flags off, expecting 404 before any DB/network access).
     expect(routes.map(r => r.replace(/\\/g, '/')).sort()).toEqual([
       'app/api/agentic/console/ack/route.ts',
+      'app/api/agentic/console/actions/[id]/approve/route.ts',
       'app/api/agentic/console/actions/[id]/simulate/route.ts',
       'app/api/agentic/console/actions/[id]/submitted/route.ts',
       'app/api/agentic/dossier/[assetId]/route.ts',

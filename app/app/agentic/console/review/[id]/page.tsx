@@ -4,7 +4,9 @@ import { readActions } from '@/lib/agentic/console/actions'
 import { SupabaseOpsStore } from '@/lib/agentic/ops/supabase-store'
 import { decodedAction, safeOutput } from '@/lib/agentic/console/action-model'
 import { agenticChains } from '@/lib/agentic/chains'
+import { privyWalletFor } from '@/lib/agentic/console/privy-signing'
 import { SignAction } from '../sign-action'
+import { ApproveAction } from '../approve-action'
 import { ConsoleSignIn } from '../../sign-in'
 export const dynamic = 'force-dynamic'
 export default async function ActionPage({ params }: { params: Promise<{ id: string }> }) {
@@ -40,6 +42,6 @@ export default async function ActionPage({ params }: { params: Promise<{ id: str
     </>}
     <section><h2 className="text-xl font-semibold">Agent evidence</h2><ul>{action.evidence.map((e, i) => <li key={i} className="break-all">{e}</li>)}</ul></section>
     {action.txHash && <p className="break-all">Transaction: {action.txHash}. {action.failure}</p>}
-    {!action.manual && action.state === 'pending' && <SignAction action={action} />}
+    {!action.manual && action.state === 'pending' && (privyWalletFor(action) ? <ApproveAction id={action.id} expiresAt={action.transaction!.expiresAt} /> : <SignAction action={action} />)}
   </main>
 }

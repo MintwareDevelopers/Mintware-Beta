@@ -274,8 +274,7 @@ needs its own real appraiser key; never reuse this sample key for one.
   compares all transaction fields, checks expiry and RPC chain, re-reads the latest block
   and runs pinned `eth_call`, then re-reads the journal to catch supersession during I/O.
   The wallet provider account/chain and local expiry are checked again immediately before
-  `sendTransaction`. Only the admin's existing Privy/wagmi wallet signs/sends; server code
-  has no key, signer or send call. Simulation cannot guarantee future mining state or
+  `sendTransaction`. On this path only the admin's own wallet signs/sends (exception: Privy approval below). Simulation cannot guarantee future mining state or
   prevent a user leaving a wallet confirmation prompt open past expiry.
 - Submission accepts only `{txHash}`. A shared journal lock records one `human_action`
   signature per action ID; identical retries succeed and conflicting hashes fail. Wallet
@@ -291,6 +290,14 @@ needs its own real appraiser key; never reuse this sample key for one.
   results appear in `supervisor_run.verifications` and the review page. At most 20 pending
   receipts are considered per pass with a 20-second scheduling budget and 3-second RPC
   request timeouts. A single confirming receipt is used; later deep reorgs are not monitored.
+- **Privy approval (2026-12-16, user decision).** `console/privy-signing.ts` lists testnet engines owned by a
+  Privy server wallet: today only the Robinhood testnet engine `0xC5d4…D8d8`, owner `0x18AE…663c` (the
+  `GATEWAY_ORACLE_PRIVY_*` seat; its guardian is still the deployer). For those, the page shows **Approve and
+  send** and `POST .../actions/[id]/approve` takes an empty body from any listed operator. The server checks
+  target, sender, testnet and function (`deployLiquidity`/`allocateIdle`), re-simulates, caps gas, signs with
+  Privy (never a raw key), journals the hash under the lock **before** broadcast so an action is sent at most
+  once, then verifies the receipt. Agents have no path to this route. Mainnet is refused in code: a real-value
+  target needs a second confirmation first.
 - Local acceptance tests cover gates, strict bodies, refusal cases, idempotency, receipt
   matches/reverts/mismatches and an unforked Anvil keeper fixture at `127.0.0.1`. The
   fixture enforces the keeper caller and stores the reviewed appraisal tick; it is not
