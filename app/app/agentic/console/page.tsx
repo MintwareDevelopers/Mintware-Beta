@@ -1,5 +1,5 @@
 import { headers } from 'next/headers'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { localReviewSession } from '@/lib/agentic/local-review/session'
 import { hostedConsoleAccess } from '@/lib/agentic/console/access'
 import { loadHostedConsole } from '@/lib/agentic/console/hosted'
@@ -17,6 +17,8 @@ export default async function ConsolePage({ searchParams }: { searchParams: Prom
   }
   const hosted = access?.session
   const params = await searchParams
+  // Mintware OS is the operator home now; the detailed console views stay reachable with ?area=.
+  if (!local && !params.area) redirect('/app/os')
   if (params.area === 'review') return (await import('./review/page')).default()
   const data = local ? await (await import('@/lib/agentic/console/load')).loadConsole(host!) : await loadHostedConsole({ userId: hosted!.userId, wallets: hosted!.walletAddresses ?? [], admin: true })
   return <ConsoleView data={data} area={params.area ?? 'inbox'} runs={params.runs} />

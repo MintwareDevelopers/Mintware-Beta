@@ -244,6 +244,10 @@ _Source: `config/deployments.json` (the one committed deploy record). **No entry
 | `/app/org/[slug]/payroll` | `app/app/org/[slug]/(guarded)/payroll/page.tsx` |
 | `/app/org/[slug]/roles` | `app/app/org/[slug]/(guarded)/roles/page.tsx` |
 | `/app/org/new` | `app/app/org/(guarded)/new/page.tsx` |
+| `/app/os` | `app/app/os/page.tsx` |
+| `/app/os/agents` | `app/app/os/agents/page.tsx` |
+| `/app/os/markets` | `app/app/os/markets/page.tsx` |
+| `/app/os/records` | `app/app/os/records/page.tsx` |
 | `/app/portfolio` | `app/app/(personal)/portfolio/page.tsx` |
 | `/app/previews/agents` | `app/app/(personal)/previews/agents/page.tsx` |
 | `/app/previews/card` | `app/app/(personal)/previews/card/page.tsx` |
