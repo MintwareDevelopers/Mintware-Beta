@@ -24,6 +24,7 @@ import { TokenSelector } from './TokenSelector'
 import { PostSwapSummary } from './PostSwapSummary'
 import { ChainSelector } from './ChainSelector'
 import { SwapConfirmSheet } from './SwapConfirmSheet'
+import { useMintwarePrivy } from '@/components/web2/providers'
 import type { Token } from '@/config/tokens'
 import type { LifiQuote } from '@/lib/web2/providers/lifi'
 
@@ -40,6 +41,7 @@ export function SwapWidget({ preselectBuy, preselectChainId }: {
   preselectChainId?: number
 } = {}) {
   const { address, isConnected } = useAccount()
+  const privy = useMintwarePrivy()
   const chainId = useChainId()
   const chainConfig = getChainConfig(chainId)
 
@@ -199,7 +201,7 @@ export function SwapWidget({ preselectBuy, preselectChainId }: {
 
   // Action button label
   function getActionLabel(): string {
-    if (!isConnected) return 'Connect Wallet'
+    if (!isConnected) return 'Connect a wallet'
     if (!sellToken || !buyToken) return 'Select Token'
     if (!sellAmount || parseFloat(sellAmount) <= 0) return 'Enter an Amount'
     if (tolerance === null) return 'Check Slippage'
@@ -211,7 +213,7 @@ export function SwapWidget({ preselectBuy, preselectChainId }: {
   }
 
   function isActionDisabled(): boolean {
-    if (!isConnected) return true
+    if (!isConnected) return false
     if (!sellToken || !buyToken) return true
     if (!sellAmount || parseFloat(sellAmount) <= 0) return true
     if (isQuoting || isSwapping) return true
@@ -221,6 +223,7 @@ export function SwapWidget({ preselectBuy, preselectChainId }: {
 
   // Opens the confirmation sheet instead of going straight to the wallet
   function handleReviewSwap() {
+    if (!isConnected) { privy.login({ loginMethods: ['wallet', 'email'], walletChainType: 'ethereum-only' }); return }
     if (!quote || !sellToken || !buyToken) return
     setShowConfirm(true)
   }
@@ -271,10 +274,8 @@ export function SwapWidget({ preselectBuy, preselectChainId }: {
   const readinessItems = useMemo(() => {
     const items: string[] = []
 
-    if (!isConnected) {
-      items.push('Connect an EVM wallet to unlock live quotes and wallet confirmation.')
-      return items
-    }
+    // Signed out, the button itself says "Connect a wallet"; a second note repeating it is noise.
+    if (!isConnected) return items
 
     if (!sellToken || !buyToken) {
       items.push('Choose the token you want to swap from and the token you want to receive.')
@@ -327,10 +328,7 @@ export function SwapWidget({ preselectBuy, preselectChainId }: {
       <div className="w-full font-geist">
         {/* ── Header strip ── */}
         <div className="px-[22px] py-[18px] flex items-center justify-between gap-3 bg-white" style={{ borderBottom: '1px solid var(--mw-line)' }}>
-          <div>
-            <div className="text-[18px] font-semibold text-ink leading-none tracking-[-0.02em]">Swap</div>
-            <div className="text-[12.5px] text-ink-soft mt-1">Best route across chains, via LI.FI</div>
-          </div>
+          <div className="text-[13.5px] text-ink-mid">Best price across networks, via LI.FI</div>
           <ChainSelector />
         </div>
 
@@ -350,7 +348,7 @@ export function SwapWidget({ preselectBuy, preselectChainId }: {
             <div className="flex items-center gap-[10px]">
               <div className="flex-1 min-w-0">
                 <input
-                  className="w-full bg-transparent border-0 outline-none font-geist-mono text-[28px] text-ink placeholder:text-ink-soft tracking-[-0.02em]"
+                  className="w-full bg-transparent border-0 outline-none font-display text-[34px] text-ink placeholder:text-ink-soft"
                   type="number"
                   min="0"
                   step="any"
@@ -403,7 +401,7 @@ export function SwapWidget({ preselectBuy, preselectChainId }: {
               <span className="text-[13px] text-ink-mid font-medium">You receive (estimate)</span>
             </div>
             <div className="flex items-center gap-[10px]">
-              <span className={`flex-1 font-geist-mono text-[28px] text-ink tracking-[-0.02em] overflow-hidden text-ellipsis whitespace-nowrap${isQuoting ? ' text-ink-soft animate-[blink_1s_step-end_infinite]' : ''}`}>
+              <span className={`flex-1 font-display text-[34px] text-ink overflow-hidden text-ellipsis whitespace-nowrap${isQuoting ? ' text-ink-soft animate-[blink_1s_step-end_infinite]' : ''}`}>
                 {isQuoting ? '…' : buyAmount ? fmt(buyAmount) : <span className="text-ink-soft">0</span>}
               </span>
               {tokenButton(buyToken, () => setShowBuySelector(true))}
@@ -512,9 +510,7 @@ export function SwapWidget({ preselectBuy, preselectChainId }: {
 
           {readinessItems.length > 0 && (
             <div className="px-[14px] py-[12px] rounded-[14px]" style={{ background: 'var(--mw-ground)', boxShadow: 'var(--mw-inset)' }}>
-              <div className="text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-soft mb-[8px]">
-                Before you trade
-              </div>
+              <div className="text-[13.5px] font-semibold text-ink mb-[8px]">Before you trade</div>
               <ol className="m-0 p-0 list-none flex flex-col gap-[7px]">
                 {readinessItems.map((item, i) => (
                   <li key={item} className="flex items-start gap-[9px] text-[13px] text-ink-mid leading-[1.5]">

@@ -23,7 +23,7 @@ export function YourOrgs({ address }: { address?: string | null }) {
 
   return (
     <section className="mt-10">
-      <div className="text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-soft mb-3">Your organizations</div>
+      <h2 className="text-[26px] leading-[1.1] mb-4">Your organizations</h2>
       <div className="grid grid-cols-2 max-[720px]:grid-cols-1 gap-3">
         {orgs.map((o) => {
           // Cards are pre-enable (Bridge + Stripe), so a member's next step is the org itself, not "your card".

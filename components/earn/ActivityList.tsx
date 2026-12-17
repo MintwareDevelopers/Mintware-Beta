@@ -22,7 +22,7 @@ export function ActivityList() {
   if (!address) return <ActivityPreview />
   return (
     <div>
-      <h1 className="text-[clamp(34px,4.6vw,52px)] leading-[1.04]">Activity</h1>
+      <h1 className="text-[clamp(40px,5vw,64px)] leading-[1]">Activity</h1>
       {s.state === 'loading' ? <Skeleton rows={3} /> : s.state === 'failed' ? (
         <div role="alert" className="ew-card p-7 mt-5 max-w-[640px]"><h2 className="text-[22px]">We can’t load your history right now</h2><p className="mt-1.5 text-[16px]" style={{ color: 'var(--mw-ink-2)' }}>It only affects this list. Your tokens haven’t moved.</p><button onClick={load} className="ew-btn mt-5">Try again</button></div>
       ) : s.data.length === 0 ? <EmptyPage title="Nothing here yet" body="Everything you do here shows up in plain words."><Link href="/app/markets" className="ew-btn-2">See the market</Link></EmptyPage> : (

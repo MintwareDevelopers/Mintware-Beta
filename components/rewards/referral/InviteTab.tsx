@@ -34,7 +34,7 @@ export function InviteTab({ wallet, refCode, stats, referralRecords, isLoading }
   }
 
   const WELL = { background: 'var(--mw-ground)', boxShadow: 'var(--mw-inset)' }
-  const LABEL = 'text-[12px] uppercase tracking-[0.08em] font-semibold text-ink-soft'
+  const LABEL = 'text-[14px] font-semibold text-ink-mid'
 
   return (
     <div className="font-geist flex flex-col gap-4">
@@ -43,7 +43,7 @@ export function InviteTab({ wallet, refCode, stats, referralRecords, isLoading }
         <div aria-hidden="true" className="absolute -right-24 -top-28 w-80 h-80 rounded-full opacity-30 blur-[56px]" style={{ background: 'var(--mw-sheen)' }} />
         <div className="relative grid gap-6 items-center grid-cols-1 min-[720px]:grid-cols-[1.1fr_1fr]">
           <div>
-            <div className="text-[13px] font-semibold uppercase tracking-[0.08em]" style={{ color: 'var(--mw-peri-deep)' }}>Invite</div>
+            <div className="text-[14px] font-semibold" style={{ color: 'var(--mw-peri-deep)' }}>Invite</div>
             <div className="text-[24px] font-semibold tracking-[-0.03em] leading-[1.15] mt-2">Bring people you know.</div>
             <div className="text-[14.5px] text-ink-mid leading-[1.55] mt-2 max-w-[40ch]">Share your link. Each person who joins with it and becomes active raises your Sharing score.</div>
           </div>

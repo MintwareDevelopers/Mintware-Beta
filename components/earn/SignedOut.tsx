@@ -39,7 +39,7 @@ export function OpenMarkets() {
 export function PortfolioPreview() {
   return (
     <div>
-      <h1 className="text-[clamp(34px,4.6vw,52px)] leading-[1.04]">Your portfolio</h1>
+      <h1 className="text-[clamp(40px,5vw,64px)] leading-[1]">Your portfolio</h1>
       <p className="mt-2 text-[18px]" style={ink3}>Connect to see yours. Here’s what it looks like once your tokens are working.</p>
       <div className="grid gap-4 mt-6 min-[1000px]:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] items-start">
         <div className="grid gap-3 min-w-0">
@@ -73,7 +73,7 @@ export function ActivityPreview() {
   ]
   return (
     <div>
-      <h1 className="text-[clamp(34px,4.6vw,52px)] leading-[1.04]">Activity</h1>
+      <h1 className="text-[clamp(40px,5vw,64px)] leading-[1]">Activity</h1>
       <p className="mt-2 text-[18px]" style={ink3}>Connect to see yours. Everything you do shows up here in plain words, with a link to the network.</p>
       <div className="grid gap-4 mt-6 min-[1000px]:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] items-start">
         <div className="ew-card px-6">
