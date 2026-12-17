@@ -11,7 +11,7 @@ import { DepthSlider, Loop, ThreeWays, TokenVsMarket } from '@/components/site/S
 // networks and comes from trading fees, plus lending only in markets whose page says so; swapping is real. Asset types we don't have are "next".
 
 // Wider than the inner pages so the hero sits further left on large screens; matches the homepage header.
-const wrap = 'mx-auto max-w-[1480px] px-[clamp(16px,3vw,32px)]'
+const wrap = 'mx-auto max-w-[1640px] px-[clamp(16px,3vw,32px)]'
 const h2 = 'text-[clamp(36px,4.9vw,64px)] leading-[1.02]'
 
 const SAFE: [string, string, boolean, string][] = [
@@ -33,12 +33,11 @@ export default function HomePage() {
     <main className="min-h-screen overflow-x-clip" style={{ background: 'var(--mw-ground)', color: 'var(--mw-ink)' }}>
       <V2Nav wide />
       <section className="relative">
-        <Ribbon className="absolute inset-x-0 -top-[90px] w-full h-[1080px] pointer-events-none max-[719px]:hidden" />
+        <Ribbon className="absolute inset-x-0 -top-[90px] w-full h-[920px] pointer-events-none max-[719px]:hidden" />
         <div className={`${wrap} relative pt-[clamp(40px,6vw,84px)]`}>
           <h1 className="text-[clamp(50px,8.4vw,116px)] leading-[.94]"><span className="min-[900px]:block">Every token </span><span className="min-[900px]:block">deserves </span><span className="min-[900px]:block">a market</span></h1>
-          <p className="mt-6 text-[clamp(18px,1.7vw,21px)] leading-[1.5] max-w-[34em] min-[900px]:max-w-[24em]" style={{ color: 'var(--mw-ink-2)' }}>Tokenizing makes a token. Liquidity makes it a market. Mintware builds those markets, and anyone can help build them and earn from them.</p>
+          <p className="mt-6 text-[clamp(19px,1.8vw,23px)] leading-[1.45] max-w-[26ch] text-balance" style={{ color: 'var(--mw-ink-2)' }}>Tokenizing makes a token. Liquidity makes it a market.</p>
           <div className="flex gap-3 flex-wrap mt-7"><Link href="/app/start" className="ew-btn !min-h-[54px] !px-7 !text-[17px]">Get started</Link><Link href="/issuers" className="ew-btn-2 !min-h-[54px] !px-6 !text-[17px]">Bring an asset</Link></div>
-          <p className="mt-7 font-display text-[clamp(20px,1.9vw,25px)] leading-[1.25] max-w-[24ch]" style={{ color: 'var(--mw-ink-2)' }}>A token on its own is a still line. Give it a market and it moves.</p>
           <Ribbon variant="band" className="min-[720px]:hidden block h-[330px] w-[100vw] relative left-1/2 -translate-x-1/2 mt-4 pointer-events-none" />
           <div className="mt-[clamp(64px,7vw,92px)] max-[719px]:-mt-[70px] relative [clip-path:inset(-140px_-140px_0_-140px)]"><HeroWindow /></div>
         </div>
