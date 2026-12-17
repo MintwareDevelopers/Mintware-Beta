@@ -42,7 +42,7 @@ const BRIGHT_LINES: { n: number; title: string; do: string; dont: string }[] = [
   {
     n: 3,
     title: 'No trading on users’ behalf — they self-direct',
-    do: 'Current MarketEngine development uses a Robinhood Chain testnet pool; its adapters hold test assets without yield. Future vault mechanics would be disclosed in their contracts.',
+    do: 'MarketEngine markets run on Robinhood Chain testnet and Base Sepolia with test assets. One Base Sepolia market lends spare test dollars through Aave; the others hold idle assets without yield. Any future mechanics would be disclosed in their contracts.',
     dont: 'Hold trading authority over a user’s account, exercise investment discretion, or give personalised recommendations.',
   },
   {
@@ -103,7 +103,7 @@ const PARTNERS: { who: string; role: string; note: string; mw?: boolean }[] = [
 const DISCLOSURES: { title: string; body: string }[] = [
   {
     title: 'Testnet and unaudited — do not deposit real value',
-    body: 'MarketEngine is live on Robinhood Chain testnet with the tUSDG/tPONS test pool; its adapters hold test assets without earning yield. Other vault and payment components are tested on Base Sepolia. Contracts are unaudited, and no real customer funds are supported. Do not send real funds to a Mintware contract or interface. Bridge + Stripe card integrations are in development: a purchase is not authorized or settled through Mintware today.',
+    body: 'MarketEngine markets are live on Robinhood Chain testnet and Base Sepolia with test assets. One Base Sepolia market lends spare test dollars through Aave; the others hold idle assets without earning yield. Contracts are unaudited, and no real customer funds are supported. Do not send real funds to a Mintware contract or interface. Bridge + Stripe card integrations are in development: a purchase is not authorized or settled through Mintware today.',
   },
   {
     title: 'A vault balance is not a bank deposit',
@@ -111,7 +111,7 @@ const DISCLOSURES: { title: string; body: string }[] = [
   },
   {
     title: 'No promised or guaranteed return',
-    body: 'MarketEngine’s Robinhood Chain testnet adapters hold assets without earning yield. Future vault designs may seek protocol-native returns, which would vary with market conditions; Mintware does not promise or guarantee a return. Historical testnet records and illustrative figures are not future results.',
+    body: 'Most MarketEngine testnet markets hold idle assets without earning yield; one Base Sepolia market lends spare test dollars through Aave, and that interest varies. Future designs may seek protocol-native returns, which would vary with market conditions; Mintware does not promise or guarantee a return. Historical testnet records and illustrative figures are not future results.',
   },
   {
     title: 'Smart contracts carry risk, including total loss',
@@ -190,11 +190,12 @@ export default function LegalDisclosuresPage() {
         <section className="mt-12">
           <Kicker no="01">What Mintware is</Kicker>
           <p className="text-ink-mid text-[15px] leading-[1.6] max-w-[64ch]">
-            Two products, one posture: a <span className="text-ink font-medium">non-custodial software and infrastructure provider</span>.
-            Mintware operates (a) an interface and coordination layer for on-chain liquidity provision — reputation-adjacent LP vaults on
-            Uniswap v4 — and (b) an on-chain reputation analytics engine (Attribution) that scores public wallet behaviour. In both, the
-            user interacts directly with smart contracts using a wallet they control. Mintware runs the front-end, the analytics,
-            and the off-chain plumbing that helps those contracts do their job. It never runs the money.
+            One posture: a <span className="text-ink font-medium">non-custodial software and infrastructure provider</span>.
+            Mintware builds MarketEngine, software that lets people add liquidity to a token&apos;s market on Uniswap v4 and share the
+            trading fees that market earns. Markets run on public test networks today. A separate swap screen routes real trades
+            through LI.FI. In every case the user interacts directly with smart contracts using a wallet they control. Mintware runs
+            the front-end, the agents that watch markets and prepare steps for a person to approve, and the off-chain plumbing that
+            helps those contracts do their job. It never runs the money.
           </p>
           <p className="text-ink-mid text-[15px] leading-[1.6] max-w-[64ch] mt-3">
             The distinction that carries the whole framework: Mintware provides <span className="text-ink font-medium">tooling and information</span>;
@@ -202,9 +203,8 @@ export default function LegalDisclosuresPage() {
             of holding that line.
           </p>
           <p className="text-ink-mid text-[15px] leading-[1.6] max-w-[64ch] mt-3">
-            A vault position is built around <span className="text-ink font-medium">actual use</span>, not passive waiting — the same wallet
-            position that provides liquidity is the one you spend against through the platform’s card and settlement tools. It is a
-            position in a service you use, not a fund you invest in and leave alone.
+            A market position is a <span className="text-ink font-medium">share of a public pool</span>,
+            not a fund someone manages for you. Card and payment features are in development and are not live through Mintware.
           </p>
         </section>
 

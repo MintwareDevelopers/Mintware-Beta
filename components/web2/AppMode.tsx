@@ -11,7 +11,7 @@ import { usePathname, useRouter } from 'next/navigation'
 export type AppMode = 'user' | 'team'
 
 export const APP_MODE_COOKIE = 'mw_app_mode'
-const HOMES: Record<AppMode, string> = { user: '/app/markets', team: '/app/team' }
+const HOMES: Record<AppMode, string> = { user: '/app/markets', team: '/app/org' }
 
 export function persistAppMode(mode: AppMode) {
   if (typeof document === 'undefined') return

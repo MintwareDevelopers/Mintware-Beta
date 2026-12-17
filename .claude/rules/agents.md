@@ -63,8 +63,7 @@ Submitted PR adding Mintware to `### 🪪 Identity & Trust` section of the curat
 ## `/agents` Routes
 
 - Public integrations/docs page lives at `app/agents/page.tsx`
-- Agent leaderboard lives at `app/(web3)/agents/leaderboard/page.tsx`
-- Agent detail lives at `/agent/{address}` and should link back to `/agents/leaderboard`
+- The agent leaderboard and `/agent/{address}` pages were removed 2026-12-17: they showed seeded example agents, which broke the true-today rule. Both redirect to `/agents`; the `/api/agents/leaderboard` API stays.
 - Do not create another route-group page at `app/(web3)/agents/page.tsx` or Next.js will fail the build due to duplicate `/agents` resolution
 - Public `/agents` (`app/agents/page.tsx`) was **reorganized to lead with earn + pay** (parking account + x402); Attribution was demoted to a supporting trust signal, not the headline.
 

@@ -5,7 +5,7 @@
 // TeamOrgBar (the banner) can't drift into disagreeing about which org you're in.
 
 import { useEffect, useState } from 'react'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { useMintwareIdentity } from '@/lib/web3/useMintwareIdentity'
 
 export interface OrgRow {
@@ -35,7 +35,7 @@ export function useActiveOrg(): { orgs: OrgRow[] | null; active: OrgRow | null }
 
   // IA audit 2026-10-02: the key was read but never written, so a member of two orgs always got orgs[0] — the
   // sidebar and org bar showed org A while the page showed org B. The URL is the truth on /app/org/<slug>/*; it is
-  // also remembered so the mock /app/team/* redirects and the workspace switcher land in the last-used org.
+  // also remembered so the workspace switcher lands in the last-used org.
   const pathname = usePathname()
   const routeSlug = pathname?.match(/^\/app\/org\/([^/]+)/)?.[1] ?? null
   const fromRoute = routeSlug && routeSlug !== 'new' ? orgs?.find((o) => o.slug === routeSlug) ?? null : null
@@ -47,18 +47,4 @@ export function useActiveOrg(): { orgs: OrgRow[] | null; active: OrgRow | null }
   const active = fromRoute ?? orgs?.find((o) => o.slug === stored) ?? orgs?.[0] ?? null
 
   return { orgs, active }
-}
-
-// Once a wallet has an active org, the illustrative /app/team/* mock for that section is stale —
-// send them to the real /app/org/[slug]/<subpath> page instead. Returns true while it's about to
-// redirect (or has), so the caller can skip rendering its mock content for an instant.
-export function useRedirectToActiveOrg(subpath: string): boolean {
-  const router = useRouter()
-  const { active } = useActiveOrg()
-
-  useEffect(() => {
-    if (active) router.replace(`/app/org/${active.slug}${subpath}`)
-  }, [active, subpath, router])
-
-  return !!active
 }

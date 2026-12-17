@@ -85,9 +85,14 @@ const nextConfig = {
       { source: '/v1/portfolio', destination: '/app/portfolio', permanent: false },
       { source: '/v1/referrals', destination: '/app/portfolio?tab=invite', permanent: false },
       // Team placeholders with no real page behind them were removed (2026-10-31).
-      { source: '/app/team/vaults', destination: '/app/team', permanent: false },
-      { source: '/app/team/developers', destination: '/app/team', permanent: false },
       { source: '/app/team/swap', destination: '/app/swap', permanent: false },
+      // The illustrative /app/team/* screens were removed (2026-12-17); the real team area is /app/org.
+      { source: '/app/team', destination: '/app/org', permanent: false },
+      { source: '/app/team/:path*', destination: '/app/org', permanent: false },
+      // The agent leaderboard showed seeded example agents and /curate was an internal tool (both removed 2026-12-17).
+      { source: '/agents/leaderboard', destination: '/agents', permanent: false },
+      { source: '/agent/:address', destination: '/agents', permanent: false },
+      { source: '/curate', destination: '/app/os', permanent: false },
       // The agent-account lookup was retired (its API always answered 410); agents live under Previews.
       { source: '/app/agents', destination: '/app/previews/agents', permanent: false },
       // Account, Profile and Referrals folded into Portfolio (2026-10-31).
