@@ -26,7 +26,7 @@ same one-year-max-age fixed-mark shape; registering it needs `MARKET_ENGINE_{COD
 `scripts/ops/redeploy-engines.sh`; the deployer's position moved over and the previous engines are empty and inactive in
 the registry. Vercel keeps the old and new code hashes in `MARKET_ENGINE_CODEHASHES_<chain>`. Full addresses belong in [`config/deployments.json`](../../config/deployments.json).
 
-**Lending market (open on chain since 2026-12-16, engine `0x2EF19A1e20348921a3A20cfE981E63b6F255C519`, NOT listed on the site yet):**
+**Lending market (open on chain since 2026-12-16, engine `0x2EF19A1e20348921a3A20cfE981E63b6F255C519`, listed on the site the same day):**
 `scripts/ops/launch-lending-market.mjs` opened a Base
 Sepolia WBTC/USDC market whose spare dollars go to Aave v3 through `AaveV3YieldAdapter` (Bitcoin rests in an idle
 adapter: Aave's test WBTC reserve is at its cap). It uses **Aave's** freely mintable test USDC
