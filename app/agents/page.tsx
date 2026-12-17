@@ -68,7 +68,7 @@ export default function AgentsPage() {
         ]} />
       </Section>
 
-      <Band title="Give your agent a way to pay" lede="Everything you need is in the docs." aside={<><Btn href="/docs" light>Read the docs</Btn><a href="/agents/leaderboard" className="text-[15px] underline text-white">See the agent leaderboard</a></>} />
+      <Band title="Give your agent a way to pay" lede="Everything you need is in the docs." aside={<><Btn href="/docs" light>Read the docs</Btn></>} />
     </SitePage>
   )
 }

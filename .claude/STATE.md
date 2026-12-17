@@ -24,7 +24,7 @@ App, Personal (open to everyone; top bar, bottom bar on phones, `PersonalShell`)
 (`/app/start`), the RWA property demo (`/app/rwas`) and simulated previews (`/app/previews/*`, reachable, not in the
 menu). Screens live in `components/earn/*`; the money path is `components/earn/useMarket.ts`, error wording is
 `lib/earn/problem.ts`. Every problem says where the money is, then what happened, then what to do, and a slow
-receipt is never reported as a failure. **Team** (`/app/team`, `/app/org/*`) keeps the sidebar `AppShell` behind the
+receipt is never reported as a failure. **Team** (`/app/org/*`; `/app/team/*` redirects there since the example screens were removed 2026-12-17) keeps the sidebar `AppShell` behind the
 V2 access code; an org's treasury is its `MintwareYieldVault` read by `lib/org/treasuryReader.ts`. Legacy routes
 redirect (see `next.config.mjs`). The canonical route inventory is the AUTO block below.
 
@@ -210,9 +210,7 @@ _Source: `config/deployments.json` (the one committed deploy record). **No entry
 | Route | File |
 |---|---|
 | `/` | `app/page.tsx` |
-| `/agent/[address]` | `app/(web3)/agent/[address]/page.tsx` |
 | `/agents` | `app/agents/page.tsx` |
-| `/agents/leaderboard` | `app/(web3)/agents/leaderboard/page.tsx` |
 | `/angels` | `app/angels/page.tsx` |
 | `/app` | `app/app/page.tsx` |
 | `/app/activity` | `app/app/(personal)/activity/page.tsx` |
@@ -260,12 +258,7 @@ _Source: `config/deployments.json` (the one committed deploy record). **No entry
 | `/app/rwas/wrap/[wrapper]` | `app/app/(personal)/rwas/wrap/[wrapper]/page.tsx` |
 | `/app/start` | `app/app/start/page.tsx` |
 | `/app/swap` | `app/app/(personal)/swap/page.tsx` |
-| `/app/team` | `app/app/team/page.tsx` |
-| `/app/team/cards` | `app/app/team/cards/page.tsx` |
-| `/app/team/policy` | `app/app/team/policy/page.tsx` |
-| `/app/team/team` | `app/app/team/team/page.tsx` |
 | `/cards` | `app/cards/page.tsx` |
-| `/curate` | `app/curate/page.tsx` |
 | `/dataroom` | `app/dataroom/page.tsx` |
 | `/deck` | `app/deck/page.tsx` |
 | `/docs` | `app/docs/page.tsx` |
