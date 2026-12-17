@@ -9,7 +9,8 @@ import { LiveChain } from '@/components/earn/LiveChain'
 // Homepage (blue redesign, 2026-12). Every sentence here has to be true of what runs today: earning is on test
 // networks and comes from trading fees, plus lending only in markets whose page says so; swapping is real. Asset types we don't have are "next".
 
-const wrap = 'mx-auto max-w-[1240px] px-[clamp(16px,3vw,32px)]'
+// Wider than the inner pages so the hero sits further left on large screens; matches the homepage header.
+const wrap = 'mx-auto max-w-[1480px] px-[clamp(16px,3vw,32px)]'
 const h2 = 'text-[clamp(36px,4.9vw,64px)] leading-[1.02]'
 
 const SAFE: [string, string, boolean, string][] = [
@@ -34,15 +35,16 @@ const FAQ: [string, string][] = [
 export default function HomePage() {
   return (
     <main className="min-h-screen overflow-x-clip" style={{ background: 'var(--mw-ground)', color: 'var(--mw-ink)' }}>
-      <V2Nav />
+      <V2Nav wide />
       <section className="relative">
-        <Ribbon className="absolute inset-x-0 -top-[90px] w-full h-[1000px] max-[719px]:h-[900px] pointer-events-none" />
+        <Ribbon className="absolute inset-x-0 -top-[90px] w-full h-[1000px] pointer-events-none max-[719px]:hidden" />
         <div className={`${wrap} relative pt-[clamp(40px,6vw,84px)]`}>
           <h1 className="text-[clamp(50px,8.4vw,116px)] leading-[.94]">Put your<br />tokens<br className="max-[899px]:hidden" /> to work</h1>
           <p className="mt-6 text-[clamp(18px,1.7vw,21px)] leading-[1.5] max-w-[34em] min-[900px]:max-w-[24em]" style={{ color: 'var(--mw-ink-2)' }}>Earn a share of trading fees, and swap between tokens, in one place. Crypto today, real-world assets next.</p>
           <div className="flex gap-3 flex-wrap mt-7"><Link href="/app/start" className="ew-btn !min-h-[54px] !px-7 !text-[17px]">Get started</Link><Link href="/app/markets" className="ew-btn-2 !min-h-[54px] !px-6 !text-[17px]">See the market</Link></div>
           <p className="mt-5 text-[15px]" style={{ color: 'var(--mw-ink-2)' }}>Earning uses test money for now. <Link href="/risk-disclosures" className="underline" style={{ color: 'inherit' }}>What that means</Link></p>
-          <div className="mt-[clamp(64px,7vw,92px)] max-[719px]:mt-[230px] [clip-path:inset(-140px_-140px_0_-140px)]"><HeroWindow /></div>
+          <Ribbon variant="band" className="min-[720px]:hidden block h-[330px] w-[100vw] relative left-1/2 -translate-x-1/2 mt-4 pointer-events-none" />
+          <div className="mt-[clamp(64px,7vw,92px)] max-[719px]:-mt-[70px] relative [clip-path:inset(-140px_-140px_0_-140px)]"><HeroWindow /></div>
         </div>
       </section>
 
