@@ -12,7 +12,7 @@
 `#0B1440`, coral `#FF8F6B` for attention; the owner's lettered logo (`components/ui2/MintwareLogo.tsx`) and its "m"
 (`MintwareMark.tsx`). Story: "Put your tokens to work. Crypto today, real-world assets next." Words: Earn, Swap,
 Take out (never deposit, savings, invest, guaranteed, APY). Every public sentence must be true of what runs today:
-**earnings come from trading fees only; lending is not switched on** (adapters are idle; a lending market is built but not launched, see `rules/lp-gateway.md`), earning is test money,
+**earnings come from trading fees only; lending is not switched on** (adapters are idle; a lending market is open on chain but not listed, see `rules/lp-gateway.md`), earning is test money,
 swapping is real money.
 
 Public: `/` (homepage), `/rwas`, `/issuers`, `/cards`, `/agents`, docs and legal pages, all under one header
@@ -110,9 +110,12 @@ _Source: `config/deployments.json` (the one committed deploy record). **No entry
 | `EthSeniorDemo_Settlement` | testnet · base-sepolia | `0x6d0a1520e47bAE8F5304859a6a0193dDa567A9E0` | deprecated |
 | `EthSeniorDemo_TreasuryVault` | testnet · base-sepolia | `0xb84776B8CB27C924A3B4e704C0FF826CB4A98A1c` | deprecated |
 | `EthSeniorDemo_YieldAdapter` | testnet · base-sepolia | `0xd01EcCF90Ac339B836c85e800ca11235D48F916f` | deprecated |
+| `MarketSeed_Lending` | testnet · base-sepolia | `0x711564C0495C24260a8C95eA494FcC4E5431c377` | testnet, internal-audit-only |
 | `MintwareEthSettlement` | testnet · base-sepolia | `0x20140811123db9C00CA1dF1023BA4fE758B98c5F` | testnet |
 | `MintwareFixedTestMark` | testnet · base-sepolia | `0x11fbbDC9954A2Ca6C1eA9E5786d3725d7803dC8D` | testnet |
 | `MintwareFixedTestMark` | testnet · robinhood-testnet | `0xA7e84b45E59bccC5F1227e706Cc335dc7ab6ed10` | testnet |
+| `MintwareMarketAdapter_Lending_USDC` | testnet · base-sepolia | `0x19C426CdA5D36802c986545564680631b1ed73b2` | testnet, internal-audit-only |
+| `MintwareMarketAdapter_Lending_WBTC` | testnet · base-sepolia | `0x4929E97fA098da90b7ABB998bC518fc69e100E7F` | testnet, internal-audit-only |
 | `MintwareMarketAdapter_tPONS` | testnet · robinhood-testnet | `0xDBb2D32da7aa9995563bA0830Eb8C52E09ebCa36` | testnet |
 | `MintwareMarketAdapter_tPONS_v2_superseded` | testnet · robinhood-testnet | `0xDc11D311364a175d992bB47484BA9DFaa3A0b73b` | superseded |
 | `MintwareMarketAdapter_tUSDG` | testnet · robinhood-testnet | `0xf9f904007b72C85f104B106854093BE7300c3Bb9` | testnet |
@@ -125,6 +128,7 @@ _Source: `config/deployments.json` (the one committed deploy record). **No entry
 | `MintwareMarketAdapter_WETH_v3_superseded` | testnet · base-sepolia | `0x3A437C7B803DB46470A29bb391d600eC3cC152b3` | superseded |
 | `MintwareMarketEngine` | testnet · base-sepolia | `0x582eB19E98E6EfA732C1D8065984dF5a8baF2ff6` | testnet, internal-audit-only |
 | `MintwareMarketEngine` | testnet · robinhood-testnet | `0xC5d44829a719FC4A87bd29A32839c4d92610D8d8` | testnet |
+| `MintwareMarketEngine_Lending` | testnet · base-sepolia | `0x2EF19A1e20348921a3A20cfE981E63b6F255C519` | testnet, internal-audit-only |
 | `MintwareMarketEngine_v1_superseded` | testnet · base-sepolia | `0x18c22836c71ae2dc6f483ab9ac41b4503e18c384` | superseded |
 | `MintwareMarketEngine_v2_superseded` | testnet · base-sepolia | `0x961534db8C0EbB7cEb729E74CaB698A83A9c827e` | superseded |
 | `MintwareMarketEngine_v2_superseded` | testnet · robinhood-testnet | `0x38E426D6671FB2c07C07a468e59f954Dcd0eDeb8` | superseded |
@@ -155,7 +159,7 @@ _Source: `config/deployments.json` (the one committed deploy record). **No entry
 | `ULVHook` | testnet · base-sepolia | `0x9f3c27B16e152f8dbf2A16Ce7DA4045Bd6100AC8` | deprecated |
 | `ULVVault` | testnet · base-sepolia | `0x6c0D6460b7Eb094864F6b557506f5519B0c75132` | deprecated |
 
-**57 recorded with a full address, 1 flagged as a GAP** (truncated in the rules — complete from the broadcast).
+**61 recorded with a full address, 1 flagged as a GAP** (truncated in the rules — complete from the broadcast).
 **17 of 23 `src` contracts have NO deploy record** (testnet-only stack, libraries, abstracts, or genuinely undeployed — assume NOT deployed unless listed above).
 <!-- /AUTO:build-status -->
 

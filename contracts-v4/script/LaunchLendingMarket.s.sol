@@ -15,6 +15,7 @@ import {TickMath} from "@uniswap/v4-core/src/libraries/TickMath.sol";
 import {SqrtPriceMath} from "@uniswap/v4-core/src/libraries/SqrtPriceMath.sol";
 
 import {MintwareMarketEngine} from "../src/vaults/MintwareMarketEngine.sol";
+import {MintwareMarketPolicy} from "../src/vaults/MintwareMarketPolicy.sol";
 import {MintwareMarketEngineCore} from "../src/vaults/MintwareMarketEngineCore.sol";
 import {AaveV3YieldAdapter} from "../src/vaults/AaveV3YieldAdapter.sol";
 import {MintwareIdleYieldAdapter} from "../src/vaults/MintwareIdleYieldAdapter.sol";
@@ -35,13 +36,13 @@ interface IPriceFeed {
 /// @dev    - Dollars: AaveV3YieldAdapter. Bitcoin: idle custody, because Aave's test WBTC reserve is at its cap.
 ///         - The mark is fixed at the BTC/USD feed's price at launch. A live mark closes deposits once nobody
 ///           trades the test pool back into line (seen on the WETH market: 2.5% off after two days, limit 5%).
-///         - Reuses the live lifecycle module (codehash-pinned by the engine) and the owner's market policy.
-///         Run through scripts/ops/launch-lending-market.sh. Never for a market that holds real value.
+///         - Reuses the live lifecycle module (codehash-pinned by the engine) ; fees start at zero in a fresh policy.
+///         Run through scripts/ops/launch-lending-market.mjs. Never for a market that holds real value.
 contract LaunchLendingMarket is Script {
     using StateLibrary for IPoolManager;
     using PoolIdLibrary for PoolKey;
 
-    address public constant OWNER = 0x9c646C48a302f4725450669f1218d3FDb3e933AD;
+    address internal OWNER; // LAUNCH_OWNER: the Privy wallet that signs every step and owns the market
     IPoolManager public constant PM = IPoolManager(0x05E73354cFDd6745C338b50BcFDfA3Aa6fA03408);
     address public constant PROVIDER = 0xE4C23309117Aa30342BFaae6c95c6478e0A4Ad00;
     address public constant WBTC = 0x54114591963CF60EF3aA63bEfD6eC263D98145a4;
@@ -49,7 +50,6 @@ contract LaunchLendingMarket is Script {
     address public constant A_USDC = 0x10F1A9D11CDf50041f3f8cB7191CBE2f31750ACC;
     address public constant BTC_FEED = 0x0FB99723Aee6f420beAD13e6bBB79b7E6F034298;
     address public constant MODULE = 0xE7A2fB7C41Ce37bb9c178af43207468f6780B758;
-    address public constant POLICY = 0xEf8bf7aa674074150C7547b215D74951bF611239;
 
     uint256 constant SEED_BTC = 0.86e8; // with START_BTC this is 1 WBTC, the most the faucet gives at once. Other traders' depth, spread wide so the price is hard to push around
     uint256 constant START_BTC = 0.14e8; // the owner's own first share
@@ -62,12 +62,15 @@ contract LaunchLendingMarket is Script {
         AaveV3YieldAdapter lender;
         MintwareIdleYieldAdapter rest;
         FreshTestMark mark;
+        MintwareMarketPolicy policy;
         AgenticLivePriceSeed seed;
         PoolKey key;
     }
 
     function run() external returns (Launch memory l) {
         require(block.chainid == 84532 || block.chainid == 31337, "Base Sepolia only");
+        OWNER = vm.envAddress("LAUNCH_OWNER");
+        require(OWNER != address(0) && OWNER.code.length == 0, "owner");
         uint256 price = _btcPrice();
         uint160 sqrtPrice = uint160(Math.mulDiv(Math.sqrt(price / 100 * 1e18), 1 << 96, 1e18)); // 6 vs 8 decimals
         l.key = _freshPool();
@@ -98,7 +101,8 @@ contract LaunchLendingMarket is Script {
         IERC20(USDC).approve(address(l.seed), 0);
 
         l.mark = new FreshTestMark(WBTC, USDC, price);
-        l.engine = new MintwareMarketEngine(_config(l.key, address(l.mark), center));
+        l.policy = new MintwareMarketPolicy(OWNER);
+        l.engine = new MintwareMarketEngine(_config(l.key, address(l.mark), address(l.policy), center));
         l.rest = new MintwareIdleYieldAdapter(WBTC, address(l.engine), OWNER, type(uint256).max);
         l.lender = new AaveV3YieldAdapter(IPoolAddressesProvider(PROVIDER), USDC, A_USDC, address(l.engine), OWNER);
         l.engine.configureAdapters(address(l.rest), address(l.lender));
@@ -123,6 +127,7 @@ contract LaunchLendingMarket is Script {
         console2.log("lender_adapter", address(l.lender));
         console2.log("idle_adapter", address(l.rest));
         console2.log("mark", address(l.mark));
+        console2.log("policy", address(l.policy));
         console2.log("seed", address(l.seed));
         console2.log("pool_id", vm.toString(PoolId.unwrap(l.key.toId())));
         console2.log("codehash", vm.toString(address(l.engine).codehash));
@@ -155,9 +160,9 @@ contract LaunchLendingMarket is Script {
         revert("every candidate pool already exists");
     }
 
-    function _config(PoolKey memory key, address mark, int24 center)
+    function _config(PoolKey memory key, address mark, address policy, int24 center)
         internal
-        pure
+        view
         returns (MintwareMarketEngineCore.MarketConfig memory c)
     {
         c.poolManager = address(PM);
@@ -165,7 +170,7 @@ contract LaunchLendingMarket is Script {
         c.quoteAsset = USDC;
         c.nonQuoteMark = mark;
         c.lifecycleModule = MODULE;
-        c.policy = POLICY;
+        c.policy = policy;
         c.initialOwner = OWNER;
         c.tickLower = center - HALF_WIDTH;
         c.tickUpper = center + HALF_WIDTH;
