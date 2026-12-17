@@ -7,7 +7,7 @@ import { isAppShellPath } from '@/components/web2/AppShell'
 const COLS: [string, [string, string][]][] = [
   ['Products', [['/app/markets', 'Earn'], ['/app/swap', 'Swap'], ['/app/portfolio', 'Portfolio'], ['/app/rwas', 'Property demo']]],
   ['Issuers', [['/issuers', 'Bring an asset'], ['/rwas', 'Real-world assets'], ['/app/rwas/how', 'How property works']]],
-  ['Learn', [['/docs', 'Docs'], ['/proof', 'Proof on the network'], ['/the-math', 'The maths'], ['/agents', 'Agents']]],
+  ['Learn', [['/docs', 'Docs'], ['/proof', 'Proof on the network'], ['/audit', 'Security & audits'], ['/the-math', 'The maths'], ['/agents', 'Agents']]],
   ['Company', [['https://x.com/Mintware_Fi', 'Follow us on X'], ['/legal', 'Legal'], ['/risk-disclosures', 'Risks'], ['/terms', 'Terms'], ['/privacy', 'Privacy']]],
 ]
 export function MwFooter() {

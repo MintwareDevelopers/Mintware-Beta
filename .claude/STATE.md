@@ -264,6 +264,7 @@ _Source: `config/deployments.json` (the one committed deploy record). **No entry
 | `/app/team/cards` | `app/app/team/cards/page.tsx` |
 | `/app/team/policy` | `app/app/team/policy/page.tsx` |
 | `/app/team/team` | `app/app/team/team/page.tsx` |
+| `/audit` | `app/audit/page.tsx` |
 | `/cards` | `app/cards/page.tsx` |
 | `/curate` | `app/curate/page.tsx` |
 | `/dataroom` | `app/dataroom/page.tsx` |
