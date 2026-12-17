@@ -1,83 +1,42 @@
 import { ImageResponse } from 'next/og'
 
-// Node.js runtime (not edge): `next/og` doesn't require edge, and the Vercel Edge Function bundle
-// (Satori + resvg) has a 1 MB size cap this route has since crossed on next 16.2.12 (was fine on
-// 16.1.6) — the JSX below is pure CSS with no embedded assets, so the growth is in next/og's own
-// runtime, not this file. Node functions don't have that cap.
+// Node.js runtime (not edge): the Vercel Edge Function bundle (Satori + resvg) has a 1 MB cap this route crossed on
+// next 16.2; node functions don't. The image is pure CSS and inline SVG, no embedded assets.
 export const runtime = 'nodejs'
-export const alt = 'Mintware — One engine per asset.'
+export const alt = 'Mintware: every token deserves a market.'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
-// Design v2 (Privy-esque) palette — periwinkle-led pastel, soft, light-first.
-const GROUND = '#FFFFFF'
-const GROUND_COOL = '#F6F6FC'
-const INK = '#17171F'
-const INK_MID = '#55555F'
-const INK_SOFT = '#9A9AA8'
-const HAIR = 'rgba(23,23,31,0.10)'
-const PERI = '#6C6CF0'
-const PERI_MID = '#8A82F4'
-const CORAL = '#F4A183'
+// The blue look: light ground, ink, cobalt, and the ribbon opening from a still line.
+const GROUND = '#F6F8FF', INK = '#0B1440', INK2 = '#3B4674', COBALT = '#2746FF'
+const BANDS = ['#1F38E0', '#2746FF', '#3F6BFF', '#5A86FF', '#6AA5FF', '#8DBBFF', '#B5D3FF', '#FFE2D6', '#FFC4AE', '#FFB296', '#FF9A78', '#FF8F6B']
 
 export default async function OgImage() {
+  const ribbon = BANDS.map((c, k) => {
+    const u = k / (BANDS.length - 1), spread = u - 0.5
+    const yEnd = 300 + spread * 520, yMid = 470 + spread * 120
+    return { c, d: `M0 560 L260 560 C420 560 470 ${yMid} 600 ${(yMid + yEnd) / 2} S760 ${yEnd} 820 ${yEnd - 30}`, o: 0.55 + 0.45 * (1 - Math.abs(spread)) }
+  })
   return new ImageResponse(
     (
-      <div
-        style={{
-          width: '100%', height: '100%', display: 'flex', flexDirection: 'column',
-          background: GROUND, position: 'relative', fontFamily: 'system-ui, sans-serif',
-        }}
-      >
-        {/* soft periwinkle wash (airbrush) */}
-        <div style={{
-          position: 'absolute', inset: 0, display: 'flex',
-          background: `linear-gradient(135deg, ${GROUND_COOL} 0%, ${GROUND} 42%), linear-gradient(300deg, rgba(244,161,131,0.16) 0%, rgba(108,108,240,0.16) 55%, transparent 78%)`,
-        }} />
-
-        <div style={{ display: 'flex', flexDirection: 'column', flex: 1, padding: '72px 80px', justifyContent: 'space-between', position: 'relative' }}>
-          {/* logo — dome mark tile + wordmark */}
+      <div style={{ width: '100%', height: '100%', display: 'flex', background: GROUND, position: 'relative', fontFamily: 'system-ui, sans-serif' }}>
+        <svg width="820" height="630" viewBox="0 0 820 630" style={{ position: 'absolute', right: 0, top: 0 }}>
+          {ribbon.map((b) => <path key={b.c} d={b.d} fill="none" stroke={b.c} strokeWidth="14" strokeLinecap="round" opacity={b.o} />)}
+        </svg>
+        <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: '68px 76px', width: '100%', position: 'relative' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <div style={{
-              width: 52, height: 52, borderRadius: 16, display: 'flex',
-              alignItems: 'center', justifyContent: 'center',
-              background: `linear-gradient(135deg, ${PERI_MID}, ${PERI})`,
-            }}>
-              <svg width="52" height="52" viewBox="0 0 100 100">
-                <ellipse cx="50" cy="54" rx="36" ry="8.5" fill="#ffffff" />
-                <path d="M33 54C33 45.4 40.6 38 50 38C59.4 38 67 45.4 67 54Z" fill="#ffffff" />
-              </svg>
-            </div>
-            <span style={{ fontSize: 27, fontWeight: 800, letterSpacing: 2, color: INK }}>MINTWARE</span>
+            <svg width="52" height="52" viewBox="0 0 27 27"><rect width="27" height="27" rx="8" fill="#3350E8" /><path d="M7 19v-9l6.5 6 6.5-6v9" fill="none" stroke="#fff" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round" /></svg>
+            <span style={{ fontSize: 34, fontWeight: 700, letterSpacing: -1, color: INK }}>mintware</span>
           </div>
-
-          {/* headline block */}
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24 }}>
-              <div style={{ width: 11, height: 11, borderRadius: 6, background: CORAL, display: 'flex' }} />
-              <span style={{ fontSize: 16, fontWeight: 700, letterSpacing: 3, color: INK_SOFT, textTransform: 'uppercase' }}>
-                Testnet · Robinhood Chain and Base
-              </span>
+          <div style={{ display: 'flex', flexDirection: 'column', maxWidth: 760 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', fontSize: 92, fontWeight: 600, letterSpacing: -4, lineHeight: 0.98, color: INK }}>
+              <span style={{ display: 'flex' }}>Every token</span>
+              <span style={{ display: 'flex' }}>deserves</span>
+              <span style={{ display: 'flex', color: COBALT }}>a market.</span>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', fontSize: 78, fontWeight: 800, letterSpacing: -3, lineHeight: 1.02, color: INK }}>
-              <span style={{ display: 'flex' }}>One engine</span>
-              <span style={{ display: 'flex', color: PERI }}>per asset.</span>
-            </div>
-            <div style={{ display: 'flex', fontSize: 24, lineHeight: 1.45, color: INK_MID, marginTop: 26, maxWidth: 820 }}>
-              Liquidity, collateral and credit for tokenized stocks, gold and property. Each asset gets its own isolated, non-custodial market.
-            </div>
+            <div style={{ display: 'flex', fontSize: 25, lineHeight: 1.4, color: INK2, marginTop: 26, width: 720 }}>Tokenizing makes a token. Liquidity makes it a market.</div>
           </div>
-
-          {/* rounded pill chips */}
-          <div style={{ display: 'flex', gap: 12 }}>
-            {['Markets', 'RWAs', 'Issuers', 'Agents'].map((l) => (
-              <div key={l} style={{
-                display: 'flex', padding: '11px 20px', borderRadius: 999,
-                border: `1px solid ${HAIR}`, fontSize: 16, fontWeight: 600,
-                color: INK, background: GROUND_COOL,
-              }}>{l}</div>
-            ))}
-          </div>
+          <div style={{ display: 'flex', fontSize: 18, fontWeight: 600, color: INK2 }}>mintware.finance</div>
         </div>
       </div>
     ),

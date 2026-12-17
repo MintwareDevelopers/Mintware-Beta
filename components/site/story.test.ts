@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { impactPct } from './Story'
+import { impactPct } from '@/lib/earn/depth'
 
 describe('depth slider maths (x·y = k, split evenly)', () => {
   it('a $1,000 buy lifts the price more than a $1,000 sale drops it', () => {

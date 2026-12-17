@@ -3,6 +3,7 @@
 // together. Examples are labelled; anything stated as fact is true today.
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
+import { impactPct } from '@/lib/earn/depth'
 
 const h2 = 'text-[clamp(36px,4.9vw,64px)] leading-[1.02]'
 const ink2 = { color: 'var(--mw-ink-2)' }
@@ -77,13 +78,7 @@ export function TokenVsMarket() {
 }
 
 const DEPTHS = [10_000, 50_000, 100_000, 500_000, 1_000_000, 5_000_000, 10_000_000]
-/** How far a trade moves the price in a simple market split evenly between dollars and the token (x·y = k).
- *  A buy of `trade` dollars lifts it by (1 + t/L)² − 1; selling tokens worth `trade` drops it by 1 − 1/(1 + t/L)²,
- *  where L is the dollar side, half the market. Exported for tests. */
-export function impactPct(depth: number, side: 'buy' | 'sell' = 'buy', trade = 1000) {
-  const r = (1 + trade / (depth / 2)) ** 2
-  return side === 'buy' ? (r - 1) * 100 : (1 - 1 / r) * 100
-}
+export { impactPct }
 const pct = (v: number) => (v >= 10 ? v.toFixed(0) : v >= 1 ? v.toFixed(1) : v.toFixed(2))
 
 export function DepthSlider() {
