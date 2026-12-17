@@ -1,0 +1,43 @@
+// Real price history for the tokens our test markets are built around, from main-network pools on
+// GeckoTerminal. Only these fixed references can be asked for, so the route can't be used to fan out requests.
+
+export type Range = '1D' | '1W' | '1M'
+export const RANGES: Range[] = ['1D', '1W', '1M']
+type Ref = { network: string; pool: string; side: 'base' | 'quote'; where: string }
+export const REFS: Record<string, Ref> = {
+  ETH: { network: 'robinhood', pool: '0x52e65b17fb6e5ba00ed806f37afcd2daa50271ca', side: 'quote', where: 'Robinhood Chain' },
+  WETH: { network: 'robinhood', pool: '0x52e65b17fb6e5ba00ed806f37afcd2daa50271ca', side: 'quote', where: 'Robinhood Chain' },
+  BTC: { network: 'base', pool: '0xfbb6eed8e7aa03b138556eedaf5d271a5e1e43ef', side: 'base', where: 'Base' },
+  WBTC: { network: 'base', pool: '0xfbb6eed8e7aa03b138556eedaf5d271a5e1e43ef', side: 'base', where: 'Base' },
+  PONS: { network: 'robinhood', pool: '0x51b6ca77deae9f17c1d89edfb301ae50053c57a5', side: 'base', where: 'Robinhood Chain' },
+}
+export const refFor = (symbol: string): Ref | null => REFS[symbol.toUpperCase()] ?? null
+
+export type Point = [number, number] // [unix seconds, usd]
+const isRec = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
+
+/** Parse GeckoTerminal's OHLCV list into [time, close] pairs, oldest first. Exported for tests. */
+export function toPoints(json: unknown): Point[] {
+  const list = isRec(json) && isRec(json.data) && isRec(json.data.attributes) && Array.isArray(json.data.attributes.ohlcv_list) ? json.data.attributes.ohlcv_list : []
+  return list.map((c) => (Array.isArray(c) ? [Number(c[0]), Number(c[4])] as Point : [NaN, NaN] as Point)).filter(([t, v]) => Number.isFinite(t) && t > 0 && Number.isFinite(v) && v > 0).sort((a, b) => a[0] - b[0])
+}
+
+const SHAPE: Record<Range, string> = { '1D': 'hour?aggregate=1&limit=24', '1W': 'hour?aggregate=4&limit=42', '1M': 'day?aggregate=1&limit=30' }
+const cache = new Map<string, { at: number; v: Point[] | null }>()
+const TTL = 5 * 60_000
+
+export async function priceHistory(symbol: string, range: Range): Promise<{ points: Point[]; where: string } | null> {
+  const ref = refFor(symbol)
+  if (!ref) return null
+  const key = `${ref.pool}:${ref.side}:${range}`, hit = cache.get(key)
+  if (hit && Date.now() - hit.at < TTL) return hit.v ? { points: hit.v, where: ref.where } : null
+  const c = new AbortController(), timer = setTimeout(() => c.abort(), 6000)
+  let v: Point[] | null = null
+  try {
+    const r = await fetch(`https://api.geckoterminal.com/api/v2/networks/${ref.network}/pools/${ref.pool}/ohlcv/${SHAPE[range]}&currency=usd&token=${ref.side}`, { headers: { accept: 'application/json' }, signal: c.signal, cache: 'no-store' })
+    if (r.ok) { const p = toPoints(await r.json()); v = p.length >= 3 ? p : null }
+  } catch { v = null } finally { clearTimeout(timer) }
+  if (v || !hit) cache.set(key, { at: Date.now(), v })
+  const out = v ?? hit?.v ?? null
+  return out ? { points: out, where: ref.where } : null
+}

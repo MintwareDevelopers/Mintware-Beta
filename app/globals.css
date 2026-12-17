@@ -726,5 +726,11 @@ h3 { font-family: var(--font-funnel), 'Funnel Display', var(--font-geist), ui-sa
 @keyframes ew-spin { to { transform: rotate(1turn); } }
 @keyframes ew-shim { from { background-position: 100% 0; } to { background-position: -50% 0; } }
 @keyframes ew-grow { from { stroke-dashoffset: 1; } }
+.ew-ping { animation: ew-ping 1.8s cubic-bezier(0,0,.2,1) infinite; }
+@keyframes ew-ping { 75%, 100% { transform: scale(2.4); opacity: 0; } }
+.ew-flow { stroke-dasharray: 2 13; stroke-linecap: round; animation: ew-flow 1.3s linear infinite; }
+@keyframes ew-flow { to { stroke-dashoffset: -15; } }
+@keyframes ew-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.ew-float { animation: ew-float 6s ease-in-out infinite; }
 @keyframes ew-in { from { opacity: 0; transform: translateY(10px); } }
-@media (prefers-reduced-motion: reduce) { .ew-spin { animation-duration: 2.4s; } .ew-shim, .ew-grow, .ew-in { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ew-spin { animation-duration: 2.4s; } .ew-shim, .ew-grow, .ew-in, .ew-ping, .ew-flow, .ew-float { animation: none; } }

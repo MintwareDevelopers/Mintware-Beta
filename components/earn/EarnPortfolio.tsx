@@ -6,6 +6,7 @@ import { pairSymbols, tokenName } from '@/lib/earn/labels'
 import { useMintwareIdentity } from '@/lib/web3/useMintwareIdentity'
 import { dollars, marketHref, useIdle, useMarkets, usePositions } from './useEarn'
 import { EmptyPage, Skeleton, StillLine, Tick, TokenDot } from './ui'
+import { PriceCard } from './charts'
 
 export function EarnPortfolio() {
   const { isConnected } = useMintwareIdentity()
@@ -20,15 +21,17 @@ export function EarnPortfolio() {
   // Nothing found, but not everything could be read: say exactly that, never "$0".
   if (!rows.length && p.partial) return <><H>Your portfolio</H><div role="alert" className="ew-card p-7 mt-5 max-w-[640px]"><h2 className="text-[22px]">We couldn’t check every market</h2><p className="mt-1.5 text-[16px]" style={{ color: 'var(--mw-ink-2)' }}>We found nothing in the ones we could read. If you have something in another, it’s still yours and hasn’t moved.</p><div className="flex gap-2.5 flex-wrap mt-5"><button onClick={p.reload} className="ew-btn">Check again</button><Link href="/app/markets" className="ew-btn-2">See the market</Link></div></div></>
   if (!rows.length) return <First idle={idle.data} idleKnown={idle.state === 'ok'} />
+  const top = [...rows].sort((a, b) => (b.value ?? 0) - (a.value ?? 0)).map((r) => pairSymbols(r.pairLabel)[0])[0] ?? null
   const total = rows.reduce((s, r) => s + (r.value ?? 0), 0), still = idle.data.reduce((s, x) => s + x.amount, 0), missing = p.partial || rows.some((r) => r.value == null)
   return (
     <>
       <H>Your portfolio</H>
       <div className="grid gap-3 mt-6 min-[900px]:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-        <div className="ew-vivid p-6 pb-0"><small className="text-[15px]">Working for you, test money</small><p className="font-display text-[clamp(38px,5vw,52px)] leading-[1.1]">{dollars(total)}</p><p className="ew-dim text-[15px]">{missing ? 'Some of it can’t be read right now, so this is less than the full amount.' : 'Worth now. It moves with prices.'}</p><div className="-mx-6 mt-3"><StillLine light moving={total > 0} /></div></div>
+        <PriceCard token={refToken(top)} name={top ? tokenName(top) : ''} note={top ? `Your biggest holding is in the ${tokenName(top)} market, so this is ${tokenName(top)}’s real price. It isn’t your balance over time.` : undefined}><small className="text-[15px]">Working for you, test money</small><p className="font-display text-[clamp(38px,5vw,52px)] leading-[1.1]">{dollars(total)}</p><p className="ew-dim text-[15px]">{missing ? 'Some of it can’t be read right now, so this is less than the full amount.' : 'Worth now. It moves with prices.'}</p></PriceCard>
         <div className="grid gap-3"><div className="ew-card p-5"><small style={{ color: 'var(--mw-ink-3)' }}>Sitting still</small><p className="font-display text-[28px]">{idle.state === 'ok' ? dollars(still) : idle.state === 'loading' ? '…' : 'Unavailable'}</p><small style={{ color: 'var(--mw-ink-3)' }}>test dollars in your wallet</small></div><div className="ew-card p-5 grid content-center"><Link href="/app/markets" className="ew-btn">Put more to work</Link></div></div>
       </div>
       <h2 className="text-[26px] mt-9">What’s working</h2>
+      <Mix parts={[...rows.filter((r) => r.value).map((r, i) => ({ label: tokenName(pairSymbols(r.pairLabel)[0]), v: r.value ?? 0, c: MIX[i % MIX.length] })), ...(idle.state === 'ok' && still >= 0.01 ? [{ label: 'Sitting still', v: still, c: '#C9D2EE' }] : [])]} />
       <div className="ew-card mt-3 px-6 max-sm:px-5">
         {rows.map((r, i) => { const [b] = pairSymbols(r.pairLabel); return (
           <div key={`${r.chainId}:${r.marketEngine}`} className="flex items-center gap-4 py-5 flex-wrap" style={i ? { borderTop: '1px solid #E0E6F6' } : undefined}>
@@ -40,6 +43,20 @@ export function EarnPortfolio() {
         {p.partial && <p role="alert" className="py-4 text-[15px]">One or more markets can’t be read right now. Nothing has moved. <button onClick={p.reload} className="underline font-semibold bg-transparent border-0 p-0 cursor-pointer" style={{ color: '#2746FF' }}>Try again</button></p>}
       </div>
     </>
+  )
+}
+const MIX = ['#2746FF', '#6AA5FF', '#9CC7FF', '#4F86FF']
+const refToken = (s: string | null) => (s && ['ETH', 'WETH', 'BTC', 'WBTC', 'PONS'].includes(s.toUpperCase()) ? s.toUpperCase() : null)
+
+/** One bar showing how what you have splits between markets and what's sitting still. */
+function Mix({ parts }: { parts: { label: string; v: number; c: string }[] }) {
+  const sum = parts.reduce((s, p) => s + p.v, 0)
+  if (parts.length < 2 || sum <= 0) return null
+  return (
+    <div className="mt-3" aria-label={parts.map((p) => `${p.label} ${Math.round((p.v / sum) * 100)}%`).join(', ')} role="img">
+      <div className="flex gap-[3px] h-2.5" aria-hidden="true">{parts.map((p) => <i key={p.label} className="rounded-[4px] block" style={{ width: `${(p.v / sum) * 100}%`, background: p.c }} />)}</div>
+      <div className="flex gap-x-5 gap-y-1 flex-wrap mt-2.5 text-[14px]" aria-hidden="true">{parts.map((p) => <span key={p.label} className="inline-flex items-center gap-2"><i className="w-2.5 h-2.5 rounded-[3px] inline-block" style={{ background: p.c }} />{p.label} <span style={{ color: 'var(--mw-ink-3)' }}>{dollars(p.v)}</span></span>)}</div>
+    </div>
   )
 }
 const H = ({ children }: { children: string }) => <h1 className="text-[clamp(34px,4.6vw,52px)] leading-[1.04]">{children}</h1>

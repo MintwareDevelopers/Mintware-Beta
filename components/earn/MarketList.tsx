@@ -4,6 +4,7 @@ import { marketChain } from '@/lib/chains/marketChains'
 import { pairSymbols, tokenName } from '@/lib/earn/labels'
 import { dollars, marketHref, useMarkets, usePositions } from './useEarn'
 import { Skeleton, TestTag, TokenDot } from './ui'
+import { LiveChain } from './LiveChain'
 
 // What we're working on. Nothing here can be used yet, and the page says so.
 const NEXT: [string, string][] = [['Stock Tokens', 'Tokens that follow share prices'], ['Gold', 'Tokens that follow the gold price'], ['Property', 'Tokens wrapped by the company that owns the building']]
@@ -32,6 +33,11 @@ export function MarketList() {
           })}
         </div>
       )}
+      <section className="mt-14" aria-labelledby="rh-live">
+        <h2 id="rh-live" className="text-[26px]">Trading on Robinhood Chain right now</h2>
+        <p className="mt-1 mb-4 text-[16px] max-w-[64ch]" style={{ color: 'var(--mw-ink-3)' }}>Real tokens, real trades, on the main network. Stock Tokens like these are what we want to put to work next.</p>
+        <LiveChain />
+      </section>
       <h2 className="text-[26px] mt-12">Being worked on</h2>
       <p className="mt-1 text-[16px]" style={{ color: 'var(--mw-ink-3)' }}>These aren’t open, and there’s no date yet.</p>
       <div className="grid gap-3 mt-4 sm:grid-cols-3">{NEXT.map(([a, b]) => <div key={a} className="rounded-[20px] p-5" style={{ background: '#EEF2FD' }}><b className="font-semibold text-[16px]">{a}</b><p className="text-[14.5px] mt-1" style={{ color: 'var(--mw-ink-3)' }}>{b}</p></div>)}</div>
