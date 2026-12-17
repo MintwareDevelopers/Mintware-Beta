@@ -23,14 +23,14 @@ export function RwaProof({ slug }: { slug: string }) {
   return (
     <div className="text-ink">
       {/* HEADER — what this page proves, in three numbers */}
-      <section className="bg-[radial-gradient(1000px_380px_at_90%_-20%,rgba(201,192,244,0.5),transparent_60%)]" style={{ borderBottom: '1px solid var(--mw-line)' }}>
+      <section>
         <div className={`${WRAP} pt-9 pb-10`}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Link href={`/app/rwas/${u.slug}`} className="text-[13.5px] font-semibold text-ink-mid no-underline hover:text-ink">← Back to the market</Link>
             <ChainTabs units={RWA_UNITS} active={u.slug} href={(s) => `/app/rwas/proof?unit=${s}`} />
           </div>
           <div className={`${EY} mt-7`}>Archived proof · previous model</div>
-          <h1 className="mt-2 max-w-[22ch] font-geist text-[clamp(2rem,4vw,3rem)] font-semibold leading-[1.04] tracking-[-0.04em]">Every step, a transaction you can open.</h1>
+          <h1 className="mt-2 max-w-[18ch] text-[clamp(40px,5vw,64px)] leading-[1] text-balance">Every step, a transaction you can open.</h1>
           <p className="mt-3 max-w-[66ch] text-[15.5px] leading-[1.6] text-ink-mid">
             The full lifecycle of {D.property.name.replace(' (demo)', '')}, a fictional parcel, run on {u.chain.name} on{' '}
             {new Date(D.generatedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}, from deploy to an LP exit.

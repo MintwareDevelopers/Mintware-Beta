@@ -7,12 +7,13 @@ export default function RwasHome() {
   const wrapper = process.env.AGENTIC_WRAP_UI_ENABLED === 'true' ? holderListing('base-test-rwa-wrapper') : null
   return <>
     <RwaOverview />
-    {wrapper ? <section className="mx-auto max-w-[1160px] px-8 py-8 text-ink">
-      <p className="text-sm font-semibold text-peri-deep">TESTNET ONLY · NO VALUE</p>
-      <h2 className="mt-2 text-xl font-semibold">Holder wrap &amp; redeem</h2>
-      <p className="my-3 text-ink-mid">{wrapper === 'pending' ? 'Not deployed yet' : 'Mock issuer wrapper · Base Sepolia · unaudited'}</p>
-      <Link className="mw-btn" href="/app/rwas/wrap/base-test-rwa-wrapper">View test wrapper</Link>
-      <Link className="mw-btn ml-3" href="/app/rwas/issue">Set up an issuer wrapper</Link>
+    {wrapper ? <section className="mx-auto max-w-[1160px] px-8 max-[640px]:px-3 py-8 text-ink">
+      <div className="rounded-[24px] p-7 max-sm:p-5" style={{ background: '#E9EEFD' }}>
+        <span className="rounded-[7px] px-2.5 py-1 text-[13px] font-semibold bg-white" style={{ color: 'var(--mw-ink-3)' }}>Test network only. No value.</span>
+        <h2 className="mt-4 text-[clamp(26px,3vw,36px)] leading-[1.05]">Wrap and redeem</h2>
+        <p className="mt-2 text-[16px]" style={{ color: 'var(--mw-ink-2)' }}>{wrapper === 'pending' ? 'Not deployed yet.' : 'A test issuer wrapper on Base Sepolia. Unaudited.'}</p>
+        <div className="mt-5 flex flex-wrap gap-3"><Link className="ew-btn" href="/app/rwas/wrap/base-test-rwa-wrapper">See the test wrapper</Link><Link className="ew-btn-2" href="/app/rwas/issue">Set up an issuer wrapper</Link></div>
+      </div>
     </section> : null}
   </>
 }

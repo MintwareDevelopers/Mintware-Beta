@@ -8,9 +8,9 @@ import { formatUnits } from 'viem'
 import { RWA_QUOTE_ASSET } from '@/lib/rwa/units'
 import { type RwaUnitLive } from './useRwaUnit'
 
-// Mineral type for the RWA screens: a periwinkle eyebrow over a semibold Geist headline.
-export const EY = 'text-[12.5px] uppercase tracking-[0.08em] font-semibold text-peri-deep'
-export const H2 = 'font-geist font-semibold text-ink tracking-[-0.035em] text-[clamp(1.6rem,2.8vw,2.3rem)] leading-[1.08]'
+// Homepage type for the RWA screens: a quiet sentence-case label over a Funnel Display headline.
+export const EY = 'text-[15px] font-medium text-ink-mid'
+export const H2 = 'text-ink text-[clamp(30px,3.6vw,48px)] leading-[1.04]'
 
 // RWA icons, drawn in the same disc/layer language as components/ui2/MineralIcons (24 grid, 1.7 stroke).
 function Ico({ size = 20, children }: { size?: number; children: ReactNode }) {
@@ -113,7 +113,7 @@ export function LiquidityMap({ unit, symbol = 'Property' }: { unit: RwaUnitLive;
   const engine = unit.engine
   if (!engine) return <p className="text-[13px] text-ink-soft">Holdings will appear after installation.</p>
   return <div>
-    <dl className="grid grid-cols-2 gap-4 border-b border-hair-soft pb-5">
+    <dl className="grid grid-cols-2 gap-4 pb-5">
       <div><dt className="text-[12px] text-ink-soft">NAV (USDC){unit.source === 'cached' ? ' at snapshot' : ''}</dt><dd className="mt-1 font-geist-mono text-[20px] break-words">{amount(engine.nav, 6)}</dd>{engine.nav === null && <p className="text-[12px] text-ink-soft">Unavailable — appraisal may be stale</p>}</div>
       <div><dt className="text-[12px] text-ink-soft">Share supply</dt><dd className="mt-1 font-geist-mono text-[20px] break-words">{amount(engine.supply, 18)}</dd><p className="text-[12px] text-ink-soft">One non-transferable share class</p></div>
     </dl>

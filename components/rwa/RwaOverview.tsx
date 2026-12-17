@@ -18,32 +18,29 @@ export function RwaOverview() {
   return (
     <div className="text-ink">
       {/* HERO */}
-      <section className="relative overflow-hidden border-b border-hair-soft bg-[radial-gradient(1100px_440px_at_85%_-10%,rgba(201,192,244,0.55),transparent_60%),radial-gradient(800px_360px_at_0%_0%,rgba(242,203,194,0.35),transparent_55%)]">
+      <section className="relative">
         <div className={`${WRAP} pt-12 pb-10`}>
           <div className="flex flex-wrap items-center gap-3">
-            <span className="rounded-full mw-raise-sm px-3 py-1 text-[12px] font-semibold text-peri-deep">RWA liquidity · demo</span>
+            <span className="rounded-[7px] px-2.5 py-1 text-[13px] font-semibold" style={{ background: 'var(--mw-pale)', color: '#1F3BE0' }}>Property demo</span>
             {unit?.source !== 'undeployed' && <LiveDot block={unit?.block} failed={failed} label={base.chainName} />}
           </div>
-          <h1 className="mt-5 max-w-[17ch] font-atx-display text-[clamp(2.4rem,5vw,4rem)] font-semibold leading-[1.0] tracking-[-0.04em]">
-            The liquidity engine for regulated real-world assets.
-          </h1>
-          <p className="mt-5 max-w-[60ch] text-[16.5px] leading-[1.6] text-ink-mid">
-            Tokenizing a property makes it divisible, not liquid. Mintware gives every asset its own market, anchored to
-            a dated appraisal. Qualified holders contribute property tokens and USDC for one non-transferable share
-            class. The engine owns the pool position and keeps remaining assets in idle adapters.
+          <h1 className="mt-5 max-w-[16ch] text-[clamp(44px,5.6vw,80px)] leading-[.98] text-balance">A property token, with its own market</h1>
+          <p className="mt-6 max-w-[38em] text-[clamp(18px,1.7vw,21px)] leading-[1.5]" style={{ color: 'var(--mw-ink-2)' }}>
+            Tokenizing a property makes it divisible, not tradable. This demo gives one fictional land parcel a market
+            that stays near a dated appraisal. Approved holders add property tokens and dollars and share one position.
           </p>
-          <div className="mt-8 grid grid-cols-4 gap-px overflow-hidden rounded-[18px] mw-raise-sm bg-hair max-[820px]:grid-cols-2">
+          {unit?.engine && <div className="mt-8 grid grid-cols-4 gap-px overflow-hidden rounded-[18px] mw-raise-sm bg-hair max-[820px]:grid-cols-2">
             <Stat k={unit?.source === 'cached' ? 'NAV at snapshot (USDC)' : 'Engine NAV (USDC)'} v={amount(unit?.engine?.nav, 6)} />
             <Stat k="Share supply" v={amount(unit?.engine?.supply, 18)} />
             <Stat k="Core band (ticks)" v={hook ? `±${hook.coreBandTicks}` : '—'} />
             <Stat k="Outer band (ticks)" v={hook ? `±${hook.specBandTicks}` : '—'} />
-          </div>
+          </div>}
           <div className="mt-5"><ReadState unit={unit} failed={failed} /></div>
         </div>
       </section>
 
       {/* LIVE INSTRUMENT */}
-      <section className="border-b border-hair-soft">
+      <section>
         <div className={`${WRAP} py-12`}>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -59,7 +56,7 @@ export function RwaOverview() {
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <div className={EY}>Appraisal (USDC per unit)</div>
-                  <div className="mt-2 font-geist-mono text-[clamp(40px,6vw,52px)] leading-none tracking-[-0.04em] break-words">{amount(hook?.priceWad, 18)}</div>
+                  <div className="mt-2 font-display text-[clamp(40px,6vw,56px)] leading-none break-words">{amount(hook?.priceWad, 18)}</div>
                   <div className="mt-2 text-[13px] text-ink-mid">
                     {hook ? <><time dateTime={new Date(hook.observedAt * 1000).toISOString()}>{observedDate(hook.observedAt)}</time> · {ago(now - hook.observedAt)}</> : 'Awaiting a dated appraisal.'}
                   </div>
@@ -75,7 +72,7 @@ export function RwaOverview() {
 
             <div className="rounded-[24px] mw-raise p-7">
               <div className={EY}>Where the liquidity sits</div>
-              <h3 className="mt-1.5 font-atx-display text-[19px] font-semibold tracking-[-0.01em]">One position. One share class.</h3>
+              <h3 className="mt-1.5 text-[22px]">One position. One share class.</h3>
               <div className="mt-6">{unit ? <LiquidityMap unit={unit} symbol={base.symbol} /> : <div className="h-[180px] bg-[var(--mw-ground)] rounded-[14px]" />}</div>
             </div>
           </div>
@@ -83,7 +80,7 @@ export function RwaOverview() {
       </section>
 
       {/* ENFORCED BY THE CHAIN */}
-      <section className="border-b border-hair-soft bg-[#F6F8FF]">
+      <section>
         <div className={`${WRAP} py-12`}>
           <div className={EY}>Rules enforced by the hook</div>
           <h2 className={`${H2} mt-1.5 max-w-[30ch]`}>Permissions and appraisal travel with the pool.</h2>
@@ -103,7 +100,7 @@ export function RwaOverview() {
       </section>
 
       {/* THREE ROLES */}
-      <section className="border-b border-hair-soft">
+      <section>
         <div className={`${WRAP} py-12`}>
           <div className={EY}>How it clears</div>
           <h2 className={`${H2} mt-1.5`}>Qualified holders. Proportional ownership.</h2>
@@ -126,7 +123,7 @@ function Stat({ k, v, tone }: { k: string; v: string; tone?: 'warn' }) {
   return (
     <div className="bg-white px-5 py-4">
       <div className="text-[12px] text-ink-soft">{k}</div>
-      <div className={`mt-1 font-geist-mono text-[26px] tracking-[-0.03em] ${tone === 'warn' ? 'text-[#9A3F1C]' : 'text-ink'}`}>{v}</div>
+      <div className={`mt-1 font-display text-[28px] ${tone === 'warn' ? 'text-[#9A3F1C]' : 'text-ink'}`}>{v}</div>
     </div>
   )
 }

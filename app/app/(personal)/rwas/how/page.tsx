@@ -5,8 +5,8 @@ import { RWA_STACK, RWA_STACK_CONTRACTS, RWA_STACK_DISCLOSURE } from '@/lib/rwa/
 // /app/rwas/how — the owned engine explained. Static and light-only.
 
 const WRAP = 'max-w-[1160px] mx-auto px-8 max-[900px]:px-5'
-const EY = 'text-[11px] uppercase tracking-[0.14em] font-semibold text-ink-soft'
-const H2 = 'font-geist font-semibold text-ink tracking-[-0.025em] text-[clamp(1.4rem,2.4vw,1.9rem)] leading-[1.15]'
+const EY = 'text-[15px] font-medium text-ink-mid'
+const H2 = 'text-ink text-[clamp(30px,3.6vw,48px)] leading-[1.04]'
 
 const RULES: { k: string; t: string; d: string }[] = [
   { k: 'Band', t: 'Trades stay near the appraisal', d: 'Trades stay inside the outer band or narrow the gap toward the appraisal. Fees use the pre-swap band, with a lower fee in the core.' },
@@ -20,21 +20,18 @@ const RULES: { k: string; t: string; d: string }[] = [
 export default function RwaHow() {
   return (
     <div className="text-ink">
-      <section className="border-b border-hair-soft bg-[radial-gradient(1000px_360px_at_90%_-20%,rgba(201,192,244,0.5),transparent_60%)]">
+      <section>
         <div className={`${WRAP} pt-10 pb-10`}>
-          <div className={EY}>How it works</div>
-          <h1 className="mt-4 max-w-[20ch] font-geist text-[clamp(2rem,4vw,3.1rem)] font-semibold leading-[1.04] tracking-[-0.035em]">
-            Divisible is not liquid. Here is the missing layer.
-          </h1>
-          <p className="mt-4 max-w-[64ch] text-[15.5px] leading-[1.6] text-ink-mid">
-            A tokenized property still needs someone on the other side of every trade. Mintware is that liquidity: one unit per
-            asset, owned by qualified holders through non-transferable engine shares, with a dated appraisal and
-            permissions enforced by the hook and the issuer&apos;s own token.
+          <span className="rounded-[7px] px-2.5 py-1 text-[13px] font-semibold" style={{ background: 'var(--mw-pale)', color: '#1F3BE0' }}>How property works</span>
+          <h1 className="mt-5 max-w-[16ch] text-[clamp(44px,5.6vw,80px)] leading-[.98] text-balance">How a property gets a market</h1>
+          <p className="mt-6 max-w-[38em] text-[clamp(18px,1.7vw,21px)] leading-[1.5]" style={{ color: 'var(--mw-ink-2)' }}>
+            A property token still needs someone on the other side of every trade. Mintware gives it a market:
+            approved holders share one position, priced near a dated appraisal, with the issuer&apos;s rules checked on every trade.
           </p>
         </div>
       </section>
 
-      <section className="border-b border-hair-soft">
+      <section>
         <div className={`${WRAP} py-12`}>
           <h2 className={H2}>Built on the standard</h2>
           <FlowDiagram className="mt-7" steps={RWA_STACK.map((layer) => ({
@@ -59,16 +56,16 @@ export default function RwaHow() {
       </section>
 
       {/* THE UNIT — structure diagram */}
-      <section className="border-b border-hair-soft">
+      <section>
         <div className={`${WRAP} py-12`}>
           <div className={EY}>The liquidity unit</div>
           <h2 className={`${H2} mt-1.5`}>One engine, one pool, one share class</h2>
           <div className="mt-8 grid grid-cols-[1fr_1.3fr_1fr] items-center gap-4 max-[900px]:grid-cols-1">
             <Box tone="teal" title="Liquidity providers" lines={['Issuer liquidity permission required', 'Contribute property tokens and USDC', 'Receive non-transferable shares', 'Exit with assets in kind']} />
             <div className="rounded-[24px] border-2 border-[rgba(39, 70, 255,0.35)] bg-white p-6 shadow-[0_18px_48px_-26px_rgba(59,58,143,0.35)]">
-              <div className="text-center text-[11px] font-bold uppercase tracking-[0.12em] text-peri-deep">The owned engine</div>
+              <div className="text-center text-[14px] font-semibold text-peri-deep">The owned engine</div>
               <div className="mt-4 grid grid-cols-2 gap-2 text-center text-[12.5px]">
-                <div className="rounded-[12px] bg-[rgba(42,158,138,0.12)] px-3 py-4 text-[#1F7A6A]"><div className="font-semibold">Idle adapters</div><div className="mt-0.5 text-[11.5px]">Property + USDC</div></div>
+                <div className="rounded-[12px] bg-[#E9EEFD] px-3 py-4 text-[#1F3BE0]"><div className="font-semibold">Idle adapters</div><div className="mt-0.5 text-[11.5px]">Property + USDC</div></div>
                 <div className="rounded-[12px] bg-[rgba(39, 70, 255,0.14)] px-2 py-4 text-peri-deep"><div className="font-semibold">Pool</div><div className="mt-0.5 text-[11.5px]">Direct v4 position</div></div>
               </div>
               <div className="mt-2 rounded-[12px] bg-[rgba(232,138,103,0.14)] px-3 py-3 text-center text-[12.5px] text-[#B4532A]"><span className="font-semibold">One share class</span> · proportional holdings</div>
@@ -80,15 +77,15 @@ export default function RwaHow() {
       </section>
 
       {/* RULES */}
-      <section className="border-b border-hair-soft bg-[#F6F8FF]">
+      <section>
         <div className={`${WRAP} py-12`}>
           <div className={EY}>Rules the chain enforces</div>
           <h2 className={`${H2} mt-1.5`}>Anchored to the appraisal, by code</h2>
           <div className="mt-7 grid grid-cols-3 gap-4 max-[900px]:grid-cols-2 max-[600px]:grid-cols-1">
             {RULES.map((r) => (
               <div key={r.k} className="rounded-[20px] mw-raise p-6">
-                <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-peri-deep">{r.k}</div>
-                <h3 className="mt-2 font-geist text-[17px] font-semibold">{r.t}</h3>
+                <div className="text-[14px] font-semibold text-peri-deep">{r.k}</div>
+                <h3 className="mt-2 text-[20px]">{r.t}</h3>
                 <p className="mt-1.5 text-[13.5px] leading-[1.55] text-ink-mid">{r.d}</p>
               </div>
             ))}
@@ -97,7 +94,7 @@ export default function RwaHow() {
       </section>
 
       {/* SPLIT OF RESPONSIBILITY */}
-      <section className="border-b border-hair-soft">
+      <section>
         <div className={`${WRAP} py-12 grid grid-cols-2 gap-5 max-[820px]:grid-cols-1`}>
           <div className="rounded-[22px] mw-raise p-7">
             <div className={EY}>The issuer keeps</div>
@@ -115,7 +112,7 @@ export default function RwaHow() {
       </section>
 
       {/* HONEST STATUS */}
-      <section className="border-b border-hair-soft bg-[#F6F8FF]">
+      <section>
         <div className={`${WRAP} py-10`}>
           <div className={EY}>Before real value</div>
           <span className="mt-3 inline-flex rounded-full bg-white px-2 py-1 text-[11.5px] font-semibold text-ink-mid">Roadmap</span>
@@ -132,10 +129,10 @@ export default function RwaHow() {
 }
 
 function Box({ tone, title, lines }: { tone: 'teal' | 'coral'; title: string; lines: string[] }) {
-  const c = tone === 'teal' ? 'border-[rgba(42,158,138,0.35)] text-[#1F7A6A]' : 'border-[rgba(232,138,103,0.45)] text-[#B4532A]'
+  const c = tone === 'teal' ? 'border-[#D6DFFB] text-[#1F3BE0]' : 'border-[rgba(232,138,103,0.45)] text-[#B4532A]'
   return (
     <div className={`rounded-[22px] border bg-white p-6 ${c}`}>
-      <div className="text-[11px] font-bold uppercase tracking-[0.12em]">{title}</div>
+      <div className="text-[16px] font-semibold">{title}</div>
       <ul className="mt-3 grid gap-1.5 text-[13.5px] text-ink-mid">
         {lines.map((l) => <li key={l}>{l}</li>)}
       </ul>
