@@ -32,7 +32,7 @@ export function RwaMarket({ slug }: { slug: string }) {
             <Link href="/app/rwas/how" className="text-[13.5px] font-semibold text-peri-deep no-underline hover:underline">How it works →</Link>
           </div>
           <div className="mt-6 flex flex-wrap items-center gap-4">
-            <span className="w-14 h-14 rounded-[16px] grid place-items-center" style={{ background: 'linear-gradient(160deg,#EAF4E4,#B9D9A6)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.8), var(--mw-raise-sm)', color: '#15151D' }}><IconParcel size={26} /></span>
+            <span className="w-14 h-14 rounded-[16px] grid place-items-center" style={{ background: 'linear-gradient(160deg,#EAF4E4,#B9D9A6)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.8), var(--mw-raise-sm)', color: '#0B1440' }}><IconParcel size={26} /></span>
             <div className="min-w-0">
               <h1 className="m-0 font-geist text-[clamp(2rem,4vw,3rem)] font-semibold leading-[1.04] tracking-[-0.04em]">{definition.name}</h1>
               <p className="mt-1.5 mb-0 text-[14px] text-ink-mid"><span className="font-geist-mono">{definition.symbol} / USDC</span> · Uniswap v4 · {definition.chainName}</p>

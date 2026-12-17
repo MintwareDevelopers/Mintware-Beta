@@ -154,7 +154,7 @@ function Kicker({ no, children }: { no: string; children: ReactNode }) {
 
 export default function LegalDisclosuresPage() {
   return (
-    <div className="min-h-screen font-geist bg-[#F6F6FA] text-ink">
+    <div className="min-h-screen font-geist bg-[#F6F8FF] text-ink">
       <V2Nav />
       <main className="mx-auto max-w-[820px] px-6 max-[700px]:px-4 py-[44px]">
 
@@ -179,8 +179,8 @@ export default function LegalDisclosuresPage() {
 
         {/* read-first banner */}
         <div className="rounded-[16px] border border-hair p-4 mt-5 text-[13.5px] text-ink-mid leading-[1.55]"
-          style={{ background: 'linear-gradient(120deg, rgba(108,108,240,0.08), var(--color-ground-cool, #F4F6F9))' }}>
-          <span className="inline-block font-mono text-[10px] tracking-[0.1em] uppercase text-peri-deep border border-[rgba(108,108,240,0.3)] rounded-md px-1.5 py-0.5 mr-2 bg-white align-[2px]">Read first</span>
+          style={{ background: 'linear-gradient(120deg, rgba(39, 70, 255,0.08), var(--color-ground-cool, #F4F6F9))' }}>
+          <span className="inline-block font-mono text-[10px] tracking-[0.1em] uppercase text-peri-deep border border-[rgba(39, 70, 255,0.3)] rounded-md px-1.5 py-0.5 mr-2 bg-white align-[2px]">Read first</span>
           This page is <b className="text-ink">information, not legal advice</b>. The product is on <b className="text-ink">testnet and unaudited</b> —
           nothing here is an offer, solicitation, or recommendation, and nothing here is a bank deposit or a promise of return. Read the
           <b className="text-ink"> risk disclosures</b> below before interacting with anything.
@@ -219,7 +219,7 @@ export default function LegalDisclosuresPage() {
               <div key={l.n} className="soft-card p-5 max-[560px]:p-4">
                 <div className="flex items-center gap-3 mb-2.5">
                   <span className="font-atx-display font-bold text-[13px] text-white w-[28px] h-[28px] rounded-[9px] grid place-items-center shrink-0"
-                    style={{ background: 'linear-gradient(135deg,var(--color-peri-mid),var(--color-peri))', boxShadow: '0 3px 10px rgba(108,108,240,.35)' }}>
+                    style={{ background: 'linear-gradient(135deg,var(--color-peri-mid),var(--color-peri))', boxShadow: '0 3px 10px rgba(39, 70, 255,.35)' }}>
                     {l.n}
                   </span>
                   <h3 className="font-atx-display font-semibold text-[15.5px] tracking-[-0.01em]">{l.title}</h3>
@@ -274,8 +274,8 @@ export default function LegalDisclosuresPage() {
           </p>
           <div className="grid grid-cols-2 max-[600px]:grid-cols-1 gap-3">
             {PARTNERS.map((p) => (
-              <div key={p.who} className={`soft-card p-5 ${p.mw ? 'border-[rgba(108,108,240,0.35)]' : ''}`}
-                style={p.mw ? { background: 'linear-gradient(180deg,#fff,rgba(108,108,240,0.07))' } : undefined}>
+              <div key={p.who} className={`soft-card p-5 ${p.mw ? 'border-[rgba(39, 70, 255,0.35)]' : ''}`}
+                style={p.mw ? { background: 'linear-gradient(180deg,#fff,rgba(39, 70, 255,0.07))' } : undefined}>
                 <div className="font-mono font-semibold text-[13.5px] text-ink tracking-[-0.01em]">{p.who}</div>
                 <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-peri-deep mt-0.5">{p.role}</div>
                 <p className="text-[13px] text-ink-mid leading-[1.5] mt-2.5">{p.note}</p>
@@ -296,7 +296,7 @@ export default function LegalDisclosuresPage() {
           </p>
           <div className="flex flex-col gap-3">
             {DISCLOSURES.map((d) => (
-              <div key={d.title} className="soft-card p-5 max-[560px]:p-4 border-l-[4px]" style={{ borderLeftColor: 'var(--color-peri, #6C6CF0)' }}>
+              <div key={d.title} className="soft-card p-5 max-[560px]:p-4 border-l-[4px]" style={{ borderLeftColor: 'var(--color-peri, #2746FF)' }}>
                 <h3 className="font-atx-display font-semibold text-[15.5px] tracking-[-0.01em] mb-2">{d.title}</h3>
                 <p className="text-[14px] text-ink-mid leading-[1.55]">{d.body}</p>
               </div>

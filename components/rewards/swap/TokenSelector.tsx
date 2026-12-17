@@ -34,7 +34,7 @@ interface TokenSelectorProps {
 // Fallback icon rendered as a square chip when logoURI is absent/broken
 function FallbackIcon({ symbol }: { symbol: string }) {
   return (
-    <div className="w-[32px] h-[32px] rounded-full flex items-center justify-center font-geist-mono text-[13px] font-semibold shrink-0" style={{ background: 'linear-gradient(160deg,#E4E4FE,#A9A7FA)', color: '#2E2BA8', boxShadow: 'inset 0 1px 0 #fff' }}>
+    <div className="w-[32px] h-[32px] rounded-full flex items-center justify-center font-geist-mono text-[13px] font-semibold shrink-0" style={{ background: 'linear-gradient(160deg,#E4E4FE,#9CC7FF)', color: '#2E2BA8', boxShadow: 'inset 0 1px 0 #fff' }}>
       {symbol[0]}
     </div>
   )
@@ -84,7 +84,7 @@ export function TokenSelector({ tokens = [], selected, onSelect, onClose, chainN
 
   return (
     <div
-      className="fixed inset-0 bg-[rgba(21,21,29,.32)] backdrop-blur-[3px] z-[9999] flex items-end justify-center animate-[ts-fade_0.15s_ease] font-geist"
+      className="fixed inset-0 bg-[rgba(11, 20, 64,.32)] backdrop-blur-[3px] z-[9999] flex items-end justify-center animate-[ts-fade_0.15s_ease] font-geist"
       onClick={onClose}
     >
       <div
@@ -133,7 +133,7 @@ export function TokenSelector({ tokens = [], selected, onSelect, onClose, chainN
               return (
                 <div
                   key={token.address}
-                  className="flex items-center gap-[12px] mx-[8px] px-[10px] py-[9px] rounded-[12px] cursor-pointer transition-colors duration-100 hover:bg-[#F6F6FA]"
+                  className="flex items-center gap-[12px] mx-[8px] px-[10px] py-[9px] rounded-[12px] cursor-pointer transition-colors duration-100 hover:bg-[#F6F8FF]"
                   style={isSel ? { background: 'var(--mw-band)' } : undefined}
                   onClick={() => { onSelect(token); onClose() }}
                 >

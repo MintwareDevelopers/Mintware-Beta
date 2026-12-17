@@ -12,6 +12,7 @@ registry, and MarketEngine activity; they are not the retired LP Gateway contrac
   not certify them.
 - `GET /api/gateway/instances`, `GET /api/gateway/meta` — curated instance and configuration reads.
 - `GET /api/gateway/position`, `GET /api/gateway/positions` — on-chain MarketEngine share/position reads.
+- `GET /api/gateway/activity?address=` — one wallet's recorded moves, newest first (receipt-verified events only).
 - `POST /api/gateway/deposit`, `POST /api/gateway/withdraw` — receipt-verified transaction event recording for
   on-chain MarketEngine actions.
 - `POST /api/gateway/curate` — curator actions and MarketEngine registration.

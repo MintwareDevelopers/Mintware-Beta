@@ -7,7 +7,7 @@
 
 import { RadarChart, PolarGrid, PolarAngleAxis, Radar, ResponsiveContainer } from 'recharts'
 
-const PERI = '#6C6CF0'
+const PERI = '#2746FF'
 
 const DATA = [
   { signal: 'Volume',     cap: 100 },
@@ -29,7 +29,7 @@ export function SignalRadar() {
               <stop offset="100%" stopColor={PERI} stopOpacity={0.28} />
             </radialGradient>
           </defs>
-          <PolarGrid stroke="rgba(23,23,31,0.10)" />
+          <PolarGrid stroke="rgba(11, 20, 64,0.10)" />
           <PolarAngleAxis dataKey="signal" tick={{ fill: '#55555F', fontSize: 12, fontWeight: 600 }} />
           <Radar dataKey="cap" stroke={PERI} strokeWidth={2} fill="url(#signalFill)" isAnimationActive dot={{ r: 3, fill: PERI, strokeWidth: 0 }} />
         </RadarChart>

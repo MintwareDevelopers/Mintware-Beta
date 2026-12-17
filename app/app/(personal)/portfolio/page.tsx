@@ -13,7 +13,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Copy, Check } from 'lucide-react'
 import { AppContainer } from '@/components/web2/AppShell'
 import { YourOrgs } from '@/components/web2/YourOrgs'
-import { V1Portfolio } from '@/components/web2/v1/V1Portfolio'
+import { EarnPortfolio } from '@/components/earn/EarnPortfolio'
 import { IconDepth, IconHolders } from '@/components/ui2/MineralIcons'
 import { WalletDisplay } from '@/components/web3/WalletDisplay'
 import { scoreApiUrl } from '@/lib/web2/api'
@@ -71,9 +71,12 @@ function PortfolioContent() {
           <ProfileEditPanel wallet={wallet} meta={meta} onClose={() => setEditOpen(false)} onSaved={refetchMeta} />
         )}
 
+        {/* ── Market positions, read from chain ── */}
+        <EarnPortfolio />
+
         {/* ── Who you are (only once a wallet is connected; the positions block carries the connect prompt) ── */}
         {wallet && (
-          <section className="mw-raise rounded-[22px] px-5 py-4 mb-8 flex items-center justify-between gap-4 flex-wrap">
+          <section className="mw-raise rounded-[22px] px-5 py-4 mt-10 flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-3.5 min-w-0">
               <div className="w-12 h-12 rounded-full grid place-items-center text-[18px] font-semibold shrink-0 relative overflow-hidden" style={{ background: 'var(--mw-sheen)', color: '#fff', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.5)' }}>
                 {meta?.avatar?.ref ? <img src={meta.avatar.ref} alt="" className="w-full h-full object-cover" /> : wallet.charAt(2).toUpperCase()}
@@ -97,8 +100,6 @@ function PortfolioContent() {
           </section>
         )}
 
-        {/* ── Market positions, read from chain ── */}
-        <V1Portfolio />
 
         {/* ── Organizations this wallet belongs to (renders nothing if none) ── */}
         <YourOrgs address={evmAddress} />

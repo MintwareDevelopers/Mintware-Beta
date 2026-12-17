@@ -15,7 +15,7 @@ export const metadata = { title: 'Real-world assets — Mintware', description: 
 // Hero object: the asset roster, carrying status in its material like the landing roadmap.
 // solid = on testnet, dotted = next, hatched = later.
 const ASSETS: { t: string; d: string; icon: ReactNode; tint: string; status: string; tex?: 'dots' | 'hatch' }[] = [
-  { t: 'Stocks', d: 'Tokenized equities, trading around the clock', icon: <IconStocks key="s" size={22} />, tint: 'linear-gradient(160deg,#E4E4FE,#A9A7FA)', status: 'Testnet' },
+  { t: 'Stock Tokens', d: 'Tokens that follow share prices', icon: <IconStocks key="s" size={22} />, tint: 'linear-gradient(160deg,#E4E4FE,#9CC7FF)', status: 'Next', tex: 'dots' },
   { t: 'Property', d: 'A fictional parcel · trading not yet enabled', icon: <IconLand key="l" size={22} />, tint: 'linear-gradient(160deg,#EAF4E4,#B9D9A6)', status: 'Testnet' },
   { t: 'Gold', d: 'A gold engine, with first credit', icon: <IconTreasury key="g" size={22} />, tint: 'linear-gradient(160deg,#FBF1D6,#E8C979)', status: 'Next', tex: 'dots' },
   { t: 'Land & water', d: 'More real assets, one engine each', icon: <IconLand key="w" size={22} />, tint: 'linear-gradient(160deg,#E2F0FB,#A9CDEE)', status: 'Later', tex: 'hatch' },
@@ -29,7 +29,7 @@ function AssetRoster() {
         const live = !a.tex
         return <div key={a.t} className={`${live ? 'mw-raise-lg' : a.tex === 'hatch' ? 'mw-inset' : 'mw-raise-sm'} rounded-[24px] p-5 ${i % 2 ? 'translate-y-7' : ''} ${a.tex ? `mw-tex-${a.tex}` : ''}`}>
           <div className="flex items-start justify-between gap-2">
-            <span className="w-11 h-11 rounded-[13px] grid place-items-center" style={{ background: a.tint, boxShadow: 'inset 0 1px 0 rgba(255,255,255,.8)', color: '#15151D' }}>{a.icon}</span>
+            <span className="w-11 h-11 rounded-[13px] grid place-items-center" style={{ background: a.tint, boxShadow: 'inset 0 1px 0 rgba(255,255,255,.8)', color: '#0B1440' }}>{a.icon}</span>
             <span className={`inline-flex items-center gap-1.5 text-[11.5px] font-semibold px-2 py-1 rounded-full ${live ? 'bg-[#E3F4EA] text-[#0F7A43]' : 'bg-white text-ink-mid'}`}>{live && <span className="w-1.5 h-1.5 rounded-full bg-[#22A45D]" />}{a.status}</span>
           </div>
           <div className="font-semibold text-[21px] tracking-[-0.03em] mt-5">{a.t}</div>
@@ -62,8 +62,8 @@ export default function RwasPage() {
       eyebrow="Real-world assets"
       title="The world’s real assets,"
       soft="finally liquid."
-      lede="Stocks, property, gold. The most valuable assets on earth have always been the hardest to buy, sell and borrow against. Tokenization makes them programmable. Mintware gives each one a market."
-      actions={<><Link href="/markets" className="mw-btn mw-btn-lg">Explore markets <Arrow /></Link><a href="#demo" className="mw-btn-quiet mw-btn-lg">See the property demo</a></>}
+      lede="Stocks, property, gold. The most valuable assets on earth have always been the hardest to buy, sell and borrow against. Mintware is building a market for each one, starting with a property demo on a test network."
+      actions={<><Link href="/app/markets" className="mw-btn mw-btn-lg">Explore markets <Arrow /></Link><a href="#demo" className="mw-btn-quiet mw-btn-lg">See the property demo</a></>}
       aside={<AssetRoster />}
     />
 
@@ -89,10 +89,10 @@ export default function RwasPage() {
           <div className="text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-soft">Tokenizing an asset gives you</div>
           <ul className="mt-4 p-0 list-none flex flex-col gap-2.5">
             {GIVES.map(([t, ok]) => (
-              <li key={t} className="flex items-center gap-3 rounded-[14px] px-4 py-3 text-[15px]" style={ok ? { background: 'var(--mw-ground)', boxShadow: 'var(--mw-inset)' } : { background: '#fff', outline: '1.5px dashed rgba(91,91,230,.4)', outlineOffset: -1.5 }}>
+              <li key={t} className="flex items-center gap-3 rounded-[14px] px-4 py-3 text-[15px]" style={ok ? { background: 'var(--mw-ground)', boxShadow: 'var(--mw-inset)' } : { background: '#fff', outline: '1.5px dashed rgba(39, 70, 255,.4)', outlineOffset: -1.5 }}>
                 {ok
                   ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F7A43" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-label="Yes" className="shrink-0"><path d="m5 12 4 4 10-10" /></svg>
-                  : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B42318" strokeWidth="2.2" strokeLinecap="round" aria-label="No" className="shrink-0"><path d="M6 6l12 12M18 6 6 18" /></svg>}
+                  : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B8431C" strokeWidth="2.2" strokeLinecap="round" aria-label="No" className="shrink-0"><path d="M6 6l12 12M18 6 6 18" /></svg>}
                 <span className={ok ? 'text-ink-mid' : 'font-semibold'}>{t}</span>
                 {!ok && <span className="ml-auto text-[12px] font-semibold whitespace-nowrap" style={{ color: 'var(--mw-peri-deep)' }}>What a market adds</span>}
               </li>

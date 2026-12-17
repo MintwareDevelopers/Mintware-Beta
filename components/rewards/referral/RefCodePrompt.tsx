@@ -114,7 +114,7 @@ export function RefCodePrompt({ wallet, onDismiss }: RefCodePromptProps) {
 
   return (
     <div
-      className={`fixed inset-0 bg-[rgba(21,21,29,.32)] backdrop-blur-[4px] z-[1099] flex items-center justify-center p-6 transition-opacity duration-[250ms] ease-out ${animIn ? 'opacity-100' : 'opacity-0'}`}
+      className={`fixed inset-0 bg-[rgba(11, 20, 64,.32)] backdrop-blur-[4px] z-[1099] flex items-center justify-center p-6 transition-opacity duration-[250ms] ease-out ${animIn ? 'opacity-100' : 'opacity-0'}`}
       onClick={() => dismiss(true)}
     >
       <div
@@ -166,7 +166,7 @@ export function RefCodePrompt({ wallet, onDismiss }: RefCodePromptProps) {
 
             {/* Error message */}
             {errorMsg && (
-              <div role="alert" className="relative text-[13px] text-[#B42318] mt-2 pl-[2px]">
+              <div role="alert" className="relative text-[13px] text-[#B8431C] mt-2 pl-[2px]">
                 {errorMsg}
               </div>
             )}

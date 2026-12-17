@@ -52,7 +52,7 @@ export function GrowthChart({ inPool = IN_POOL, feeRate = FEE_RATE, start = STAR
       <div className="soft-card p-6 max-[800px]:p-3">
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={`Growth of ${money(start)} over ${YEARS} years`}>
           <defs><linearGradient id="mw-area" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#5A57DE" stopOpacity=".18" /><stop offset="100%" stopColor="#5A57DE" stopOpacity="0" /></linearGradient></defs>
-          {[0, 0.5, 1].map(f => <line key={f} x1={P} x2={W - P} y1={P + f * (H - P * 2)} y2={P + f * (H - P * 2)} stroke="rgba(23,23,31,.07)" />)}
+          {[0, 0.5, 1].map(f => <line key={f} x1={P} x2={W - P} y1={P + f * (H - P * 2)} y2={P + f * (H - P * 2)} stroke="rgba(11, 20, 64,.07)" />)}
           <path d={`${path(blended)} L${x(YEARS * 12)},${H - P} L${x(0)},${H - P} Z`} fill="url(#mw-area)" />
           {series.slice().reverse().map(s => <path key={s.label} d={path(s.rate)} fill="none" stroke={s.color} strokeWidth={s.strong ? 3.5 : 2} strokeLinecap="round" />)}
           {series.map(s => <circle key={s.label} cx={x(YEARS * 12)} cy={y(end(s.rate))} r={s.strong ? 5 : 3.5} fill={s.color} />)}

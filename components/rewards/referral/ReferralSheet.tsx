@@ -35,7 +35,7 @@ export function ReferralSheet({ stats, trigger }: ReferralSheetProps) {
   return (
     <Drawer.Root open={open} onOpenChange={(v) => { if (!v) dismiss() }} shouldScaleBackground>
       <Drawer.Portal>
-        <Drawer.Overlay className="fixed inset-0 z-[999]" style={{ background: 'rgba(21,21,29,.32)' }} />
+        <Drawer.Overlay className="fixed inset-0 z-[999]" style={{ background: 'rgba(11, 20, 64,.32)' }} />
         <Drawer.Content
           className="mw-raise-lg font-geist fixed bottom-0 left-0 right-0 z-[1000] mx-auto max-w-[520px] rounded-t-[26px] px-6 pt-5 pb-10 outline-none overflow-hidden"
         >
@@ -59,8 +59,8 @@ export function ReferralSheet({ stats, trigger }: ReferralSheetProps) {
                 {stats.sharing_score}<span className="text-[14px] text-ink-soft">/125</span>
               </div>
             </div>
-            <div className="flex-1 h-3 rounded-full overflow-hidden bg-white" style={{ boxShadow: 'inset 0 0 0 1px rgba(21,21,29,.06)' }}>
-              <div className="h-full rounded-full transition-[width] duration-[600ms] ease-out" style={{ width: pct + '%', background: '#7C7AF0' }} />
+            <div className="flex-1 h-3 rounded-full overflow-hidden bg-white" style={{ boxShadow: 'inset 0 0 0 1px rgba(11, 20, 64,.06)' }}>
+              <div className="h-full rounded-full transition-[width] duration-[600ms] ease-out" style={{ width: pct + '%', background: '#4B7BFF' }} />
             </div>
           </div>
 

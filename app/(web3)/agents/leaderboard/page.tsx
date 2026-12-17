@@ -26,7 +26,7 @@ interface AgentRow {
 }
 
 const chip = 'inline-flex items-center gap-1 rounded-full border border-hair text-ink-mid px-2 py-[2px] text-[9px] font-semibold tracking-[0.4px] uppercase'
-const chipPeri = 'inline-flex items-center rounded-full border border-[rgba(108,108,240,0.3)] text-peri-deep px-2 py-[2px] text-[9px] font-semibold tracking-[0.4px] uppercase'
+const chipPeri = 'inline-flex items-center rounded-full border border-[rgba(39, 70, 255,0.3)] text-peri-deep px-2 py-[2px] text-[9px] font-semibold tracking-[0.4px] uppercase'
 
 function AgentsLeaderboardContent() {
   const { address: myAddress } = useAccount()
@@ -59,7 +59,7 @@ function AgentsLeaderboardContent() {
                 {loading ? <span className="text-ink-soft">—</span> : <span className="text-gradient-accent">{totalAgents}</span>}
                 <span className="text-[20px] font-medium text-ink-soft ml-[10px] tracking-normal">agents</span>
               </div>
-              <div className="inline-flex items-center gap-2 rounded-full bg-[rgba(108,108,240,0.08)] border border-[rgba(108,108,240,0.28)] px-3 py-1 mb-[14px]">
+              <div className="inline-flex items-center gap-2 rounded-full bg-[rgba(39, 70, 255,0.08)] border border-[rgba(39, 70, 255,0.28)] px-3 py-1 mb-[14px]">
                 <span className="text-[11px] font-semibold text-peri-deep uppercase tracking-[0.06em]">ERC-8004 Native</span>
               </div>
               <p className="text-[13px] text-ink-mid leading-relaxed max-w-[260px]">
@@ -124,7 +124,7 @@ function AgentsLeaderboardContent() {
                   return (
                     <tr
                       key={row.address}
-                      className={`cursor-pointer transition-colors duration-150 border-b border-hair-soft last:border-b-0 hover:bg-ground-cool ${isMe ? 'bg-[rgba(108,108,240,0.06)]' : ''}`}
+                      className={`cursor-pointer transition-colors duration-150 border-b border-hair-soft last:border-b-0 hover:bg-ground-cool ${isMe ? 'bg-[rgba(39, 70, 255,0.06)]' : ''}`}
                       onClick={() => router.push(`/agent/${row.address}`)}
                     >
                       <td className="px-4 py-3.5 text-center">

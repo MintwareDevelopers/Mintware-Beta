@@ -8,7 +8,7 @@
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts'
 
 const SLICES = [
-  { name: 'LPs (pro-rata)',    value: 60, color: '#6C6CF0' },
+  { name: 'LPs (pro-rata)',    value: 60, color: '#2746FF' },
   { name: 'Protocol treasury', value: 30, color: '#F4A183' },
   { name: 'Buybacks',          value: 10, color: '#9A9AA8' },
 ]

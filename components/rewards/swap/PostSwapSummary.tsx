@@ -29,7 +29,7 @@ export function PostSwapSummary({
 
   return (
     <div
-      className="fixed inset-0 z-[1000] bg-[rgba(21,21,29,.32)] backdrop-blur-[6px] flex items-center justify-center p-[16px] font-geist"
+      className="fixed inset-0 z-[1000] bg-[rgba(11, 20, 64,.32)] backdrop-blur-[6px] flex items-center justify-center p-[16px] font-geist"
       onClick={(e) => { if (e.target === e.currentTarget) onDismiss() }}
     >
       <div className="mw-raise-lg rounded-[26px] w-full max-w-[400px] overflow-hidden">

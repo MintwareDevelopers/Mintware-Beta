@@ -91,30 +91,30 @@ export default function PayPage({ params }: { params: Promise<{ slug: string }> 
           <>
             <div className="mw-raise rounded-[24px] p-6 mt-7 flex flex-col gap-5">
               <label className="block"><span className="text-[13px] font-semibold text-ink-mid">Recipient</span>
-                <input value={to} onChange={(e) => setTo(e.target.value)} placeholder="0x…" className="mt-1.5 w-full rounded-[12px] border-0 bg-[#EEEEF4] shadow-[inset_0_1px_2px_rgba(21,21,29,.08),inset_0_0_0_1px_rgba(21,21,29,.05)] min-h-[44px] px-3.5 outline-none focus-visible:outline-2 focus-visible:outline-[#5B5BE6] text-[14px] font-mono" />
+                <input value={to} onChange={(e) => setTo(e.target.value)} placeholder="0x…" className="mt-1.5 w-full rounded-[12px] border-0 bg-[#E9EEFB] shadow-[inset_0_1px_2px_rgba(11, 20, 64,.08),inset_0_0_0_1px_rgba(11, 20, 64,.05)] min-h-[44px] px-3.5 outline-none focus-visible:outline-2 focus-visible:outline-[#2746FF] text-[14px] font-mono" />
               </label>
               <div className="flex gap-3">
                 <label className="flex-1 block"><span className="text-[13px] font-semibold text-ink-mid">Amount (USDC)</span>
-                  <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" placeholder="0.00" className="mt-1.5 w-full rounded-[12px] border-0 bg-[#EEEEF4] shadow-[inset_0_1px_2px_rgba(21,21,29,.08),inset_0_0_0_1px_rgba(21,21,29,.05)] min-h-[44px] px-3.5 outline-none focus-visible:outline-2 focus-visible:outline-[#5B5BE6] text-[14px] tabular-nums" />
+                  <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" placeholder="0.00" className="mt-1.5 w-full rounded-[12px] border-0 bg-[#E9EEFB] shadow-[inset_0_1px_2px_rgba(11, 20, 64,.08),inset_0_0_0_1px_rgba(11, 20, 64,.05)] min-h-[44px] px-3.5 outline-none focus-visible:outline-2 focus-visible:outline-[#2746FF] text-[14px] tabular-nums" />
                 </label>
                 <label className="block"><span className="text-[13px] font-semibold text-ink-mid">Recipient chain</span>
-                  <select value={chainId} onChange={(e) => setChainId(Number(e.target.value))} className="mt-1.5 rounded-[12px] border-0 bg-[#EEEEF4] shadow-[inset_0_1px_2px_rgba(21,21,29,.08),inset_0_0_0_1px_rgba(21,21,29,.05)] min-h-[44px] px-3.5 outline-none focus-visible:outline-2 focus-visible:outline-[#5B5BE6] text-[14px] bg-white">
+                  <select value={chainId} onChange={(e) => setChainId(Number(e.target.value))} className="mt-1.5 rounded-[12px] border-0 bg-[#E9EEFB] shadow-[inset_0_1px_2px_rgba(11, 20, 64,.08),inset_0_0_0_1px_rgba(11, 20, 64,.05)] min-h-[44px] px-3.5 outline-none focus-visible:outline-2 focus-visible:outline-[#2746FF] text-[14px] bg-white">
                     {CHAINS.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </select>
                 </label>
               </div>
               <div className="flex gap-3 max-[520px]:flex-col">
                 <label className="flex-1 block"><span className="text-[13px] font-semibold text-ink-mid">Category <span className="text-ink-soft/70 normal-case tracking-normal font-normal">· for reports</span></span>
-                  <input value={category} onChange={(e) => setCategory(e.target.value)} placeholder="e.g. Contractors" maxLength={80} className="mt-1.5 w-full rounded-[12px] border-0 bg-[#EEEEF4] shadow-[inset_0_1px_2px_rgba(21,21,29,.08),inset_0_0_0_1px_rgba(21,21,29,.05)] min-h-[44px] px-3.5 outline-none focus-visible:outline-2 focus-visible:outline-[#5B5BE6] text-[14px]" />
+                  <input value={category} onChange={(e) => setCategory(e.target.value)} placeholder="e.g. Contractors" maxLength={80} className="mt-1.5 w-full rounded-[12px] border-0 bg-[#E9EEFB] shadow-[inset_0_1px_2px_rgba(11, 20, 64,.08),inset_0_0_0_1px_rgba(11, 20, 64,.05)] min-h-[44px] px-3.5 outline-none focus-visible:outline-2 focus-visible:outline-[#2746FF] text-[14px]" />
                 </label>
                 <label className="flex-1 block"><span className="text-[13px] font-semibold text-ink-mid">Memo <span className="text-ink-soft/70 normal-case tracking-normal font-normal">· optional</span></span>
-                  <input value={memo} onChange={(e) => setMemo(e.target.value)} placeholder="What's this for?" maxLength={280} className="mt-1.5 w-full rounded-[12px] border-0 bg-[#EEEEF4] shadow-[inset_0_1px_2px_rgba(21,21,29,.08),inset_0_0_0_1px_rgba(21,21,29,.05)] min-h-[44px] px-3.5 outline-none focus-visible:outline-2 focus-visible:outline-[#5B5BE6] text-[14px]" />
+                  <input value={memo} onChange={(e) => setMemo(e.target.value)} placeholder="What's this for?" maxLength={280} className="mt-1.5 w-full rounded-[12px] border-0 bg-[#E9EEFB] shadow-[inset_0_1px_2px_rgba(11, 20, 64,.08),inset_0_0_0_1px_rgba(11, 20, 64,.05)] min-h-[44px] px-3.5 outline-none focus-visible:outline-2 focus-visible:outline-[#2746FF] text-[14px]" />
                 </label>
               </div>
               <button onClick={submit} disabled={busy} className="mw-btn !min-h-[48px] disabled:opacity-50">{busy ? 'Recording…' : 'Record payment'}</button>
             </div>
 
-            {result && <div role="status" className={`mt-4 rounded-[16px] px-4 py-3 text-[14px] leading-[1.5] ${result.ok ? 'bg-[#E3F4EA] text-[#0F5F37]' : 'bg-[#FBE9E7] text-[#B42318]'}`}>{result.text}</div>}
+            {result && <div role="status" className={`mt-4 rounded-[16px] px-4 py-3 text-[14px] leading-[1.5] ${result.ok ? 'bg-[#E3F4EA] text-[#0F5F37]' : 'bg-[#FBE9E7] text-[#B8431C]'}`}>{result.text}</div>}
 
             <Note>Payments are recorded on Base Sepolia only. Testnet, unaudited; on-chain recipient settlement is the next milestone.</Note>
           </>

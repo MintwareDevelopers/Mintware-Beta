@@ -137,7 +137,7 @@ export default function MultisigSetup({ params }: { params: Promise<{ slug: stri
                   const locked = s === org.ownerWallet?.toLowerCase()
                   return (
                     <label key={s} className={`flex items-center gap-3 rounded-[12px] px-3.5 min-h-[46px] text-[14px] ${locked ? '' : 'cursor-pointer'}`} style={{ background: 'var(--mw-ground)', boxShadow: 'var(--mw-inset)' }}>
-                      <input type="checkbox" className="accent-[#5B5BE6] w-4 h-4" checked disabled={locked} onChange={() => { if (!locked) setSigners((p) => p.filter((x) => x !== s)) }} />
+                      <input type="checkbox" className="accent-[#2746FF] w-4 h-4" checked disabled={locked} onChange={() => { if (!locked) setSigners((p) => p.filter((x) => x !== s)) }} />
                       <span className="font-geist-mono text-[13.5px]">{short(s)}</span>
                       {locked && <StatusChip tone="muted" className="ml-auto">Owner</StatusChip>}
                     </label>
@@ -146,7 +146,7 @@ export default function MultisigSetup({ params }: { params: Promise<{ slug: stri
               </div>
               <div className="mt-4 flex items-center gap-3 flex-wrap">
                 <span className="text-[14px] font-semibold text-ink-mid">Approvals required</span>
-                <select value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} className="rounded-[12px] border-0 bg-[#EEEEF4] shadow-[inset_0_1px_2px_rgba(21,21,29,.08),inset_0_0_0_1px_rgba(21,21,29,.05)] min-h-[44px] px-3.5 outline-none focus-visible:outline-2 focus-visible:outline-[#5B5BE6] text-[14px] !w-auto">
+                <select value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} className="rounded-[12px] border-0 bg-[#E9EEFB] shadow-[inset_0_1px_2px_rgba(11, 20, 64,.08),inset_0_0_0_1px_rgba(11, 20, 64,.05)] min-h-[44px] px-3.5 outline-none focus-visible:outline-2 focus-visible:outline-[#2746FF] text-[14px] !w-auto">
                   {Array.from({ length: signers.length }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n} of {signers.length}</option>)}
                 </select>
               </div>

@@ -43,8 +43,8 @@ const STATUS: { t: string; d: string; tex: 'solid' | 'dots' | 'hatch'; label: st
   { t: 'Earning between jobs', d: 'An agent balance that earns until it’s spent. Today’s parking account is testnet and does not earn yet.', tex: 'hatch', label: 'Planned' },
 ]
 const TEX = {
-  solid: { card: 'mw-raise', bar: '', bg: '#7C7AF0', chip: 'bg-[#E3F4EA] text-[#0F7A43]' },
-  dots: { card: 'mw-raise-sm', bar: 'mw-tex-dots', bg: '#E1DBFA', chip: 'bg-[#EDE9FB] text-[#4B2FA0]' },
+  solid: { card: 'mw-raise', bar: '', bg: '#4B7BFF', chip: 'bg-[#E3F4EA] text-[#0F7A43]' },
+  dots: { card: 'mw-raise-sm', bar: 'mw-tex-dots', bg: '#DCE6FF', chip: 'bg-[#E6ECFF] text-[#1F3BE0]' },
   hatch: { card: 'mw-inset', bar: 'mw-tex-hatch', bg: '#ECECF2', chip: 'bg-white text-ink-mid' },
 }
 
@@ -118,7 +118,7 @@ export default function AgentsPage() {
           <div className="mw-raise-lg relative rounded-[26px] p-6 max-w-[440px] mx-auto">
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-3">
-                <span className="w-12 h-12 rounded-full grid place-items-center" style={{ background: 'linear-gradient(160deg,#E4E4FE,#A9A7FA)', boxShadow: 'inset 0 1px 0 #fff', color: '#2E2BA8' }}><IconHolders size={22} /></span>
+                <span className="w-12 h-12 rounded-full grid place-items-center" style={{ background: 'linear-gradient(160deg,#E4E4FE,#9CC7FF)', boxShadow: 'inset 0 1px 0 #fff', color: '#2E2BA8' }}><IconHolders size={22} /></span>
                 <span><span className="block font-semibold text-[17px]">Mintware</span><span className="block text-[13px] text-ink-soft">Registered agent</span></span>
               </span>
               <span className="font-geist-mono text-[20px] tracking-[-0.02em]">#37297</span>

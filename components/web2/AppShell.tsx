@@ -9,6 +9,8 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { MintwareMark } from '@/components/ui2/MintwareMark'
+import { MintwareLogo } from '@/components/ui2/MintwareLogo'
+import { StatusPill } from '@/components/earn/StatusPill'
 import { ScopeSwitcher } from '@/components/web2/ScopeSwitcher'
 import { useMintwarePrivy } from '@/components/web2/providers'
 import { useMintwareIdentity } from '@/lib/web3/useMintwareIdentity'
@@ -44,9 +46,9 @@ function WalletControl() {
     return (
       <button
         onClick={() => privy.login({ loginMethods: ['wallet', 'email'], walletChainType: 'ethereum-only' })}
-        className="mw-btn !min-h-[40px] text-[14px]"
+        className="ew-btn !min-h-[42px] !px-4"
       >
-        Connect wallet
+        Connect
       </button>
     )
   }
@@ -59,7 +61,7 @@ function WalletControl() {
         className="mw-btn-quiet !min-h-[40px] !px-2.5 !gap-2 text-[13px] !font-medium"
       >
         <span className="w-6 h-6 rounded-full shrink-0" style={{ background: 'var(--mw-sheen)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.6)' }} aria-hidden />
-        <span className="font-geist-mono">{shortAddr(address)}</span>
+        <span className="font-geist-mono whitespace-nowrap max-[420px]:text-[12px]">{shortAddr(address)}</span>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="text-ink-soft"><path d="m6 9 6 6 6-6" /></svg>
       </button>
       {open && (
@@ -68,7 +70,7 @@ function WalletControl() {
           {privy.authenticated && privy.hasEmbeddedWallet && (
             <button role="menuitem" onClick={() => { setOpen(false); privy.linkWallet({ walletChainType: 'ethereum-only' }) }} className="w-full text-left px-3.5 py-2.5 rounded-[10px] border-0 bg-transparent hover:bg-ground-cool cursor-pointer">Link an external wallet</button>
           )}
-          <button role="menuitem" onClick={() => { setOpen(false); disconnect(); router.push('/') }} className="w-full text-left px-3.5 py-2.5 rounded-[10px] border-0 bg-transparent text-[#B42318] hover:bg-ground-cool cursor-pointer">Disconnect</button>
+          <button role="menuitem" onClick={() => { setOpen(false); disconnect(); router.push('/') }} className="w-full text-left px-3.5 py-2.5 rounded-[10px] border-0 bg-transparent text-[#A43C17] hover:bg-ground-cool cursor-pointer">Disconnect</button>
         </div>
       )}
     </div>
@@ -121,8 +123,8 @@ export function AppShell({
         style={on ? { background: '#fff', boxShadow: 'var(--mw-raise-sm)' } : undefined}
       >
         <span className={mobile ? '' : 'truncate'}>{n.label}</span>
-        {mobile && n.hint && <span className="ml-1.5 text-[10.5px] font-semibold rounded-full px-1.5 py-0.5" style={{ background: '#EDE9FB', color: '#4B2FA0' }}>{n.hint}</span>}
-        {!mobile && n.hint && <span className="text-[10.5px] font-semibold shrink-0 rounded-full px-2 py-0.5" style={{ background: '#EDE9FB', color: '#4B2FA0' }}>{n.hint}</span>}
+        {mobile && n.hint && <span className="ml-1.5 text-[10.5px] font-semibold rounded-full px-1.5 py-0.5" style={{ background: '#E6ECFF', color: '#1F3BE0' }}>{n.hint}</span>}
+        {!mobile && n.hint && <span className="text-[10.5px] font-semibold shrink-0 rounded-full px-2 py-0.5" style={{ background: '#E6ECFF', color: '#1F3BE0' }}>{n.hint}</span>}
       </Link>
     )
   }
@@ -151,7 +153,7 @@ export function AppShell({
       </aside>
 
       <main className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-[200]" style={{ background: 'rgba(246,246,250,0.82)', backdropFilter: 'saturate(1.4) blur(14px)', WebkitBackdropFilter: 'saturate(1.4) blur(14px)', borderBottom: '1px solid var(--mw-line)' }}>
+        <header className="sticky top-0 z-[200]" style={{ background: 'rgba(246, 248, 255,0.82)', backdropFilter: 'saturate(1.4) blur(14px)', WebkitBackdropFilter: 'saturate(1.4) blur(14px)', borderBottom: '1px solid var(--mw-line)' }}>
           <div className="flex items-center gap-3 px-6 max-md:px-4 h-[64px]">
             <div className="md:hidden flex items-center gap-1.5 min-w-0 flex-1"><ScopeSwitcher compact /></div>
             <div className="max-md:hidden min-w-0 flex-1 text-[15px] font-semibold tracking-[-0.01em] truncate">{current?.label ?? ''}</div>
@@ -179,26 +181,30 @@ export function AppContainer({ children }: { children: ReactNode }) {
   return <div className="max-w-[1240px] mx-auto px-6 max-[640px]:px-4 py-10 max-[640px]:py-6">{children}</div>
 }
 
-/** Personal workspace — one app (2026-10-31): what works sits first, the RWA demo next, and the simulated lanes
- *  under Previews so nothing simulated reads like a live feature. Open to everyone; Team stays V2-gated. */
+const EARN_NAV: [string, string, string][] = [
+  ['/app/markets', 'Market', 'M4 14l4-5 4 3 5-7'], ['/app/portfolio', 'Portfolio', 'M3 6h14v10H3zM3 9h14'],
+  ['/app/swap', 'Swap', 'M4 7h11l-3-3M16 13H5l3 3'], ['/app/activity', 'Activity', 'M4 5h12M4 10h12M4 15h8'],
+]
+/** Personal workspace: a top bar on desktop, the same four places as a bottom bar on phones. Open to everyone;
+ *  Team keeps the sidebar shell above and stays V2-gated. */
 export function PersonalShell({ children }: { children: ReactNode }) {
+  const path = usePathname() ?? ''
+  const on = (h: string) => path === h || path.startsWith(h + '/')
   return (
-    <AppShell
-      groups={[
-        { items: [{ href: '/app/markets', label: 'Markets' }, { href: '/app/portfolio', label: 'Portfolio' }, { href: '/app/swap', label: 'Swap' }] },
-        { title: 'Real-world assets', items: [{ href: '/app/rwas', label: 'Property market', hint: 'Demo' }] },
-        {
-          title: 'Previews',
-          items: [
-            { href: '/app/previews/card', label: 'Card', hint: 'Simulated' },
-            { href: '/app/previews/agents', label: 'Agents', hint: 'Simulated' },
-            { href: '/app/previews/issuers', label: 'Issuers', hint: 'Simulated' },
-          ],
-        },
-      ]}
-    >
-      <V1DisclaimerGate />
-      {children}
-    </AppShell>
+    <div className="min-h-screen flex flex-col font-geist antialiased overflow-x-clip" style={{ background: 'var(--mw-ground)', color: 'var(--mw-ink)' }}>
+      <header className="sticky top-0 z-[200] bg-white" style={{ borderBottom: '1px solid #E0E6F6' }}>
+        <div className="max-w-[1240px] mx-auto px-6 max-sm:px-4 min-h-[64px] flex items-center gap-1.5">
+          <Link href="/" aria-label="Mintware home" className="mr-4 inline-flex min-h-[44px] items-center" style={{ color: 'inherit' }}><MintwareLogo /></Link>
+          <nav aria-label="Main" className="max-md:hidden flex gap-1">{EARN_NAV.map(([h, t]) => <Link key={h} href={h} aria-current={on(h) ? 'page' : undefined} className="min-h-[42px] px-3.5 rounded-[12px] inline-flex items-center text-[15px] no-underline hover:bg-[#F1F4FD]" style={{ color: 'inherit', fontWeight: on(h) ? 600 : 500, background: on(h) ? '#F1F4FD' : undefined }}>{t}</Link>)}</nav>
+          <span className="flex-1" />
+          <button onClick={() => document.dispatchEvent(new Event('mw:search'))} aria-label="Search" className="flex items-center gap-2 min-h-[42px] px-3 rounded-[12px] border-0 cursor-pointer text-[15px]" style={{ background: '#EEF2FF', color: '#4A5580' }}><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="M13.500 13.500L17 17" /></svg><span className="max-md:hidden">Search</span></button>
+          <WalletControl />
+        </div>
+      </header>
+      <main className="flex-1 min-w-0 max-md:pb-[96px]"><V1DisclaimerGate />{children}</main>
+      <footer className="max-w-[1240px] w-full mx-auto px-6 max-sm:px-4 py-7 max-md:hidden flex gap-x-7 gap-y-2 flex-wrap text-[14.5px]" style={{ borderTop: '1px solid #E0E6F6', color: 'var(--mw-ink-3)' }}><span>Earning uses test money. Swapping uses real money.</span>{[['/docs', 'Docs'], ['/risk-disclosures', 'Risks'], ['/terms', 'Terms'], ['/privacy', 'Privacy']].map(([h, t]) => <Link key={h} href={h} style={{ color: 'inherit' }}>{t}</Link>)}</footer>
+      <nav aria-label="Main" className="md:hidden fixed inset-x-2.5 bottom-2.5 z-[210] grid grid-cols-4 p-1.5 rounded-[20px] bg-white" style={{ boxShadow: '0 20px 50px -18px rgba(26,47,176,.6),0 0 0 1px #E3E9F8', marginBottom: 'env(safe-area-inset-bottom)' }}>{EARN_NAV.map(([h, t, d]) => <Link key={h} href={h} aria-current={on(h) ? 'page' : undefined} className="grid justify-items-center content-center gap-0.5 min-h-[56px] rounded-[15px] text-[13px] font-medium no-underline" style={on(h) ? { background: 'var(--mw-pale)', color: '#1F3BE0' } : { color: 'var(--mw-ink-2)' }}><svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>{t}</Link>)}</nav>
+      <StatusPill />
+    </div>
   )
 }

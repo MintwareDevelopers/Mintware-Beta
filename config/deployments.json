@@ -469,6 +469,53 @@
         "admittedBy": null,
         "admittedAt": null,
         "note": "T60: fill only from real Base Sepolia receipts and reviewed admission; pending creates no public market. Register production market with owner OK; complete /app/markets deposit and in-kind exit before acceptance."
+      },
+      "MintwareMarketEngine_Lending": {
+        "address": "0x2EF19A1e20348921a3A20cfE981E63b6F255C519",
+        "chainId": 84532,
+        "status": "testnet, internal-audit-only",
+        "deployBlock": 72722168,
+        "deployTx": "0x9976550e0906a56abc975d8fdc82893b9dfe0d5aa344a56d381dcc76aa20c660",
+        "verified": "2026-12-16",
+        "source": "scripts/ops/launch-lending-market.mjs (Privy-signed, 22/22 successful) + on-chain read-back",
+        "note": "WBTC/USDC test market using Aave's own test tokens; spare dollars are lent on Aave v3. Mark fixed at launch. NOT registered in production yet.",
+        "runtimeCodeHash": "0xc938d8d50997be15e8f9124be28c10bff13fffcbb429ada7532cd0978b6eb8ef",
+        "owner": "0xAF8ED12857DFceEEec769c2e0035f7afbDF9d5ca",
+        "quoteAsset": "0xba50Cd2A20f6DA35D788639E581bca8d0B5d4D5f",
+        "activated": true,
+        "mark": "0x0959Bbe6b112A5a267ddcFc6735a49eA87dA5D9D",
+        "poolId": "0xa8c210e040888b98400fba96e681dcbc4679a74f8b83eee25656368a195dd076",
+        "policy": "0x17d293Bf0617957d92126b6e1Bb8c44050207436"
+      },
+      "MintwareMarketAdapter_Lending_USDC": {
+        "address": "0x19C426CdA5D36802c986545564680631b1ed73b2",
+        "chainId": 84532,
+        "status": "testnet, internal-audit-only",
+        "deployBlock": 72722216,
+        "deployTx": "0x0a3d68a3ffa7b8d600163f14ccfd2b4aa1f9daa651d62e82051cf8b31caed6a1",
+        "verified": "2026-12-16",
+        "source": "scripts/ops/launch-lending-market.mjs (Privy-signed, 22/22 successful) + on-chain read-back",
+        "note": "AaveV3YieldAdapter bound to 0x2EF19A1e20348921a3A20cfE981E63b6F255C519."
+      },
+      "MintwareMarketAdapter_Lending_WBTC": {
+        "address": "0x4929E97fA098da90b7ABB998bC518fc69e100E7F",
+        "chainId": 84532,
+        "status": "testnet, internal-audit-only",
+        "deployBlock": 72722192,
+        "deployTx": "0x24c1114fa17090562f7861f0cda6a9896404385f8e415bb6bfff1128b03b1e4d",
+        "verified": "2026-12-16",
+        "source": "scripts/ops/launch-lending-market.mjs (Privy-signed, 22/22 successful) + on-chain read-back",
+        "note": "Idle custody adapter bound to 0x2EF19A1e20348921a3A20cfE981E63b6F255C519; Aave's test WBTC reserve is at its cap."
+      },
+      "MarketSeed_Lending": {
+        "address": "0x711564C0495C24260a8C95eA494FcC4E5431c377",
+        "chainId": 84532,
+        "status": "testnet, internal-audit-only",
+        "deployBlock": 72721971,
+        "deployTx": "0x25cf45389d2c8d97b6f922716f562e1808efd052ba65f4bfa4a51ef9bdc35d3f",
+        "verified": "2026-12-16",
+        "source": "scripts/ops/launch-lending-market.mjs (Privy-signed, 22/22 successful) + on-chain read-back",
+        "note": "Owner-only counterparty depth for the WBTC/USDC test pool."
       }
     },
     "robinhood-testnet": {

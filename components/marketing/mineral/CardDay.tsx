@@ -48,7 +48,7 @@ export function CardDay() {
           return (
             <li key={x.time} className="flex gap-4">
               <div className="flex flex-col items-center pt-4">
-                <span className="w-3 h-3 rounded-full shrink-0 transition-colors" style={{ background: on ? 'var(--mw-btn)' : k < i ? '#A9A7FA' : 'var(--mw-well)', boxShadow: on ? '0 0 0 5px rgba(91,91,230,.16)' : 'var(--mw-inset)' }} />
+                <span className="w-3 h-3 rounded-full shrink-0 transition-colors" style={{ background: on ? 'var(--mw-btn)' : k < i ? '#9CC7FF' : 'var(--mw-well)', boxShadow: on ? '0 0 0 5px rgba(39, 70, 255,.16)' : 'var(--mw-inset)' }} />
                 {k < MOMENTS.length - 1 && <span className="w-px flex-1 my-1.5" style={{ background: 'var(--mw-line)' }} />}
               </div>
               <button
@@ -61,7 +61,7 @@ export function CardDay() {
                 <span className="flex items-center gap-3">
                   <span className="font-geist-mono text-[12.5px] text-ink-soft w-[74px] shrink-0">{x.time}</span>
                   <span className="font-semibold text-[16px]">{x.title}</span>
-                  {x.tag && <span className={`ml-auto text-[11.5px] font-semibold px-2 py-0.5 rounded-full ${x.tag === 'refill' ? 'bg-[#EDE9FB] text-[#4643D1]' : 'bg-[#F2F2F5] text-ink-mid'}`}>{x.tag === 'refill' ? 'Auto-refill' : 'Purchase'}</span>}
+                  {x.tag && <span className={`ml-auto text-[11.5px] font-semibold px-2 py-0.5 rounded-full ${x.tag === 'refill' ? 'bg-[#E6ECFF] text-[#1F3BE0]' : 'bg-[#F2F2F5] text-ink-mid'}`}>{x.tag === 'refill' ? 'Auto-refill' : 'Purchase'}</span>}
                 </span>
                 {on && <span className="block text-[14.5px] text-ink-mid leading-[1.5] mt-2 sm:pl-[86px]">{x.body}</span>}
               </button>
@@ -77,7 +77,7 @@ export function CardDay() {
           <span className="rounded-full px-2.5 py-1 text-[11px] font-semibold" style={{ background: 'var(--mw-band)', color: 'var(--mw-ink-2)' }}>Illustration</span>
         </div>
         <div className="relative mt-6 flex flex-col gap-7">
-          <Level label="Card balance" value={m.card} pct={(m.card / CARD_MAX) * 100} tone="#7C7AF0" icon={<IconCard size={18} />} delta={i > 0 && m.card !== MOMENTS[i - 1].card ? `${m.card > MOMENTS[i - 1].card ? '+' : '−'}${money(Math.abs(m.card - MOMENTS[i - 1].card))}` : undefined} />
+          <Level label="Card balance" value={m.card} pct={(m.card / CARD_MAX) * 100} tone="#4B7BFF" icon={<IconCard size={18} />} delta={i > 0 && m.card !== MOMENTS[i - 1].card ? `${m.card > MOMENTS[i - 1].card ? '+' : '−'}${money(Math.abs(m.card - MOMENTS[i - 1].card))}` : undefined} />
           <Level label="Earning balance" value={m.earning} pct={(m.earning / 2480) * 100} tone="#C9C0F4" icon={<IconLimit size={18} />} delta={i > 0 && m.earning !== MOMENTS[i - 1].earning ? `−${money(MOMENTS[i - 1].earning - m.earning)}` : undefined} />
         </div>
         <div className="relative mt-7 flex gap-2">

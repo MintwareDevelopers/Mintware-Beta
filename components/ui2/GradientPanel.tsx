@@ -7,10 +7,10 @@ import type { ReactNode } from 'react'
 export type PanelTone = 'balanced' | 'lavender' | 'coral' | 'periwinkle'
 
 const LIGHT: Record<PanelTone, { pos: string; color: string }> = {
-  balanced:   { pos: '-right-[12%] -top-[30%]', color: 'linear-gradient(120deg,#A9A7FA,#C9C0F4 45%,#F2CBC2)' },
-  lavender:   { pos: '-left-[10%] -bottom-[40%]', color: 'linear-gradient(120deg,#C9C0F4,#A9A7FA)' },
+  balanced:   { pos: '-right-[12%] -top-[30%]', color: 'linear-gradient(120deg,#9CC7FF,#C9C0F4 45%,#F2CBC2)' },
+  lavender:   { pos: '-left-[10%] -bottom-[40%]', color: 'linear-gradient(120deg,#C9C0F4,#9CC7FF)' },
   coral:      { pos: '-right-[10%] -bottom-[40%]', color: 'linear-gradient(120deg,#F2CBC2,#F6A988)' },
-  periwinkle: { pos: '-right-[8%] -top-[35%]', color: 'linear-gradient(120deg,#A9A7FA,#C9C0F4)' },
+  periwinkle: { pos: '-right-[8%] -top-[35%]', color: 'linear-gradient(120deg,#9CC7FF,#C9C0F4)' },
 }
 
 export function GradientPanel({

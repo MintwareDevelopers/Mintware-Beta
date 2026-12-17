@@ -1,15 +1,11 @@
 import { AppContainer } from '@/components/web2/AppShell'
-import { V1PoolDetail } from '@/components/web2/v1/V1PoolDetail'
+import { MarketDetail } from '@/components/earn/MarketDetail'
 import { getPublicAgentStatuses } from '@/lib/agentic/public-status-server'
 
-export const metadata = { title: 'Mintware — Market' }
+export const metadata = { title: 'Market · Mintware' }
 export const dynamic = 'force-dynamic'
 
 export default async function MarketDetailPage({ params }: { params: Promise<{ pool: string }> }) {
   const [{ pool }, agentStatuses] = await Promise.all([params, getPublicAgentStatuses()])
-  return (
-    <AppContainer>
-      <V1PoolDetail slug={pool} agentStatuses={agentStatuses} />
-    </AppContainer>
-  )
+  return <AppContainer><MarketDetail slug={pool} agentStatuses={agentStatuses} /></AppContainer>
 }

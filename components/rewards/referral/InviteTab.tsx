@@ -52,8 +52,8 @@ export function InviteTab({ wallet, refCode, stats, referralRecords, isLoading }
               <span className="text-[13px] text-ink-mid font-medium">Sharing score</span>
               <span className="font-geist-mono text-[28px] tracking-[-0.03em]">{isLoading ? '—' : sharingScore}<span className="text-[14px] text-ink-soft"> / 125</span></span>
             </div>
-            <div className="mt-3 h-3 rounded-full overflow-hidden bg-white" style={{ boxShadow: 'inset 0 0 0 1px rgba(21,21,29,.06)' }}>
-              <div className="h-full rounded-full transition-[width] duration-[800ms] ease-[cubic-bezier(0.22,1,0.36,1)]" style={{ width: pct + '%', background: '#7C7AF0' }} />
+            <div className="mt-3 h-3 rounded-full overflow-hidden bg-white" style={{ boxShadow: 'inset 0 0 0 1px rgba(11, 20, 64,.06)' }}>
+              <div className="h-full rounded-full transition-[width] duration-[800ms] ease-[cubic-bezier(0.22,1,0.36,1)]" style={{ width: pct + '%', background: '#4B7BFF' }} />
             </div>
           </div>
         </div>

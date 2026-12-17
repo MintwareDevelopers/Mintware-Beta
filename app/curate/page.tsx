@@ -247,7 +247,7 @@ export default function CuratePage() {
                         placeholder="Deployed MarketEngine (0x…)"
                         value={engineAddress}
                         onChange={(e) => setEngineAddress(e.target.value)}
-                        className="py-2 px-3.5 rounded-full bg-white border border-hair text-[12.5px] font-mono outline-none focus:border-[rgba(108,108,240,0.5)]"
+                        className="py-2 px-3.5 rounded-full bg-white border border-hair text-[12.5px] font-mono outline-none focus:border-[rgba(39, 70, 255,0.5)]"
                       />
                       <div className="text-[11px] text-ink-soft leading-[1.5]">
                         Verified on-chain before anything is written: allowlisted engine code hash, pool key, quote asset, owner, and active status. An already-active pool is refused — deactivate it first.

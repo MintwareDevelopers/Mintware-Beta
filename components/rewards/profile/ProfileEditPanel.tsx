@@ -84,7 +84,7 @@ export function ProfileEditPanel({
 
   return (
     <div
-      className="fixed inset-0 z-[1000] flex items-start justify-center overflow-y-auto bg-[rgba(21,21,29,.32)] backdrop-blur-[4px] py-[6vh] px-4 font-geist"
+      className="fixed inset-0 z-[1000] flex items-start justify-center overflow-y-auto bg-[rgba(11, 20, 64,.32)] backdrop-blur-[4px] py-[6vh] px-4 font-geist"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -131,7 +131,7 @@ export function ProfileEditPanel({
             </div>
           </div>
 
-          {error && <div role="alert" className="text-[13px] text-[#B42318] rounded-[12px] px-3.5 py-2.5" style={{ background: '#FDF1EF', boxShadow: 'inset 0 0 0 1px rgba(180,35,24,.18)' }}>{error}</div>}
+          {error && <div role="alert" className="text-[13px] text-[#B8431C] rounded-[12px] px-3.5 py-2.5" style={{ background: '#FDF1EF', boxShadow: 'inset 0 0 0 1px rgba(180,35,24,.18)' }}>{error}</div>}
 
           <div className="flex items-center gap-2.5 pt-1">
             <button onClick={onClose} className="mw-btn-quiet">Cancel</button>

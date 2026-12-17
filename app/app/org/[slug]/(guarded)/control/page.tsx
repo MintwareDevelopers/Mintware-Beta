@@ -103,14 +103,14 @@ export default function ControlPage({ params }: { params: Promise<{ slug: string
               <thead>
                 <tr>
                   {['Role', 'Daily cap', 'Pay vendors', 'Invite', 'Manage treasury'].map((h, i) => (
-                    <th key={h} className={`text-[12px] font-semibold text-ink-soft px-4 py-3 border-b border-[rgba(21,21,29,.08)] ${i === 0 ? 'text-left' : 'text-left'}`}>{h}</th>
+                    <th key={h} className={`text-[12px] font-semibold text-ink-soft px-4 py-3 border-b border-[rgba(11, 20, 64,.08)] ${i === 0 ? 'text-left' : 'text-left'}`}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {ROLE_PRESET_LIST.map((r) => (
-                  <tr key={r.preset} className="border-b border-[rgba(21,21,29,.06)] last:border-0">
-                    <td className="px-4 py-3"><span className="text-[12.5px] font-semibold rounded-full bg-white px-2.5 py-0.5 text-ink shadow-[0_0_0_1px_rgba(21,21,29,.06)] capitalize">{r.preset}</span></td>
+                  <tr key={r.preset} className="border-b border-[rgba(11, 20, 64,.06)] last:border-0">
+                    <td className="px-4 py-3"><span className="text-[12.5px] font-semibold rounded-full bg-white px-2.5 py-0.5 text-ink shadow-[0_0_0_1px_rgba(11, 20, 64,.06)] capitalize">{r.preset}</span></td>
                     <td className="px-3.5 py-2.5 font-geist-mono text-[13px] text-ink">{capLabel(r.dailyCapUsdc)}</td>
                     <td className="px-4 py-3">{r.canPayVendors ? <span className="text-[#0F7A43]">✓</span> : <span className="text-ink-soft">—</span>}</td>
                     <td className="px-4 py-3">{r.canInvite ? <span className="text-[#0F7A43]">✓</span> : <span className="text-ink-soft">—</span>}</td>
@@ -124,7 +124,7 @@ export default function ControlPage({ params }: { params: Promise<{ slug: string
 
         {/* ── 3. Layer 2 — quorum, honestly teed up ── */}
         <SLabel>3 · Multisig</SLabel>
-        <section className={`rounded-[24px] p-6 ${ms ? 'mw-raise' : 'mw-tex-dots'}`} style={ms ? { outline: '1.5px solid rgba(15,122,67,.25)', outlineOffset: -1.5 } : { backgroundColor: '#F1F0FB', boxShadow: 'var(--mw-inset)' }}>
+        <section className={`rounded-[24px] p-6 ${ms ? 'mw-raise' : 'mw-tex-dots'}`} style={ms ? { outline: '1.5px solid rgba(15,122,67,.25)', outlineOffset: -1.5 } : { backgroundColor: '#EEF2FE', boxShadow: 'var(--mw-inset)' }}>
           <div className="text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-soft">
             {ms ? '✓ Multisig-grade, no MetaMask' : 'Next — multisig-grade, still no MetaMask'}
           </div>

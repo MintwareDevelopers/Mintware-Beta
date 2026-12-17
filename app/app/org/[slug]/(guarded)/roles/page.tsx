@@ -90,7 +90,7 @@ export default function RolesPage({ params }: { params: Promise<{ slug: string }
         <SLabel>Invite a teammate</SLabel>
         <div className="mw-raise rounded-[24px] p-6">
           <label className="block"><span className="text-[13px] font-semibold text-ink-mid"><span className="font-geist-mono text-ink-soft mr-1.5">1</span>Their email</span>
-            <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="teammate@org.xyz" className="mt-1.5 w-full rounded-[12px] border-0 bg-[#EEEEF4] shadow-[inset_0_1px_2px_rgba(21,21,29,.08),inset_0_0_0_1px_rgba(21,21,29,.05)] min-h-[44px] px-3.5 outline-none focus-visible:outline-2 focus-visible:outline-[#5B5BE6] text-[14px]" />
+            <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="teammate@org.xyz" className="mt-1.5 w-full rounded-[12px] border-0 bg-[#E9EEFB] shadow-[inset_0_1px_2px_rgba(11, 20, 64,.08),inset_0_0_0_1px_rgba(11, 20, 64,.05)] min-h-[44px] px-3.5 outline-none focus-visible:outline-2 focus-visible:outline-[#2746FF] text-[14px]" />
           </label>
           <div className="mt-4">
             <span className="text-[13px] font-semibold text-ink-mid"><span className="font-geist-mono text-ink-soft mr-1.5">2</span>Their role</span>
@@ -100,7 +100,7 @@ export default function RolesPage({ params }: { params: Promise<{ slug: string }
                 return (
                   <button key={p.preset} type="button" onClick={() => setInviteRole(p.preset)} aria-pressed={on}
                     className="text-left rounded-[12px] border-0 p-3 cursor-pointer transition-[box-shadow,background] duration-200"
-                    style={on ? { background: '#fff', boxShadow: 'var(--mw-raise-sm), 0 0 0 2px rgba(91,91,230,.4)' } : { background: 'transparent' }}>
+                    style={on ? { background: '#fff', boxShadow: 'var(--mw-raise-sm), 0 0 0 2px rgba(39, 70, 255,.4)' } : { background: 'transparent' }}>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[14.5px] font-semibold text-ink">{p.label}</span>
                       {on && <span className="text-[14px]" style={{ color: 'var(--mw-peri-deep)' }} aria-hidden>✓</span>}
@@ -114,7 +114,7 @@ export default function RolesPage({ params }: { params: Promise<{ slug: string }
           </div>
           <button onClick={invite} disabled={busy === 'invite' || !email} className="mt-5 mw-btn !min-h-[44px] disabled:opacity-50 disabled:cursor-default">{busy === 'invite' ? 'Signing…' : `Invite as ${ROLE_PRESET_LIST.find((p) => p.preset === inviteRole)?.label ?? 'member'}`}</button>
         </div>
-        {msg && <div role="status" className="mt-3 rounded-[14px] bg-[#FBE9E7] px-4 py-3 text-[13.5px] text-[#B42318]">{msg}</div>}
+        {msg && <div role="status" className="mt-3 rounded-[14px] bg-[#FBE9E7] px-4 py-3 text-[13.5px] text-[#B8431C]">{msg}</div>}
         {lastLink && (
           <div className="mw-raise rounded-[20px] p-5 mt-3" style={{ outline: '1.5px solid rgba(15,122,67,.25)', outlineOffset: -1.5 }}>
             <div className="text-[14px] text-ink"><span className="font-semibold">{lastLink.email}</span> invited. Send this link only to them: whoever opens it first can join with this role.</div>
@@ -133,7 +133,7 @@ export default function RolesPage({ params }: { params: Promise<{ slug: string }
         <div className="mw-raise rounded-[22px] overflow-hidden">
           {members.length === 0 && <div className="px-5 py-10 text-center text-[14px] text-ink-soft">No members yet. Invite your first teammate.</div>}
           {members.map((m) => (
-            <div key={m.id} className="flex items-center gap-4 px-5 py-4 border-b border-[rgba(21,21,29,.06)] last:border-b-0 max-[560px]:flex-col max-[560px]:items-start max-[560px]:gap-2.5">
+            <div key={m.id} className="flex items-center gap-4 px-5 py-4 border-b border-[rgba(11, 20, 64,.06)] last:border-b-0 max-[560px]:flex-col max-[560px]:items-start max-[560px]:gap-2.5">
               <span className="w-10 h-10 rounded-full shrink-0 max-[560px]:hidden" style={{ background: 'var(--mw-sheen)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.6)' }} aria-hidden />
               <div className="flex-1 min-w-0">
                 <div className={`text-[15px] font-semibold text-ink truncate ${m.wallet ? 'font-geist-mono' : ''}`}>{m.wallet ? `${m.wallet.slice(0, 6)}…${m.wallet.slice(-4)}` : m.invited_email}</div>
@@ -143,7 +143,7 @@ export default function RolesPage({ params }: { params: Promise<{ slug: string }
                 </div>
               </div>
               <select value={(m.role || 'contributor') as RolePreset} onChange={(e) => setRole(m.id, e.target.value as RolePreset)} disabled={busy === m.id}
-                className="rounded-[12px] border-0 bg-[#EEEEF4] shadow-[inset_0_1px_2px_rgba(21,21,29,.08),inset_0_0_0_1px_rgba(21,21,29,.05)] min-h-[44px] px-3.5 outline-none focus-visible:outline-2 focus-visible:outline-[#5B5BE6] text-[14px] !w-auto disabled:opacity-50">
+                className="rounded-[12px] border-0 bg-[#E9EEFB] shadow-[inset_0_1px_2px_rgba(11, 20, 64,.08),inset_0_0_0_1px_rgba(11, 20, 64,.05)] min-h-[44px] px-3.5 outline-none focus-visible:outline-2 focus-visible:outline-[#2746FF] text-[14px] !w-auto disabled:opacity-50">
                 {ROLE_PRESET_LIST.map((p) => <option key={p.preset} value={p.preset}>{p.label}</option>)}
               </select>
             </div>

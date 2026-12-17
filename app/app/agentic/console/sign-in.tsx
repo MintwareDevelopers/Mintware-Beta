@@ -28,7 +28,7 @@ export function ConsoleSignIn({ denied }: { denied: Exclude<ConsoleDenial, 'off'
     getAccessToken().catch(() => null).then(() => { router.refresh(); setTimeout(() => setChecked(true), 4000) })
   }, [ready, identity, getAccessToken, router])
 
-  const button = 'rounded-lg bg-[#5B5BE6] px-4 py-3 text-white'
+  const button = 'rounded-lg bg-[#2746FF] px-4 py-3 text-white'
   return <main className="mx-auto max-w-xl space-y-5 p-8">
     <h1 className="text-3xl font-semibold">Team sign-in</h1>
     {!ready ? <p role="status">Checking your sign-in…</p>

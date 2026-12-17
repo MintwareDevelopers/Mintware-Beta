@@ -1,16 +1,10 @@
 import { AppContainer } from '@/components/web2/AppShell'
-import { V1Discover } from '@/components/web2/v1/V1Discover'
-import { getPublicAgentStatuses } from '@/lib/agentic/public-status-server'
+import { MarketList } from '@/components/earn/MarketList'
 
-// Markets — the app's home: live MarketEngine markets plus the screened watchlist. Every "Launch app" lands here.
-export const metadata = { title: 'Mintware — Markets' }
+// The app's home: the markets people can put money into today. Every "Launch app" lands here.
+export const metadata = { title: 'Market · Mintware' }
 export const dynamic = 'force-dynamic'
 
-export default async function MarketsPage() {
-  const agentStatuses = await getPublicAgentStatuses()
-  return (
-    <AppContainer>
-      <V1Discover agentStatuses={agentStatuses} />
-    </AppContainer>
-  )
+export default function MarketsPage() {
+  return <AppContainer><MarketList /></AppContainer>
 }

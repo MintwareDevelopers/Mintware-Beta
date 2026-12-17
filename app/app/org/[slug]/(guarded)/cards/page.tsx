@@ -106,7 +106,7 @@ export default function CardsPage({ params }: { params: Promise<{ slug: string }
           status={{ tone: 'building', label: 'Bridge + Stripe · pre-enable' }}
           lede="Card issuance is not enabled yet. Each card holder registers a funding wallet that card refills go to; refills redeem Earn shares to that wallet. Nothing here authorizes purchases or settles merchants."
         />
-        {msg && <div role="status" className="mt-4 rounded-[14px] bg-[#FBE9E7] px-4 py-3 text-[13.5px] text-[#B42318] break-words">{msg}</div>}
+        {msg && <div role="status" className="mt-4 rounded-[14px] bg-[#FBE9E7] px-4 py-3 text-[13.5px] text-[#B8431C] break-words">{msg}</div>}
 
         {/* How a funding wallet goes live — the one flow a holder can actually complete today. */}
         <ol className="mt-7 p-0 list-none grid grid-cols-3 max-[640px]:grid-cols-1 gap-3" aria-label="Registering a funding wallet">
@@ -133,7 +133,7 @@ export default function CardsPage({ params }: { params: Promise<{ slug: string }
             const matchesProposal = proposedDestination?.toLowerCase() === c.member_wallet.toLowerCase()
             const canAccept = matchesProposal && eta > 0 && nowSecs >= eta
             return (
-              <div key={c.id} className="flex items-center gap-4 px-5 py-4 border-b border-[rgba(21,21,29,.06)] last:border-b-0 max-[560px]:flex-col max-[560px]:items-start max-[560px]:gap-2.5">
+              <div key={c.id} className="flex items-center gap-4 px-5 py-4 border-b border-[rgba(11, 20, 64,.06)] last:border-b-0 max-[560px]:flex-col max-[560px]:items-start max-[560px]:gap-2.5">
                 <span className="w-11 h-11 rounded-[12px] grid place-items-center shrink-0 max-[560px]:hidden" style={{ color: 'var(--mw-peri-deep)', background: 'var(--mw-band)', boxShadow: 'var(--mw-inset)' }}><IconCard /></span>
                 <div className="flex-1 min-w-0">
                   <div className="text-[15px] font-semibold text-ink truncate"><span className="font-geist-mono">•••• {c.last_four}</span> <span className="text-ink-soft font-normal">· <span className="font-geist-mono">{short(c.member_wallet)}</span></span></div>
@@ -159,13 +159,13 @@ export default function CardsPage({ params }: { params: Promise<{ slug: string }
         <div className="mw-raise rounded-[22px] overflow-hidden">
           {events.length === 0 && <div className="px-5 py-10 text-center text-[14px] text-ink-soft">No card activity yet.</div>}
           {events.map((e) => (
-            <div key={e.id} className="flex items-center gap-4 px-5 py-4 border-b border-[rgba(21,21,29,.06)] last:border-b-0 max-[640px]:flex-col max-[640px]:items-start max-[640px]:gap-2">
+            <div key={e.id} className="flex items-center gap-4 px-5 py-4 border-b border-[rgba(11, 20, 64,.06)] last:border-b-0 max-[640px]:flex-col max-[640px]:items-start max-[640px]:gap-2">
               <div className="flex-1 min-w-0">
                 <div className="text-[14.5px] font-semibold text-ink truncate">{e.merchant_descriptor ?? 'Unknown merchant'} <span className="text-ink-soft font-normal">· <span className="font-geist-mono">{short(e.member_wallet)}</span></span></div>
                 <div className="text-[12.5px] text-ink-soft mt-0.5">
                   {e.decision === 'approved'
                     ? <span className="text-mw-green">Approved</span>
-                    : <span className="text-[#B42318]">Declined · {e.decline_reason}</span>}
+                    : <span className="text-[#B8431C]">Declined · {e.decline_reason}</span>}
                   {e.latency_ms != null && ` · ${e.latency_ms}ms`}
                   {e.settled && e.settle_tx && gateway && (
                     <> · <a href={explorerTx(gateway.chainId, e.settle_tx)} target="_blank" rel="noreferrer" className="text-peri-deep hover:underline">settled ✓</a></>

@@ -65,11 +65,11 @@ export default function RwaHow() {
           <h2 className={`${H2} mt-1.5`}>One engine, one pool, one share class</h2>
           <div className="mt-8 grid grid-cols-[1fr_1.3fr_1fr] items-center gap-4 max-[900px]:grid-cols-1">
             <Box tone="teal" title="Liquidity providers" lines={['Issuer liquidity permission required', 'Contribute property tokens and USDC', 'Receive non-transferable shares', 'Exit with assets in kind']} />
-            <div className="rounded-[24px] border-2 border-[rgba(108,108,240,0.35)] bg-white p-6 shadow-[0_18px_48px_-26px_rgba(59,58,143,0.35)]">
+            <div className="rounded-[24px] border-2 border-[rgba(39, 70, 255,0.35)] bg-white p-6 shadow-[0_18px_48px_-26px_rgba(59,58,143,0.35)]">
               <div className="text-center text-[11px] font-bold uppercase tracking-[0.12em] text-peri-deep">The owned engine</div>
               <div className="mt-4 grid grid-cols-2 gap-2 text-center text-[12.5px]">
                 <div className="rounded-[12px] bg-[rgba(42,158,138,0.12)] px-3 py-4 text-[#1F7A6A]"><div className="font-semibold">Idle adapters</div><div className="mt-0.5 text-[11.5px]">Property + USDC</div></div>
-                <div className="rounded-[12px] bg-[rgba(108,108,240,0.14)] px-2 py-4 text-peri-deep"><div className="font-semibold">Pool</div><div className="mt-0.5 text-[11.5px]">Direct v4 position</div></div>
+                <div className="rounded-[12px] bg-[rgba(39, 70, 255,0.14)] px-2 py-4 text-peri-deep"><div className="font-semibold">Pool</div><div className="mt-0.5 text-[11.5px]">Direct v4 position</div></div>
               </div>
               <div className="mt-2 rounded-[12px] bg-[rgba(232,138,103,0.14)] px-3 py-3 text-center text-[12.5px] text-[#B4532A]"><span className="font-semibold">One share class</span> · proportional holdings</div>
               <div className="mt-4 text-center text-[12px] text-ink-soft">Dated appraisal · band · issuer permissions</div>
@@ -80,7 +80,7 @@ export default function RwaHow() {
       </section>
 
       {/* RULES */}
-      <section className="border-b border-hair-soft bg-[#F6F6FA]">
+      <section className="border-b border-hair-soft bg-[#F6F8FF]">
         <div className={`${WRAP} py-12`}>
           <div className={EY}>Rules the chain enforces</div>
           <h2 className={`${H2} mt-1.5`}>Anchored to the appraisal, by code</h2>
@@ -115,7 +115,7 @@ export default function RwaHow() {
       </section>
 
       {/* HONEST STATUS */}
-      <section className="border-b border-hair-soft bg-[#F6F6FA]">
+      <section className="border-b border-hair-soft bg-[#F6F8FF]">
         <div className={`${WRAP} py-10`}>
           <div className={EY}>Before real value</div>
           <span className="mt-3 inline-flex rounded-full bg-white px-2 py-1 text-[11.5px] font-semibold text-ink-mid">Roadmap</span>

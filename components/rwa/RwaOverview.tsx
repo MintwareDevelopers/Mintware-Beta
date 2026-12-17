@@ -83,7 +83,7 @@ export function RwaOverview() {
       </section>
 
       {/* ENFORCED BY THE CHAIN */}
-      <section className="border-b border-hair-soft bg-[#F6F6FA]">
+      <section className="border-b border-hair-soft bg-[#F6F8FF]">
         <div className={`${WRAP} py-12`}>
           <div className={EY}>Rules enforced by the hook</div>
           <h2 className={`${H2} mt-1.5 max-w-[30ch]`}>Permissions and appraisal travel with the pool.</h2>
@@ -133,7 +133,7 @@ function Stat({ k, v, tone }: { k: string; v: string; tone?: 'warn' }) {
 
 const TONES = {
   teal: 'text-[#0F7A43] bg-[#E3F4EA]',
-  peri: 'text-peri-deep bg-[#EDE9FB]',
+  peri: 'text-peri-deep bg-[#E6ECFF]',
   coral: 'text-[#9A3F1C] bg-[#FBEEE7]',
 }
 function RoleCard({ n, tag, title, body, tone }: { n: string; tag: string; title: string; body: string; tone: keyof typeof TONES }) {

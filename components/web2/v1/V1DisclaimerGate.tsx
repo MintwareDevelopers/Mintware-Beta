@@ -5,11 +5,12 @@
 // show again" persists in localStorage. All storage access is wrapped (private windows / blocked storage
 // must still render the app), and it never blocks reading behind it beyond the overlay.
 
-import { MineralMark } from '@/components/ui2/MineralMark'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 
-const LS_KEY = 'mw_v1_disclaimer_ack'
+/** Also set by /app/start, whose last step says the same things. */
+export const ACK_LOCAL = 'mw_v1_disclaimer_ack'
+const LS_KEY = ACK_LOCAL
 const SS_KEY = 'mw_v1_disclaimer_session'
 
 export function V1DisclaimerGate() {
@@ -39,44 +40,20 @@ export function V1DisclaimerGate() {
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-[400] grid place-items-center p-4 font-geist" role="dialog" aria-modal="true" aria-label="Welcome to Mintware">
-      <div className="absolute inset-0" style={{ background: 'rgba(40,36,90,0.28)', backdropFilter: 'blur(4px)' }} />
-      <div className="relative w-full max-w-[440px] rounded-[18px] overflow-hidden" style={{ background: '#FFFFFF', boxShadow: 'var(--mw-raise)' }}>
-        <div className="h-[92px] flex items-center justify-center" style={{ background: 'radial-gradient(120% 120% at 50% 0%, rgba(138,130,244,0.28), transparent 70%)' }}>
-          <div className="flex items-center gap-2.5">
-            <MineralMark size={28} />
-            <span className="font-bold text-[19px] tracking-[-0.01em]" style={{ color: '#15151D' }}>Mintware</span>
-          </div>
-        </div>
-        <div className="px-7 pb-7 pt-1">
-          <h2 className="font-semibold text-[19px] tracking-[-0.01em]" style={{ color: '#15151D' }}>Welcome — this is a testnet preview</h2>
-          <p className="text-[13.5px] leading-[1.6] mt-2.5" style={{ color: '#454552' }}>
-            Mintware&apos;s markets run on Base and Robinhood Chain testnets — <span style={{ color: '#15151D' }}>unaudited, with no real value.</span> Swap
-            is the exception: it trades real tokens on mainnet through LI.FI. A
-            liquidity position is not a deposit, a savings product, or a guaranteed or fixed return; its value
-            moves with the pool price and is subject to impermanent loss. By clicking Enter you confirm you
-            understand and accept the{' '}
-            <Link href="/legal" className="no-underline hover:underline" style={{ color: '#4643D1', fontWeight: 600 }}>terms</Link>.
-          </p>
-
-          <label className="flex items-center gap-2.5 mt-5 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={dontShow}
-              onChange={(e) => setDontShow(e.target.checked)}
-              className="w-[15px] h-[15px] cursor-pointer accent-[#6C6CF0]"
-            />
-            <span className="text-[12.5px]" style={{ color: '#454552' }}>Do not show again</span>
-          </label>
-
-          <button
-            onClick={enter}
-            className="w-full mt-4 text-[14px] font-semibold py-3 rounded-full text-white cursor-pointer"
-            style={{ background: '#5B5BE6', boxShadow: '0 6px 18px -6px rgba(70,67,209,0.6), 0 0 0 1px rgba(60,57,200,0.9), inset 0 1px 0 rgba(255,255,255,0.22)' }}
-          >
-            Enter
-          </button>
-        </div>
+    <div className="fixed inset-0 z-[400] grid place-items-center p-4" role="dialog" aria-modal="true" aria-label="Before you look around">
+      <div className="absolute inset-0" style={{ background: 'rgba(11,20,64,.35)', backdropFilter: 'blur(4px)' }} />
+      <div className="relative w-full max-w-[460px] rounded-[24px] bg-white p-7" style={{ boxShadow: '0 50px 100px -40px rgba(11,20,64,.8)' }}>
+        <h2 className="text-[28px] leading-[1.1]">This is a test version</h2>
+        <p className="text-[15.5px] leading-[1.6] mt-3" style={{ color: 'var(--mw-ink-2)' }}>
+          Earning runs on test networks with test money that has <b className="font-semibold">no real value</b>. The contracts haven’t had an outside security audit.
+          The swap page is different: it trades <b className="font-semibold">real tokens with real money</b>.
+        </p>
+        <p className="text-[15.5px] leading-[1.6] mt-3" style={{ color: 'var(--mw-ink-2)' }}>What you put in a market isn’t a bank deposit or a savings product, and nothing is guaranteed. Its value moves with prices and can fall.</p>
+        <label className="flex items-center gap-3 mt-5 min-h-[44px] cursor-pointer select-none text-[15px]">
+          <input type="checkbox" checked={dontShow} onChange={(e) => setDontShow(e.target.checked)} className="w-5 h-5 cursor-pointer accent-[#2746FF]" />Don’t show this again
+        </label>
+        <button onClick={enter} autoFocus className="ew-btn w-full mt-3">I understand</button>
+        <p className="text-[13.5px] mt-3" style={{ color: 'var(--mw-ink-3)' }}>By continuing you accept the <Link href="/terms" className="underline" style={{ color: 'inherit' }}>terms</Link>.</p>
       </div>
     </div>
   )

@@ -99,9 +99,9 @@ export default function PayrollPage({ params }: { params: Promise<{ slug: string
                 <span className="text-[13px] font-semibold text-ink-mid"><span className="font-geist-mono text-ink-soft mr-1.5">1</span>Recipients CSV</span>
                 <label className="mw-btn-quiet !min-h-[36px] text-[13px] cursor-pointer">Upload .csv<input type="file" accept=".csv,text/csv" onChange={onFile} className="hidden" /></label>
               </div>
-              <textarea value={csv} onChange={(e) => setCsv(e.target.value)} rows={7} placeholder={'0xabc…,1200.00\n0xdef…,850'} className="w-full rounded-[12px] border-0 bg-[#EEEEF4] shadow-[inset_0_1px_2px_rgba(21,21,29,.08),inset_0_0_0_1px_rgba(21,21,29,.05)] min-h-[44px] px-3.5 py-3 outline-none focus-visible:outline-2 focus-visible:outline-[#5B5BE6] text-[13.5px] font-geist-mono resize-y" />
+              <textarea value={csv} onChange={(e) => setCsv(e.target.value)} rows={7} placeholder={'0xabc…,1200.00\n0xdef…,850'} className="w-full rounded-[12px] border-0 bg-[#E9EEFB] shadow-[inset_0_1px_2px_rgba(11, 20, 64,.08),inset_0_0_0_1px_rgba(11, 20, 64,.05)] min-h-[44px] px-3.5 py-3 outline-none focus-visible:outline-2 focus-visible:outline-[#2746FF] text-[13.5px] font-geist-mono resize-y" />
               <label className="block mt-3"><span className="text-[13px] font-semibold text-ink-mid">Category <span className="text-ink-soft/70 normal-case tracking-normal font-normal">· labels the whole run in reports</span></span>
-                <input value={category} onChange={(e) => setCategory(e.target.value)} placeholder="Payroll" maxLength={80} className="mt-1.5 w-full rounded-[12px] border-0 bg-[#EEEEF4] shadow-[inset_0_1px_2px_rgba(21,21,29,.08),inset_0_0_0_1px_rgba(21,21,29,.05)] min-h-[44px] px-3.5 outline-none focus-visible:outline-2 focus-visible:outline-[#5B5BE6] text-[14px]" />
+                <input value={category} onChange={(e) => setCategory(e.target.value)} placeholder="Payroll" maxLength={80} className="mt-1.5 w-full rounded-[12px] border-0 bg-[#E9EEFB] shadow-[inset_0_1px_2px_rgba(11, 20, 64,.08),inset_0_0_0_1px_rgba(11, 20, 64,.05)] min-h-[44px] px-3.5 outline-none focus-visible:outline-2 focus-visible:outline-[#2746FF] text-[14px]" />
               </label>
             </div>
 
@@ -115,7 +115,7 @@ export default function PayrollPage({ params }: { params: Promise<{ slug: string
                   {rows.slice(0, 100).map((r, i) => (
                     <div key={i} className={`flex items-center gap-3 px-5 py-2 border-b border-hair-soft last:border-b-0 text-[13px] ${r.ok ? '' : 'opacity-45'}`}>
                       <span className="font-mono text-ink flex-1 truncate">{r.to || '—'}</span>
-                      <span className={`font-geist-mono ${r.ok ? 'text-ink' : 'text-[#B42318]'}`}>{r.ok ? `$${r.usd.toFixed(2)}` : 'invalid'}</span>
+                      <span className={`font-geist-mono ${r.ok ? 'text-ink' : 'text-[#B8431C]'}`}>{r.ok ? `$${r.usd.toFixed(2)}` : 'invalid'}</span>
                     </div>
                   ))}
                 </div>
@@ -123,7 +123,7 @@ export default function PayrollPage({ params }: { params: Promise<{ slug: string
             )}
 
             <button onClick={run} disabled={busy || valid.length === 0} className="mt-4 mw-btn !min-h-[48px] disabled:opacity-50 disabled:cursor-default">{busy ? 'Recording…' : valid.length ? `Record ${valid.length} payment${valid.length === 1 ? '' : 's'} as one batch` : 'Record batch'}</button>
-            {result && <div role="status" className={`mt-4 rounded-[16px] px-4 py-3 text-[14px] leading-[1.5] ${result.ok ? 'bg-[#E3F4EA] text-[#0F5F37]' : 'bg-[#FBE9E7] text-[#B42318]'}`}>{result.text}</div>}
+            {result && <div role="status" className={`mt-4 rounded-[16px] px-4 py-3 text-[14px] leading-[1.5] ${result.ok ? 'bg-[#E3F4EA] text-[#0F5F37]' : 'bg-[#FBE9E7] text-[#B8431C]'}`}>{result.text}</div>}
           </>
         )}
       </div>

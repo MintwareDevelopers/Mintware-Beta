@@ -53,9 +53,9 @@ export function Section({ id, tint, children }: { id?: string; tint?: boolean; c
 /** Soft concentric rings and a halo of sheen behind a hero object — the landing hero's backdrop. */
 function Halo() {
   return <svg aria-hidden="true" viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice" className="absolute inset-x-0 -top-10 w-full h-[900px] pointer-events-none">
-    <defs><radialGradient id="story-halo" cx="72%" cy="52%" r="40%"><stop offset="0" stopColor="#C9C0F4" stopOpacity=".55" /><stop offset=".55" stopColor="#F2CBC2" stopOpacity=".18" /><stop offset="1" stopColor="#F6F6FA" stopOpacity="0" /></radialGradient></defs>
+    <defs><radialGradient id="story-halo" cx="72%" cy="52%" r="40%"><stop offset="0" stopColor="#C9C0F4" stopOpacity=".55" /><stop offset=".55" stopColor="#F2CBC2" stopOpacity=".18" /><stop offset="1" stopColor="#F6F8FF" stopOpacity="0" /></radialGradient></defs>
     <rect width="1400" height="900" fill="url(#story-halo)" />
-    <g fill="none" stroke="#5B5BE6" strokeOpacity="0.07">
+    <g fill="none" stroke="#2746FF" strokeOpacity="0.07">
       {[[160, 48], [260, 80], [370, 114], [490, 152], [620, 192], [760, 236], [910, 282]].map(([rx, ry]) => <ellipse key={rx} cx="1000" cy="560" rx={rx} ry={ry} />)}
     </g>
   </svg>
@@ -70,7 +70,7 @@ export function Hero({ eyebrow, title, soft, lede, actions, aside }: {
     <div className={`${wrap} relative pt-[clamp(40px,6vw,88px)] pb-[clamp(56px,7vw,104px)] flex flex-wrap items-center gap-12`}>
       <div className="flex-[1_1_460px] min-w-0">
         <div className="mw-raise-sm inline-flex items-center gap-2 rounded-full py-1.5 pl-2 pr-3 text-[13px] text-ink-mid">
-          <span className="w-2 h-2 rounded-full" style={{ background: 'var(--mw-btn)', boxShadow: '0 0 0 4px rgba(91,91,230,.15)' }} />
+          <span className="w-2 h-2 rounded-full" style={{ background: 'var(--mw-btn)', boxShadow: '0 0 0 4px rgba(39, 70, 255,.15)' }} />
           {eyebrow}
         </div>
         <h1 className="m-0 mt-6 font-semibold text-[clamp(46px,6.6vw,84px)] leading-[0.98] tracking-[-0.05em] max-w-[14ch]"><TwoTone main={title} soft={soft} /></h1>

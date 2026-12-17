@@ -95,7 +95,7 @@ export function PortfolioTab({ data, loading, hasWallet }: Props) {
                       <div className="h-[8px] rounded-full overflow-hidden relative" style={{ background: 'var(--mw-well)', boxShadow: 'var(--mw-inset)' }}>
                         <div
                           className="h-full absolute inset-y-0 left-0 rounded-full transition-[width] duration-700"
-                          style={{ width: `${barPct}%`, background: '#7C7AF0' }}
+                          style={{ width: `${barPct}%`, background: '#4B7BFF' }}
                         />
                       </div>
                     </div>
@@ -106,7 +106,7 @@ export function PortfolioTab({ data, loading, hasWallet }: Props) {
                           {p.pnlPct !== 0 ? (
                             <div
                               className="text-[12px] font-medium mt-[1px] font-geist-mono"
-                              style={{ color: p.pnlPct >= 0 ? 'var(--mw-gain)' : '#B42318' }}
+                              style={{ color: p.pnlPct >= 0 ? 'var(--mw-gain)' : '#B8431C' }}
                             >
                               {p.pnlPct >= 0 ? '+' : ''}{p.pnlPct.toFixed(1)}%
                             </div>

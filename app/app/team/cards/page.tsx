@@ -84,7 +84,7 @@ export default function TeamCards() {
             <div key={c.name} className={`rounded-[22px] p-5 ${c.frozen ? 'mw-inset mw-tex-hatch' : 'mw-raise'}`}>
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="w-11 h-8 rounded-[8px] shrink-0" style={{ background: c.frozen ? '#D9D9E2' : c.type === 'Physical' ? '#4E4CD8' : 'linear-gradient(160deg,#E4E4FE,#A9A7FA)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.5)' }} aria-hidden />
+                  <span className="w-11 h-8 rounded-[8px] shrink-0" style={{ background: c.frozen ? '#D9D9E2' : c.type === 'Physical' ? '#4E4CD8' : 'linear-gradient(160deg,#E4E4FE,#9CC7FF)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.5)' }} aria-hidden />
                   <div className="min-w-0">
                     <div className="font-semibold text-[15.5px] text-ink truncate">{c.name}</div>
                     <div className="text-[12.5px] text-ink-soft mt-0.5">{c.holder} · <span className="font-geist-mono">•••• {c.last4}</span></div>
@@ -98,7 +98,7 @@ export default function TeamCards() {
                   <span className="font-geist-mono text-ink">{fmtK(c.spent)} <span className="text-ink-soft">/ {fmtK(c.limit)}</span></span>
                 </div>
                 <div className="h-2.5 rounded-full overflow-hidden" style={{ background: 'var(--mw-well)', boxShadow: 'var(--mw-inset)' }}>
-                  <div className="h-full rounded-full" style={{ width: `${pct}%`, background: near ? '#B42318' : '#7C7AF0' }} />
+                  <div className="h-full rounded-full" style={{ width: `${pct}%`, background: near ? '#B8431C' : '#4B7BFF' }} />
                 </div>
               </div>
             </div>
@@ -131,7 +131,7 @@ export default function TeamCards() {
               {rows.map((t, i) => {
                 const st = STATUS_META[t.status]
                 return (
-                  <tr key={i} className="border-t border-[rgba(21,21,29,.06)]">
+                  <tr key={i} className="border-t border-[rgba(11, 20, 64,.06)]">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2 min-w-0">
                         <span className="font-medium text-ink truncate">{t.merchant}</span>

@@ -118,7 +118,7 @@ export function V1Agents() {
             ) : (
               <button onClick={() => { setStep('idle'); setQuote(null) }} className="mw-btn-quiet w-full !min-h-[50px]">Run it again</button>
             )}
-            {step === 'error' && <p className="text-[13px] mt-2" style={{ color: '#B42318' }}>Couldn’t reach the endpoint. Try again.</p>}
+            {step === 'error' && <p className="text-[13px] mt-2" style={{ color: '#B8431C' }}>Couldn’t reach the endpoint. Try again.</p>}
           </div>
         </div>
 
@@ -129,7 +129,7 @@ export function V1Agents() {
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between"><Label>Agent wallet</Label><SimTag /></div>
               <div className="font-mono text-[32px] mt-1 tracking-[-0.03em]">$1,240.18</div>
-              <div className="text-[13px] mt-1" style={{ color: '#62626F' }}>USDC in the agent’s own wallet, spent per call</div>
+              <div className="text-[13px] mt-1" style={{ color: '#566089' }}>USDC in the agent’s own wallet, spent per call</div>
             </div>
           </div>
           <div className="rounded-[20px] p-5 grid grid-cols-2 gap-3" style={PLAIN}>
@@ -140,10 +140,10 @@ export function V1Agents() {
             <Tile>{IdIcon}</Tile>
             <div>
               <div className="flex items-center gap-2"><Label>Identity</Label><span className="font-mono text-[13px]">#37297</span></div>
-              <p className="text-[14px] mt-1.5 mb-0 leading-[1.55]" style={{ color: '#454552' }}>
+              <p className="text-[14px] mt-1.5 mb-0 leading-[1.55]" style={{ color: '#3F4A73' }}>
                 Mintware is registered agent <b>#37297</b> on Base under ERC-8004. Any agent can carry an on-chain identity others can look up.
               </p>
-              <Link href="/agents/leaderboard" className="inline-block mt-2 text-[13.5px] font-semibold no-underline hover:underline" style={{ color: '#4643D1' }}>See the leaderboard →</Link>
+              <Link href="/agents/leaderboard" className="inline-block mt-2 text-[13.5px] font-semibold no-underline hover:underline" style={{ color: '#1F3BE0' }}>See the leaderboard →</Link>
             </div>
           </div>
         </div>
@@ -154,10 +154,10 @@ export function V1Agents() {
         <ul className="m-0 p-0 list-none">
           {CALLS.map((c, i) => (
             <li key={i} className="flex items-center gap-4 px-5 py-3.5 text-[14px]" style={i ? { borderTop: '1px solid var(--mw-line)' } : undefined}>
-              <span className="flex-none w-10 h-10 rounded-full grid place-items-center" style={{ background: 'var(--mw-well)', color: '#4643D1', boxShadow: 'var(--mw-inset)' }}>{KIND_ICON[c.kind]}</span>
+              <span className="flex-none w-10 h-10 rounded-full grid place-items-center" style={{ background: 'var(--mw-well)', color: '#1F3BE0', boxShadow: 'var(--mw-inset)' }}>{KIND_ICON[c.kind]}</span>
               <span className="flex-1 min-w-0">
                 <span className="block font-semibold truncate">{c.api}</span>
-                <span className="block text-[12.5px] mt-0.5" style={{ color: '#62626F' }}>{c.when} · <span className="font-mono">{c.ms} ms</span></span>
+                <span className="block text-[12.5px] mt-0.5" style={{ color: '#566089' }}>{c.when} · <span className="font-mono">{c.ms} ms</span></span>
               </span>
               <span className="font-mono">−${c.price.toFixed(2)}</span>
             </li>
@@ -169,7 +169,7 @@ export function V1Agents() {
 }
 
 function SimTag() {
-  return <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full" style={{ color: '#454552', background: 'var(--mw-band)' }}>Simulated</span>
+  return <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full" style={{ color: '#3F4A73', background: 'var(--mw-band)' }}>Simulated</span>
 }
 
 /** One step of the handshake. State is carried by the material: solid = done, dotted = in progress, inset = ahead. */
@@ -179,7 +179,7 @@ function Row({ n, state, title, body, simulated, live, last }: { n: number; stat
       <div className="flex flex-col items-center">
         <span
           className={`w-8 h-8 rounded-full grid place-items-center text-[12px] font-bold shrink-0 transition-colors ${state === 'active' ? 'mw-tex-dots' : ''}`}
-          style={state === 'done' ? { backgroundColor: '#0F7A43', color: '#fff' } : state === 'active' ? { backgroundColor: '#E1DBFA', color: '#2E1F7A', boxShadow: '0 0 0 2px rgba(91,91,230,.4)' } : { backgroundColor: '#F2F2F5', color: '#454552', boxShadow: 'var(--mw-inset)' }}
+          style={state === 'done' ? { backgroundColor: '#0F7A43', color: '#fff' } : state === 'active' ? { backgroundColor: '#DCE6FF', color: '#2E1F7A', boxShadow: '0 0 0 2px rgba(39, 70, 255,.4)' } : { backgroundColor: '#F2F2F5', color: '#3F4A73', boxShadow: 'var(--mw-inset)' }}
         >
           {state === 'done' ? '✓' : n}
         </span>
@@ -191,7 +191,7 @@ function Row({ n, state, title, body, simulated, live, last }: { n: number; stat
           {simulated && <span className="ml-2 align-middle"><SimTag /></span>}
           {live && <span className="ml-2 align-middle text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#E3F4EA] text-[#0F7A43]">From the live endpoint</span>}
         </div>
-        <div className="text-[13px] mt-0.5 break-words" style={{ color: '#62626F' }}>{body}</div>
+        <div className="text-[13px] mt-0.5 break-words" style={{ color: '#566089' }}>{body}</div>
       </div>
     </li>
   )
