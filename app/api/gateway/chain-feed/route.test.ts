@@ -62,3 +62,26 @@ describe('/api/gateway/price-history', () => {
     expect(String((f.mock.calls[0] as unknown[])[0])).toContain('/networks/base/pools/')
   })
 })
+
+describe('price history failures', () => {
+  it('retries a failed line after thirty seconds, keeps the last good one meanwhile, and shares concurrent calls', async () => {
+    const { priceHistory, resetPriceHistory, FAIL_TTL, TTL } = await import('@/lib/earn/priceHistory')
+    resetPriceHistory()
+    vi.useFakeTimers({ toFake: ['Date'] })
+    const good = ok({ data: { attributes: { ohlcv_list: [[1, 1, 1, 1, 1, 0], [2, 1, 1, 1, 2, 0], [3, 1, 1, 1, 3, 0]] } } })
+    const bad = { ok: false, status: 429, json: async () => ({}) }
+    const f = vi.fn(async () => bad as unknown)
+    vi.stubGlobal('fetch', f)
+    expect(await priceHistory('ETH', '1D')).toBeNull()
+    expect(await priceHistory('ETH', '1D')).toBeNull()
+    expect(f).toHaveBeenCalledTimes(1) // failure remembered briefly
+    vi.setSystemTime(Date.now() + FAIL_TTL + 1)
+    f.mockImplementation(async () => good)
+    const [a, b] = await Promise.all([priceHistory('ETH', '1D'), priceHistory('ETH', '1D')])
+    expect(a?.points).toHaveLength(3); expect(b?.points).toHaveLength(3)
+    expect(f).toHaveBeenCalledTimes(2) // one shared call
+    vi.setSystemTime(Date.now() + TTL + 1)
+    f.mockImplementation(async () => bad)
+    expect((await priceHistory('ETH', '1D'))?.points).toHaveLength(3) // last good line while failing
+  })
+})

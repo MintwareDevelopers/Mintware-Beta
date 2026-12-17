@@ -44,14 +44,18 @@ export function usePriceHistory(token: string | null, range: Range): { state: 'l
   const [got, setGot] = useState<{ key: string; state: 'ok' | 'failed' | 'none'; data: History | null } | null>(null)
   useEffect(() => {
     if (!key || !token) return
-    let live = true
-    fetch(`/api/gateway/price-history?token=${encodeURIComponent(token)}&range=${range}`).then(async (r) => {
+    let live = true, timer: ReturnType<typeof setTimeout> | undefined
+    // One retry a few seconds after a failure: the price source sometimes turns away a burst of requests.
+    const load = (retry: boolean) => fetch(`/api/gateway/price-history?token=${encodeURIComponent(token)}&range=${range}`).then(async (r) => {
       if (!live) return
       if (r.status === 404) return setGot({ key, state: 'none', data: null })
       const j = await r.json().catch(() => null)
-      setGot(j?.success ? { key, state: 'ok', data: { points: j.points, where: j.where } } : { key, state: 'failed', data: null })
-    }).catch(() => live && setGot({ key, state: 'failed', data: null }))
-    return () => { live = false }
+      if (j?.success) return setGot({ key, state: 'ok', data: { points: j.points, where: j.where } })
+      if (retry) { timer = setTimeout(() => void load(false), 4000 + Math.random() * 3000); return }
+      setGot({ key, state: 'failed', data: null })
+    }).catch(() => { if (!live) return; if (retry) timer = setTimeout(() => void load(false), 4000 + Math.random() * 3000); else setGot({ key, state: 'failed', data: null }) })
+    void load(true)
+    return () => { live = false; clearTimeout(timer) }
   }, [key, token, range])
   if (!key) return { state: 'none', data: null }
   if (got?.key === key) return got
