@@ -1,164 +1,74 @@
-import Link from 'next/link'
-import type { ReactNode } from 'react'
-import { V2Nav } from '@/components/ui2/V2Nav'
-import { AgentExchange } from '@/components/marketing/mineral/AgentExchange'
-import { Page, Section, SectionHead, Hero, IconTile, Arrow, CTA, wrap } from '@/components/marketing/Story'
-import { IconTrade, IconOwned, IconPrice, IconHolders, IconCurated, IconHours } from '@/components/ui2/MineralIcons'
+import { Band, Btn, Btn2, ink2, ink3, PALE, Points, Section, SiteHero, SitePage } from '@/components/site/Kit'
 
-export const metadata = { title: 'Agents — Mintware', description: 'Money built for agents. Pay per request, get paid per request, and carry an identity others can check.' }
+export const metadata = { title: 'For agents · Mintware', description: 'Money agents can use: pay per request, get paid the same way, and carry an identity others can check.' }
 
-// The page argues: agents need to pay and get paid per request → here is both sides of that, in plain steps →
-// it plugs into the tools you already build with → identity others can check → what's live today, honestly.
-
-const SIDES: { title: string; who: string; icon: ReactNode; steps: [string, string][] }[] = [
-  {
-    title: 'Your agent pays', who: 'Buying data, compute or an API', icon: <IconTrade key="t" size={22} />,
-    steps: [
-      ['It asks', 'A normal HTTP request to any x402 endpoint.'],
-      ['It sees the price', 'The API answers 402 with an amount in USDC.'],
-      ['It pays and retries', 'A signed USDC transfer from the agent’s own wallet rides along with the retry.'],
-    ],
-  },
-  {
-    title: 'Your API gets paid', who: 'Selling an API, a model or data', icon: <IconPrice key="p" size={22} />,
-    steps: [
-      ['Name a price', 'Put a per-request price on an endpoint.'],
-      ['Verify the payment', 'Check the signed transfer before you do the work.'],
-      ['Settle in USDC', 'It lands in your wallet. No billing system, no invoices.'],
-    ],
-  },
+const SIDES: [string, string, [string, string][]][] = [
+  ['Your agent pays', 'Buying data, compute or an API', [
+    ['It asks', 'A normal web request to any x402 endpoint.'],
+    ['It sees the price', 'The API answers with an amount in USDC.'],
+    ['It pays and retries', 'A signed USDC transfer from the agent’s own wallet rides along with the retry.'],
+  ]],
+  ['Your API gets paid', 'Selling an API, a model or data', [
+    ['Name a price', 'Put a per-request price on an endpoint.'],
+    ['Check the payment', 'Verify the signed transfer before doing the work.'],
+    ['Settle in USDC', 'It lands in your wallet. No billing system, no invoices.'],
+  ]],
 ]
-
 const TOOLS: [string, string, string][] = [
-  ['Claude & Cursor', 'Mintware tools over MCP, for your assistant.', '@mintwarehq/mcp-server'],
+  ['Claude and Cursor', 'Mintware tools over MCP, for your assistant.', '@mintwarehq/mcp-server'],
   ['Coinbase AgentKit', 'Drop-in actions for AgentKit agents.', '@mintwarehq/agentkit-actions'],
   ['ElizaOS', 'A plugin your Eliza agents can call from conversation.', '@mintwarehq/eliza-plugin'],
 ]
 
-// Status carried in the material, as on the landing: solid = live, dotted = building, hatched = planned.
-const STATUS: { t: string; d: string; tex: 'solid' | 'dots' | 'hatch'; label: string }[] = [
-  { t: 'Pay and get paid per request', d: 'x402 payments in USDC, settled straight to the seller. Mintware’s own score API is paid this way.', tex: 'solid', label: 'Live' },
-  { t: 'On-chain agent identity', d: 'ERC-8004 registration on Base. Mintware is agent #37297.', tex: 'solid', label: 'Live' },
-  { t: 'Agent reputation', d: 'A track record built from how an agent actually pays and behaves.', tex: 'dots', label: 'Building' },
-  { t: 'Earning between jobs', d: 'An agent balance that earns until it’s spent. Today’s parking account is testnet and does not earn yet.', tex: 'hatch', label: 'Planned' },
-]
-const TEX = {
-  solid: { card: 'mw-raise', bar: '', bg: '#4B7BFF', chip: 'bg-[#E3F4EA] text-[#0F7A43]' },
-  dots: { card: 'mw-raise-sm', bar: 'mw-tex-dots', bg: '#DCE6FF', chip: 'bg-[#E6ECFF] text-[#1F3BE0]' },
-  hatch: { card: 'mw-inset', bar: 'mw-tex-hatch', bg: '#ECECF2', chip: 'bg-white text-ink-mid' },
-}
-
 export default function AgentsPage() {
-  return <Page>
-    <V2Nav active="agents" />
-
-    <Hero
-      eyebrow="For AI agents and the people who build them"
-      title="Money built"
-      soft="for agents."
-      lede="Software is starting to buy and sell on its own. Mintware lets an agent pay for what it uses one request at a time, charge for what it sells the same way, and carry an identity others can check."
-      actions={<><Link href="/docs" className="mw-btn mw-btn-lg">Start building <Arrow /></Link><a href="#how" className="mw-btn-quiet mw-btn-lg">How a paid call works</a></>}
-      aside={<AgentExchange />}
-    />
-
-    {/* 1 — both sides of a paid call */}
-    <Section id="how" tint>
-      <SectionHead
-        eyebrow="How a paid call works"
-        title="Pay per request."
-        soft="Get paid the same way."
-        aside="x402 puts payment inside HTTP itself. No accounts to open, no keys to share, no monthly invoice. The same handshake works from either side."
-      />
-      <div className="mt-12 grid gap-5 md:grid-cols-2">
-        {SIDES.map((s) => (
-          <div key={s.title} className="mw-raise rounded-[26px] p-[clamp(22px,3vw,32px)]">
-            <div className="flex items-center gap-3.5"><IconTile>{s.icon}</IconTile><div><div className="font-semibold text-[20px] tracking-[-0.02em]">{s.title}</div><div className="text-[14px] text-ink-soft">{s.who}</div></div></div>
-            <ol className="mt-6 p-0 list-none flex flex-col gap-3">
-              {s.steps.map(([t, d], i) => (
-                <li key={t} className="flex gap-3.5 rounded-[16px] px-4 py-3.5" style={{ background: 'var(--mw-ground)', boxShadow: 'var(--mw-inset)' }}>
-                  <span className="flex-none w-7 h-7 rounded-full grid place-items-center text-[13px] font-semibold text-white" style={{ background: 'var(--mw-btn)' }}>{i + 1}</span>
-                  <div><div className="font-semibold text-[15px]">{t}</div><div className="text-[14px] text-ink-mid leading-[1.5] mt-0.5">{d}</div></div>
-                </li>
-              ))}
-            </ol>
+  return (
+    <SitePage active="agents">
+      <SiteHero
+        tag="For AI agents"
+        title={<>Money agents can use</>}
+        lede="Your agent can pay for what it uses one request at a time, charge for what it sells the same way, and carry an identity others can check."
+        actions={<><Btn href="/docs">Start building</Btn><Btn2 href="#how">How a paid call works</Btn2></>}
+        aside={
+          <div className="ew-card p-6">
+            <div className="flex items-center justify-between"><span><b className="font-semibold text-[18px] block">Mintware</b><small className="text-[14px]" style={ink3}>Registered agent</small></span><span className="font-display text-[30px]">#37297</span></div>
+            <div className="grid grid-cols-2 gap-3 mt-5">{[['Standard', 'ERC-8004'], ['Network', 'Base'], ['Paid with', 'x402, in USDC'], ['Registered', 'March 2026']].map(([k, v]) => <div key={k} className="rounded-[14px] p-4" style={{ background: '#F6F8FF' }}><small className="block text-[13px]" style={ink3}>{k}</small><b className="font-semibold text-[16px]">{v}</b></div>)}</div>
           </div>
-        ))}
-      </div>
-    </Section>
-
-    {/* 2 — where you build */}
-    <Section>
-      <SectionHead
-        eyebrow="Works where you build"
-        title="Drop it into"
-        soft="the agent you already have."
-        aside="Park, pay and quote actions for the three most common agent runtimes. Same actions, same behaviour, whichever you use."
+        }
       />
-      <div className="mt-12 grid gap-4 md:grid-cols-3">
-        {TOOLS.map(([t, d, pkg]) => (
-          <div key={t} className="mw-raise mw-lift rounded-[24px] p-6 flex flex-col">
-            <div className="font-semibold text-[19px] tracking-[-0.02em]">{t}</div>
-            <div className="text-[14.5px] text-ink-mid leading-[1.5] mt-1.5">{d}</div>
-            <div className="mt-auto pt-5"><code className="block font-geist-mono text-[12.5px] rounded-[12px] px-3.5 py-2.5 truncate" style={{ background: 'var(--mw-well)', boxShadow: 'var(--mw-inset)', color: 'var(--mw-peri-deep)' }}>{pkg}</code></div>
-          </div>
-        ))}
-      </div>
-    </Section>
 
-    {/* 3 — identity */}
-    <section style={{ background: 'var(--mw-band)', borderTop: '1px solid var(--mw-line)', borderBottom: '1px solid var(--mw-line)' }}>
-      <div className={`${wrap} py-[clamp(64px,8vw,120px)] grid lg:grid-cols-[1fr_1fr] gap-12 items-center`}>
-        <div>
-          <SectionHead eyebrow="Identity" title="Know who" soft="you’re dealing with." />
-          <p className="mt-6 mb-0 text-[17px] leading-[1.6] text-ink-mid max-w-[50ch]">When software pays software, “who is this?” matters. Agents can register an on-chain identity under ERC-8004, the open standard for agent identity, so anyone can look up who they are and how they’ve behaved.</p>
-          <Link href="/agents/leaderboard" className="mw-btn-quiet mt-8">See the agent leaderboard <Arrow size={16} /></Link>
-        </div>
-        <div className="relative">
-          <div aria-hidden="true" className="absolute inset-[12%_-6%_-6%_8%] rounded-[40px] opacity-30 blur-[48px]" style={{ background: 'var(--mw-sheen)' }} />
-          <div className="mw-raise-lg relative rounded-[26px] p-6 max-w-[440px] mx-auto">
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-3">
-                <span className="w-12 h-12 rounded-full grid place-items-center" style={{ background: 'linear-gradient(160deg,#E4E4FE,#9CC7FF)', boxShadow: 'inset 0 1px 0 #fff', color: '#2E2BA8' }}><IconHolders size={22} /></span>
-                <span><span className="block font-semibold text-[17px]">Mintware</span><span className="block text-[13px] text-ink-soft">Registered agent</span></span>
-              </span>
-              <span className="font-geist-mono text-[20px] tracking-[-0.02em]">#37297</span>
+      <Section id="how" title="Pay per request, get paid the same way" lede="x402 puts payment inside the web request itself. No accounts to open, no keys to share, no monthly invoice.">
+        <div className="grid gap-4 mt-9 min-[900px]:grid-cols-2">
+          {SIDES.map(([t, who, steps]) => (
+            <div key={t} className="ew-card p-7">
+              <h3 className="text-[24px] font-medium">{t}</h3><small className="text-[14.5px]" style={ink3}>{who}</small>
+              <ol className="list-none p-0 m-0 mt-5 grid gap-2.5">{steps.map(([a, b], i) => <li key={a} className="flex gap-3.5 rounded-[14px] px-4 py-3.5" style={{ background: '#F6F8FF' }}><span className="w-7 h-7 rounded-full grid place-items-center shrink-0 text-[13px] font-semibold text-white" style={{ background: '#2746FF' }}>{i + 1}</span><span><b className="font-semibold text-[15.5px]">{a}</b><small className="block text-[14.5px] leading-[1.5]" style={ink2}>{b}</small></span></li>)}</ol>
             </div>
-            <div className="grid grid-cols-2 gap-3 mt-5 text-[13px]">
-              {([['Standard', 'ERC-8004', <IconCurated key="c" size={16} />], ['Chain', 'Base', <IconOwned key="o" size={16} />], ['Paid via', 'x402, USDC', <IconTrade key="t" size={16} />], ['Registered', 'March 2026', <IconHours key="h" size={16} />]] as [string, string, ReactNode][]).map(([k, v, icon]) => (
-                <div key={k} className="rounded-[16px] p-4" style={{ background: 'var(--mw-ground)', boxShadow: 'var(--mw-inset)' }}>
-                  <div className="flex items-center gap-1.5 text-ink-soft"><span style={{ color: 'var(--mw-peri-deep)' }}>{icon}</span>{k}</div>
-                  <div className="font-semibold text-[16px] mt-1.5">{v}</div>
-                </div>
-              ))}
-            </div>
-          </div>
+          ))}
         </div>
-      </div>
-    </section>
+      </Section>
 
-    {/* 4 — honest status */}
-    <Section>
-      <SectionHead
-        eyebrow="What’s live"
-        title="Live today,"
-        soft="and what’s next."
-        aside="Solid is live, dotted is being built, hatched is planned. No part of this is audited yet; agent balances run on testnet."
-      />
-      <div className="mt-12 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(240px,1fr))] items-stretch">
-        {STATUS.map((s) => (
-          <div key={s.t} className={`${TEX[s.tex].card} rounded-[22px] p-6 flex flex-col`}>
-            <div className={`h-2 rounded-full ${TEX[s.tex].bar}`} style={{ backgroundColor: TEX[s.tex].bg }} aria-hidden="true" />
-            <span className={`self-start mt-5 inline-flex items-center gap-1.5 text-[12px] font-semibold px-2.5 py-1 rounded-full ${TEX[s.tex].chip}`}>{s.tex === 'solid' && <span className="w-1.5 h-1.5 rounded-full bg-[#22A45D]" />}{s.label}</span>
-            <div className="font-semibold text-[18px] tracking-[-0.02em] mt-4">{s.t}</div>
-            <div className="text-[14.5px] text-ink-mid leading-[1.5] mt-1.5">{s.d}</div>
-          </div>
-        ))}
-      </div>
-    </Section>
+      <Section title="Works where you build" lede="The same actions for the three most common agent tools.">
+        <div className="grid gap-4 mt-9 min-[860px]:grid-cols-3">{TOOLS.map(([t, d, pkg]) => (
+          <div key={t} className="rounded-[22px] p-7 flex flex-col" style={{ background: PALE }}><h3 className="text-[22px] font-medium">{t}</h3><p className="mt-1.5 text-[16px] leading-[1.55]" style={ink2}>{d}</p><code className="mt-auto pt-5 block font-mono text-[13px] truncate" style={{ color: '#1F3BE0' }}>{pkg}</code></div>))}</div>
+      </Section>
 
-    <CTA title="Give your agent" soft="a way to pay.">
-      <Link href="/docs" className="mw-btn mw-btn-lg">Read the docs <Arrow /></Link>
-      <Link href="/agents/leaderboard" className="mw-btn-quiet mw-btn-lg">See the leaderboard</Link>
-    </CTA>
-  </Page>
+      <Section title="Our agents look after the markets" lede="Mintware’s own agents check every market on a schedule and prepare the work. A person approves every move, and every move is kept on a permanent record.">
+        <Points items={[
+          ['They watch', 'Prices, pool depth and lending are checked again and again, and anything off is flagged.', 'Test networks', true],
+          ['They prepare', 'When a market needs a step, an agent prepares it, checked against the market’s rules, ready for a person.'],
+          ['People decide', 'Nothing moves until a person approves it, and every approval is written to a record that can’t be changed.'],
+        ]} />
+      </Section>
+
+      <Section title="What’s live, and what’s next">
+        <Points items={[
+          ['Pay and get paid per request', 'x402 payments in USDC, straight to the seller. Mintware’s own score API is paid this way.', 'Live', true],
+          ['On-chain agent identity', 'ERC-8004 registration on Base. Mintware is agent #37297.', 'Live', true],
+          ['Agent reputation', 'A track record built from how an agent actually pays and behaves.', 'Being built'],
+        ]} />
+      </Section>
+
+      <Band title="Give your agent a way to pay" lede="Everything you need is in the docs." aside={<><Btn href="/docs" light>Read the docs</Btn><a href="/agents/leaderboard" className="text-[15px] underline text-white">See the agent leaderboard</a></>} />
+    </SitePage>
+  )
 }
