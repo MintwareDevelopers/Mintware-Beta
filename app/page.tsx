@@ -3,6 +3,8 @@ import { V2Nav } from '@/components/ui2/V2Nav'
 import { Ribbon } from '@/components/site/Ribbon'
 import { HomeTour } from '@/components/site/HomeTour'
 import { HomeMarkets } from '@/components/site/HomeMarkets'
+import { ExitPanels, GlassCube, HeroWindow, PayFlow, SeeAll } from '@/components/site/HomeVisuals'
+import { LiveChain } from '@/components/earn/LiveChain'
 
 // Homepage (blue redesign, 2026-12). Every sentence here has to be true of what runs today: earning is on test
 // networks and comes from trading fees, plus lending only in markets whose page says so; swapping is real. Asset types we don't have are "next".
@@ -16,13 +18,8 @@ const SAFE: [string, string, boolean, string][] = [
   ['Prices can fall', 'If a token drops, what you have in its market drops too. Fees may not make up for it.', true, 'M3 6l5 5 3-3 6 6M17 10v4h-4'],
   ['No outside audit yet', 'Nobody independent has checked the contracts. Until then, earning is test money only.', true, 'M10 3l6 2.500v4.500c0 4-2.500 6-6 7.500-3.500-1.500-6-3.500-6-7.500V5.500zM10 8v3M10 13.500v.1'],
 ]
-const STEPS: [string, string][] = [
-  ['Put dollars in', 'Pick a market and say how much. You see what happens before you say yes.'],
-  ['People trade', 'Each trade pays a small fee to the market, shared by everyone in it.'],
-  ['Take it out', 'Any time. You get your share of both tokens in the market.'],
-]
 const NEXT: [string, string, string][] = [
-  ['Now', 'Crypto', 'Two markets are open on test networks.'],
+  ['Now', 'Crypto', 'Bitcoin, Ether and Pons markets are open on test networks.'],
   ['Next', 'Stock Tokens and gold', 'Tokens that follow a share price or the price of gold.'],
   ['Next', 'Property and more', 'Tokens wrapped by the company that owns the asset. There’s a demo you can click through.'],
 ]
@@ -39,26 +36,34 @@ export default function HomePage() {
     <main className="min-h-screen overflow-x-clip" style={{ background: 'var(--mw-ground)', color: 'var(--mw-ink)' }}>
       <V2Nav />
       <section className="relative">
-        <Ribbon className="absolute inset-x-0 -top-[90px] w-full h-[calc(100%+90px)] pointer-events-none" />
-        <div className={`${wrap} relative pt-[clamp(40px,6vw,84px)] pb-[300px] min-[900px]:pb-[270px]`}>
+        <Ribbon className="absolute inset-x-0 -top-[90px] w-full h-[1000px] max-[719px]:h-[900px] pointer-events-none" />
+        <div className={`${wrap} relative pt-[clamp(40px,6vw,84px)]`}>
           <h1 className="text-[clamp(50px,8.4vw,116px)] leading-[.94]">Put your<br />tokens<br className="max-[899px]:hidden" /> to work</h1>
           <p className="mt-6 text-[clamp(18px,1.7vw,21px)] leading-[1.5] max-w-[34em] min-[900px]:max-w-[24em]" style={{ color: 'var(--mw-ink-2)' }}>Earn a share of trading fees, and swap between tokens, in one place. Crypto today, real-world assets next.</p>
           <div className="flex gap-3 flex-wrap mt-7"><Link href="/app/start" className="ew-btn !min-h-[54px] !px-7 !text-[17px]">Get started</Link><Link href="/app/markets" className="ew-btn-2 !min-h-[54px] !px-6 !text-[17px]">See the market</Link></div>
           <p className="mt-5 text-[15px]" style={{ color: 'var(--mw-ink-2)' }}>Earning uses test money for now. <Link href="/risk-disclosures" className="underline" style={{ color: 'inherit' }}>What that means</Link></p>
+          <div className="mt-[clamp(64px,7vw,92px)] max-[719px]:mt-[230px] [clip-path:inset(-140px_-140px_0_-140px)]"><HeroWindow /></div>
         </div>
       </section>
 
-      <section id="how" className={`${wrap} pt-10 scroll-mt-20`}>
-        <h2 className={h2}>Tokens mostly sit still.<br />Yours don’t have to.</h2>
-        <div className="grid gap-4 mt-9 min-[800px]:grid-cols-3">{STEPS.map(([t, d], i) => <div key={t} className="ew-card p-7"><span className="w-10 h-10 rounded-full grid place-items-center font-semibold" style={{ background: 'var(--mw-pale)', color: '#1F3BE0' }}>{i + 1}</span><h3 className="text-[24px] font-medium mt-5">{t}</h3><p className="mt-1.5 text-[16.5px] leading-[1.55]" style={{ color: 'var(--mw-ink-2)' }}>{d}</p></div>)}</div>
+      <section id="how" className={`${wrap} pt-[clamp(72px,8vw,120px)] scroll-mt-20`}>
+        <PayFlow />
+        <ExitPanels />
       </section>
 
       <section className={`${wrap} pt-[clamp(80px,9vw,140px)]`}><h2 className={h2}>Everything you can do</h2><HomeTour /></section>
 
       <section className={`${wrap} pt-[clamp(80px,9vw,140px)]`}>
-        <h2 className={h2}>Open now</h2><p className="mt-4 text-[19px] max-w-[46ch]" style={{ color: 'var(--mw-ink-2)' }}>These are real markets on test networks. The numbers come straight from the network.</p>
+        <h2 className={h2}>Open now</h2><p className="mt-4 text-[19px] max-w-[46ch]" style={{ color: 'var(--mw-ink-2)' }}>Our markets run on test networks. The numbers come straight from the network.</p>
         <HomeMarkets />
         <div className="grid gap-4 mt-4 min-[800px]:grid-cols-3">{NEXT.map(([w, t, d]) => <div key={t} className="rounded-[22px] p-6" style={{ background: '#E9EEFD' }}><span className="text-[14px] font-semibold rounded-[8px] px-2.5 py-1" style={w === 'Now' ? { background: '#2746FF', color: '#fff' } : { background: '#fff', color: 'var(--mw-ink-3)' }}>{w}</span><h3 className="text-[22px] font-medium mt-4">{t}</h3><p className="mt-1 text-[16px] leading-[1.5]" style={{ color: 'var(--mw-ink-2)' }}>{d}</p></div>)}</div>
+        <div className="flex items-end justify-between gap-4 flex-wrap mt-16">
+          <div><h3 className="text-[clamp(26px,2.6vw,34px)] font-medium">Trading on Robinhood Chain right now</h3>
+          <p className="mt-2 text-[17px] max-w-[56ch]" style={{ color: 'var(--mw-ink-2)' }}>Real Stock Tokens and crypto on the main network. These are what we want to put to work next.</p></div>
+          <SeeAll />
+        </div>
+        <div className="mt-5"><LiveChain compact /></div>
+
       </section>
 
       <section id="safety" className={`${wrap} pt-[clamp(80px,9vw,140px)] scroll-mt-20`}>
@@ -69,7 +74,7 @@ export default function HomePage() {
       <section className={`${wrap} pt-[clamp(80px,9vw,140px)]`}>
         <div className="ew-vivid p-[clamp(28px,5vw,64px)] grid gap-8 items-center min-[900px]:grid-cols-[1.3fr_1fr]" style={{ background: 'radial-gradient(60% 90% at 100% 110%,#FFB59B88,transparent 70%),var(--mw-vivid)' }}>
           <div><h2 className="text-[clamp(34px,4.4vw,56px)] leading-[1.02]">You have a token for something real?</h2><p className="mt-4 text-[19px] leading-[1.5] max-w-[40ch] text-[#E6EDFF]">You keep the asset and the token. Mintware gives it somewhere to trade, starting with a test market.</p></div>
-          <div className="flex min-[900px]:justify-end"><Link href="/issuers" className="ew-btn !bg-white !text-[#1F3BE0] !min-h-[54px] !px-7 !text-[17px] !shadow-none">Bring an asset</Link></div>
+          <div className="grid justify-items-center gap-2"><GlassCube className="w-full max-w-[380px] -my-6" /><Link href="/issuers" className="ew-btn !bg-white !text-[#1F3BE0] !min-h-[54px] !px-7 !text-[17px] !shadow-none">Bring an asset</Link></div>
         </div>
       </section>
 

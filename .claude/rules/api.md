@@ -17,6 +17,14 @@ registry, and MarketEngine activity; they are not the retired LP Gateway contrac
   on-chain MarketEngine actions.
 - `POST /api/gateway/curate` — curator actions and MarketEngine registration.
 - `GET /api/gateway/sparklines` — pool chart data.
+- `GET /api/gateway/chain-feed` — the market page's live "Trading on Robinhood Chain" table (`lib/earn/chainFeed.ts`):
+  busiest main-network pools from GeckoTerminal sorted by trade count, one row per token, thin or staged-looking
+  pools left out (depth, trade-count and volume-to-depth floors). Each row's small chart is rebuilt from
+  GeckoTerminal's 5m–24h price changes, so the table costs three upstream calls a minute, shared across callers;
+  the last good table is served (marked `stale`) if GeckoTerminal fails. Read-only: Mintware doesn't run these pools.
+- `GET /api/gateway/price-history?token=&range=1D|1W|1M` — real main-network price history for the tokens our
+  test markets use (ETH/WETH, BTC/WBTC, PONS only; fixed pool references in `lib/earn/priceHistory.ts`), cached
+  five minutes. Shown on market and portfolio cards with its source named; a test market's own price can differ.
 - `POST /api/gateway/position` returns `410 buffer_not_supported`.
 
 There is no `/v1/portfolio` or `/v1/leaderboard` endpoint. The old stage/deploy/harvest/compound/restake routes,
@@ -37,3 +45,8 @@ Use `ctx.supabase`, `ctx.log`, and `ctx.json()` inside route handlers. Declare a
 Current retained MarketEngine tables are `gateway_instances`, `gateway_instance_history`,
 `gateway_pool_requests`, and `market_engine_tx_events`; retired Gateway position, fee, alert, snapshot, and
 cost-basis tables were dropped. See [`schema.md`](schema.md).
+
+**2026-12-17 — live data on the market page.** The old Discover feed sorted Robinhood pools by volume and showed
+three pools claiming ~$58M a day from ~40 trades. The new chain feed sorts by trades and filters staged-looking
+pools. GeckoTerminal's free API rate-limits per-pool history calls, which is why row charts come from the pool
+list's own price changes and only the three fixed references get full history.

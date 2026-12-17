@@ -74,7 +74,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // demand, which nonce-based CSP requires (a prerendered page cannot carry a fresh nonce).
   const nonce = (await headers()).get('x-nonce') ?? undefined
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className={`${jakarta.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} ${geist.variable} ${geistMono.variable} ${funnel.variable} antialiased`}>
         {/* Enable motion before paint so scroll-reveal never flashes hidden and
             degrades to fully-visible content when JS is off. */}

@@ -8,9 +8,12 @@ import type { PublicAgentStatuses } from '@/lib/agentic/public-status'
 import { PublicAgentStatus } from '@/components/web2/v1/PublicAgentStatus'
 import { isMoving, useJob } from './job'
 import { Back, Lines, ProblemBox, Skeleton, Spinner, Steps, StillLine, TestTag, TokenDot, YourMoney } from './ui'
+import { PriceCard } from './charts'
 import { SLIPPAGE_TOLERANCE_BPS, useMarket, type MarketState } from './useMarket'
 
 const money = (atomic: string | null | undefined, dec: number) => atomic == null ? null : Number(BigInt(atomic)) / 10 ** dec
+/** Which real-price chart to show for a market's main token, if we have one. */
+const refToken = (s: string) => (['ETH', 'WETH', 'BTC', 'WBTC', 'PONS'].includes(s.toUpperCase()) ? s.toUpperCase() : null)
 const usd = (n: number) => `$${Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 
 export function MarketDetail({ slug, agentStatuses = null }: { slug: string; agentStatuses?: PublicAgentStatuses }) {
@@ -38,14 +41,13 @@ export function MarketDetail({ slug, agentStatuses = null }: { slug: string; age
 
       <div className="grid gap-5 mt-6 items-start min-[980px]:grid-cols-[minmax(0,1.5fr)_minmax(340px,1fr)]">
         <div className="grid gap-5 min-w-0 max-[979px]:order-2">
-          <section className="ew-vivid p-6 pb-0" aria-label="What you have here">
+          <PriceCard token={refToken(base)} name={name} note={live?.fixedPrice ? 'This test market uses a fixed price, set when it opened. It doesn’t follow the real one.' : 'This test market’s own price can differ from the real one.'}>
             <small className="text-[15px]">{m.isConnected && m.hasPos ? 'Yours, working here' : 'In this market'}</small>
             <p className="font-display text-[clamp(38px,5vw,52px)] leading-[1.1]">
               {m.isConnected && m.hasPos ? (value == null ? 'Value unavailable' : usd(value)) : live?.navQuote == null ? 'Unavailable' : usd(live.navQuote)}
             </p>
             <p className="ew-dim text-[15px]">{m.isConnected && m.hasPos ? 'Worth now. It moves with prices.' : 'Everyone’s test money together.'}</p>
-            <div className="-mx-6 mt-4"><StillLine light moving={m.hasPos && !closed} /></div>
-          </section>
+          </PriceCard>
 
           {m.posState === 'failed' && <p role="alert" className="ew-card p-5 text-[15px]">We can’t read what you have here right now. Nothing has moved. <button onClick={() => void m.fetchPosition()} className="font-semibold underline cursor-pointer bg-transparent border-0 p-0" style={{ color: '#2746FF' }}>Try again</button></p>}
           {m.isConnected && m.hasPos && (

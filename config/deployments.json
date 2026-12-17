@@ -478,7 +478,7 @@
         "deployTx": "0x9976550e0906a56abc975d8fdc82893b9dfe0d5aa344a56d381dcc76aa20c660",
         "verified": "2026-12-16",
         "source": "scripts/ops/launch-lending-market.mjs (Privy-signed, 22/22 successful) + on-chain read-back",
-        "note": "WBTC/USDC test market using Aave's own test tokens; spare dollars are lent on Aave v3. Mark fixed at launch. NOT registered in production yet.",
+        "note": "WBTC/USDC test market using Aave's own test tokens; spare dollars are lent on Aave v3. Mark fixed at launch. Registered in production 2026-12-17 (row a528f5e9).",
         "runtimeCodeHash": "0xc938d8d50997be15e8f9124be28c10bff13fffcbb429ada7532cd0978b6eb8ef",
         "owner": "0xAF8ED12857DFceEEec769c2e0035f7afbDF9d5ca",
         "quoteAsset": "0xba50Cd2A20f6DA35D788639E581bca8d0B5d4D5f",
