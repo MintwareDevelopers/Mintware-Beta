@@ -38,8 +38,8 @@ const funnel = Funnel_Display({ subsets: ['latin'], variable: '--font-funnel', w
 const BASE_URL = 'https://mintware.finance'
 
 export const metadata: Metadata = {
-  title:       'Mintware — Put your tokens to work',
-  description: 'Crypto today, real-world assets next. Open markets on public test networks, with test money only.',
+  title:       'Mintware — Every token deserves a market',
+  description: 'Tokenizing makes a token. Liquidity makes it a market. Mintware builds those markets, and anyone can help build them and earn from them.',
   metadataBase: new URL(BASE_URL),
   icons: {
     icon: [
@@ -55,16 +55,16 @@ export const metadata: Metadata = {
     type:        'website',
     url:         BASE_URL,
     siteName:    'Mintware',
-    title:       'Mintware — Put your tokens to work',
-    description: 'Crypto today, real-world assets next. Open markets on public test networks, with test money only.',
+    title:       'Mintware — Every token deserves a market',
+    description: 'Tokenizing makes a token. Liquidity makes it a market. Mintware builds those markets, and anyone can help build them and earn from them.',
     images: [{ url: '/opengraph-image', width: 1200, height: 630 }],
   },
   twitter: {
     card:        'summary_large_image',
     site:        '@Mintware_Fi',
     creator:     '@Mintware_Fi',
-    title:       'Mintware — Put your tokens to work',
-    description: 'Crypto today, real-world assets next. Open markets on public test networks, with test money only.',
+    title:       'Mintware — Every token deserves a market',
+    description: 'Tokenizing makes a token. Liquidity makes it a market. Mintware builds those markets, and anyone can help build them and earn from them.',
     images:      ['/opengraph-image'],
   },
 }
