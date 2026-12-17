@@ -11,7 +11,7 @@ export function RefusalCards({ unit, compact = false }: { unit: RwaUnit; compact
         <div key={t.hash} className="mw-raise rounded-[22px] p-6 flex flex-col" style={{ outline: '1.5px solid rgba(201,87,43,.28)', outlineOffset: -1.5 }}>
           <div className="flex items-center gap-3">
             <IconTile tone="coral"><IconRefused /></IconTile>
-            <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#9A3F1C]">Refused on-chain{t.reason ? ` · ${t.reason.error}` : ''}</span>
+            <span className="text-[13.5px] font-semibold text-[#9A3F1C]">Refused on-chain{t.reason ? ` · ${t.reason.error}` : ''}</span>
           </div>
           <h3 className="mt-4 text-[19px] font-semibold tracking-[-0.02em] leading-snug">{t.leg.title}</h3>
           <p className="mt-1.5 mb-0 text-[14px] leading-[1.55] text-ink-mid">{revertReasonText(t) ?? t.label}</p>

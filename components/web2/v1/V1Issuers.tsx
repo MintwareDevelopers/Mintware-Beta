@@ -29,7 +29,7 @@ export function V1Issuers() {
         title="Your token."
         accent="Real liquidity."
         lede="Bring a tokenized asset to market with depth from day one, funded by its own holders. Your listed assets, and how a new one goes live."
-        actions={<Link href="/issuers#talk" className="mw-btn">Talk to us</Link>}
+        actions={<Link href="/issuers#talk" className="ew-btn">Talk to us</Link>}
       />
 
       <div className="mt-9 flex items-center gap-3">
@@ -41,7 +41,7 @@ export function V1Issuers() {
 
       <div className="mt-12 flex items-center gap-3">
         <Label>Bring an asset to market</Label>
-        <span className="text-[10.5px] font-semibold uppercase tracking-[0.1em] px-2 py-0.5 rounded-full" style={{ color: '#566089', background: 'rgba(11, 20, 64,0.05)' }}>Simulated</span>
+        <span className="text-[13px] font-semibold rounded-[7px] px-2.5 py-1" style={{ background: 'var(--mw-coral-bg)', color: 'var(--mw-coral-ink)' }}>Example</span>
       </div>
       <div className="grid gap-5 mt-3 grid-cols-1 min-[900px]:grid-cols-[1fr_1fr]">
         <form

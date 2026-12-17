@@ -25,16 +25,16 @@ export function RwaMarket({ slug }: { slug: string }) {
 
   return (
     <div className="text-ink">
-      <section className="bg-[radial-gradient(1000px_380px_at_90%_-20%,rgba(201,192,244,0.5),transparent_60%)] border-b border-hair-soft">
+      <section>
         <div className={`${WRAP} pt-9 pb-9`}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Link href="/app/rwas" className="text-[13.5px] font-semibold text-ink-mid no-underline hover:text-ink">← Real-world assets</Link>
             <Link href="/app/rwas/how" className="text-[13.5px] font-semibold text-peri-deep no-underline hover:underline">How it works →</Link>
           </div>
           <div className="mt-6 flex flex-wrap items-center gap-4">
-            <span className="w-14 h-14 rounded-[16px] grid place-items-center" style={{ background: 'linear-gradient(160deg,#EAF4E4,#B9D9A6)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.8), var(--mw-raise-sm)', color: '#0B1440' }}><IconParcel size={26} /></span>
+            <span className="w-14 h-14 rounded-[16px] grid place-items-center" style={{ background: 'var(--mw-pale)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.8), var(--mw-raise-sm)', color: '#0B1440' }}><IconParcel size={26} /></span>
             <div className="min-w-0">
-              <h1 className="m-0 font-geist text-[clamp(2rem,4vw,3rem)] font-semibold leading-[1.04] tracking-[-0.04em]">{definition.name}</h1>
+              <h1 className="m-0 text-[clamp(40px,5vw,64px)] leading-[1]">{definition.name}</h1>
               <p className="mt-1.5 mb-0 text-[14px] text-ink-mid"><span className="font-geist-mono">{definition.symbol} / USDC</span> · Uniswap v4 · {definition.chainName}</p>
             </div>
           </div>
@@ -88,7 +88,7 @@ export function RwaMarket({ slug }: { slug: string }) {
           <p className="mt-3 max-w-[72ch] text-[14px] leading-[1.6] text-ink-mid">Trades use the permissioned Universal Router and Permit2. New contributions require liquidity permission for the holder and engine, plus wrapper approval. The property token also checks recipients.</p>
           <div className="mt-6 overflow-x-auto rounded-[22px] mw-raise">
             <table className="w-full text-[13.5px]">
-              <thead><tr className="text-left text-[11.5px] uppercase tracking-[0.08em] text-ink-soft bg-[var(--mw-ground)]"><th className="px-5 py-3 font-semibold">Permission</th><th className="px-5 py-3 font-semibold">{unit?.source === 'cached' ? 'At snapshot' : 'Status'}</th></tr></thead>
+              <thead><tr className="text-left text-[13px] text-ink-mid bg-[var(--mw-ground)]"><th className="px-5 py-3 font-semibold">Permission</th><th className="px-5 py-3 font-semibold">{unit?.source === 'cached' ? 'At snapshot' : 'Status'}</th></tr></thead>
               <tbody>{permissionRows.map(([label, allowed]) => <tr key={label} className="border-t border-hair-soft"><td className="px-5 py-3">{label}</td><td className="px-5 py-3">{allowed == null ? 'Unavailable' : allowed ? 'Allowed' : 'Not allowed'}</td></tr>)}</tbody>
             </table>
           </div>
