@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 const state = vi.hoisted(() => ({ session: null as object | null, load: vi.fn(async () => ({ decisions: [], markets: [], pipeline: [], evidence: [], notices: [] })) }))
 vi.mock('next/headers', () => ({ headers: async () => new Headers({ host: '127.0.0.1:3010' }) }))
-vi.mock('next/navigation', () => ({ notFound: () => { throw Error('not_found') }, useRouter: () => ({ refresh() {} }) }))
+vi.mock('next/navigation', () => ({ notFound: () => { throw Error('not_found') }, redirect: (to: string) => { throw Error(`redirect:${to}`) }, useRouter: () => ({ refresh() {} }) }))
 vi.mock('@/lib/agentic/local-review/session', () => ({ localReviewSession: async () => state.session }))
 vi.mock('@/lib/agentic/console/load', () => ({ loadConsole: state.load }))
 import Page from './page'

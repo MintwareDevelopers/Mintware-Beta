@@ -2,7 +2,7 @@ import { project, type Item } from './inbox'
 
 export const ALERT_ATTEMPTS = 3
 export const ALERT_BATCH = 10
-export const ALERT_CONSOLE = 'https://mintware.finance/app/agentic/console'
+export const ALERT_CONSOLE = 'https://mintware.finance/app/os'
 export type AlertKind = 'new' | 'cleared'
 export type AlertDelivery = {
   kind: 'alert_delivery'; itemId: string; alertKind: AlertKind

@@ -131,3 +131,16 @@ key (`ORACLE_SIGNER_PROVIDER=privy` keeps it in Privy's enclave). **This is the 
 Privy/relayer signer must hold `RELAYER_ROLE` on the gateway. Fail-closed: edge-auth rejects when its
 secret is unset (audit C1), and the facilitator inherits that; `/api/x402/settle` requires a standing
 permit whenever a real settle transport is wired (`x402OnchainSettleConfigured()`).
+
+## Mintware OS (operator workspace, 2026-12-17)
+
+`/app/os` is the operator home: Today (needs-you list with a detail panel, a 24-hour run strip, test-money totals
+read from chain, and a day-grouped feed), Markets (registry markets from chain beside the agents' last check;
+markets the agents don't watch are labelled "Not watched by agents yet"), Agents (plain-language limits, runs and
+unfinished checks per agent, schedule against every 15 minutes) and Records (the append-only journal, searchable).
+Data is one bounded journal read (`lib/agentic/os/load.ts` → `buildOs` in `lib/agentic/os/model.ts`, latest 100
+runs); access is the console's (`hostedConsoleAccess`, operator wallets). Approve still uses the existing
+`/app/agentic/console/review/[id]` flow; Acknowledge uses `/api/agentic/console/ack`. The console's default view
+redirects to the OS; `?area=` views stay. `MINTWARE_OS_PREVIEW=true` opens a read-only preview only with
+`NODE_ENV=development` on localhost (all actions off); never set it on Vercel. Not built yet: a reliable schedule
+(GitHub's 15-minute cron skips runs; 2–3 runs a day observed), a pause button, the ask box, and the calendar.

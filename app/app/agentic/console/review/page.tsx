@@ -12,7 +12,7 @@ export default async function ReviewPage() {
   }
   const actions = await readActions(new SupabaseOpsStore())
   return <main className="mx-auto max-w-3xl space-y-6 p-8">
-    <a href="/app/agentic/console">Operator console</a>
+    <a href="/app/os">Mintware OS</a>
     <h1 className="text-3xl font-semibold">Review prepared actions</h1>
     <p>Review one action at a time. Nothing is sent until you approve it. The agent then verifies the receipt.</p>
     {!actions.length && <p>No prepared actions in the available hosted journal.</p>}
