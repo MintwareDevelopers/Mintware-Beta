@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
+/* Font names, set here as well as by next/font's generated classes on <body>. A Vercel build can fetch Google's font
+   CSS twice and get two versions, and then <body> carries a class the stylesheet doesn't have, so every font falls
+   back to the system one (seen live 2026-12-16). The families themselves always load, so name them directly. */
+:root {
+  --font-jakarta: 'Plus Jakarta Sans', 'Plus Jakarta Sans Fallback';
+  --font-space-grotesk: 'Space Grotesk', 'Space Grotesk Fallback';
+  --font-jetbrains: 'JetBrains Mono', 'JetBrains Mono Fallback';
+  --font-geist: 'Geist', 'Geist Fallback';
+  --font-geist-mono: 'Geist Mono', 'Geist Mono Fallback';
+  --font-funnel: 'Funnel Display', 'Funnel Display Fallback';
+}
+
 @theme {
   /* ── Per-page accent theming ── */
   --page-accent-rgb: 91, 91, 230;  /* default: Mineral periwinkle */
