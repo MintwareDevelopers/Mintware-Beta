@@ -30,7 +30,7 @@ const Links = ({ items, close }: { items: Item[]; close: () => void }) => <>{ite
     <span><b className="font-semibold">{t}</b><small className="block text-[14px]" style={{ color: 'var(--mw-ink-3)' }}>{d}</small></span>
   </Link>))}</>
 
-export function V2Nav(_: { active?: V2NavActive } = {}) {
+export function V2Nav({ wide = false }: { active?: V2NavActive; wide?: boolean } = {}) {
   const path = usePathname() ?? ''
   const [open, setOpen] = useState<string | null>(null)
   const ref = useRef<HTMLElement>(null)
@@ -45,7 +45,7 @@ export function V2Nav(_: { active?: V2NavActive } = {}) {
   const close = () => setOpen(null), menu = MENUS.find((m) => m.key === open)
   const item = 'min-h-[42px] px-3.5 rounded-[12px] inline-flex items-center gap-1.5 text-[15px] font-medium bg-transparent border-0 cursor-pointer no-underline hover:bg-[#F1F4FD]'
   return (
-    <header ref={ref} className="sticky top-2.5 z-50 mx-auto mt-3 w-[calc(100%-24px)] max-w-[1240px]">
+    <header ref={ref} className={`sticky top-2.5 z-50 mx-auto mt-3 w-[calc(100%-24px)] ${wide ? "max-w-[1480px]" : "max-w-[1240px]"}`}>
       <nav aria-label="Mintware" className="flex items-center gap-1 min-h-[62px] pl-4 pr-2.5 rounded-[18px]" style={{ background: 'rgba(255,255,255,.86)', backdropFilter: 'blur(18px) saturate(1.4)', WebkitBackdropFilter: 'blur(18px) saturate(1.4)', boxShadow: '0 14px 40px -22px rgba(26,47,176,.55),0 0 0 1px #E3E9F8', color: 'var(--mw-ink)' }}>
         <Link href="/" aria-label="Mintware home" className="mr-4 inline-flex min-h-[44px] items-center" style={{ color: 'inherit' }}><MintwareLogo /></Link>
         <div className="max-[1023px]:hidden flex items-center gap-0.5">
