@@ -56,11 +56,14 @@ export default function HomePage() {
       <section className={`${wrap} pt-[clamp(80px,9vw,140px)]`}>
         <h2 className={h2}>Open now</h2><p className="mt-4 text-[19px] max-w-[46ch]" style={{ color: 'var(--mw-ink-2)' }}>Our markets run on test networks. The numbers come straight from the network.</p>
         <HomeMarkets />
-        <h3 className="text-[clamp(26px,2.6vw,34px)] font-medium mt-14">Trading on Robinhood Chain right now</h3>
-        <p className="mt-2 mb-4 text-[17px] max-w-[56ch]" style={{ color: 'var(--mw-ink-2)' }}>Real Stock Tokens and crypto on the main network. These are what we want to put to work next.</p>
-        <LiveChain compact />
-        <SeeAll />
         <div className="grid gap-4 mt-4 min-[800px]:grid-cols-3">{NEXT.map(([w, t, d]) => <div key={t} className="rounded-[22px] p-6" style={{ background: '#E9EEFD' }}><span className="text-[14px] font-semibold rounded-[8px] px-2.5 py-1" style={w === 'Now' ? { background: '#2746FF', color: '#fff' } : { background: '#fff', color: 'var(--mw-ink-3)' }}>{w}</span><h3 className="text-[22px] font-medium mt-4">{t}</h3><p className="mt-1 text-[16px] leading-[1.5]" style={{ color: 'var(--mw-ink-2)' }}>{d}</p></div>)}</div>
+        <div className="flex items-end justify-between gap-4 flex-wrap mt-16">
+          <div><h3 className="text-[clamp(26px,2.6vw,34px)] font-medium">Trading on Robinhood Chain right now</h3>
+          <p className="mt-2 text-[17px] max-w-[56ch]" style={{ color: 'var(--mw-ink-2)' }}>Real Stock Tokens and crypto on the main network. These are what we want to put to work next.</p></div>
+          <SeeAll />
+        </div>
+        <div className="mt-5"><LiveChain compact /></div>
+
       </section>
 
       <section id="safety" className={`${wrap} pt-[clamp(80px,9vw,140px)] scroll-mt-20`}>

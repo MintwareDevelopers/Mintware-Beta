@@ -7,6 +7,8 @@ import { useMarkets } from '@/components/earn/useEarn'
 import { pairSymbols, tokenName } from '@/lib/earn/labels'
 
 const ink3 = { color: 'var(--mw-ink-3)' }
+// The same flat pale blue as the homepage's other panels, so the new pictures sit in the page.
+const PALE = '#E9EEFD'
 const Logo = () => <svg width="24" height="24" viewBox="0 0 27 27" aria-hidden="true"><rect width="27" height="27" rx="8" fill="#3350E8" /><path d="M7 19v-9l6.5 6 6.5-6v9" fill="none" stroke="#fff" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round" /></svg>
 const NAV: [string, string][] = [['Home', 'M3 9l7-6 7 6v8h-5v-5H8v5H3z'], ['Market', 'M3 15l5-5 3 3 6-7'], ['Portfolio', 'M3 6h14v10H3zM7 6V4h6v2'], ['Activity', 'M3 5h14M3 10h14M3 15h9']]
 // A gentle example line for the picture. It is not anyone's money and the window says so.
@@ -16,7 +18,7 @@ const LINE = 'M0,150 C60,148 90,140 140,134 S220,138 270,120 360,112 420,96 520,
 export function HeroWindow() {
   return (
     <div className="relative" aria-label="An example of the app" role="img">
-      <div aria-hidden="true" className="grid min-[760px]:grid-cols-[176px_minmax(0,1fr)] rounded-t-[22px] overflow-hidden text-left h-[560px] max-[759px]:h-[520px]" style={{ background: '#F6F8FF', boxShadow: '0 0 0 1px #ffffffb3, 0 0 0 9px #ffffff5c, 0 50px 110px -30px #1a2fb08c' }}>
+      <div aria-hidden="true" className="grid min-[760px]:grid-cols-[176px_minmax(0,1fr)] rounded-t-[22px] overflow-hidden text-left h-[560px] max-[759px]:h-[520px]" style={{ maskImage: 'linear-gradient(#000 72%, transparent)', WebkitMaskImage: 'linear-gradient(#000 72%, transparent)', background: '#F6F8FF', boxShadow: '0 0 0 1px #ffffffb3, 0 0 0 9px #ffffff5c, 0 50px 110px -30px #1a2fb08c' }}>
         <div className="max-[759px]:hidden bg-white px-3 py-5 flex flex-col gap-0.5" style={{ borderRight: '1px solid #E3E9F8' }}>
           <span className="flex items-center gap-2 px-2.5 pb-5 font-display text-[18px] font-semibold"><Logo />Mintware</span>
           {NAV.map(([t, d], i) => <span key={t} className="flex items-center gap-2.5 px-2.5 min-h-[38px] rounded-[9px] text-[14.5px] font-medium" style={i ? { color: '#566089' } : { background: '#F1F4FD', color: '#0B1440', fontWeight: 600 }}><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>{t}</span>)}
@@ -61,12 +63,14 @@ export function PayFlow() {
   const lenders = m.data.filter((x) => x.lending && x.lending !== 'unknown').map((x) => tokenName(pairSymbols(x.pairLabel)[0]))
   const today = m.state !== 'ok' ? null : lenders.length ? `Today that’s the ${lenders.join(' and ')} market${lenders.length > 1 ? 's' : ''}.` : 'No market lends today.'
   return (
-    <div className="rounded-[28px] p-[clamp(22px,4vw,52px)]" style={{ background: 'linear-gradient(180deg,#EAF0FF,#F6F8FF)' }}>
+    <div>
       <h2 className="text-[clamp(36px,4.9vw,64px)] leading-[1.02]">See who’s paying you</h2>
       <p className="mt-4 text-[19px] leading-[1.5] max-w-[50ch]" style={{ color: 'var(--mw-ink-2)' }}>Your earnings have up to two sources, and each market’s page shows which.</p>
-      <Flow vertical={false} />
-      <Flow vertical />
-      <p className="mt-4 text-[14.5px]" style={ink3}>Borrowers only pay in markets that lend their spare dollars.{today ? ` ${today}` : ''} There isn’t enough trading on test networks to show a yearly rate, so we don’t show one.</p>
+      <div className="rounded-[22px] mt-9 px-[clamp(16px,3vw,40px)] pt-2 pb-6" style={{ background: PALE }}>
+        <Flow vertical={false} />
+        <Flow vertical />
+        <p className="mt-2 text-[14.5px] max-w-[80ch]" style={ink3}>Borrowers only pay in markets that lend their spare dollars.{today ? ` ${today}` : ''} There isn’t enough trading on test networks to show a yearly rate, so we don’t show one.</p>
+      </div>
     </div>
   )
 }
@@ -92,29 +96,29 @@ function Dial({ n, color, big, small }: { n: number; color: string; big: string;
   return (
     <svg viewBox="0 0 160 160" className="w-full max-w-[170px] mx-auto" aria-hidden="true">
       {Array.from({ length: 30 }, (_, i) => <line key={i} x1="80" y1="8" x2="80" y2="26" stroke={i < n ? color : '#CFD8F3'} strokeWidth="5.5" strokeLinecap="round" transform={`rotate(${i * 12} 80 80)`} />)}
-      <text x="80" y={small ? 78 : 88} textAnchor="middle" fontSize={small ? 30 : 21} fontWeight="500" fill="#0B1440" style={{ fontFamily: 'var(--font-funnel, Funnel Display), Arial' }}>{big}</text>
-      {small && <text x="80" y="101" textAnchor="middle" fontSize="15" fill="#566089">{small}</text>}
+      <text x="80" y={small ? 78 : 88} textAnchor="middle" fontSize="21" fontWeight="500" fill="#0B1440" style={{ fontFamily: 'var(--font-funnel, Funnel Display), Arial' }}>{big}</text>
+      {small && <text x="80" y="104" textAnchor="middle" fontSize="21" fontWeight="500" fill="#0B1440" style={{ fontFamily: 'var(--font-funnel, Funnel Display), Arial' }}>{small}</text>}
     </svg>
   )
 }
 
 /** The way out comes first, and being paid in parts. */
 export function ExitPanels() {
-  const panel = 'rounded-[24px] p-7 max-sm:p-5 flex flex-col overflow-hidden'
+  const panel = 'rounded-[22px] p-7 max-sm:p-5 flex flex-col overflow-hidden'
   return (
     <div className="grid gap-4 mt-4 min-[900px]:grid-cols-2">
-      <div className={panel} style={{ background: 'linear-gradient(180deg,#EAF0FF,#F6F8FF)' }}>
-        <h3 className="text-[25px] font-medium">The way out comes first</h3>
+      <div className={panel} style={{ background: PALE }}>
+        <h3 className="text-[24px] font-medium">The way out comes first</h3>
         <p className="mt-1.5 text-[16px] max-w-[42ch]" style={{ color: 'var(--mw-ink-2)' }}>Every market shows how you get your money back before you put anything in.</p>
         <div className="grid grid-cols-2 gap-5 text-center mt-auto pt-8">
           <div><Dial n={30} color="#2746FF" big="Any time" /><b className="font-semibold">Markets open now</b><small className="block text-[14px]" style={ink3}>No notice, no lock</small></div>
           <div><Dial n={12} color="#FF8F6B" big="Set by" small="the issuer" /><b className="font-semibold">Wrapped assets, next</b><small className="block text-[14px]" style={ink3}>Shown before you start</small></div>
         </div>
       </div>
-      <div className={panel} style={{ background: 'linear-gradient(180deg,#EAF0FF,#F6F8FF)' }}>
-        <h3 className="text-[25px] font-medium">Paid in part, never stuck</h3>
+      <div className={panel} style={{ background: PALE }}>
+        <h3 className="text-[24px] font-medium">Paid in part, never stuck</h3>
         <p className="mt-1.5 text-[16px] max-w-[44ch]" style={{ color: 'var(--mw-ink-2)' }}>If a market can’t pay all of it at once, you get what it can pay now. The rest stays yours, in the market, until you ask again.</p>
-        <div className="ew-card p-5 mt-auto pt-5" style={{ marginTop: 'auto' }}>
+        <div className="ew-card p-5 mt-auto">
           <div className="flex justify-between gap-3 items-center text-[15.5px]"><b className="font-semibold">Taking $800 out of Bitcoin</b><span className="text-[12.5px] font-semibold rounded-[7px] px-2 py-0.5 whitespace-nowrap" style={{ background: '#FFE6DC', color: '#A43C17' }}>Example</span></div>
           <div className="flex gap-[3px] h-3 my-3.5" aria-hidden="true"><i className="rounded-[3px]" style={{ width: '62.5%', background: '#2746FF' }} /><i className="rounded-[3px]" style={{ width: '37.5%', background: '#9CC7FF' }} /></div>
           <div className="grid grid-cols-3 gap-3 text-[14px]">{[['$500', 'In your wallet now'], ['$300', 'Still yours, in the market'], ['Later', 'Ask again when the lender has cash']].map(([a, b]) => <span key={b}><b className="font-semibold text-[18px] block">{a}</b><span style={ink3}>{b}</span></span>)}</div>
@@ -152,4 +156,4 @@ export function GlassCube({ className = '' }: { className?: string }) {
   )
 }
 
-export const SeeAll = () => <Link href="/app/markets#rh-live" className="ew-btn-2 mt-4">See everything trading</Link>
+export const SeeAll = () => <Link href="/app/markets#live" className="ew-btn-2">See everything trading</Link>
