@@ -4,6 +4,7 @@ import { project, type Item } from '../supervisor/inbox'
 import { alertMarket, alertTitle } from '../supervisor/alert-model'
 import { digest } from '../ops/store'
 import { agents, eventTime, type Event } from '../console/operations'
+import { MARKET_CHAINS } from '../../chains/marketChains'
 
 /** How often the supervisor is meant to run (GitHub schedule, every 15 minutes). */
 export const RUN_EVERY_MS = 15 * 60_000
@@ -22,11 +23,15 @@ const PLAIN: Record<string, string> = {
 export type NeedsYou = {
   id: string; kind: 'problem' | 'step' | 'question'; title: string; detail: string; market: string; scope: string
   since: number; acknowledged: boolean; who: string; reviewHref?: string
+  /** A prepared step stops being approvable at this time. */
+  expiresAt?: number
+  /** Numbers the agent recorded, read from code-owned wording only. */
+  facts: [string, string][]
 }
 export type FeedItem = { at: number; tone: 'agent' | 'person' | 'problem' | 'cleared' | 'step'; title: string; detail: string; market?: string }
 export type AgentRow = { id: string; name: string; limit: string; lastRun: number | null; runs24h: number; problems24h: number; lastStatus: string | null }
 export type MarketRow = { scope: string; name: string; engine: string | null; chainId: number | null; lastCheck: number | null; open: number; lastStatus: string | null }
-export type RecordRow = { at: number; kind: string; who: string; what: string; market?: string; proof?: string }
+export type RecordRow = { at: number; kind: string; who: string; what: string; market?: string; proof?: string; proofUrl?: string }
 export type Schedule = { lastRun: number | null; runs24h: number; expected24h: number; onTime: boolean; recent: { at: number; unfinished: number }[] }
 export type OsData = { now: number; needsYou: NeedsYou[]; notices: NeedsYou[]; feed: FeedItem[]; agents: AgentRow[]; markets: MarketRow[]; records: RecordRow[]; schedule: Schedule; windowStart: number | null }
 
@@ -52,13 +57,32 @@ export function noticeTitle(title: string) {
   return 'An agent left a note for this market.'
 }
 
+const NUM = '(\\d+(?:\\.\\d+)?)'
+/** What a problem means and the numbers behind it. Only titles our own code writes are read; anything else gets
+ *  a plain general explanation, so agent or RPC text never reaches the screen. */
+export function explainProblem(raw: string): { detail: string; facts: [string, string][] } {
+  let m = raw.match(new RegExp(`^Pool depth falls short by ${NUM} quote tokens within the slippage bound`))
+  if (m) return { detail: 'The pool isn’t deep enough to move the idle money in without too much price impact, so it stays idle. People can still put money in and take it out.', facts: [['Pool depth short by', `${trim(m[1])} test dollars`], ['What it stops', 'Moving idle money into the pool']] }
+  m = raw.match(new RegExp(`^Pool price ${NUM} quote tokens differs from approved mark ${NUM} by more than the ${NUM}% bound`))
+  if (m) return { detail: 'The pool’s price and the approved price disagree by more than the rule allows, so moving money into the pool is stopped until they agree.', facts: [['Pool price', trim(m[1])], ['Approved price', trim(m[2])], ['Allowed gap', `${trim(m[3])}%`]] }
+  if (raw === 'Pool price is outside the permitted band — deposits will revert') return { detail: 'New money can’t go in until the price is back within limits. People can still take money out.', facts: [['What it stops', 'New money going in']] }
+  if (raw === 'Price feed is stale — trading may be paused') return { detail: 'The price source hasn’t updated recently. Trading may pause until it does.', facts: [] }
+  m = raw.match(/^Appraisal grace expired at (\d{4}-\d{2}-\d{2})T/)
+  if (m) return { detail: 'The asset’s valuation is out of date, so new risk is blocked until a fresh valuation is signed.', facts: [['Valuation went stale', m[1]]] }
+  if (/^(monitor|ops|appraisal|cardops|credit|servicing) stopped:/.test(raw) || raw.startsWith('Action stopped:') || raw.startsWith('Monitoring read failed:'))
+    return { detail: 'An agent stopped partway through. It tries again on its next run.', facts: [] }
+  return { detail: 'An agent flagged this for a person. It clears by itself when the agent sees it fixed.', facts: [] }
+}
+const trim = (n: string) => String(Number(n))
+
 function toNeed(item: Item): NeedsYou {
   const kind = item.type === 'prepared' ? 'step' : item.type === 'ask' ? 'question' : 'problem'
   const title = kind === 'step' ? stepTitle(item) : alertTitle(item.title)
+  const why = kind === 'problem' ? explainProblem(item.title) : null
   const detail = kind === 'step' ? 'An agent prepared this. Check it and approve it, or leave it to expire.'
-    : kind === 'question' ? 'An agent is waiting for an answer before it can continue.'
-    : 'New money may be held back until this is fixed. People can still take money out.'
+    : kind === 'question' ? 'An agent is waiting for an answer before it can continue.' : why!.detail
   return {
+    facts: why?.facts ?? [], expiresAt: kind === 'step' && Number.isFinite(item.expiresAt) ? item.expiresAt : undefined,
     id: item.id, kind, title, detail, market: alertMarket(item.scope), scope: item.scope, since: item.createdAt,
     acknowledged: item.state === 'acknowledged', who: who(item.audience),
     reviewHref: kind === 'step' ? `/app/agentic/console/review/${digest({ itemId: item.id, transaction: item.transaction })}` : undefined,
@@ -126,9 +150,11 @@ export function buildOs(events: Event[], now = Date.now()): OsData {
       lastCheck: monitor ? eventTime(monitor) : null, open: needsYou.filter((n) => n.scope === scope).length, lastStatus: monitor?.status ?? null }
   })
 
+  const chainOf = new Map(skills.filter((x) => typeof x.entry === 'string' && Number.isFinite(x.chainId)).map((x) => [x.entry as string, x.chainId as number]))
+  const txUrl = (entry: unknown, hash: unknown) => { const c = MARKET_CHAINS[chainOf.get(String(entry)) as keyof typeof MARKET_CHAINS]; return c && typeof hash === 'string' && /^0x[0-9a-fA-F]{64}$/.test(hash) ? `${c.explorer}/tx/${hash}` : undefined }
   const records: RecordRow[] = []
   for (const e of events) {
-    if (e.kind === 'human_action') records.push({ at: e.verifiedAt ?? e.at, kind: 'Approval', who: actor(e.actor), what: e.status === 'done' ? 'Approved a prepared step; confirmed on the network' : e.status === 'failed' ? 'Approved a prepared step; it failed on the network' : 'Approved a prepared step; sent to the network', market: alertMarket(String(e.entry ?? '')), proof: typeof e.txHash === 'string' ? e.txHash : undefined })
+    if (e.kind === 'human_action') records.push({ at: e.verifiedAt ?? e.at, kind: 'Approval', who: actor(e.actor), what: e.status === 'done' ? 'Approved a prepared step; confirmed on the network' : e.status === 'failed' ? 'Approved a prepared step; it failed on the network' : 'Approved a prepared step; sent to the network', market: alertMarket(String(e.entry ?? '')), proof: typeof e.txHash === 'string' ? e.txHash : undefined, proofUrl: txUrl(e.entry, e.txHash) })
     else if (e.kind === 'inbox' && e.humanAction === 'acknowledgement') records.push({ at: eventTime(e), kind: 'Acknowledgement', who: actor(e.actor), what: 'Acknowledged a problem' })
     else if (e.kind === 'supervisor_run') { const list = Array.isArray(e.runs) ? e.runs : []; records.push({ at: e.finishedAt ?? e.startedAt, kind: 'Agent run', who: 'Agents', what: `${list.length} checks, ${list.filter(unfinished).length} didn’t finish` }) }
     else if (e.kind === 'alert_delivery') records.push({ at: e.at, kind: 'Alert', who: 'Agents', what: e.status === 'delivered' ? 'Sent an alert to the team channel' : 'Tried to send an alert; it did not go through' })

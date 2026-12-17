@@ -18,6 +18,15 @@ export function ago(at: number | null, now: number | null) {
   const h = Math.round(m / 60); if (h < 48) return `${h} hour${h === 1 ? '' : 's'} ago`
   const d = Math.round(h / 24); return `${d} days ago`
 }
+/** "Expires in 12 min" / "Expired", ticking every 30 seconds. */
+export function Expires({ at }: { at: number }) {
+  const now = useNow()
+  if (now == null) return null
+  const left = at - now
+  if (left <= 0) return <span style={{ color: '#A43C17' }}>Expired</span>
+  const m = Math.ceil(left / 60_000)
+  return <span style={{ color: m <= 15 ? '#A43C17' : undefined }}>Expires in {m < 60 ? `${m} min` : `${Math.round(m / 60)} h`}</span>
+}
 export const Ago = ({ at }: { at: number | null }) => { const now = useNow(); return <span suppressHydrationWarning>{ago(at, now)}</span> }
 export const Clock = ({ at }: { at: number }) => <span suppressHydrationWarning className="tabular-nums">{new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span>
 export function dayLabel(at: number, now: number) {

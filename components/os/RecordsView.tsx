@@ -24,7 +24,7 @@ export function RecordsView({ rows }: { rows: RecordRow[] }) {
             <span className="text-[14px] font-semibold">{r.kind}</span>
             <span className="text-[15px]">{r.what}{r.market && <small className="block text-[13px]" style={{ color: 'var(--mw-ink-3)' }}>{r.market}</small>}</span>
             <span className="text-[14.5px]">{r.who}</span>
-            <span className="text-[13.5px] font-mono" title={r.proof}>{r.proof ? `${r.proof.slice(0, 8)}…${r.proof.slice(-4)}` : '–'}</span>
+            <span className="text-[13.5px] font-mono" title={r.proof}>{r.proof ? (r.proofUrl ? <a href={r.proofUrl} target="_blank" rel="noreferrer" className="underline" style={{ color: '#2746FF' }}>{`${r.proof.slice(0, 8)}…${r.proof.slice(-4)}`}<span className="sr-only"> (opens the network explorer)</span></a> : `${r.proof.slice(0, 8)}…${r.proof.slice(-4)}`) : '–'}</span>
           </div>
         ))}
         {shown.length === 0 && <p className="py-6 text-[15px]" style={{ color: 'var(--mw-ink-3)' }}>No records match.</p>}

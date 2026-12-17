@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { FeedItem, NeedsYou, OsData } from '@/lib/agentic/os/model'
 import { useMarkets, dollars } from '@/components/earn/useEarn'
-import { Ago, Clock, dayLabel, H1, Pill, ToneDot, useNow } from './ui'
+import { Ago, Clock, dayLabel, Expires, H1, Pill, ToneDot, useNow } from './ui'
 
 export function TodayView({ data, preview }: { data: OsData; preview: boolean }) {
   const [pick, setPick] = useState<string | null>(data.needsYou[0]?.id ?? null)
@@ -30,7 +30,7 @@ export function TodayView({ data, preview }: { data: OsData; preview: boolean })
                 <li key={x.id}>
                   <button onClick={() => setPick(x.id)} aria-pressed={chosen?.id === x.id} className="w-full text-left ew-card p-4 cursor-pointer border-0 flex gap-3 items-start" style={chosen?.id === x.id ? { boxShadow: '0 0 0 2px #2746FF, var(--mw-card)' } : undefined}>
                     <ToneDot tone={x.kind === 'problem' ? 'problem' : 'step'} />
-                    <span className="min-w-0"><small className="block text-[13px]" style={{ color: x.kind === 'problem' ? '#A43C17' : 'var(--mw-ink-3)' }}>{x.kind === 'problem' ? 'Problem' : x.kind === 'step' ? 'Ready to approve' : 'Question'} · <Ago at={x.since} /></small><b className="font-semibold text-[16px] leading-[1.3] block mt-0.5">{x.title}</b><small className="block text-[13.5px] mt-1" style={{ color: 'var(--mw-ink-3)' }}>{x.market}</small></span>
+                    <span className="min-w-0"><small className="block text-[13px]" style={{ color: x.kind === 'problem' ? '#A43C17' : 'var(--mw-ink-3)' }}>{x.kind === 'problem' ? 'Problem' : x.kind === 'step' ? 'Ready to approve' : 'Question'} · <Ago at={x.since} /></small><b className="font-semibold text-[16px] leading-[1.3] block mt-0.5">{x.title}</b><small className="block text-[13.5px] mt-1" style={{ color: 'var(--mw-ink-3)' }}>{x.market}{x.expiresAt ? <> · <Expires at={x.expiresAt} /></> : null}</small></span>
                   </button>
                 </li>
               ))}
@@ -86,6 +86,13 @@ function Detail({ x, preview }: { x: NeedsYou; preview: boolean }) {
       <div className="flex items-center gap-3"><ToneDot tone={x.kind === 'problem' ? 'problem' : 'step'} size={40} /><span><b className="font-semibold">{x.who}</b><small className="block text-[13.5px]" style={{ color: 'var(--mw-ink-3)' }}>{x.market} · raised <Ago at={x.since} /></small></span>{x.acknowledged && <span className="ml-auto"><Pill>Acknowledged</Pill></span>}</div>
       <h2 className="text-[clamp(24px,2.6vw,32px)] leading-[1.15] mt-5">{x.title}</h2>
       <p className="mt-2 text-[16px] leading-[1.55] max-w-[60ch]" style={{ color: 'var(--mw-ink-2)' }}>{x.detail}</p>
+      {(x.facts.length > 0 || x.expiresAt) && (
+        <dl className="grid grid-cols-2 min-[700px]:grid-cols-3 gap-3 mt-5">
+          {x.facts.map(([k, v]) => <div key={k} className="rounded-[14px] p-4" style={{ boxShadow: 'inset 0 0 0 1px #E3E9F8' }}><dt className="text-[13px]" style={{ color: 'var(--mw-ink-3)' }}>{k}</dt><dd className="m-0 font-semibold text-[16px] mt-0.5">{v}</dd></div>)}
+          {x.expiresAt && <div className="rounded-[14px] p-4" style={{ boxShadow: 'inset 0 0 0 1px #E3E9F8' }}><dt className="text-[13px]" style={{ color: 'var(--mw-ink-3)' }}>Time to approve</dt><dd className="m-0 font-semibold text-[16px] mt-0.5"><Expires at={x.expiresAt} /></dd></div>}
+        </dl>
+      )}
+      {x.facts.length > 0 && <p className="mt-2 text-[13px]" style={{ color: 'var(--mw-ink-3)' }}>As the agent recorded them.</p>}
       <div className="rounded-[16px] p-5 mt-5" style={{ background: '#F1F4FD' }}>
         <b className="font-semibold text-[15px]" style={{ color: '#1F3BE0' }}>{x.kind === 'step' ? 'What happens if you approve' : 'What clears it'}</b>
         <p className="mt-1 text-[15.5px] leading-[1.55]">{x.kind === 'step' ? 'You see exactly what will be sent, it’s checked again, and it’s signed with the operator’s Privy wallet. It’s written to the permanent record either way.' : 'The agent checks again on its next run. When the problem is gone, this clears by itself. Acknowledging it tells the team someone is on it; it doesn’t clear it.'}</p>

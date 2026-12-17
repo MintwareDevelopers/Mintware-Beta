@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildOs, noticeTitle, stepTitle, unfinished } from './model'
+import { buildOs, explainProblem, noticeTitle, stepTitle, unfinished } from './model'
 import { previewAllowed } from './load'
 
 const NOW = Date.UTC(2026, 11, 17, 15)
@@ -70,5 +70,27 @@ describe('Mintware OS model', () => {
     expect(previewAllowed('localhost:3020', { ...dev, NODE_ENV: 'production' } as NodeJS.ProcessEnv)).toBe(false)
     expect(previewAllowed('localhost:3020', { ...dev, MINTWARE_OS_PREVIEW: undefined } as NodeJS.ProcessEnv)).toBe(false)
     expect(previewAllowed(null, dev)).toBe(false)
+  })
+})
+
+describe('problem numbers, step expiry and proof links', () => {
+  it('reads the numbers from code-owned problem wording only', () => {
+    expect(explainProblem('Pool depth falls short by 1.200000 quote tokens within the slippage bound; no deployment meets the minimum action size.').facts)
+      .toEqual([['Pool depth short by', '1.2 test dollars'], ['What it stops', 'Moving idle money into the pool']])
+    expect(explainProblem('Pool price 0.94 quote tokens differs from approved mark 1.0 by more than the 5% bound; deployment is stopped.').facts)
+      .toEqual([['Pool price', '0.94'], ['Approved price', '1'], ['Allowed gap', '5%']])
+    expect(explainProblem('monitor stopped: <script>key=abc</script>')).toEqual({ detail: 'An agent stopped partway through. It tries again on its next run.', facts: [] })
+    expect(explainProblem('anything else 123').facts).toEqual([])
+  })
+  it('carries a step’s expiry and links approvals to the right explorer', () => {
+    const hash = '0x' + 'a'.repeat(64)
+    const d = buildOs([
+      item({ id: 'p1', type: 'prepared', audience: 'owner_signer', title: 'idle_above_exit_target', expiresAt: NOW + 20 * 60_000 }),
+      skill(NOW - H, 'ops', 'robinhood-engine'), { ...skill(NOW - H, 'ops', 'robinhood-engine'), chainId: 46630 },
+      { kind: 'human_action', action: 'signature', status: 'done', entry: 'robinhood-engine', at: NOW, txHash: hash },
+    ], NOW)
+    expect(d.needsYou[0].expiresAt).toBe(NOW + 20 * 60_000)
+    expect(d.records.find((r) => r.kind === 'Approval')?.proofUrl).toBe(`https://explorer.testnet.chain.robinhood.com/tx/${hash}`)
+    expect(buildOs([{ kind: 'human_action', action: 'signature', status: 'done', entry: 'x', at: NOW, txHash: hash }], NOW).records[0].proofUrl).toBeUndefined()
   })
 })
