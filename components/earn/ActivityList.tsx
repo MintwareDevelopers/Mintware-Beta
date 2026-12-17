@@ -6,6 +6,7 @@ import { pairSymbols, tokenName } from '@/lib/earn/labels'
 import { useMintwareIdentity } from '@/lib/web3/useMintwareIdentity'
 import { marketHref, useMarkets } from './useEarn'
 import { EmptyPage, Skeleton, TokenDot } from './ui'
+import { ActivityPreview } from './SignedOut'
 
 type Ev = { hash: string; kind: 'in' | 'out'; pool: string; chainId: number; at: string }
 export function ActivityList() {
@@ -18,6 +19,7 @@ export function ActivityList() {
     fetch(`/api/gateway/activity?address=${address}`).then((r) => r.json()).then((d) => set(d?.success ? { state: 'ok', data: d.events } : { state: 'failed', data: [] })).catch(() => set({ state: 'failed', data: [] }))
   }, [address])
   useEffect(() => { load() }, [load])
+  if (!address) return <ActivityPreview />
   return (
     <div>
       <h1 className="text-[clamp(34px,4.6vw,52px)] leading-[1.04]">Activity</h1>

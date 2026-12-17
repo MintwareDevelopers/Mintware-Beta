@@ -7,11 +7,12 @@ import { useMintwareIdentity } from '@/lib/web3/useMintwareIdentity'
 import { dollars, marketHref, useIdle, useMarkets, usePositions } from './useEarn'
 import { EmptyPage, Skeleton, StillLine, Tick, TokenDot } from './ui'
 import { PriceCard } from './charts'
+import { PortfolioPreview } from './SignedOut'
 
 export function EarnPortfolio() {
   const { isConnected } = useMintwareIdentity()
   const p = usePositions(), m = useMarkets(), idle = useIdle(m.data)
-  if (!isConnected) return <><H>Your portfolio</H><EmptyPage title="Your tokens will show up here" body="What’s working, what’s sitting still, and what each one is worth."><Link href="/app/start" className="ew-btn">Get started</Link><Link href="/app/markets" className="ew-btn-2">See the market</Link></EmptyPage></>
+  if (!isConnected) return <PortfolioPreview />
   if (p.state === 'loading' || m.state === 'loading') return <><H>Your portfolio</H><Skeleton rows={3} /></>
   if (p.state === 'failed') return <><H>Your portfolio</H><div role="alert" className="ew-card p-7 mt-5 max-w-[640px]"><h2 className="text-[22px]">We can’t read your tokens right now</h2><p className="mt-1.5 text-[16px]" style={{ color: 'var(--mw-ink-2)' }}>Nothing has moved. They’re still in your name on the network.</p><button onClick={p.reload} className="ew-btn mt-5">Try again</button></div></>
   const rows = p.data.map((h) => {
