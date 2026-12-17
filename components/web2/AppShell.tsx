@@ -192,8 +192,9 @@ export function PersonalShell({ children }: { children: ReactNode }) {
   const on = (h: string) => path === h || path.startsWith(h + '/')
   return (
     <div className="min-h-screen flex flex-col font-geist antialiased overflow-x-clip" style={{ background: 'var(--mw-ground)', color: 'var(--mw-ink)' }}>
-      <header className="sticky top-0 z-[200] bg-white" style={{ borderBottom: '1px solid #E0E6F6' }}>
-        <div className="max-w-[1240px] mx-auto px-6 max-sm:px-4 min-h-[64px] flex items-center gap-1.5">
+      {/* Same floating glass bar as the public site, so stepping from the homepage into the app keeps one frame. */}
+      <header className="sticky top-2.5 z-[200] mx-auto mt-3 w-[calc(100%-24px)] max-w-[1240px]">
+        <div className="min-h-[62px] flex items-center gap-1.5 pl-4 pr-2.5 rounded-[18px]" style={{ background: 'rgba(255,255,255,.86)', backdropFilter: 'blur(18px) saturate(1.4)', WebkitBackdropFilter: 'blur(18px) saturate(1.4)', boxShadow: '0 14px 40px -22px rgba(26,47,176,.55),0 0 0 1px #E3E9F8' }}>
           <Link href="/" aria-label="Mintware home" className="mr-4 inline-flex min-h-[44px] items-center" style={{ color: 'inherit' }}><MintwareLogo /></Link>
           <nav aria-label="Main" className="max-md:hidden flex gap-1">{EARN_NAV.map(([h, t]) => <Link key={h} href={h} aria-current={on(h) ? 'page' : undefined} className="min-h-[42px] px-3.5 rounded-[12px] inline-flex items-center text-[15px] no-underline hover:bg-[#F1F4FD]" style={{ color: 'inherit', fontWeight: on(h) ? 600 : 500, background: on(h) ? '#F1F4FD' : undefined }}>{t}</Link>)}</nav>
           <span className="flex-1" />

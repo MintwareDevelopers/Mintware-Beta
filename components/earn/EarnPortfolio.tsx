@@ -60,7 +60,7 @@ function Mix({ parts }: { parts: { label: string; v: number; c: string }[] }) {
     </div>
   )
 }
-const H = ({ children }: { children: string }) => <h1 className="text-[clamp(34px,4.6vw,52px)] leading-[1.04]">{children}</h1>
+const H = ({ children }: { children: string }) => <h1 className="text-[clamp(40px,5vw,64px)] leading-[1]">{children}</h1>
 
 /** The page someone sees before they have anything: a still line, and one clear next step. */
 function First({ idle, idleKnown }: { idle: ReturnType<typeof useIdle>['data']; idleKnown: boolean }) {

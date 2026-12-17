@@ -14,7 +14,7 @@ export function MarketList() {
   const m = useMarkets(), p = usePositions()
   return (
     <div>
-      <h1 className="text-[clamp(34px,4.8vw,56px)] leading-[1.02]">Put your tokens to work</h1>
+      <h1 className="text-[clamp(40px,5vw,64px)] leading-[1]">Put your tokens to work</h1>
       <p className="mt-3 text-[18px] max-w-[60ch]" style={{ color: 'var(--mw-ink-3)' }}>Put dollars into a market and share the fees people pay to trade there. Look around freely; you only connect when you act.</p>
       <div className="flex items-center gap-3 mt-8"><h2 className="text-[26px]">Open now</h2><TestTag /></div>
       {m.state === 'loading' ? <Skeleton rows={2} /> : m.state === 'failed' ? (
