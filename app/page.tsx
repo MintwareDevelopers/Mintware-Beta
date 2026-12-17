@@ -11,7 +11,7 @@ import { DepthSlider, Loop, ThreeWays, TokenVsMarket } from '@/components/site/S
 // networks and comes from trading fees, plus lending only in markets whose page says so; swapping is real. Asset types we don't have are "next".
 
 // Wider than the inner pages so the hero sits further left on large screens; matches the homepage header.
-const wrap = 'mx-auto max-w-[1480px] px-[clamp(16px,3vw,32px)]'
+const wrap = 'mx-auto max-w-[1640px] px-[clamp(16px,3vw,32px)]'
 const h2 = 'text-[clamp(36px,4.9vw,64px)] leading-[1.02]'
 
 const SAFE: [string, string, boolean, string][] = [
