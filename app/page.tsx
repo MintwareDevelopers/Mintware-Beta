@@ -10,6 +10,9 @@ import { DepthSlider, Loop, ThreeWays, TokenVsMarket } from '@/components/site/S
 // Homepage (blue redesign, 2026-12; story: every token deserves a market). Every sentence here has to be true of what runs today: earning is on test
 // networks and comes from trading fees, plus lending only in markets whose page says so; swapping is real. Asset types we don't have are "next".
 
+// Phones get the story only: the mini-app mock, exit panels, tour, live table, loop and cube are desktop extras
+// (they made the phone page ~17 screens long). `desk` hides a block below 720px.
+const desk = 'max-[719px]:hidden'
 // Wider than the inner pages so the hero sits further left on large screens; matches the homepage header.
 const wrap = 'mx-auto max-w-[1640px] px-[clamp(16px,3vw,32px)]'
 const h2 = 'text-[clamp(36px,4.9vw,64px)] leading-[1.02]'
@@ -38,51 +41,51 @@ export default function HomePage() {
           <h1 className="text-[clamp(50px,8.4vw,116px)] leading-[.94]"><span className="min-[900px]:block">Every token </span><span className="min-[900px]:block">deserves </span><span className="min-[900px]:block">a market</span></h1>
           <p className="mt-6 text-[clamp(19px,1.8vw,23px)] leading-[1.45] max-w-[26ch] text-balance" style={{ color: 'var(--mw-ink-2)' }}>Tokenizing makes a token. Liquidity makes it a market.</p>
           <div className="flex gap-3 flex-wrap mt-7"><Link href="/app/start" className="ew-btn !min-h-[54px] !px-7 !text-[17px]">Get started</Link><Link href="/issuers" className="ew-btn-2 !min-h-[54px] !px-6 !text-[17px]">Bring an asset</Link></div>
-          <Ribbon variant="band" className="min-[720px]:hidden block h-[330px] w-[100vw] relative left-1/2 -translate-x-1/2 mt-4 pointer-events-none" />
-          <div className="mt-[clamp(64px,7vw,92px)] max-[719px]:-mt-[70px] relative [clip-path:inset(-140px_-140px_0_-140px)]"><HeroWindow /></div>
+          <Ribbon variant="band" className="min-[720px]:hidden block h-[280px] w-[100vw] relative left-1/2 -translate-x-1/2 mt-4 pointer-events-none" />
+          <div className={`mt-[clamp(64px,7vw,92px)] relative [clip-path:inset(-140px_-140px_0_-140px)] ${desk}`}><HeroWindow /></div>
         </div>
       </section>
 
-      <section id="how" className={`${wrap} pt-[clamp(72px,8vw,120px)] scroll-mt-20`}><TokenVsMarket /></section>
+      <section id="how" className={`${wrap} pt-[clamp(72px,8vw,120px)] max-[719px]:pt-4 scroll-mt-20`}><TokenVsMarket /></section>
 
-      <section className={`${wrap} pt-[clamp(80px,9vw,140px)]`}><DepthSlider /></section>
+      <section className={`${wrap} pt-[clamp(64px,9vw,140px)]`}><DepthSlider /></section>
 
-      <section className={`${wrap} pt-[clamp(80px,9vw,140px)]`}>
+      <section className={`${wrap} pt-[clamp(64px,9vw,140px)]`}>
         <PayFlow />
-        <ExitPanels />
+        <div className={desk}><ExitPanels /></div>
       </section>
 
-      <section className={`${wrap} pt-[clamp(80px,9vw,140px)]`}><h2 className={h2}>Everything you can do</h2><HomeTour /></section>
+      <section className={`${wrap} pt-[clamp(64px,9vw,140px)] ${desk}`}><h2 className={h2}>Everything you can do</h2><HomeTour /></section>
 
-      <section className={`${wrap} pt-[clamp(80px,9vw,140px)]`}>
+      <section className={`${wrap} pt-[clamp(64px,9vw,140px)]`}>
         <h2 className={h2}>Open now</h2><p className="mt-4 text-[19px] max-w-[46ch]" style={{ color: 'var(--mw-ink-2)' }}>Our markets run on test networks. The numbers come straight from the network.</p>
         <HomeMarkets />
-        <div className="flex items-end justify-between gap-4 flex-wrap mt-16">
+        <div className="flex items-end justify-between gap-4 flex-wrap mt-16 max-[719px]:mt-8">
           <div><h3 className="text-[clamp(26px,2.6vw,34px)] font-medium">Trading on Robinhood Chain right now</h3>
           <p className="mt-2 text-[17px] max-w-[56ch]" style={{ color: 'var(--mw-ink-2)' }}>Real Stock Tokens and crypto on the main network. These are what we want to put to work next.</p></div>
           <SeeAll />
         </div>
-        <div className="mt-5"><LiveChain compact /></div>
+        <div className={`mt-5 ${desk}`}><LiveChain compact /></div>
 
       </section>
 
-      <section className={`${wrap} pt-[clamp(80px,9vw,140px)]`}><ThreeWays /></section>
+      <section className={`${wrap} pt-[clamp(64px,9vw,140px)]`}><ThreeWays /></section>
 
-      <section className={`${wrap} pt-[clamp(80px,9vw,140px)]`}><Loop /></section>
+      <section className={`${wrap} pt-[clamp(64px,9vw,140px)] ${desk}`}><Loop /></section>
 
-      <section id="safety" className={`${wrap} pt-[clamp(80px,9vw,140px)] scroll-mt-20`}>
+      <section id="safety" className={`${wrap} pt-[clamp(64px,9vw,140px)] scroll-mt-20`}>
         <h2 className={h2}>What protects you,<br />and what doesn’t</h2>
         <div className="grid gap-8 mt-10 min-[640px]:grid-cols-2 min-[1000px]:!grid-cols-4">{SAFE.map(([t, d, warn, i]) => <div key={t}><span className="w-12 h-12 rounded-[15px] grid place-items-center" style={warn ? { background: 'var(--mw-coral-bg)', color: 'var(--mw-coral-ink)' } : { background: 'var(--mw-pale)', color: '#1F3BE0' }}><svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={i} /></svg></span><h3 className="text-[21px] font-medium mt-4">{t}</h3><p className="mt-1 text-[16px] leading-[1.55]" style={{ color: 'var(--mw-ink-2)' }}>{d}</p></div>)}</div>
       </section>
 
-      <section className={`${wrap} pt-[clamp(80px,9vw,140px)]`}>
+      <section className={`${wrap} pt-[clamp(64px,9vw,140px)]`}>
         <div className="ew-vivid p-[clamp(28px,5vw,64px)] grid gap-8 items-center min-[900px]:grid-cols-[1.3fr_1fr]" style={{ background: 'radial-gradient(60% 90% at 100% 110%,#FFB59B88,transparent 70%),var(--mw-vivid)' }}>
           <div><h2 className="text-[clamp(34px,4.4vw,56px)] leading-[1.02]">Bring a real asset. Leave with a market.</h2><p className="mt-4 text-[19px] leading-[1.5] max-w-[40ch] text-[#E6EDFF]">Wrapping turns your asset into a token. Mintware gives that token a market, starting with a test market. You keep the asset and stay in control.</p></div>
-          <div className="grid justify-items-center gap-2"><GlassCube className="w-full max-w-[380px] -my-6" /><Link href="/issuers" className="ew-btn !bg-white !text-[#1F3BE0] !min-h-[54px] !px-7 !text-[17px] !shadow-none">Bring an asset</Link></div>
+          <div className="grid justify-items-center gap-2"><GlassCube className={`w-full max-w-[380px] -my-6 ${desk}`} /><Link href="/issuers" className="ew-btn !bg-white !text-[#1F3BE0] !min-h-[54px] !px-7 !text-[17px] !shadow-none">Bring an asset</Link></div>
         </div>
       </section>
 
-      <section className={`${wrap} pt-[clamp(80px,9vw,140px)] grid gap-10 min-[900px]:grid-cols-[1fr_1.5fr]`}>
+      <section className={`${wrap} pt-[clamp(64px,9vw,140px)] grid gap-10 min-[900px]:grid-cols-[1fr_1.5fr]`}>
         <h2 className={h2}>Fair questions</h2>
         <div className="ew-card px-7 max-sm:px-5">{FAQ.map(([q, a], i) => <details key={q} className="group" style={i ? { borderTop: '1px solid #E0E6F6' } : undefined}><summary className="flex items-center justify-between gap-4 cursor-pointer list-none min-h-[72px] text-[19px] font-medium [&::-webkit-details-marker]:hidden">{q}<span aria-hidden="true" className="text-[26px] leading-none transition-transform group-open:rotate-45" style={{ color: '#2746FF' }}>+</span></summary><p className="pb-6 text-[16.5px] leading-[1.6] max-w-[60ch]" style={{ color: 'var(--mw-ink-2)' }}>{a}</p></details>)}</div>
       </section>
