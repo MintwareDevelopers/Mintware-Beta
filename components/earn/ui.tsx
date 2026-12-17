@@ -7,6 +7,7 @@ import { tokenName } from '@/lib/earn/labels'
 
 const ICONS: Record<string, { bg: string; art: ReactNode }> = {
   Ether: { bg: '#627EEA', art: <><path d="M18 7l7 11.5-7 4-7-4z" fill="#fff" /><path d="M11 20.2l7 4 7-4L18 30z" fill="#fff" opacity=".7" /></> },
+  Bitcoin: { bg: '#F7931A', art: <path d="M14.2 10.500v15M17 8.500v2m0 15v2m3.200-19v2m0 15v2M12 10.500h7.600a3.600 3.600 0 0 1 0 7.200h-5.400m5.800 0a3.900 3.900 0 0 1 0 7.800H12" fill="none" stroke="#fff" strokeWidth="2.300" strokeLinecap="round" strokeLinejoin="round" /> },
   USDC: { bg: '#2775CA', art: <text x="18" y="24.5" textAnchor="middle" fontSize="19" fontWeight="700" fill="#fff">$</text> },
   USDG: { bg: '#0F6B5C', art: <text x="18" y="24.5" textAnchor="middle" fontSize="19" fontWeight="700" fill="#fff">$</text> },
 }

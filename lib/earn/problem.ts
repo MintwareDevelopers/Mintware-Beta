@@ -12,7 +12,7 @@ export const ENGINE_ERRORS = parseAbi([
 /** The transaction was included in a block and reverted: nothing moved except the network fee. */
 export class RevertedError extends Error { constructor() { super('reverted'); this.name = 'RevertedError' } }
 
-export type ProblemKind = 'declined' | 'late' | 'reverted' | 'gas' | 'price' | 'paused' | 'full' | 'small' | 'offline' | 'wallet' | 'unknown'
+export type ProblemKind = 'declined' | 'late' | 'reverted' | 'gas' | 'price' | 'paused' | 'full' | 'small' | 'offline' | 'wallet' | 'lender' | 'wait' | 'unknown'
 export type Problem = { kind: ProblemKind; title: string; money: string; note: string; body: string }
 
 function chain(e: unknown): Record<string, unknown>[] {
@@ -33,6 +33,8 @@ export function problemKind(e: unknown): ProblemKind {
   if (has((x) => x.code === 4001 || x.code === 'ACTION_REJECTED' || x.name === 'UserRejectedRequestError') || /user (rejected|denied)|rejected the request/i.test(text)) return 'declined'
   if (/insufficient funds|exceeds the balance of the account/i.test(text)) return 'gas'
   if (/PoolMarkDeviationExceeded|StaleMark|ExitMarkUnavailable|ExitMinimumNotMet/.test(text)) return 'price'
+  if (/AdapterNavUnavailable/.test(text)) return 'lender'
+  if (/Mint timelock exceeded/i.test(text)) return 'wait'
   if (/EnforcedPause/.test(text)) return 'paused'
   if (/CapExceeded/.test(text)) return 'full'
   if (/ZeroShares|InitialContributionTooSmall|ZeroAmount|too small/.test(text)) return 'small'
@@ -54,6 +56,8 @@ export function describeProblem(e: unknown): Problem {
     case 'small': return { kind, title: 'That’s too small', money: STILL, note: NOT_SENT, body: 'Try a larger amount.' }
     case 'offline': return { kind, title: 'We can’t reach the network', money: STILL, note: NOT_SENT, body: 'Check your connection and try again.' }
     case 'wallet': return { kind, title: 'Your wallet isn’t connected', money: STILL, note: NOT_SENT, body: 'Connect it again, then try once more.' }
+    case 'lender': return { kind, title: 'The lender isn’t answering', money: 'Where it was', note: NOT_SENT, body: 'This market lends money through another service, and we can’t read it right now. Nobody can put in or take out until it answers. Try again later.' }
+    case 'wait': return { kind, title: 'You’ve just had some', money: STILL, note: NOT_SENT, body: 'Free test dollars have a wait between uses, up to an hour. Try again later.' }
     default: return { kind, title: 'That didn’t work', money: STILL, note: NOT_SENT, body: 'We couldn’t prepare this. Please try again in a moment.' }
   }
 }

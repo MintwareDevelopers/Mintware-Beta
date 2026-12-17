@@ -16,7 +16,7 @@ const DO: [string, string, string][] = [
 const PAGES: [string, string][] = [['Market', '/app/markets'], ['Property demo', '/app/rwas'], ['Invite someone', '/app/portfolio?tab=invite'], ['Docs', '/docs'], ['Risks', '/risk-disclosures'], ['Proof on the network', '/proof'], ['Team', '/app/team'], ['Agent leaderboard', '/agents/leaderboard']]
 const ASK: [string, string][] = [
   ['How do I get my money out?', 'Open what you have, choose Take out, and say how much. You can do it any time. You get some of each token in the market. If it can’t pay all of it at once, you’re paid part and keep the rest.'],
-  ['Where do the earnings come from?', 'From the fees people pay when they swap in a market. Lending isn’t switched on yet.'],
+  ['Where do the earnings come from?', 'From the fees people pay when they swap in a market. Each market’s page says what it earns from today, including whether it lends out dollars it isn’t using.'],
   ['Can I lose money?', 'Earning uses test money, so nothing real. With real tokens, yes: prices can fall and software can fail. Swapping already uses real money.'],
   ['Is this real money?', 'Earning isn’t: it runs on test networks with test money. The swap page is.'],
 ]
@@ -46,7 +46,7 @@ export function CommandPalette() {
         {answer && <div role="status" className="mx-3 mt-3 rounded-[15px] p-4 text-[15px] leading-[1.55]" style={{ background: 'var(--mw-pale)' }}><b className="font-semibold">{answer[0]}</b><br />{answer[1]}</div>}
         <Command.List>
           <Command.Empty>Nothing matches. Try “earn”, “swap” or “take out”.</Command.Empty>
-          {markets.length > 0 && <Command.Group heading="Earn">{markets.map((m) => { const n = tokenName(pairSymbols(m.pairLabel)[0]); return <Row key={`${m.chainId}${m.poolAddress}`} t={`Earn with ${n}`} d="Share the trading fees, test money" run={() => go(marketHref(m.poolAddress, m.pairLabel))} /> })}</Command.Group>}
+          {markets.length > 0 && <Command.Group heading="Earn">{markets.map((m) => { const n = tokenName(pairSymbols(m.pairLabel)[0]); return <Row key={`${m.chainId}${m.poolAddress}`} t={`Earn with ${n}`} d={m.lending && m.lending !== 'unknown' ? 'Trading fees and lending, test money' : 'Share the trading fees, test money'} run={() => go(marketHref(m.poolAddress, m.pairLabel))} /> })}</Command.Group>}
           <Command.Group heading="Do something">{DO.map(([t, d, h]) => <Row key={t} t={t} d={d} run={() => go(h)} />)}{isConnected && <Row t="Disconnect my wallet" run={() => { setOpen(false); disconnect(); router.push('/') }} />}</Command.Group>
           <Command.Group heading="Ask">{ASK.map((a) => <Row key={a[0]} t={a[0]} v={a.join(' ')} run={() => setAnswer(a)} />)}</Command.Group>
           <Command.Group heading="Pages">{PAGES.map(([t, h]) => <Row key={h} t={t} run={() => go(h)} />)}</Command.Group>

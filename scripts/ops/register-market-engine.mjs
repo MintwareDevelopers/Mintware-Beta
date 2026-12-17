@@ -40,7 +40,10 @@ const quote = (process.env[`MARKET_ENGINE_QUOTE_ASSET_${chainId}`] ?? '').toLowe
 if (!allow.length || !owner || !quote) die(`set MARKET_ENGINE_{CODEHASHES,OWNER,QUOTE_ASSET}_${chainId}`)
 
 // ── on-chain verification (mirrors lib/gateway/marketEngine.ts#verifyMarketEngine) ─────────────────────
-const c = createPublicClient({ transport: http(RPC[chainId]) })
+// A local copy may stand in for the chain to rehearse a listing, but never to write one.
+const localRpc = process.env.REGISTER_REHEARSAL_RPC
+if (localRpc && (APPLY || !/^http:\/\/127\.0\.0\.1:\d+$/.test(localRpc))) die('REGISTER_REHEARSAL_RPC is for a local dry run only')
+const c = createPublicClient({ transport: http(localRpc ?? RPC[chainId]) })
 if (Number(await c.getChainId()) !== chainId) die('RPC chain id mismatch')
 const code = await c.getCode({ address: engine })
 if (!code || code === '0x') die('engine has no code')

@@ -59,15 +59,20 @@ export function MarketDetail({ slug, agentStatuses = null }: { slug: string; age
             <h2 className="text-[26px]">Where the earnings come from</h2>
             <div className="grid gap-6 mt-4 sm:grid-cols-2">
               <div><h3 className="text-[18px] font-medium">Trading fees</h3><p className="mt-1 text-[15px] leading-[1.55]" style={{ color: 'var(--mw-ink-2)' }}>When people swap {name} here, they pay {live?.feePct != null ? `a ${live.feePct}% fee` : 'a small fee'}. It’s shared by everyone in the market.</p></div>
-              <div><h3 className="text-[18px] font-medium">Lending</h3><p className="mt-1 text-[15px] leading-[1.55]" style={{ color: 'var(--mw-ink-2)' }}>Not switched on yet. Money the market doesn’t need waits, and earns nothing while it does.</p></div>
+              <div><h3 className="text-[18px] font-medium">Lending</h3><p className="mt-1 text-[15px] leading-[1.55]" style={{ color: 'var(--mw-ink-2)' }}>{m.lending === 'unknown' ? 'We can’t read this part right now.' : m.lending ? `Dollars the market isn’t using are lent out through ${m.lending.venue}. People who borrow them pay interest, and it’s shared by everyone here.` : 'Not in this market. Money it doesn’t need waits, and earns nothing while it does.'}</p></div>
             </div>
-            <p className="mt-5 text-[14px]" style={{ color: 'var(--mw-ink-3)' }}>There isn’t enough real trading on a test network to show a yearly rate, so we don’t show one.</p>
+            {m.lending && m.lending !== 'unknown' && <div className="mt-5"><Lines rows={[
+              [`Lent through ${m.lending.venue} now`, usd(m.lending.lentQuote)],
+              ['In the trading pool, or waiting', live?.navQuote == null ? 'Unavailable' : usd(Math.max(0, live.navQuote - m.lending.lentQuote))],
+              [`What ${m.lending.venue} pays on the lent part`, m.lending.ratePct == null ? 'Unavailable' : `${m.lending.ratePct < 0.01 ? 'under 0.01' : m.lending.ratePct.toFixed(2)}% a year right now`],
+            ]} /></div>}
+            <p className="mt-5 text-[14px]" style={{ color: 'var(--mw-ink-3)' }}>{m.lends ? 'That’s a test network’s rate. It changes all the time and says nothing about real ones. There isn’t enough trading here to show a rate for the fees.' : 'There isn’t enough real trading on a test network to show a yearly rate, so we don’t show one.'}{live?.fixedPrice ? ` ${name}’s price here was set when the market opened. It doesn’t follow the real one.` : ''}</p>
           </section>
 
           <section className="ew-card p-7">
             <h2 className="text-[26px]">How getting out works</h2>
             <div className="grid gap-6 mt-4 sm:grid-cols-2">
-              <div><h3 className="text-[18px] font-medium">When</h3><p className="mt-1 text-[15px] leading-[1.55]" style={{ color: 'var(--mw-ink-2)' }}>Any time, with no notice. If the market can’t pay all of it at once, you’re paid part and keep the rest here.</p></div>
+              <div><h3 className="text-[18px] font-medium">When</h3><p className="mt-1 text-[15px] leading-[1.55]" style={{ color: 'var(--mw-ink-2)' }}>{m.lends ? 'Any time, with no notice, as long as the lender is working. If it’s short of cash, you’re paid part and keep the rest here.' : 'Any time, with no notice. If the market can’t pay all of it at once, you’re paid part and keep the rest here.'}</p></div>
               <div><h3 className="text-[18px] font-medium">What you get</h3><p className="mt-1 text-[15px] leading-[1.55]" style={{ color: 'var(--mw-ink-2)' }}>Your share of both tokens: some {quote} and some {name}. The mix depends on prices that day.</p></div>
             </div>
           </section>
@@ -76,8 +81,9 @@ export function MarketDetail({ slug, agentStatuses = null }: { slug: string; age
             <h2 className="text-[26px]">What could go wrong</h2>
             <ul className="mt-3 grid gap-2.5 pl-5 text-[15px] leading-[1.55]" style={{ color: 'var(--mw-ink-2)' }}>
               <li>If {name}’s price moves a lot, you can end up with less than if you’d just held both tokens.</li>
+              {m.lending && m.lending !== 'unknown' && <li>Part of the money is with {m.lending.venue}. If it loses money, everyone here shares the loss. If it stops answering, nobody can take money out until it’s back.</li>}
               <li>The contracts haven’t had an outside security audit. That’s why this is test money only.</li>
-              <li>Mintware can pause new money going in. It can’t stop you taking yours out.</li>
+              <li>Mintware can pause new money going in. That doesn’t stop you taking yours out.</li>
             </ul>
             {meta && <details className="mt-5 text-[14px]" style={{ color: 'var(--mw-ink-3)' }}><summary className="cursor-pointer min-h-[40px] inline-flex items-center font-medium">Technical details</summary>
               <Lines rows={[['Network', m.chainId != null ? `${chainLabel(m.chainId)} (${m.chainId})` : '–'], ['Contract', m.explorer ? <a key="c" href={`${m.explorer}/address/${meta.engineAddress ?? meta.positionManager}`} target="_blank" rel="noreferrer" className="underline" style={{ color: '#2746FF' }}>{short(meta.engineAddress ?? meta.positionManager)}</a> : short(meta.engineAddress ?? meta.positionManager)], ['Pool', short(meta.poolAddress)], ['In its trading range', meta.inRange == null ? 'Unavailable' : meta.inRange ? 'Yes' : 'No, so it isn’t earning fees now']]} />
@@ -109,7 +115,7 @@ export function Panel({ m, closed = false }: { m: MarketState; closed?: boolean 
   if (step === 'problem' && m.problem) return (
     <ProblemBox p={m.problem}>
       {m.problem.kind === 'gas' && m.testMoney && <a href={m.testMoney.gas} target="_blank" rel="noreferrer" className="ew-btn">Get free test ETH</a>}
-      <button onClick={m.reset} className={m.problem.kind === 'gas' ? 'ew-btn-2' : 'ew-btn'}>{m.problem.kind === 'gas' ? 'I have some now' : 'Try again'}</button>
+      <button onClick={m.reset} className={m.problem.kind === 'gas' ? 'ew-btn-2' : 'ew-btn'}>{m.problem.kind === 'gas' ? 'I have some now' : m.problem.kind === 'wait' ? 'Back' : 'Try again'}</button>
       <Link href="/app/markets" className="ew-btn-2">Leave it for now</Link>
     </ProblemBox>
   )
@@ -151,7 +157,7 @@ export function Panel({ m, closed = false }: { m: MarketState; closed?: boolean 
       <button onClick={m.reset} className="justify-self-start text-[14px] underline cursor-pointer bg-transparent border-0 p-0" style={{ color: '#2746FF' }}>← Change</button>
       <h2 className="text-[24px]">{review.kind === 'deposit' ? 'Check before you start' : 'Check before you take it out'}</h2>
       {review.kind === 'deposit'
-        ? <Lines rows={[['You put in', `${m.fmt(review.amountAtomic)} ${quote}`], ['Where it works', `${name} and ${quote}`], ['Earns from', 'Trading fees'], ['Getting out', 'Any time, in both tokens'], ['Network fee', 'Shown in your wallet', true]]} />
+        ? <Lines rows={[['You put in', `${m.fmt(review.amountAtomic)} ${quote}`], ['Where it works', `${name} and ${quote}`], ['Earns from', m.lends ? 'Trading fees and lending' : 'Trading fees'], ['Getting out', m.lends ? 'In both tokens, when the lender can pay' : 'Any time, in both tokens'], ['Network fee', 'Shown in your wallet', true]]} />
         : <Lines rows={[[`You get ${quote}`, `about ${m.fmt(review.estQuote)}`], [`You get ${name}`, m.fmtPaired(review.estPaired).replace(/^(?=\d)/, 'about ')], ['Worth together', worth == null ? 'Unavailable' : `about $${m.fmt(worth)}`], ['Goes to', 'Your wallet', true]]} />}
       <p className="text-[14px] leading-[1.5]" style={{ color: 'var(--mw-ink-3)' }}>If prices move against you by more than {SLIPPAGE_TOLERANCE_BPS / 100}% before it’s sent, it stops and nothing moves.</p>
       <button onClick={() => void (review.kind === 'deposit' ? m.confirmDeposit() : m.confirmWithdraw())} className="ew-btn">{review.kind === 'deposit' ? `Put ${m.fmt(review.amountAtomic)} ${quote} to work` : 'Take it out'}</button>
@@ -171,10 +177,10 @@ export function Panel({ m, closed = false }: { m: MarketState; closed?: boolean 
           <label className="grid gap-1 grid-cols-[minmax(0,1fr)]"><span className="flex justify-between text-[14px]" style={{ color: 'var(--mw-ink-3)' }}><span>How much?</span>{has != null && <span>You have {has.toLocaleString('en-US', { maximumFractionDigits: 2 })} {quote}</span>}</span>
             <span className="flex items-center gap-2 rounded-[15px] px-4 bg-[#F1F4FD]"><input inputMode="decimal" autoComplete="off" placeholder="0" value={m.amount} onChange={(e) => m.setAmount(sanitizeAmountInput(e.target.value))} className="font-display flex-1 min-w-0 bg-transparent border-0 outline-none text-[38px] h-[70px]" /><b className="font-semibold">{quote}</b></span></label>
           <div className="flex gap-2 flex-wrap">{[10, 50, 100].map((v) => <button key={v} onClick={() => m.setAmount(String(v))} className="ew-btn-2 !min-h-[38px] !px-4 !text-[14px]">{v}</button>)}</div>
-          <Lines rows={[['Earns from', 'Trading fees'], ['Getting out', 'Any time, in both tokens']]} />
+          <Lines rows={[['Earns from', m.lends ? 'Trading fees and lending' : 'Trading fees'], ['Getting out', m.lends ? 'In both tokens, when the lender can pay' : 'Any time, in both tokens']]} />
           {dollars && (
             <div className="rounded-[15px] p-4 text-[14.5px] leading-[1.5]" style={{ background: 'var(--mw-pale)' }}>
-              <b className="font-semibold">{has === 0 ? `You’ll need some test ${quote}.` : `You need more test ${quote}.`}</b> It’s free and has no value.
+              <b className="font-semibold">{has === 0 ? `You’ll need some test ${quote}.` : `You need more test ${quote}.`}</b> It’s free and has no value.{m.testMoney!.maker ? ` This market uses ${m.testMoney!.maker}’s test ${quote}, so other test ${quote} won’t work here.` : ''}
               {m.testMoney!.mint ? (m.wallet!.gas > 0n ? <button onClick={() => void m.getTestDollars()} className="block mt-2 font-semibold underline cursor-pointer bg-transparent border-0 p-0" style={{ color: '#1F3BE0' }}>Get 1,000 test {quote}</button> : <a href={m.testMoney!.gas} target="_blank" rel="noreferrer" className="block mt-2 font-semibold underline" style={{ color: '#1F3BE0' }}>First, get free test ETH for the network fee</a>)
                 : <a href={m.testMoney!.dollars} target="_blank" rel="noreferrer" className="block mt-2 font-semibold underline" style={{ color: '#1F3BE0' }}>Get test {quote} from its maker</a>}
             </div>

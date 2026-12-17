@@ -26,6 +26,16 @@ same one-year-max-age fixed-mark shape; registering it needs `MARKET_ENGINE_{COD
 `scripts/ops/redeploy-engines.sh`; the deployer's position moved over and the previous engines are empty and inactive in
 the registry. Vercel keeps the old and new code hashes in `MARKET_ENGINE_CODEHASHES_<chain>`. Full addresses belong in [`config/deployments.json`](../../config/deployments.json).
 
+**Lending market (built and rehearsed 2026-12-16, NOT launched):** `scripts/ops/launch-lending-market.sh` opens a Base
+Sepolia WBTC/USDC market whose spare dollars go to Aave v3 through `AaveV3YieldAdapter` (Bitcoin rests in an idle
+adapter: Aave's test WBTC reserve is at its cap). It uses **Aave's** freely mintable test USDC
+(`0xba50…4D5f`), not Circle's (`0x036C…CF7e`): both are called USDC, so go by address. Adapters are fixed once a
+market opens, so existing markets can't start lending. The mark is fixed at launch because a live mark closes an
+untraded pool to deposits once it drifts 5%. No argument = simulate only; `--broadcast` needs a typed confirmation and
+a hidden key prompt. `lib/gateway/lending.ts` reads lending from chain for `/api/gateway/markets` (`null` = doesn't
+lend, `'unknown'` = couldn't read). If the lender can't be read, the engine blocks ALL deposits and exits until it can;
+the market page says so. Fork proof: `contracts-v4/test/fork/MarketEngineAaveSepoliaFork.t.sol`.
+
 ## Discovery, curation, registry
 
 Discover consumes GeckoTerminal pool data and assigns a risk score that ranks candidates; it never certifies a

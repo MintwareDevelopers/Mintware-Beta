@@ -12,7 +12,7 @@
 `#0B1440`, coral `#FF8F6B` for attention; the owner's lettered logo (`components/ui2/MintwareLogo.tsx`) and its "m"
 (`MintwareMark.tsx`). Story: "Put your tokens to work. Crypto today, real-world assets next." Words: Earn, Swap,
 Take out (never deposit, savings, invest, guaranteed, APY). Every public sentence must be true of what runs today:
-**earnings come from trading fees only; lending is not switched on** (adapters are idle), earning is test money,
+**earnings come from trading fees only; lending is not switched on** (adapters are idle; a lending market is built but not launched, see `rules/lp-gateway.md`), earning is test money,
 swapping is real money.
 
 Public: `/` (homepage), `/rwas`, `/issuers`, `/cards`, `/agents`, docs and legal pages, all under one header

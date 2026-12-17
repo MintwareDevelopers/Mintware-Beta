@@ -21,8 +21,8 @@ import type { LiveMarket } from '@/app/api/gateway/markets/route'
 import { MARKET_ENGINE_ABI } from '@/lib/web3/artifacts/marketEngine'
 import { buildGatewayDepositMessage, buildGatewayWithdrawMessage } from '@/lib/web3/signedActionMessages'
 import { applyToleranceBps } from '@/lib/marketEngine/math'
-import { describeProblem, ENGINE_ERRORS, RevertedError, type Problem } from '@/lib/earn/problem'
-import { pairSymbols, TEST_MONEY, tokenName } from '@/lib/earn/labels'
+import { describeProblem, ENGINE_ERRORS, problemKind, RevertedError, type Problem } from '@/lib/earn/problem'
+import { pairSymbols, testMoneyFor, tokenName } from '@/lib/earn/labels'
 import { jobStore } from './job'
 
 export const SLIPPAGE_TOLERANCE_BPS = 100
@@ -48,6 +48,7 @@ const ERC20 = [
   { type: 'function', name: 'balanceOf', stateMutability: 'view', inputs: [{ name: 'a', type: 'address' }], outputs: [{ type: 'uint256' }] },
   { type: 'function', name: 'mint', stateMutability: 'nonpayable', inputs: [{ name: 'to', type: 'address' }, { name: 'v', type: 'uint256' }], outputs: [] },
 ] as const
+const FAUCET = [{ type: 'function', name: 'mint', stateMutability: 'nonpayable', inputs: [{ name: 'token', type: 'address' }, { name: 'to', type: 'address' }, { name: 'v', type: 'uint256' }], outputs: [{ type: 'uint256' }] }] as const
 
 export function useMarket(slug: string) {
   const { address, isConnected } = useMintwareIdentity()
@@ -82,7 +83,7 @@ export function useMarket(slug: string) {
   const quoteDecimals = (quoteIs0 ? meta?.token0Decimals : meta?.token1Decimals) ?? 6
   const chainId = meta?.chainId ?? live?.chainId ?? null
   const explorer = marketChain(chainId ?? undefined)?.explorer ?? null
-  const testMoney = chainId == null ? null : TEST_MONEY[chainId] ?? null
+  const testMoney = testMoneyFor(chainId, meta?.quoteAsset ?? meta?.usdg)
 
   const loadMeta = useCallback(() => {
     setMetaState('loading')
@@ -127,6 +128,8 @@ export function useMarket(slug: string) {
   const matches = !!meta && meta.poolAddress.toLowerCase() === decoded
   const canDeposit = matches && !!meta?.usdg && (meta!.source === 'registry' ? meta!.live : true)
   const canWithdraw = matches
+  const lending = live?.lending === undefined ? 'unknown' as const : live.lending // not read yet is not the same as 'doesn’t lend'
+  const lends = lending !== null && lending !== 'unknown'
   const busy = ['quote', 'switch', 'approve', 'wallet', 'sending', 'record', 'minting'].includes(step)
 
   async function clients(mm: Meta) {
@@ -151,6 +154,15 @@ export function useMarket(slug: string) {
     if (p.kind === 'late' && sentId === undefined) p = { kind: 'offline', title: 'The network is slow', money: 'Still with you', note: 'Nothing was put in or taken out', body: 'Wait a minute, then try again.' }
     setProblem(p); setStep(p.kind === 'late' ? 'late' : 'problem'); setReview(null)
     if (sentId !== undefined) jobStore.set(sentId, { phase: p.kind === 'late' ? 'late' : 'problem', title: p.title })
+  }
+
+  /** When the lender can't be read the engine refuses without a reason, so ask the engine for its value: that
+   *  read does name the lender. Returns the clearer error, or the original one. */
+  async function explain(e: unknown): Promise<unknown> {
+    if (problemKind(e) !== 'unknown' || !meta) return e
+    try { await (await clients(meta)).pub.readContract({ address: meta.engineAddress ?? meta.positionManager, abi: ENGINE, functionName: 'totalNav' }) }
+    catch (why) { if (problemKind(why) === 'lender') return why }
+    return e
   }
 
   // The receipt decides what really happened: amounts come from the engine's own event, not from the estimate.
@@ -207,7 +219,7 @@ export function useMarket(slug: string) {
       if (estShares <= 0n) throw new Error('too small')
       setReview({ kind: 'deposit', amountAtomic: atomic, estShares, minShares: applyToleranceBps(estShares, SLIPPAGE_TOLERANCE_BPS) })
       setStep('review')
-    } catch (e) { fail(e) }
+    } catch (e) { fail(await explain(e)) }
   }
   async function confirmDeposit() {
     if (!meta || !meta.usdg || review?.kind !== 'deposit') return
@@ -234,7 +246,7 @@ export function useMarket(slug: string) {
       const q = quoteIs0 ? legs[1] : legs[2], p = quoteIs0 ? legs[2] : legs[1]
       setReview({ kind: 'withdraw', sharesToBurn: burn, estQuote: q, estPaired: p, minQuote: applyToleranceBps(q, SLIPPAGE_TOLERANCE_BPS), minPaired: applyToleranceBps(p, SLIPPAGE_TOLERANCE_BPS) })
       setStep('review')
-    } catch (e) { fail(e) }
+    } catch (e) { fail(await explain(e)) }
   }
   async function confirmWithdraw() {
     if (!meta || review?.kind !== 'withdraw') return
@@ -260,7 +272,14 @@ export function useMarket(slug: string) {
     try {
       const { eth, signer, pub } = await clients(meta)
       await ensureChain(eth, meta)
-      const h = await signer.writeContract({ address: meta.usdg, abi: ERC20, functionName: 'mint', args: [address as Hex, parseUnits('1000', quoteDecimals)] })
+      const thousand = parseUnits('1000', quoteDecimals)
+      let h: Hex
+      if (testMoney.faucet) {
+        // The faucet has a wait between uses, so ask first: a refusal here costs no network fee.
+        const ask = { address: testMoney.faucet, abi: FAUCET, functionName: 'mint', args: [meta.usdg, address as Hex, thousand] } as const
+        await pub.simulateContract({ ...ask, account: address as Hex })
+        h = await signer.writeContract(ask)
+      } else h = await signer.writeContract({ address: meta.usdg, abi: ERC20, functionName: 'mint', args: [address as Hex, thousand] })
       const rc = await pub.waitForTransactionReceipt({ hash: h })
       if (rc.status !== 'success') throw new RevertedError()
       await fetchWallet(); setStep('idle')
@@ -278,7 +297,7 @@ export function useMarket(slug: string) {
 
   return {
     address, isConnected, connect, meta, metaState, live, pos, posState, amount, setAmount, pct, setPct, step, review, pending, problem, result, wallet,
-    base, quote, name, href, chainId, explorer, testMoney, quoteDecimals, hasPos, shares, canDeposit, canWithdraw, busy,
+    base, quote, name, href, chainId, explorer, testMoney, lending, lends, quoteDecimals, hasPos, shares, canDeposit, canWithdraw, busy,
     loadMeta, fetchPosition, reviewDeposit, confirmDeposit, reviewWithdraw, confirmWithdraw, checkAgain, retryRecord, getTestDollars, reset, fmt, fmtPaired, worthOf,
   }
 }

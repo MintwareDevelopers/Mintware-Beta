@@ -5,7 +5,7 @@ import { HomeTour } from '@/components/site/HomeTour'
 import { HomeMarkets } from '@/components/site/HomeMarkets'
 
 // Homepage (blue redesign, 2026-12). Every sentence here has to be true of what runs today: earning is on test
-// networks and comes from trading fees only (no lending yet); swapping is real. Asset types we don't have are "next".
+// networks and comes from trading fees, plus lending only in markets whose page says so; swapping is real. Asset types we don't have are "next".
 
 const wrap = 'mx-auto max-w-[1240px] px-[clamp(16px,3vw,32px)]'
 const h2 = 'text-[clamp(36px,4.9vw,64px)] leading-[1.02]'
@@ -28,7 +28,7 @@ const NEXT: [string, string, string][] = [
 ]
 const FAQ: [string, string][] = [
   ['Is this real money?', 'Earning isn’t. It runs on public test networks, with test money anyone can get for free. The swap page is real: it trades real tokens on live networks.'],
-  ['Where do the earnings come from?', 'From the fees people pay when they trade in a market. Lending out money the market doesn’t need is planned, and isn’t switched on yet.'],
+  ['Where do the earnings come from?', 'From the fees people pay when they trade in a market. Each market’s page says what it earns from today, including whether it lends out dollars it isn’t using.'],
   ['What do I get when I take out?', 'Your share of both tokens in the market, so some dollars and some of the other token. The mix depends on prices that day. If the market can’t pay all of it at once, you’re paid part and keep the rest.'],
   ['Who holds my tokens?', 'A public contract on the network, and your wallet holds your share of it. Mintware can’t move your share.'],
   ['Does Mintware sell property or shares?', 'No. The company behind an asset creates and runs its token. Mintware gives that token somewhere to trade.'],

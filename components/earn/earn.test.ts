@@ -17,7 +17,7 @@ import { EarnPortfolio } from './EarnPortfolio'
 
 const base = {
   step: 'idle', isConnected: true, metaState: 'ok', posState: 'ok', canDeposit: true, canWithdraw: true, amount: '', pct: 100, hasPos: true, quote: 'USDC', name: 'Ether', quoteDecimals: 6,
-  wallet: { dollars: 50_000_000n, gas: 1n }, testMoney: null, explorer: 'https://x', review: null, pending: null, problem: null, result: null,
+  wallet: { dollars: 50_000_000n, gas: 1n }, testMoney: null, lending: null, lends: false, explorer: 'https://x', review: null, pending: null, problem: null, result: null,
   fmt: (a: bigint) => (Number(a) / 1e6).toFixed(2), fmtPaired: (a: bigint) => (Number(a) / 1e18).toString(), reset() {}, loadMeta() {},
 } as unknown as MarketState
 const panel = (patch: object, closed = false) => renderToStaticMarkup(createElement(Panel, { m: { ...base, ...patch } as MarketState, closed }))
@@ -74,4 +74,14 @@ it('never shows $0 when a market couldn’t be checked', () => {
   const html = renderToStaticMarkup(createElement(EarnPortfolio))
   expect(html).toContain('We couldn’t check every market')
   expect(html).not.toContain('$0')
+})
+
+it('names the maker of the test dollars when another test token has the same name', () => {
+  const html = panel({ testMoney: { mint: true, faucet: '0x1', maker: 'Aave', gas: 'https://g' }, wallet: { dollars: 0n, gas: 1n } })
+  expect(html).toContain('This market uses Aave’s test USDC')
+  expect(html).toContain('Get 1,000 test USDC')
+})
+it('says a market earns from lending only when it does', () => {
+  expect(panel({})).not.toContain('lending')
+  expect(panel({ lends: true, lending: { venue: 'Aave', lentQuote: 1, ratePct: 0.05 } })).toContain('Trading fees and lending')
 })

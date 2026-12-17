@@ -3,6 +3,7 @@ import { marketEnginePublicClient } from '@/lib/gateway/chain'
 import { listMarketEngines, marketEngineConfig } from '@/lib/gateway/marketEngine'
 import { MARKET_ENGINE_ABI } from '@/lib/web3/artifacts/marketEngine'
 import { MARKET_CHAINS } from '@/lib/chains/marketChains'
+import { readFixedPrice, readLending, type Lending } from '@/lib/gateway/lending'
 import { createTokenBucket } from '@/lib/gateway/sparkline'
 
 export const dynamic = 'force-dynamic'
@@ -27,6 +28,10 @@ export type LiveMarket = {
   /** marked NAV in quote units (decimals applied); null when the chain read failed */
   navQuote: number | null
   feePct: number | null
+  /** spare dollars lent out: null = this market doesn't lend; 'unknown' = the read failed */
+  lending: Lending | null | 'unknown'
+  /** the test price was set once at launch; null = couldn't tell */
+  fixedPrice: boolean | null
   /** every registry market accepts deposits; reads + receipts route to its own chain (marketEngineConfigForPool) */
   depositable: boolean
 }
@@ -44,6 +49,7 @@ async function readMarket(inst: Awaited<ReturnType<typeof listMarketEngines>>[nu
     client.readContract({ address: inst.engineAddress, abi: MARKET_ENGINE_ABI, functionName: 'poolKey' }).catch(() => null),
   ])
   const dec = decimals == null ? null : Number(decimals)
+  const [lending, fixedPrice] = await Promise.all([readLending(client, inst, dec), readFixedPrice(client, inst.engineAddress)])
   const fee = key == null ? null : Number((key as { fee: number | bigint }).fee)
   return {
     poolAddress: inst.poolAddress,
@@ -54,6 +60,8 @@ async function readMarket(inst: Awaited<ReturnType<typeof listMarketEngines>>[nu
     quoteDecimals: dec,
     navQuote: nav == null || dec == null ? null : Number(nav) / 10 ** dec,
     feePct: fee == null || fee >= 0x800000 ? null : fee / 10_000,
+    lending,
+    fixedPrice,
     depositable,
   }
 }

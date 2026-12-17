@@ -61,7 +61,7 @@ function WalletControl() {
         className="mw-btn-quiet !min-h-[40px] !px-2.5 !gap-2 text-[13px] !font-medium"
       >
         <span className="w-6 h-6 rounded-full shrink-0" style={{ background: 'var(--mw-sheen)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.6)' }} aria-hidden />
-        <span className="font-geist-mono">{shortAddr(address)}</span>
+        <span className="font-geist-mono whitespace-nowrap max-[420px]:text-[12px]">{shortAddr(address)}</span>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="text-ink-soft"><path d="m6 9 6 6 6-6" /></svg>
       </button>
       {open && (
