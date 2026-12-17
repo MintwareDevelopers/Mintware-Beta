@@ -2,6 +2,7 @@
 // The homepage pictures from the blue design: the app window rising out of the ribbon, who pays you, the way out,
 // being paid in parts, and the glass cube. Examples are labelled as examples; anything stated as fact is true today.
 import Link from 'next/link'
+import { useEffect, useState } from 'react'
 import { TokenDot } from '@/components/earn/ui'
 import { useMarkets } from '@/components/earn/useEarn'
 import { pairSymbols, tokenName } from '@/lib/earn/labels'
@@ -57,36 +58,73 @@ const Float = ({ className, delay, children }: { className: string; delay: strin
   <div aria-hidden="true" className={`absolute z-[2] max-[1099px]:hidden ew-float flex gap-3 items-center rounded-[16px] px-4 py-3 text-[14.5px] leading-[1.35] ${className}`} style={{ animationDelay: delay, background: '#ffffffeb', backdropFilter: 'blur(14px)', boxShadow: '0 22px 50px -18px #1a2fb07a, 0 0 0 1px #fff' }}>{children}</div>
 )
 
-/** Who pays you: traders always, borrowers in markets that lend. Names today's lending markets from chain. */
+/** How every dollar earns: one dollar goes in, works two ways, and its share comes back. Names today's lending
+ *  markets from chain; shows no rates (test networks have too little trading to show an honest one). */
 export function PayFlow() {
   const m = useMarkets()
   const lenders = m.data.filter((x) => x.lending && x.lending !== 'unknown').map((x) => tokenName(pairSymbols(x.pairLabel)[0]))
   const today = m.state !== 'ok' ? null : lenders.length ? `Today that’s the ${lenders.join(' and ')} market${lenders.length > 1 ? 's' : ''}.` : 'No market lends today.'
+  const cards: [string, string, string][] = [
+    ['#FF8F6B', 'It works in trades', 'Every time someone swaps in the market, they pay a small fee. It stays in the market, shared by everyone in it.'],
+    ['#2746FF', 'Spare dollars are lent out', `Dollars the market isn’t using can be lent out, and borrowers pay interest on them. Only in markets that lend.${today ? ` ${today}` : ''}`],
+  ]
   return (
     <div>
-      <h2 className="text-[clamp(36px,4.9vw,64px)] leading-[1.02]">See who’s paying you</h2>
-      <p className="mt-4 text-[19px] leading-[1.5] max-w-[50ch]" style={{ color: 'var(--mw-ink-2)' }}>Your earnings have up to two sources, and each market’s page shows which.</p>
-      <div className="rounded-[22px] mt-9 px-[clamp(16px,3vw,40px)] pt-2 pb-6" style={{ background: PALE }}>
-        <Flow vertical={false} />
-        <Flow vertical />
-        <p className="mt-2 text-[14.5px] max-w-[80ch]" style={ink3}>Borrowers only pay in markets that lend their spare dollars.{today ? ` ${today}` : ''} There isn’t enough trading on test networks to show a yearly rate, so we don’t show one.</p>
+      <h2 className="text-[clamp(36px,4.9vw,64px)] leading-[1.02]">How every dollar earns</h2>
+      <p className="mt-4 text-[19px] leading-[1.5] max-w-[52ch]" style={{ color: 'var(--mw-ink-2)' }}>Follow one dollar. It goes into a market, works in two ways, and your share comes back to you.</p>
+      <div className="rounded-[28px] mt-9 px-[clamp(14px,3vw,40px)] py-[clamp(18px,3vw,34px)] overflow-hidden" style={{ background: 'linear-gradient(180deg,#EEF2FD,#F6F8FF)' }}>
+        <DollarFlow vertical={false} />
+        <DollarFlow vertical />
       </div>
+      <div className="grid gap-4 mt-4 min-[860px]:grid-cols-2">{cards.map(([c, t, d]) => (
+        <div key={t} className="ew-card p-6 flex gap-4"><i className="w-3 rounded-full shrink-0" style={{ background: c }} aria-hidden="true" /><span><h3 className="text-[22px] font-medium">{t}</h3><p className="mt-1.5 text-[16px] leading-[1.55]" style={{ color: 'var(--mw-ink-2)' }}>{d}</p></span></div>))}</div>
     </div>
   )
 }
-function Flow({ vertical: v }: { vertical: boolean }) {
-  const W = v ? 340 : 1100, H = v ? 560 : 330
-  const P = v ? { a: [82, 56], b: [258, 56], c: [170, 286], d: [170, 500] } : { a: [150, 86], b: [150, 244], c: [560, 165], d: [955, 165] }
-  const cv = (p: number[], q: number[]) => v ? `M${p}C${p[0]},${(p[1] + q[1]) / 2} ${q[0]},${(p[1] + q[1]) / 2} ${q}` : `M${p}C${(p[0] + q[0]) / 2},${p[1]} ${(p[0] + q[0]) / 2},${q[1]} ${q}`
-  const ln = (p: number[], q: number[], w: number, c: string) => <><path d={cv(p, q)} fill="none" stroke={c} strokeWidth={w} opacity=".32" /><path className="ew-flow" d={cv(p, q)} fill="none" stroke={c} strokeWidth="5" /></>
-  const nd = (p: number[], a: string, b: string) => <g transform={`translate(${p})`}><rect x={v ? -80 : -128} y="-40" width={v ? 160 : 256} height="80" rx="20" fill="#fff" /><text x={v ? 0 : -104} y="-6" textAnchor={v ? 'middle' : 'start'} fontSize={v ? 16 : 19} fontWeight="600" fill="#0B1440">{a}</text><text x={v ? 0 : -104} y="18" textAnchor={v ? 'middle' : 'start'} fontSize={v ? 13.5 : 16} fill="#566089">{b}</text></g>
+
+/** Two ribbons split from your dollar and merge back to you, with coins travelling along them. */
+function DollarFlow({ vertical: v }: { vertical: boolean }) {
+  const [moving, setMoving] = useState(false)
+  useEffect(() => { const q = matchMedia('(prefers-reduced-motion: reduce)'), on = () => setMoving(!q.matches); const t = setTimeout(on, 0); q.addEventListener('change', on); return () => { clearTimeout(t); q.removeEventListener('change', on) } }, [])
+  const W = v ? 360 : 1100, H = v ? 640 : 360
+  // anchor points: your dollar, the two lanes, and you
+  const A = v ? [180, 70] : [110, 180], B = v ? [180, 570] : [990, 180]
+  const top = v ? 'M180 70 C180 200 70 220 70 320 S180 440 180 570' : 'M110 180 C300 180 330 70 550 70 S800 180 990 180'
+  const bot = v ? 'M180 70 C180 200 290 220 290 320 S180 440 180 570' : 'M110 180 C300 180 330 290 550 290 S800 180 990 180'
+  const laneA = v ? [70, 320] : [550, 70], laneB = v ? [290, 320] : [550, 290]
+  // Coins travel with the SVG's own animation (the site's CSS pipeline drops motion-path rules). None for reduced motion.
+  const coin = (path: string, delay: number, color: string, key: string) => moving ? (
+    <g key={key} opacity="0">
+      <circle r="11" fill="#fff" stroke={color} strokeWidth="3" /><text y="4.5" textAnchor="middle" fontSize="12" fontWeight="700" fill={color}>$</text>
+      <animateMotion dur="4.8s" begin={`${delay}s`} repeatCount="indefinite" path={path} />
+      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.92;1" dur="4.8s" begin={`${delay}s`} repeatCount="indefinite" />
+    </g>
+  ) : null
+  const label = (at: number[], t: string, s: string, c: string) => (
+    <g transform={`translate(${at[0]} ${at[1]})`}>
+      <rect x={v ? -74 : -118} y="-30" width={v ? 148 : 236} height="60" rx="18" fill="#fff" stroke={c} strokeOpacity=".35" />
+      <text y="-4" textAnchor="middle" fontSize={v ? 14.5 : 17} fontWeight="600" fill="#0B1440">{t}</text>
+      <text y="17" textAnchor="middle" fontSize={v ? 12.5 : 14} fill="#566089">{s}</text>
+    </g>
+  )
   return (
-    <svg className={`${v ? 'min-[720px]:hidden' : 'max-[719px]:hidden'} mt-8 w-full h-auto`} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Traders pay a fee on every swap. In markets that lend, borrowers pay interest on spare dollars. Both go to the market, and you get your share." style={{ fontFamily: 'var(--font-geist, Geist), Arial' }}>
-      {ln(P.a, P.c, 46, '#FF8F6B')}{ln(P.b, P.c, 34, '#2746FF')}{ln(P.c, P.d, 66, '#4F86FF')}
-      {nd(P.a, 'Traders', v ? 'a fee on every swap' : 'pay a fee on every swap')}
-      {nd(P.b, 'Borrowers', v ? 'interest, if it lends' : 'pay interest, if it lends')}
-      <g transform={`translate(${P.c})`}><circle r={v ? 66 : 78} fill="#fff" /><circle r={v ? 50 : 60} fill="#2746FF" /><path transform={`scale(${v ? 1.5 : 1.8}) translate(-13.5,-13.5)`} d="M7 19v-9l6.5 6 6.5-6v9" fill="none" stroke="#fff" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round" /></g>
-      {nd(P.d, 'You', v ? 'your share' : 'your share of both')}
+    <svg className={`${v ? 'min-[720px]:hidden' : 'max-[719px]:hidden'} block w-full h-auto`} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Your dollar goes into a market and splits two ways: it works in trades, where swaps pay fees, and spare dollars are lent out, where borrowers pay interest in markets that lend. Both come back to you as your share." style={{ fontFamily: 'var(--font-geist, Geist), Arial' }}>
+      <defs>
+        <linearGradient id={`fa${v}`} x1="0" x2="1" y1="0" y2={v ? 1 : 0}><stop stopColor="#FFB59B" /><stop offset=".5" stopColor="#FF8F6B" /><stop offset="1" stopColor="#FFB59B" /></linearGradient>
+        <linearGradient id={`fb${v}`} x1="0" x2="1" y1="0" y2={v ? 1 : 0}><stop stopColor="#6AA5FF" /><stop offset=".5" stopColor="#2746FF" /><stop offset="1" stopColor="#6AA5FF" /></linearGradient>
+      </defs>
+      <path d={top} fill="none" stroke={`url(#fa${v})`} strokeWidth="34" strokeLinecap="round" opacity=".28" />
+      <path d={bot} fill="none" stroke={`url(#fb${v})`} strokeWidth="34" strokeLinecap="round" opacity=".28" />
+      <path className="ew-flow" d={top} fill="none" stroke="#FF8F6B" strokeWidth="4" />
+      <path className="ew-flow" d={bot} fill="none" stroke="#2746FF" strokeWidth="4" />
+      {[0, 1.6, 3.2].map((d) => coin(top, d, '#E5603F', `a${d}`))}
+      {[0.8, 2.4, 4].map((d) => coin(bot, d, '#1F3BE0', `b${d}`))}
+      {label(laneA, 'Works in trades', 'swaps pay a fee', '#FF8F6B')}
+      {label(laneB, 'Lent out when spare', 'borrowers pay interest', '#2746FF')}
+      <g transform={`translate(${A[0]} ${A[1]})`}><circle r={v ? 44 : 56} fill="#fff" /><circle r={v ? 34 : 44} fill="#0B1440" /><text y={v ? 8 : 10} textAnchor="middle" fontSize={v ? 24 : 30} fontWeight="600" fill="#fff" style={{ fontFamily: 'var(--font-funnel, Funnel Display), sans-serif' }}>$1</text></g>
+      <text x={A[0]} y={A[1] + (v ? -58 : 82)} textAnchor="middle" fontSize={v ? 14 : 16} fontWeight="600" fill="#0B1440">Your dollar goes in</text>
+      <g transform={`translate(${B[0]} ${B[1]})`}><circle r={v ? 44 : 56} fill="#fff" /><circle r={v ? 34 : 44} fill="#2746FF" /><g transform={`scale(${v ? 1.3 : 1.65}) translate(-10 -10)`} fill="none" stroke="#fff" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round"><path d="M3 6.5h14v10H3z" /><path d="M3 6.5l10-3v3" /><path d="M13 11.5h4" /></g></g>
+      <text x={B[0]} y={B[1] + (v ? 64 : 82)} textAnchor="middle" fontSize={v ? 14 : 16} fontWeight="600" fill="#0B1440">Your share comes back</text>
     </svg>
   )
 }
