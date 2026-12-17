@@ -147,7 +147,7 @@ function Kicker({ no, children }: { no: string; children: ReactNode }) {
   return (
     <div className="flex items-baseline gap-3 mb-4">
       <span className="font-mono font-semibold text-[12.5px] text-peri-deep tracking-[0.04em] pt-[0.3em]">{no}</span>
-      <h2 className="font-atx-display font-semibold text-[clamp(1.4rem,3.2vw,1.85rem)] leading-[1.12] tracking-[-0.02em]">{children}</h2>
+      <h2 className="font-semibold text-[clamp(1.4rem,3.2vw,1.85rem)] leading-[1.12] tracking-[-0.02em]">{children}</h2>
     </div>
   )
 }
@@ -159,11 +159,11 @@ export default function LegalDisclosuresPage() {
       <main className="mx-auto max-w-[820px] px-6 max-[700px]:px-4 py-[44px]">
 
         {/* hero */}
-        <div className="text-[11px] uppercase tracking-[0.16em] font-semibold text-peri-deep font-atx-display">
+        <div className="text-[13px] font-semibold text-peri-deep">
           Legal &amp; Disclosures
         </div>
-        <h1 className="font-atx-display font-bold text-[clamp(2rem,5.4vw,3rem)] leading-[1.04] tracking-[-0.03em] mt-3.5">
-          Software, not a<br /><span className="text-gradient-accent">financial intermediary.</span>
+        <h1 className="text-[clamp(44px,5.6vw,76px)] leading-[.98] mt-4 text-balance">
+          Software, not a financial intermediary.
         </h1>
         <p className="text-ink-mid text-[clamp(1.02rem,2.2vw,1.28rem)] leading-[1.5] max-w-[60ch] mt-5">
           Mintware builds the tools; <span className="text-ink font-medium">users hold their own keys and act for themselves.</span> Future
@@ -180,7 +180,7 @@ export default function LegalDisclosuresPage() {
         {/* read-first banner */}
         <div className="rounded-[16px] border border-hair p-4 mt-5 text-[13.5px] text-ink-mid leading-[1.55]"
           style={{ background: 'linear-gradient(120deg, rgba(39, 70, 255,0.08), var(--color-ground-cool, #F4F6F9))' }}>
-          <span className="inline-block font-mono text-[10px] tracking-[0.1em] uppercase text-peri-deep border border-[rgba(39, 70, 255,0.3)] rounded-md px-1.5 py-0.5 mr-2 bg-white align-[2px]">Read first</span>
+          <span className="inline-block text-[13px] text-peri-deep border border-[rgba(39, 70, 255,0.3)] rounded-md px-1.5 py-0.5 mr-2 bg-white align-[2px]">Read first</span>
           This page is <b className="text-ink">information, not legal advice</b>. The product is on <b className="text-ink">testnet and unaudited</b> —
           nothing here is an offer, solicitation, or recommendation, and nothing here is a bank deposit or a promise of return. Read the
           <b className="text-ink"> risk disclosures</b> below before interacting with anything.
@@ -218,16 +218,16 @@ export default function LegalDisclosuresPage() {
             {BRIGHT_LINES.map((l) => (
               <div key={l.n} className="soft-card p-5 max-[560px]:p-4">
                 <div className="flex items-center gap-3 mb-2.5">
-                  <span className="font-atx-display font-bold text-[13px] text-white w-[28px] h-[28px] rounded-[9px] grid place-items-center shrink-0"
+                  <span className="font-bold text-[13px] text-white w-[28px] h-[28px] rounded-[9px] grid place-items-center shrink-0"
                     style={{ background: 'linear-gradient(135deg,var(--color-peri-mid),var(--color-peri))', boxShadow: '0 3px 10px rgba(39, 70, 255,.35)' }}>
                     {l.n}
                   </span>
-                  <h3 className="font-atx-display font-semibold text-[15.5px] tracking-[-0.01em]">{l.title}</h3>
+                  <h3 className="font-semibold text-[15.5px] tracking-[-0.01em]">{l.title}</h3>
                 </div>
                 <div className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-[13.5px] mt-1">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-mw-green pt-[3px]">Do</span>
+                  <span className="text-[13px] text-mw-green pt-[3px]">Do</span>
                   <span className="text-ink-mid leading-[1.5]">{l.do}</span>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#C0392B] pt-[3px]">Don’t</span>
+                  <span className="text-[13px] text-[#C0392B] pt-[3px]">Don’t</span>
                   <span className="text-ink-mid leading-[1.5]">{l.dont}</span>
                 </div>
               </div>
@@ -246,7 +246,7 @@ export default function LegalDisclosuresPage() {
               <thead>
                 <tr className="bg-ground-cool">
                   {['Regime', 'What triggers it', 'Why it doesn’t attach to Mintware'].map((h) => (
-                    <th key={h} className="text-left font-atx-display text-[10px] uppercase tracking-[0.1em] font-semibold text-ink-soft px-4 py-3 border-b border-hair">{h}</th>
+                    <th key={h} className="text-left text-[13px] font-semibold text-ink-soft px-4 py-3 border-b border-hair">{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -277,7 +277,7 @@ export default function LegalDisclosuresPage() {
               <div key={p.who} className={`soft-card p-5 ${p.mw ? 'border-[rgba(39, 70, 255,0.35)]' : ''}`}
                 style={p.mw ? { background: 'linear-gradient(180deg,#fff,rgba(39, 70, 255,0.07))' } : undefined}>
                 <div className="font-mono font-semibold text-[13.5px] text-ink tracking-[-0.01em]">{p.who}</div>
-                <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-peri-deep mt-0.5">{p.role}</div>
+                <div className="text-[13px] text-peri-deep mt-0.5">{p.role}</div>
                 <p className="text-[13px] text-ink-mid leading-[1.5] mt-2.5">{p.note}</p>
               </div>
             ))}
@@ -297,7 +297,7 @@ export default function LegalDisclosuresPage() {
           <div className="flex flex-col gap-3">
             {DISCLOSURES.map((d) => (
               <div key={d.title} className="soft-card p-5 max-[560px]:p-4 border-l-[4px]" style={{ borderLeftColor: 'var(--color-peri, #2746FF)' }}>
-                <h3 className="font-atx-display font-semibold text-[15.5px] tracking-[-0.01em] mb-2">{d.title}</h3>
+                <h3 className="font-semibold text-[15.5px] tracking-[-0.01em] mb-2">{d.title}</h3>
                 <p className="text-[14px] text-ink-mid leading-[1.55]">{d.body}</p>
               </div>
             ))}
@@ -336,8 +336,8 @@ export default function LegalDisclosuresPage() {
 function Fact({ k, v }: { k: string; v: string }) {
   return (
     <div className="rounded-[16px] border border-hair bg-white shadow-card p-4">
-      <div className="text-[10px] uppercase tracking-[0.1em] font-semibold text-ink-soft">{k}</div>
-      <div className="font-atx-display font-semibold text-[15px] mt-1">{v}</div>
+      <div className="text-[13px] font-semibold text-ink-soft">{k}</div>
+      <div className="font-semibold text-[15px] mt-1">{v}</div>
     </div>
   )
 }

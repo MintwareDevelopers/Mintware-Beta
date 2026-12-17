@@ -39,9 +39,9 @@ interface AgentScore {
 }
 
 // Design v2 (Privy-esque) helpers.
-const META_PILL = 'inline-flex items-center gap-1 rounded-full border border-hair px-[10px] py-[3px] text-[11px] font-semibold uppercase tracking-[0.06em]'
+const META_PILL = 'inline-flex items-center gap-1 rounded-full border border-hair px-[10px] py-[3px] text-[13px] font-semibold'
 const STAT_BOX = 'flex-1 min-w-[120px] rounded-xl bg-ground-cool border border-hair px-[14px] py-[10px]'
-const STAT_LABEL = 'text-[10px] font-semibold text-ink-soft uppercase tracking-[0.08em] mb-[5px]'
+const STAT_LABEL = 'text-[13px] font-semibold text-ink-soft mb-[5px]'
 
 function AgentProfileContent() {
   const { address: myAddress } = useAccount()
@@ -67,7 +67,7 @@ function AgentProfileContent() {
   const isMe = myAddress?.toLowerCase() === address
 
   return (
-    <div className="min-h-screen bg-white font-atx-display text-ink overflow-x-clip">
+    <div className="min-h-screen bg-white text-ink overflow-x-clip">
       <V2Nav />
       <div className="max-w-[640px] mx-auto px-6 pt-10 pb-20">
         <a href="/agents/leaderboard" className="inline-flex items-center gap-1.5 text-ink-mid text-[13px] no-underline mb-7 hover:text-ink">← Back to leaderboard</a>
@@ -114,8 +114,8 @@ function AgentProfileContent() {
               </div>
 
               <div className="text-center py-4">
-                <div className="font-atx-display text-[52px] font-semibold text-gradient-accent leading-none tracking-[-2px] tabular-nums">{agent.total_score.toLocaleString()}</div>
-                <div className="text-[12px] text-ink-mid mt-1 tracking-[0.1em] uppercase font-semibold">Attribution Score</div>
+                <div className="text-[52px] font-semibold leading-none tracking-[-2px] tabular-nums">{agent.total_score.toLocaleString()}</div>
+                <div className="text-[13px] text-ink-mid mt-1 font-semibold">Attribution Score</div>
                 {agent.rank && (
                   <span className="inline-block mt-2 text-[13px] text-ink-mid">Rank #{agent.rank}</span>
                 )}
@@ -150,7 +150,7 @@ function AgentProfileContent() {
 
             {/* ERC-8004 metadata card */}
             <div className="soft-card px-7 py-5 mb-5">
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-ink-soft tracking-[0.1em] uppercase mb-[14px]">
+              <div className="flex items-center gap-1.5 text-[13px] font-semibold text-ink-soft mb-[14px]">
                 ERC-8004 Identity
                 {agent.metadata_url && (
                   <a href={agent.metadata_url} target="_blank" rel="noopener noreferrer" className="ml-auto text-[11px] text-peri-deep no-underline font-semibold inline-flex items-center gap-1 px-[10px] py-1 rounded-full bg-ground-cool border border-hair hover:border-[rgba(39, 70, 255,0.4)]">
@@ -209,9 +209,9 @@ function AgentProfileContent() {
               const numColor  = sign === 'positive' ? 'text-coral2-deep' : sign === 'negative' ? 'text-[#D14343]' : 'text-ink-soft'
               return (
                 <div className="soft-card px-7 py-6 mb-5">
-                  <div className="text-[11px] font-semibold text-ink-soft tracking-[0.1em] uppercase mb-4">WETH P&amp;L</div>
+                  <div className="text-[13px] font-semibold text-ink-soft mb-4">WETH P&amp;L</div>
                   <div className="flex items-end gap-2 mb-5">
-                    <div className={`font-atx-display text-[36px] font-semibold leading-none tracking-[-1px] tabular-nums ${numColor}`}>
+                    <div className={`text-[36px] font-semibold leading-none tracking-[-1px] tabular-nums ${numColor}`}>
                       {prefix}{pnlEth.toFixed(4)} ETH
                     </div>
                     <div className="text-[14px] text-ink-mid mb-1.5 font-mono">
@@ -241,7 +241,7 @@ function AgentProfileContent() {
 
             {agent.last_mwp_hash && (
               <div className="soft-card p-4">
-                <div className="text-[12px] font-semibold text-ink-soft tracking-[0.1em] uppercase mb-2">Last MWP Hash</div>
+                <div className="text-[13px] font-semibold text-ink-soft mb-2">Last MWP Hash</div>
                 <div className="font-mono text-[11px] text-ink-mid break-all rounded-xl bg-ground-cool border border-hair px-[10px] py-2">{agent.last_mwp_hash}</div>
               </div>
             )}

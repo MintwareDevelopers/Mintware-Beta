@@ -31,9 +31,9 @@ export const metadata: Metadata = {
   description: 'The terms governing use of Mintware — Attribution, vaults, and the payments surface.',
 }
 
-const h1 = 'font-atx-display font-semibold text-ink tracking-[-0.03em] leading-[1.05] text-[clamp(1.9rem,3.6vw,2.7rem)] mb-2 [text-wrap:balance]'
-const h2 = 'font-atx-display font-semibold text-ink tracking-[-0.01em] text-[19px] mt-10 mb-2.5 pt-6 border-t border-hair scroll-mt-24'
-const h3 = 'font-atx-display font-semibold text-ink text-[15px] mt-5 mb-1.5'
+const h1 = 'text-ink leading-[1] text-[clamp(40px,5vw,64px)] mb-3 [text-wrap:balance]'
+const h2 = 'font-semibold text-ink tracking-[-0.01em] text-[19px] mt-10 mb-2.5 pt-6 border-t border-hair scroll-mt-24'
+const h3 = 'font-semibold text-ink text-[15px] mt-5 mb-1.5'
 const p = 'text-[14.5px] leading-[1.65] text-ink-mid mb-3 max-w-[76ch]'
 const ul = 'text-[14.5px] leading-[1.65] text-ink-mid mb-3 max-w-[76ch] list-disc pl-5 [&>li]:mb-1.5'
 const wrap = 'mx-auto max-w-[880px] px-6 max-[800px]:px-4 py-16'
@@ -64,12 +64,12 @@ export default function TermsPage() {
     <div className="min-h-screen font-geist bg-[#F6F8FF] text-ink overflow-x-clip">
       <V2Nav />
       <div className={wrap}>
-        <div className="text-[12px] uppercase tracking-[0.12em] font-semibold text-peri-deep mb-3">Legal</div>
+        <div className="text-[13px] font-semibold text-peri-deep mb-3">Legal</div>
         <h1 className={h1}>Terms of Service</h1>
         <p className="text-[13px] text-ink-soft mb-8">Last updated: August 19, 2026 · Effective on posting</p>
 
         <div className="soft-card p-5 mb-10">
-          <div className="text-[11px] uppercase tracking-[0.1em] font-semibold text-ink-soft mb-2">On this page</div>
+          <div className="text-[13px] font-semibold text-ink-soft mb-2">On this page</div>
           <nav className="grid grid-cols-2 max-[560px]:grid-cols-1 gap-x-6 gap-y-1">
             {SECTIONS.map(([id, label]) => (
               <a key={id} href={`#${id}`} className="text-[13px] text-peri-deep no-underline hover:underline py-0.5">{label}</a>

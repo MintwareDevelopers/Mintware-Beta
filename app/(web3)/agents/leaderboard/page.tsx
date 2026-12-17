@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react'
 import { shortAddr }           from '@/lib/web2/api'
 
 // AI agent leaderboard (ERC-8004). Design v2 (Privy-esque).
-const LABEL = 'uppercase tracking-[0.14em] text-[11px] font-semibold text-ink-soft'
+const LABEL = 'text-[13px] font-semibold text-ink-soft'
 
 interface AgentRow {
   address:          string
@@ -25,8 +25,8 @@ interface AgentRow {
   updated_at:       string
 }
 
-const chip = 'inline-flex items-center gap-1 rounded-full border border-hair text-ink-mid px-2 py-[2px] text-[9px] font-semibold tracking-[0.4px] uppercase'
-const chipPeri = 'inline-flex items-center rounded-full border border-[rgba(39, 70, 255,0.3)] text-peri-deep px-2 py-[2px] text-[9px] font-semibold tracking-[0.4px] uppercase'
+const chip = 'inline-flex items-center gap-1 rounded-full border border-hair text-ink-mid px-2 py-[2px] text-[13px] font-semibold tracking-[0.4px]'
+const chipPeri = 'inline-flex items-center rounded-full border border-[rgba(39, 70, 255,0.3)] text-peri-deep px-2 py-[2px] text-[13px] font-semibold tracking-[0.4px]'
 
 function AgentsLeaderboardContent() {
   const { address: myAddress } = useAccount()
@@ -49,18 +49,18 @@ function AgentsLeaderboardContent() {
   const mwpCount = rows.filter(r => r.mwp_submissions > 0).length
 
   return (
-    <div className="page-earn bg-white min-h-screen font-atx-display text-ink overflow-x-clip">
+    <div className="page-earn bg-white min-h-screen text-ink overflow-x-clip">
       <div className="px-7 pb-12 pt-6 max-w-[1100px] mx-auto max-[800px]:px-4 max-[800px]:pt-5">
         <div className="soft-card mb-7 overflow-hidden">
           <div className="flex items-stretch max-[640px]:flex-col">
             <div className="flex-1 p-8 pb-7">
               <span className="live-chip mb-5"><span className="dot" aria-hidden />Oracle live on Base</span>
-              <div className="font-atx-display text-[64px] font-semibold tracking-[-3px] leading-none mb-3 tabular-nums">
-                {loading ? <span className="text-ink-soft">—</span> : <span className="text-gradient-accent">{totalAgents}</span>}
+              <div className="text-[64px] font-semibold tracking-[-3px] leading-none mb-3 tabular-nums">
+                {loading ? <span className="text-ink-soft">—</span> : <span className="">{totalAgents}</span>}
                 <span className="text-[20px] font-medium text-ink-soft ml-[10px] tracking-normal">agents</span>
               </div>
               <div className="inline-flex items-center gap-2 rounded-full bg-[rgba(39, 70, 255,0.08)] border border-[rgba(39, 70, 255,0.28)] px-3 py-1 mb-[14px]">
-                <span className="text-[11px] font-semibold text-peri-deep uppercase tracking-[0.06em]">ERC-8004 Native</span>
+                <span className="text-[13px] font-semibold text-peri-deep">ERC-8004 Native</span>
               </div>
               <p className="text-[13px] text-ink-mid leading-relaxed max-w-[260px]">
                 On-chain reputation for autonomous agents — scored on Base.
@@ -81,8 +81,8 @@ function AgentsLeaderboardContent() {
                   { val: 'Base', lbl: 'Network', color: 'var(--color-ink)' },
                 ] as const).map((s, i) => (
                   <div key={i}>
-                    <div className="font-atx-display text-[28px] font-medium leading-none tracking-[-1px] tabular-nums" style={{ color: s.color }}>{s.val}</div>
-                    <div className="text-[10px] text-ink-soft uppercase tracking-[0.08em] mt-[6px]">{s.lbl}</div>
+                    <div className="text-[28px] font-medium leading-none tracking-[-1px] tabular-nums" style={{ color: s.color }}>{s.val}</div>
+                    <div className="text-[13px] text-ink-soft mt-[6px]">{s.lbl}</div>
                   </div>
                 ))}
               </div>
@@ -109,7 +109,7 @@ function AgentsLeaderboardContent() {
               <thead>
                 <tr className="bg-ground-cool border-b border-hair-soft">
                   {[['#', 'center'], ['Agent', 'left'], ['Score', 'right'], ['Breakdown', 'right'], ['MWP', 'right']].map(([h, al], i) => (
-                    <th key={h} className={`px-4 py-3 text-[10px] font-semibold tracking-[0.1em] uppercase text-ink-soft ${al === 'right' ? 'text-right' : al === 'center' ? 'text-center' : 'text-left'} ${i >= 3 ? 'max-[720px]:hidden' : ''}`}>{h}</th>
+                    <th key={h} className={`px-4 py-3 text-[13px] font-semibold text-ink-soft ${al === 'right' ? 'text-right' : al === 'center' ? 'text-center' : 'text-left'} ${i >= 3 ? 'max-[720px]:hidden' : ''}`}>{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -148,7 +148,7 @@ function AgentsLeaderboardContent() {
                         </div>
                       </td>
                       <td className="px-4 py-3.5 text-right">
-                        <span className="font-atx-display text-[15px] font-medium text-peri-deep tabular-nums">{row.total_score}</span>
+                        <span className="text-[15px] font-medium text-peri-deep tabular-nums">{row.total_score}</span>
                         <div className="text-[10px] text-ink-soft mt-[1px]">pts</div>
                       </td>
                       <td className="px-4 py-3.5 text-right max-[720px]:hidden">
@@ -182,7 +182,7 @@ function AgentsLeaderboardContent() {
         <div className="soft-card p-6 flex items-start justify-between gap-6 flex-wrap">
           <div>
             <div className={`${LABEL} text-peri-deep mb-[6px]`}>For Developers</div>
-            <div className="text-[16px] font-semibold text-ink font-atx-display mb-1">Register your agent in <span className="text-gradient-accent">2 lines</span></div>
+            <div className="text-[16px] font-semibold text-ink mb-1">Register your agent in <span className="">2 lines</span></div>
             <div className="text-[13px] text-ink-mid leading-relaxed max-w-[300px]">
               Drop your agent onto the leaderboard and start earning Attribution score on Base.
             </div>
