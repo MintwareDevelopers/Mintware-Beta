@@ -58,7 +58,9 @@ export function rwaStatus(unit: RwaUnitLive | null): RwaStatus | null {
   if (unit.source === 'cached') return { t: 'Current appraisal status unavailable — cached data', tone: 'warn' }
   if (!unit.engine?.activated) return { t: 'Engine inactive', tone: 'info' }
   if (!unit.hook) return { t: 'Appraisal unavailable', tone: 'warn' }
-  if (unit.hook.paused || !unit.hook.permissions.swappingEnabled) return { t: 'Trading paused', tone: 'warn' }
+  if (unit.hook.paused) return { t: 'Trading paused', tone: 'warn' }
+  // The issuer's switch being off is the normal state before a market opens, not a pause.
+  if (!unit.hook.permissions.swappingEnabled) return { t: 'Trading not open yet', tone: 'info' }
   if (!unit.hook.fresh && unit.hook.oracleReady) return { t: 'Appraisal stale — trading halted, exit window open', tone: 'warn' }
   if (!unit.hook.fresh) return { t: 'Appraisal expired — awaiting a new appraisal', tone: 'warn' }
   if (unit.hook.inCore) return { t: 'Trading inside the core band', tone: 'good' }
