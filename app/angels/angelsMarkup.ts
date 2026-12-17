@@ -66,7 +66,7 @@ export const ANGELS_HTML = `<!doctype html>
 <section class="slide" style="justify-content:center; align-items:flex-start; min-height:520px">
   <span class="num mono">01</span>
   <div class="logo"><svg width="34" height="34" viewBox="0 0 100 100" style="border-radius:10px;box-shadow:0 5px 14px -3px rgba(108,108,240,.6)"><defs><linearGradient id="mwc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A82F4"/><stop offset="1" stop-color="#6C6CF0"/></linearGradient></defs><rect width="100" height="100" rx="22" fill="url(#mwc)"/><ellipse cx="50" cy="55.5" rx="35" ry="7" fill="#fff"/><path d="M32,55.5 A18,18 0 0 1 68,55.5 Z" fill="#fff"/></svg>Mintware</div>
-  <h1 style="margin-top:28px">Every asset<br><span class="grad">deserves a market.</span></h1>
+  <h1 style="margin-top:28px">Every token<br><span class="grad">deserves a market.</span></h1>
   <p class="lede" style="margin-top:22px; font-size:1.3rem">Stocks, property, treasuries and digital dollars are all moving onto blockchains. Mintware makes sure there’s always a <b>fair place to buy and sell them</b> — and pays the people who make that possible.</p>
   <div class="row">
     <span class="pill"><span class="dot"></span>Seed round · confidential</span>
@@ -105,10 +105,10 @@ export const ANGELS_HTML = `<!doctype html>
   <span class="num mono">04</span>
   <div class="label">What we do</div>
   <h2>We let everyday holders <span class="grad">become the market.</span></h2>
-  <p class="lede" style="margin-top:18px">With Mintware, anyone can put one asset into a market and earn from every trade that flows through it — the income professional market makers have always kept for themselves.</p>
+  <p class="lede" style="margin-top:18px">With Mintware, anyone can put dollars into a market and earn from every trade that flows through it — the income professional market makers have always kept for themselves.</p>
   <div class="grid3" style="margin-top:26px">
     <div class="card"><h3>Earns trading fees</h3><p>A share of the fee every trade pays, while the market is busy.</p></div>
-    <div class="card"><h3>Earns while it waits</h3><p>When the money isn’t needed for trading, it’s lent out to earn interest instead of sitting still.</p></div>
+    <div class="card"><h3>Earns while it waits</h3><p>In markets that lend, money that isn’t needed for trading is lent out to earn interest instead of sitting still.</p></div>
     <div class="card"><h3>Never locked</h3><p>Take it out any time. No lock-ups, no notice periods.</p></div>
   </div>
   <div class="kicker"><b>Two income streams on the same balance</b> — and it’s always yours.</div>
@@ -120,7 +120,7 @@ export const ANGELS_HTML = `<!doctype html>
   <div class="label">Why it matters</div>
   <h2>Better for everyone <span class="grad">around the asset.</span></h2>
   <div class="grid3" style="margin-top:22px">
-    <div class="card"><h3>Holders</h3><p>Earn far more than a savings account, from the asset they already believe in.</p></div>
+    <div class="card"><h3>Holders</h3><p>Earn from every trade in the asset they already believe in.</p></div>
     <div class="card"><h3>Issuers</h3><p>A real, deep market from day one — funded by their own community, not a rented firm.</p></div>
     <div class="card"><h3>Traders</h3><p>Fair prices at any hour, without one sale swinging the market.</p></div>
   </div>
@@ -133,9 +133,9 @@ export const ANGELS_HTML = `<!doctype html>
   <div class="label">How it works</div>
   <h2>Add once. <span class="grad">It works on its own.</span></h2>
   <div class="grid3" style="margin-top:22px">
-    <div class="card"><h3>1 · Add</h3><p>Choose a market and add one asset. You get a share of that market.</p></div>
-    <div class="card"><h3>2 · Earn</h3><p>Our engine keeps the money trading when it’s busy and earning interest when it’s quiet.</p></div>
-    <div class="card"><h3>3 · Withdraw</h3><p>Cash out your share whenever you like.</p></div>
+    <div class="card"><h3>1 · Add</h3><p>Choose a market and put dollars in. You get a share of that market.</p></div>
+    <div class="card"><h3>2 · Earn</h3><p>Our engine keeps the money trading, and in markets that lend, earning interest when it isn’t needed.</p></div>
+    <div class="card"><h3>3 · Withdraw</h3><p>Take out your share whenever you like: some dollars and some of the token.</p></div>
   </div>
   <div class="kicker">It’s like owning a small piece of the stock exchange — <b>without having to run it.</b></div>
 </section>
@@ -167,7 +167,7 @@ export const ANGELS_HTML = `<!doctype html>
   <div class="label">Where we are</div>
   <h2>Built, and live <span class="grad">on testnet.</span></h2>
   <div class="grid3" style="margin-top:22px">
-    <div class="card"><h3>Live on testnet</h3><p>Our market engine runs on Robinhood’s test network, and adding and withdrawing works end-to-end in our live app.</p></div>
+    <div class="card"><h3>Live on testnet</h3><p>Our markets run on Robinhood’s and Base’s test networks, and putting money in and taking it out works end to end in our live app. One market already lends its spare dollars.</p></div>
     <div class="card"><h3>Backed</h3><p>Firma Labs is incubating us and anchoring this round.</p></div>
     <div class="card"><h3>Security-first</h3><p>An independent security audit comes before real money moves — the bar, not an afterthought.</p></div>
   </div>
@@ -179,7 +179,7 @@ export const ANGELS_HTML = `<!doctype html>
   <div class="label">How we make money</div>
   <h2>We earn <span class="grad">when the market earns.</span></h2>
   <div class="grid3" style="margin-top:22px">
-    <div class="card"><h3>A cut of trading fees</h3><p>10% of the fees a market earns — never a cut of anyone’s money.</p></div>
+    <div class="card"><h3>A cut of trading fees</h3><p>A share of the fees a market earns — never a cut of anyone’s money. The exact rate isn’t set yet.</p></div>
     <div class="card"><h3>Issuer launches</h3><p>Issuers pay to launch a curated market for their asset.</p></div>
     <div class="card"><h3>The card</h3><p>A small fee when people spend from their earning balance with a Mintware card.</p></div>
   </div>

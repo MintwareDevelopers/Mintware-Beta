@@ -94,7 +94,7 @@ export const DECK_HTML = `<!doctype html>
 <section class="slide" style="justify-content:center; align-items:flex-start; min-height:520px">
   <span class="num mono">01</span>
   <div class="logo"><svg width="34" height="34" viewBox="0 0 100 100" style="border-radius:10px;box-shadow:0 5px 14px -3px rgba(108,108,240,.6)"><defs><linearGradient id="mwc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A82F4"/><stop offset="1" stop-color="#6C6CF0"/></linearGradient></defs><rect width="100" height="100" rx="22" fill="url(#mwc)"/><ellipse cx="50" cy="55.5" rx="35" ry="7" fill="#fff"/><path d="M32,55.5 A18,18 0 0 1 68,55.5 Z" fill="#fff"/></svg>Mintware</div>
-  <h1 style="margin-top:28px">Every asset<br><span class="grad">deserves a market.</span></h1>
+  <h1 style="margin-top:28px">Every token<br><span class="grad">deserves a market.</span></h1>
   <p class="lede" style="margin-top:22px; font-size:1.3rem">Stocks, real-world assets and stablecoins are moving on-chain by the billions. Mintware gives them <b>deep, fair markets</b> — funded by the people who hold them, who earn what market makers earn.</p>
   <div class="row">
     <span class="pill"><span class="dot"></span>Seed round · confidential</span>
@@ -122,9 +122,9 @@ export const DECK_HTML = `<!doctype html>
   <span class="num mono">03</span>
   <div class="label">The solution</div>
   <h2>Mintware turns holders into <span class="grad">the market.</span></h2>
-  <p class="lede" style="margin-top:18px">Anyone can back a market with <b>one asset</b>. Mintware pools it into a shared position on Uniswap&nbsp;V4 that provides depth while the market trades, and earns lending yield while it waits. One share, one balance — <b>withdraw any time</b>.</p>
+  <p class="lede" style="margin-top:18px">Tokenizing makes a token. Liquidity makes it a market. Anyone can put dollars into a Mintware market: they join a shared position on Uniswap&nbsp;V4 that gives the token depth, and in markets that lend, spare dollars are lent out. One share, one balance — <b>take it out any time</b>.</p>
   <div class="grid3" style="margin-top:26px">
-    <div class="card"><h3>For holders</h3><p>Earn what market makers earn — trading fees plus idle yield — without managing a position.</p></div>
+    <div class="card"><h3>For holders</h3><p>Earn what market makers earn — a share of trading fees, plus lending interest in markets that lend — without managing a position.</p></div>
     <div class="card"><h3>For issuers</h3><p>Depth from day one, from your own community, that doesn’t leave when a contract ends.</p></div>
     <div class="card"><h3>For traders</h3><p>Tighter spreads and fair prices on tokenized stocks, RWAs and stablecoins, around the clock.</p></div>
   </div>
@@ -135,15 +135,15 @@ export const DECK_HTML = `<!doctype html>
 <section class="slide cool">
   <span class="num mono">04</span>
   <div class="label">How it works</div>
-  <h2>One asset in. <span class="grad">Two ways to earn.</span> Out any time.</h2>
+  <h2>Dollars in. <span class="grad">Earn from every trade.</span> Out any time.</h2>
   <div class="grid3" style="margin-top:22px">
-    <div class="card"><div class="mono" style="color:var(--peri-deep);font-weight:700;font-size:13px">01</div><h3 style="margin-top:8px">Add</h3><p>Deposit a single asset into a curated market. You receive one share of the shared position.</p></div>
-    <div class="card"><div class="mono" style="color:var(--peri-deep);font-weight:700;font-size:13px">02</div><h3 style="margin-top:8px">Earn</h3><p>The MarketEngine keeps capital in the pool while it trades and parks the rest in curated lending — fees plus yield on one balance.</p></div>
-    <div class="card"><div class="mono" style="color:var(--peri-deep);font-weight:700;font-size:13px">03</div><h3 style="margin-top:8px">Withdraw</h3><p>Redeem your share any time for your pro-rata slice of the market. Nothing is locked.</p></div>
+    <div class="card"><div class="mono" style="color:var(--peri-deep);font-weight:700;font-size:13px">01</div><h3 style="margin-top:8px">Add</h3><p>Put dollars into a curated market. You receive a share of the shared position.</p></div>
+    <div class="card"><div class="mono" style="color:var(--peri-deep);font-weight:700;font-size:13px">02</div><h3 style="margin-top:8px">Earn</h3><p>The MarketEngine keeps money in the pool so the token trades, and in markets that lend, puts spare dollars to work in lending.</p></div>
+    <div class="card"><div class="mono" style="color:var(--peri-deep);font-weight:700;font-size:13px">03</div><h3 style="margin-top:8px">Withdraw</h3><p>Take out your share any time: some dollars and some of the token. Nothing is locked; if the market can’t pay all at once, you’re paid in part.</p></div>
   </div>
   <div class="card" style="margin-top:20px; display:flex; gap:14px 18px; align-items:center; flex-wrap:wrap">
     <span class="pill"><span class="dot"></span>Live on testnet</span>
-    <span style="font-size:14px; color:var(--ink-mid); flex:1 1 300px">The MarketEngine is live on Robinhood Chain testnet, with deposit and withdraw running end-to-end through the production app.</span>
+    <span style="font-size:14px; color:var(--ink-mid); flex:1 1 300px">Markets are live on Robinhood Chain and Base test networks (Ether, Bitcoin and Pons), and putting money in and taking it out works end to end at mintware.finance. The Bitcoin market lends its spare dollars through Aave.</span>
     <div class="vrow" style="flex-basis:100%; margin-top:2px">
       <a class="vlink" href="https://mintware.finance/app/markets" target="_blank" rel="noopener">Open the live markets →</a>
       <a class="vlink" href="https://mintware.finance/the-math" target="_blank" rel="noopener">See the return model →</a>
@@ -197,7 +197,7 @@ export const DECK_HTML = `<!doctype html>
   <h2>Built, live on testnet, and <span class="grad">backed.</span></h2>
   <div class="grid2" style="margin-top:22px">
     <div class="card"><h3>Incubated &amp; backed</h3><p>Firma Labs is incubating Mintware and anchoring this round — capital and distribution, not just a check.</p></div>
-    <div class="card"><h3>MarketEngine live on testnet</h3><p>Deployed on Robinhood Chain testnet, fork-tested on Base, with deposit and withdraw verified end-to-end through the production app.</p></div>
+    <div class="card"><h3>Markets live on testnet</h3><p>Markets are live on Robinhood Chain and Base test networks (Ether, Bitcoin and Pons), and putting money in and taking it out works end to end at mintware.finance. The Bitcoin market lends its spare dollars through Aave.</p></div>
     <div class="card"><h3>Agent payments in production</h3><p>An x402 pay-per-call surface is live at mintware.finance today.</p></div>
     <div class="card"><h3>Security-first</h3><p>Multiple rounds of internal audits, exploit replays and fuzzing before any real value moves.</p></div>
   </div>
@@ -210,7 +210,7 @@ export const DECK_HTML = `<!doctype html>
   <div class="label">Business model</div>
   <h2>We earn when <span class="grad">the market earns.</span></h2>
   <div class="grid3" style="margin-top:22px">
-    <div class="card"><h3>Performance fee</h3><p>10% of the trading fees a market earns — never a cut of principal. Revenue scales with volume.</p></div>
+    <div class="card"><h3>A share of trading fees</h3><p>A cut of the trading fees a market earns — never of principal. The rate isn’t set yet. Revenue scales with volume.</p></div>
     <div class="card"><h3>Issuer curation</h3><p>Issuers pay to launch and list a curated, community-funded market for their asset.</p></div>
     <div class="card"><h3>Card</h3><p>Interchange on card spend from an earning balance, refilled automatically.</p></div>
   </div>
@@ -238,14 +238,16 @@ export const DECK_HTML = `<!doctype html>
   <div class="grid2" style="margin-top:22px">
     <div>
       <div class="statlab" style="margin-bottom:8px">Built</div>
-      <div class="check"><span class="tick">✓</span><span>MarketEngine live on Robinhood Chain testnet, with deposit and withdraw verified in the production app.</span></div>
-      <div class="check"><span class="tick">✓</span><span>Curated, ranked market discovery live at mintware.finance.</span></div>
+      <div class="check"><span class="tick">✓</span><span>Markets live on Robinhood Chain and Base test networks, with putting money in and taking it out verified at mintware.finance.</span></div>
+      <div class="check"><span class="tick">✓</span><span>A lending market on Base: spare dollars lent through Aave.</span></div>
+      <div class="check"><span class="tick">✓</span><span>Mintware OS: agents check every market and prepare steps; a person approves every move, on a permanent record.</span></div>
+      <div class="check"><span class="tick">✓</span><span>Live market data: Robinhood Chain’s busiest pools, refreshed every minute.</span></div>
       <div class="check"><span class="tick">✓</span><span>Agent x402 payments live in production.</span></div>
-      <div class="check"><span class="tick">✓</span><span>Card earning balance and automatic refill contracts built.</span></div>
     </div>
     <div>
       <div class="statlab" style="margin-bottom:8px">Next</div>
-      <div class="check"><span class="warn">→</span><span>Competitive audit and public bug bounty.</span></div>
+      <div class="check"><span class="warn">→</span><span>Outside audit and public bug bounty.</span></div>
+      <div class="check"><span class="warn">→</span><span>Market openings: an issuer’s team and its holders pair a new token together, and both earn.</span></div>
       <div class="check"><span class="warn">→</span><span>Capped mainnet launch on Robinhood Chain.</span></div>
       <div class="check"><span class="warn">→</span><span>First issuer partners and stock-token markets.</span></div>
       <div class="check"><span class="warn">→</span><span>Card issuing with Bridge and Stripe.</span></div>

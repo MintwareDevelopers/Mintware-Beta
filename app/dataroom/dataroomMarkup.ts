@@ -27,31 +27,32 @@ b{color:var(--ink)}
 <div class='top'><h1>Mintware — Investor Data Room</h1><p>Read-only preview of the drafts. Source files (editable) are in ~/Desktop/MintWare/data-room/.</p></div>
 <div class='toc'><a href='#s0'>One-Pager</a><a href='#s1'>V1 Revenue Model</a><a href='#s2'>Entity &amp; Deal Structure</a><a href='#s3'>Security Overview</a><a href='#s4'>Roadmap</a><a href='#s5'>Team &amp; Advisors</a><a href='#s6'>Data-Room Index</a></div>
 <section id='s0'><h2 class='doctitle'>MINTWARE — One-Page Summary</h2>
-<h3>Every asset deserves a market — deep, fair liquidity for tokenized stocks, RWAs and stablecoins</h3>
+<h3>Every token deserves a market — deep, fair liquidity for tokenized stocks, RWAs and stablecoins</h3>
 <p class='sub'>Confidential — prepared for prospective investors · December 2025</p>
-<p class=''>Mintware gives tokenized assets deep, fair markets funded by the people who hold them. A holder adds one asset; the MarketEngine keeps it in a shared Uniswap V4 position while the market trades and in curated lending while it waits, and the holder can withdraw at any time. The plan is a 10% performance fee on trading fees earned, never on principal.</p>
+<p class=''>Mintware gives tokenized assets deep, fair markets funded by the people who hold them. Tokenizing makes a token; liquidity makes it a market. A holder puts dollars into a market; the MarketEngine keeps them in a shared Uniswap V4 position so the token trades, lends spare dollars in markets that lend, and the holder can take their share out at any time. The plan is a share of the trading fees earned, never of principal; the rate is not set yet.</p>
 <h3>The problem</h3>
 <p class=''>Stocks, real-world assets and stablecoins are moving on-chain faster than markets can form around them. Thin liquidity means wide spreads, prices that jump on a single sale, and holders who cannot exit at a fair price. Issuers rent depth from market makers, who keep the trading income and leave when the contract ends.</p>
 <h3>The solution</h3>
-<p class=''>Mintware turns holders into the market. One asset in, one share out: capital earns trading fees while it is in the pool and lending yield while it is idle, in curated markets that are reviewed before they open. Issuers get community-funded depth from day one; holders earn what market makers earn.</p>
+<p class=''>Mintware turns holders into the market. Dollars in, one share out: money earns trading fees while it is in the pool and, in markets that lend, lending interest while it is spare, in curated markets that are reviewed before they open. Issuers get community-funded depth from day one; holders earn what market makers earn.</p>
 <h3>Why now</h3>
 <p class=''>Around $300B of stablecoins and $38B+ of tokenized real-world assets are on-chain, and tokenized stocks grew from under $1B to over $3B in a year. Robinhood has issued around 2,000 stock tokens on Robinhood Chain, where most on-chain value now sits in tokenized equities. The assets have arrived; the markets around them have not.</p>
 <h3>Where we are</h3>
 <ul>
-<li>Live on testnet — MarketEngine is deployed on Robinhood Chain testnet, with deposit and withdraw verified end-to-end through the production app; its adapters hold test assets without yield.</li>
+<li>Live on testnet — Markets are live on Robinhood Chain and Base test networks (Ether, Bitcoin and Pons), with putting money in and taking it out verified end to end at mintware.finance. The Bitcoin market lends its spare dollars through Aave; the others earn trading fees only.</li>
+<li>Mintware OS — agents check every market and prepare steps; a person approves every move, on a permanent record.</li>
 <li>Backed — incubated by Firma Labs, which is anchoring this round; agent x402 payments are live in production.</li>
 <li>Security-first — an independent audit is the gate before real customer funds move; we build to that bar.</li>
 </ul>
 <h3>Business model</h3>
-<p class=''>The plan is a 10% performance fee on trading fees a market earns, plus issuer fees for curated market launches and card interchange. No account fees, no lock-ins. We earn only when the market does.</p>
+<p class=''>The plan is a share of the trading fees a market earns (rate not yet set), plus issuer fees for curated market launches and, later, card interchange. No account fees, no lock-ins. We earn only when the market does.</p>
 <h3>The ask</h3>
 <p class=''>Raising $250,000 for ≈10% on a SAFE ($2.5M post-money cap) — ~12 months of runway to a guarded launch with our first issuer markets on Robinhood Chain, then a seed round at a higher valuation.</p>
 <p class='sub'>Mintware LLC · Delaware · team@mintware.org · mintware.finance</p></section><section id='s1'>
 <h2 class='doctitle'>V1 Revenue Model</h2>
 <p class='sub'>Editable spreadsheet — Mintware-V1-Revenue-Model.xlsx. Revenue is driven by trading volume, not depth.</p>
-<h3>What V1 is</h3><p>MarketEngine is live on Robinhood Chain testnet with a tUSDG/tPONS pool. Its adapters hold test assets without yield; historical proof records describe past testnet runs.</p>
-<h3>How Mintware earns</h3><p>The plan is to take a 10% performance fee on the trading fees a market earns. This fee is planned and is not currently collected from customer positions.</p>
-<h3>The model</h3><p><b>Mintware revenue = trading volume (earning fees) × pool fee tier × 10%.</b> The driver is volume, not the size of the deposit. Breakeven ≈ $500M annual volume at a 0.30% tier (far less on higher-fee pools).</p>
+<h3>What V1 is</h3><p>Markets are live on Robinhood Chain and Base test networks (Ether, Bitcoin and Pons), with putting money in and taking it out verified end to end at mintware.finance. The Bitcoin market lends its spare dollars through Aave; the others earn trading fees only.</p>
+<h3>How Mintware earns</h3><p>The plan is to take a share of the trading fees a market earns. The rate is not set; the model below assumes 10% for illustration. No fee is collected today.</p>
+<h3>The model</h3><p><b>Mintware revenue = trading volume (earning fees) × pool fee tier × Mintware’s share (10% assumed).</b> The driver is volume, not the size of the deposit. Breakeven ≈ $500M annual volume at a 0.30% tier (far less on higher-fee pools).</p>
 <h3>Revenue by annual volume (0.30% tier)</h3><table>
 <tr class='hdr'><th>Annual volume</th><th>Gross fees</th><th>Mintware revenue</th></tr>
 <tr><td>$10,000,000</td><td>$30,000</td><td>$3,000</td></tr>
@@ -65,7 +66,7 @@ b{color:var(--ink)}
 <tr><td>Warm</td><td>$500,000</td><td>$25,000,000</td><td>0.30%</td><td>$7,500</td></tr>
 <tr><td>Hot meme</td><td>$100,000</td><td>$20,000,000</td><td>1.00%</td><td>$20,000</td></tr>
 <tr><td>Viral launch</td><td>$50,000</td><td>$40,000,000</td><td>1.00%</td><td>$40,000</td></tr></table>
-<p class='sub'>The viral pool holds a fraction of the capital yet generates the most revenue — because it does the most volume (the user also carries the most IL there). Illustrative; only the 10% fee is a product fact.</p>
+<p class='sub'>The viral pool holds a fraction of the capital yet generates the most revenue — because it does the most volume (the user also carries the most IL there). Illustrative, including the 10% share, which is an assumption, not a set rate.</p>
 </section><section id='s2'><h2 class='doctitle'>MINTWARE LLC</h2>
 <h3>Company &amp; Deal-Structure Summary</h3>
 <p class='sub'>Confidential — prepared for prospective investors · December 2025</p>
@@ -86,7 +87,7 @@ b{color:var(--ink)}
 <tr><th class='k'>Contact</th><td>team@mintware.org</td></tr>
 </table>
 <h3>2 · What Mintware does</h3>
-<p class=''>Mintware gives tokenized assets deep, community-funded on-chain markets, with a planned 10% performance fee on trading fees earned — never on principal. MarketEngine is live on Robinhood Chain testnet; its adapters hold test assets without yield. Past testnet demonstrations are not a live customer product. An independent security audit is the gate before real customer funds move. Revenue detail is in the accompanying V1 Revenue Model.</p>
+<p class=''>Mintware gives tokenized assets deep, community-funded on-chain markets, with a planned share of the trading fees earned (rate not yet set) — never of principal. Markets are live on Robinhood Chain and Base test networks (Ether, Bitcoin and Pons), with putting money in and taking it out verified end to end at mintware.finance. The Bitcoin market lends its spare dollars through Aave; the others earn trading fees only. Past testnet demonstrations are not a live customer product. An independent security audit is the gate before real customer funds move. Revenue detail is in the accompanying V1 Revenue Model.</p>
 <h3>3 · The raise</h3>
 <table>
 <tr><th class='k'>Instrument</th><td>SAFE (Simple Agreement for Future Equity) — see the structural note in §5</td></tr>
@@ -154,7 +155,8 @@ b{color:var(--ink)}
 <p class='sub'>Confidential — prepared for prospective investors · December 2025</p>
 <h3>Now — pre-seed (live on testnet)</h3>
 <ul>
-<li>MarketEngine live on Robinhood Chain testnet, with deposit and withdraw verified in the production app.</li>
+<li>Markets live on Robinhood Chain and Base test networks, with putting money in and taking it out verified at mintware.finance; one market lends through Aave.</li>
+<li>Mintware OS live for operators: agents watch, people approve, everything recorded.</li>
 <li>Ongoing internal + independent security hardening.</li>
 </ul>
 <h3>This round — ~12 months, ~$250K</h3>
@@ -200,7 +202,7 @@ b{color:var(--ink)}
 <tr><th class='k'>Mintware-Team</th><td>Founders + advisors (draft)</td></tr>
 <tr><th class='k'>Investor deck</th><td>mintware.finance/deck — password on request</td></tr>
 <tr><th class='k'>Plain-English deck</th><td>mintware.finance/angels — password on request</td></tr>
-<tr><th class='k'>On-chain proof</th><td>mintware.finance/proof — a real settled transaction</td></tr>
+<tr><th class='k'>On-chain proof</th><td>mintware.finance/proof — every market read live, with explorer links</td></tr>
 </table>
 <p class='sub'>Formation certificate, EIN letter, and the SAFE (once finalized with counsel) are provided under diligence.</p>
 <p class='sub'>Contact: team@mintware.org</p></section>
