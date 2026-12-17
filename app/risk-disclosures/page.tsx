@@ -24,15 +24,15 @@ export const metadata: Metadata = {
   description: 'The real risks of using Mintware — Attribution, vaults, and the payments surface — stated plainly.',
 }
 
-const h1 = 'font-atx-display font-semibold text-ink tracking-[-0.03em] leading-[1.05] text-[clamp(1.9rem,3.6vw,2.7rem)] mb-2 [text-wrap:balance]'
-const h2 = 'font-atx-display font-semibold text-ink tracking-[-0.01em] text-[19px] mt-10 mb-2.5 pt-6 border-t border-hair scroll-mt-24'
+const h1 = 'text-ink leading-[1] text-[clamp(40px,5vw,64px)] mb-3 [text-wrap:balance]'
+const h2 = 'font-semibold text-ink tracking-[-0.01em] text-[19px] mt-10 mb-2.5 pt-6 border-t border-hair scroll-mt-24'
 const p = 'text-[14.5px] leading-[1.65] text-ink-mid mb-3 max-w-[76ch]'
 const wrap = 'mx-auto max-w-[880px] px-6 max-[800px]:px-4 py-16'
 
 function Risk({ t, children }: { t: string; children: React.ReactNode }) {
   return (
     <div className="rounded-2xl border border-hair border-l-[3px] border-l-coral2-deep bg-ground-cool px-[18px] py-4 my-3">
-      <div className="font-atx-display font-semibold text-[13.5px] text-ink mb-1">{t}</div>
+      <div className="font-semibold text-[13.5px] text-ink mb-1">{t}</div>
       <p className="text-[13.5px] leading-[1.55] text-ink-mid m-0">{children}</p>
     </div>
   )
@@ -56,12 +56,12 @@ export default function RiskDisclosuresPage() {
     <div className="min-h-screen font-geist bg-[#F6F8FF] text-ink overflow-x-clip">
       <V2Nav />
       <div className={wrap}>
-        <div className="text-[12px] uppercase tracking-[0.12em] font-semibold text-peri-deep mb-3">Legal</div>
+        <div className="text-[13px] font-semibold text-peri-deep mb-3">Legal</div>
         <h1 className={h1}>Risk Disclosures</h1>
         <p className="text-[13px] text-ink-soft mb-8">Last updated: October 29, 2026 · Incorporated into our <Link href="/terms" className="text-peri-deep">Terms of Service</Link> by reference</p>
 
         <div className="soft-card p-5 mb-10">
-          <div className="text-[11px] uppercase tracking-[0.1em] font-semibold text-ink-soft mb-2">On this page</div>
+          <div className="text-[13px] font-semibold text-ink-soft mb-2">On this page</div>
           <nav className="grid grid-cols-2 max-[560px]:grid-cols-1 gap-x-6 gap-y-1">
             {SECTIONS.map(([id, label]) => (
               <a key={id} href={`#${id}`} className="text-[13px] text-peri-deep no-underline hover:underline py-0.5">{label}</a>
