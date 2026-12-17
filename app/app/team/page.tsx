@@ -63,7 +63,7 @@ export default function TreasuryOverview() {
         <div className="relative flex items-start justify-between gap-4 flex-wrap">
           <div>
             <div className="text-[14px] text-ink-mid">Total treasury value</div>
-            <div className="font-geist-mono text-[clamp(38px,5.6vw,56px)] tracking-[-0.04em] leading-none mt-2">$7,943,204</div>
+            <div className="font-display text-[clamp(38px,5.6vw,56px)] leading-none mt-2">$7,943,204</div>
             <div className="text-[13.5px] text-ink-mid mt-3"><span className="font-geist-mono" style={{ color: 'var(--mw-gain)' }}>+$48,102</span> past 30 days · example</div>
           </div>
           <div className="flex gap-0.5 p-1 rounded-[12px] text-[12.5px] font-semibold" style={{ background: 'var(--mw-well)', boxShadow: 'var(--mw-inset)' }} aria-hidden>

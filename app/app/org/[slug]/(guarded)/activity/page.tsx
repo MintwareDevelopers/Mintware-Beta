@@ -153,7 +153,7 @@ export default function ActivityPage({ params }: { params: Promise<{ slug: strin
           <div className="mw-raise-lg relative overflow-hidden rounded-[24px] p-6">
             <div aria-hidden className="absolute -right-16 -top-20 w-56 h-56 rounded-full opacity-25 blur-[48px]" style={{ background: 'var(--mw-sheen)' }} />
             <div className="relative text-[13px] font-semibold text-ink-mid">Total spend {(from || to || type || status || category || q) ? '· filtered' : ''}</div>
-            <div className="relative font-geist-mono text-[clamp(32px,4.4vw,46px)] tracking-[-0.04em] mt-1.5">${usd(totalAtomic)}</div>
+            <div className="relative font-display text-[clamp(32px,4.4vw,46px)] mt-1.5">${usd(totalAtomic)}</div>
             <div className="relative text-[13px] text-ink-soft mt-1">{count} payment{count === 1 ? '' : 's'}</div>
           </div>
           <div className="mw-raise rounded-[24px] p-6">

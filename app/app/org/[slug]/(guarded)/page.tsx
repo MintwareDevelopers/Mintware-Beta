@@ -86,7 +86,7 @@ export default function OrgHome({ params }: { params: Promise<{ slug: string }> 
               </div>
               <div className="relative mt-6">
                 <div className="text-[14px] text-ink-mid">You&apos;ve supplied</div>
-                <div className="font-geist-mono text-[clamp(40px,6vw,60px)] tracking-[-0.04em] leading-none mt-2">
+                <div className="font-display text-[clamp(40px,6vw,60px)] leading-none mt-2">
                   {isConnected ? usd(data.member?.suppliedUsdc) : '—'}
                 </div>
                 <div className="text-[14px] text-ink-mid mt-3">Your position in this org&apos;s Treasury yield vault, held by your own wallet.</div>

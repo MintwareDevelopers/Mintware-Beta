@@ -139,7 +139,7 @@ export function AppShell({
         <nav className="flex-1 overflow-y-auto px-3 pb-3 flex flex-col gap-4">
           {groups.map((g, i) => (
             <div key={g.title ?? i}>
-              {g.title && <div className="mb-1.5 px-2 text-[11px] uppercase tracking-[0.08em] font-semibold text-ink-soft">{g.title}</div>}
+              {g.title && <div className="mb-1.5 px-2 text-[13px] font-semibold text-ink-soft">{g.title}</div>}
               <div className="flex flex-col gap-0.5 rounded-[14px] p-1" style={{ background: 'var(--mw-well)', boxShadow: 'var(--mw-inset)' }}>{g.items.map((n) => link(n, false))}</div>
             </div>
           ))}
