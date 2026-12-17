@@ -6,7 +6,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { MintwareMark } from '@/components/ui2/MintwareMark'
+import { MintwareLogo } from '@/components/ui2/MintwareLogo'
 
 const COPY = {
   app: {
@@ -19,10 +19,10 @@ const COPY = {
   },
   rwa: {
     chip: 'Mintware RWA', tag: 'Partner preview',
-    h1: 'The liquidity engine for regulated RWAs on Base.',
-    lede: 'Licensed issuers keep the licence and the compliance. Mintware gives each asset a market anchored to its appraisal, where idle liquidity keeps earning until a trade needs it.',
-    bullets: ['Permissionless liquidity, compliant ownership', 'Trades anchored to the appraised value', 'Every step proven on-chain, with transactions you can open'],
-    sub: '{c.sub}',
+    h1: 'A market for every property token.',
+    lede: 'Licensed issuers keep the licence and the compliance. Mintware gives each asset a market that stays near its appraisal.',
+    bullets: ['Issuer rules checked on every trade', 'Prices kept near the appraised value', 'Every step on-chain, with transactions you can open'],
+    sub: 'Use your partner preview code.',
     cta: 'Open RWA markets',
   },
 } as const
@@ -48,35 +48,30 @@ export function V2Access({ variant = 'app' }: { variant?: keyof typeof COPY }) {
   }
 
   return (
-    <main className="min-h-screen bg-[linear-gradient(180deg,#F3F2FE_0%,#FFFFFF_70%)] text-ink">
+    <main className="min-h-screen text-ink" style={{ background: 'var(--mw-ground)' }}>
       <header className="mx-auto flex max-w-[1120px] items-center justify-between px-6 pt-6 max-sm:px-4">
-        <a href="/" className="flex items-center gap-2 text-ink no-underline"><MintwareMark size={22} /><span className="font-atx-display text-[16px] font-bold tracking-[-0.02em]">Mintware</span></a>
-        <a href="/app/markets" className="text-[13px] font-medium text-ink-mid no-underline hover:text-ink">Open the markets →</a>
+        <a href="/" aria-label="Mintware home" className="inline-flex min-h-[44px] items-center text-ink no-underline"><MintwareLogo /></a>
+        <a href="/app/markets" className="ew-btn-2 !min-h-[42px]">See the markets</a>
       </header>
       <div className="mx-auto grid max-w-[1120px] grid-cols-[1.1fr_1fr] items-center gap-12 px-6 py-20 max-[860px]:grid-cols-1 max-sm:px-4 max-sm:py-12">
         <div>
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-hair bg-white px-3 py-1.5">
-            <MintwareMark size={18} />
-            <span className="text-[12px] font-semibold text-ink">{c.chip}</span>
-            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-peri-deep">{c.tag}</span>
-          </div>
-          <h1 className="mt-6 max-w-[16ch] font-atx-display text-[clamp(2.2rem,4.6vw,3.6rem)] font-semibold leading-[1.02] tracking-[-0.035em]">
+          <span className="rounded-[7px] px-2.5 py-1 text-[13px] font-semibold" style={{ background: 'var(--mw-pale)', color: '#1F3BE0' }}>{c.chip} · {c.tag}</span>
+          <h1 className="mt-5 max-w-[14ch] text-[clamp(44px,5.6vw,76px)] leading-[.98] text-balance">
             {c.h1}
           </h1>
-          <p className="mt-5 max-w-[56ch] text-[16px] leading-[1.6] text-ink-mid">
+          <p className="mt-6 max-w-[34em] text-[clamp(17px,1.6vw,20px)] leading-[1.5]" style={{ color: 'var(--mw-ink-2)' }}>
             {c.lede}
           </p>
-          <ul className="mt-7 grid gap-2.5 text-[14px] text-ink-mid">
+          <ul className="mt-7 grid gap-3 text-[16px]" style={{ color: 'var(--mw-ink-2)' }}>
             {c.bullets.map((t) => (
-              <li key={t} className="flex items-center gap-2.5"><span className="h-1.5 w-1.5 rounded-full bg-peri" />{t}</li>
+              <li key={t} className="flex items-center gap-2.5"><span className="h-2 w-2 rounded-full" style={{ background: '#2746FF' }} />{t}</li>
             ))}
           </ul>
         </div>
 
-        <form onSubmit={submit} className="rounded-[24px] border border-hair bg-white p-8 shadow-[0_16px_48px_rgba(11, 20, 64,0.08)]">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-soft">{c.tag}</div>
-          <h2 className="mt-2 font-atx-display text-[24px] font-semibold tracking-[-0.02em]">Enter your access code</h2>
-          <p className="mt-2 text-[13.5px] leading-[1.55] text-ink-mid">{c.sub}</p>
+        <form onSubmit={submit} className="rounded-[28px] bg-white p-8 max-sm:p-6" style={{ boxShadow: '0 40px 80px -36px rgba(26,47,176,.55),0 0 0 1px #E3E9F8' }}>
+          <h2 className="text-[28px] leading-[1.1]">Enter your access code</h2>
+          <p className="mt-2 text-[15px] leading-[1.55]" style={{ color: 'var(--mw-ink-2)' }}>{c.sub}</p>
           <label htmlFor="rwa-code" className="sr-only">Access code</label>
           <input
             id="rwa-code"
@@ -85,13 +80,13 @@ export function V2Access({ variant = 'app' }: { variant?: keyof typeof COPY }) {
             value={pw}
             onChange={(e) => setPw(e.target.value)}
             placeholder="Access code"
-            className="mt-5 w-full rounded-[14px] border border-hair bg-[#FBFBFE] px-4 py-3 text-[15px] outline-none focus:border-peri"
+            className="mt-5 w-full min-h-[52px] rounded-[14px] px-4 text-[16px] outline-none focus-visible:outline-2 focus-visible:outline-[#2746FF]" style={{ background: 'var(--mw-well)', boxShadow: 'var(--mw-inset)' }}
           />
           {state.err && <p className="mt-2 text-[13px] text-[#B4532A]">{state.err}</p>}
-          <button type="submit" disabled={state.busy || !pw} className="glass-pill-primary mt-5 w-full disabled:opacity-60">
+          <button type="submit" disabled={state.busy || !pw} className="ew-btn mt-5 w-full !min-h-[52px] disabled:opacity-60">
             {state.busy ? 'Opening…' : c.cta}
           </button>
-          <p className="mt-5 text-[11.5px] leading-[1.55] text-ink-soft">
+          <p className="mt-5 text-[13px] leading-[1.55] text-ink-soft">
             {variant === 'rwa'
               ? 'Testnet demonstration: fictional property, valueless test tokens, simulated lending yield, unaudited contracts. Nothing here is an offer of securities.'
               : 'Testnet preview: valueless test tokens, unaudited contracts, illustrative screens marked as such. Nothing here is an offer.'}

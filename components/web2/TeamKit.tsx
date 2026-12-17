@@ -63,7 +63,7 @@ export function PageHead({ icon, title, status, lede, actions, back }: {
           {icon && <span className="max-[520px]:hidden"><IconTile size={48}>{icon}</IconTile></span>}
           <div className="min-w-0">
             <div className="flex items-center gap-3 flex-wrap">
-              <h1 className="m-0 font-semibold text-[clamp(26px,3.2vw,34px)] tracking-[-0.035em] leading-[1.1] text-ink">{title}</h1>
+              <h1 className="m-0 text-[clamp(36px,4.4vw,56px)] leading-[1.02] text-ink">{title}</h1>
               {status && <StatusChip tone={status.tone}>{status.label}</StatusChip>}
             </div>
             {lede && <p className="m-0 mt-2 text-[15px] leading-[1.55] text-ink-mid max-w-[64ch]">{lede}</p>}
@@ -79,18 +79,18 @@ export function PageHead({ icon, title, status, lede, actions, back }: {
 export function SLabel({ children, right }: { children: ReactNode; right?: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-3 mt-9 mb-3">
-      <div className="text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-soft">{children}</div>
+      <h2 className="text-[clamp(22px,2.2vw,28px)] leading-[1.1] text-ink">{children}</h2>
       {right}
     </div>
   )
 }
 
-/** A KPI tile: label, a Geist Mono figure, a short sub-line. */
+/** A KPI tile: label, a Funnel figure, a short sub-line. */
 export function Kpi({ k, v, s }: { k: ReactNode; v: ReactNode; s?: ReactNode }) {
   return (
     <div className="mw-raise-sm rounded-[18px] p-4">
       <div className="text-[12.5px] text-ink-soft">{k}</div>
-      <div className="font-geist-mono text-[24px] tracking-[-0.03em] text-ink mt-1.5">{v}</div>
+      <div className="font-display text-[28px] text-ink mt-1.5">{v}</div>
       {s && <div className="text-[12px] text-ink-soft mt-0.5">{s}</div>}
     </div>
   )
@@ -110,7 +110,7 @@ export function Panel({ title, right, children, className = '', pad = true }: { 
     <div className={`mw-raise rounded-[22px] overflow-hidden ${className}`}>
       {title && (
         <div className="flex items-center justify-between gap-3 px-5 py-3.5" style={{ borderBottom: '1px solid var(--mw-line)' }}>
-          <span className="font-semibold text-[15px] text-ink">{title}</span>
+          <span className="font-semibold text-[16px] text-ink">{title}</span>
           {right}
         </div>
       )}

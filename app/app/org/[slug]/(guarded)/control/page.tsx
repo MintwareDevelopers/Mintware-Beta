@@ -125,7 +125,7 @@ export default function ControlPage({ params }: { params: Promise<{ slug: string
         {/* ── 3. Layer 2 — quorum, honestly teed up ── */}
         <SLabel>3 · Multisig</SLabel>
         <section className={`rounded-[24px] p-6 ${ms ? 'mw-raise' : 'mw-tex-dots'}`} style={ms ? { outline: '1.5px solid rgba(15,122,67,.25)', outlineOffset: -1.5 } : { backgroundColor: '#EEF2FE', boxShadow: 'var(--mw-inset)' }}>
-          <div className="text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-soft">
+          <div className="text-[15px] font-semibold text-ink-mid">
             {ms ? '✓ Multisig-grade, no MetaMask' : 'Next — multisig-grade, still no MetaMask'}
           </div>
           <p className="text-[13.5px] text-ink-mid leading-[1.55] mt-2.5 max-w-[62ch]">

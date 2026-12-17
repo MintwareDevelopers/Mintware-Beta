@@ -67,7 +67,7 @@ export default function TeamPolicy() {
       <div className="grid grid-cols-[1fr_1.4fr] max-[720px]:grid-cols-1 gap-3 mt-7">
         <div className="mw-raise-lg rounded-[24px] p-6">
           <div className="text-[13px] text-ink-soft">Approval threshold</div>
-          <div className="font-geist-mono text-[40px] tracking-[-0.04em] leading-none mt-2">{QUORUM} <span className="text-ink-soft text-[22px]">of {SIGNERS.length}</span></div>
+          <div className="font-display text-[40px] leading-none mt-2">{QUORUM} <span className="text-ink-soft text-[22px]">of {SIGNERS.length}</span></div>
           <div className="flex items-center gap-1.5 mt-4 flex-wrap">
             {SIGNERS.map((n) => (
               <span key={n} className="inline-flex items-center gap-1.5 text-[12.5px] text-ink-mid rounded-full pl-1 pr-2.5 py-1" style={{ background: 'var(--mw-well)', boxShadow: 'var(--mw-inset)' }}>
