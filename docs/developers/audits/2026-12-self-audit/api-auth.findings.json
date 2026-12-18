@@ -1,0 +1,185 @@
+[
+  {
+    "id": "API-AUTH-01",
+    "title": "Public x402 settle endpoint lets anyone direct the root gas payer at any contract, including on Base mainnet",
+    "severity": "medium",
+    "confidence": "confirmed",
+    "files": [
+      "app/api/x402/settle/route.ts:8",
+      "app/api/x402/settle/route.ts:17",
+      "lib/x402/directFacilitator.ts:34",
+      "lib/x402/directSettler.ts:42",
+      "lib/x402/directSettler.ts:96",
+      "lib/x402/directSettler.ts:111",
+      "lib/x402/directSettler.ts:74",
+      "lib/x402/protocol.ts:98"
+    ],
+    "summary": "POST /api/x402/settle has no auth and no rate limit and passes the caller's own paymentRequirements to DirectFacilitator.settle. The only recipient check compares the authorization's `to` with the caller-supplied `payTo`, the signature domain uses the caller-supplied `asset` as verifyingContract, and the settler never checks X402_SUPPORTED_NETWORKS (only verify() does). It then calls transferWithAuthorization on `reqs.asset` with getOracleSigner('root') as sender and a fixed 150k gas limit, on any network in its own table, which includes Base mainnet.",
+    "impact": "Any caller can make the shared root Privy seat send unlimited transactions to an attacker contract on Base mainnet (even when only base-sepolia is configured), paying gas each time, or use it as a free relayer for their own EIP-3009 transfers. The attacker contract executes with tx.origin = root seat. Each call also writes an x402_settle_events row. Loss is bounded per transaction but unbounded in count.",
+    "reproduction": "lib/__self_audit_2026_12__/apiAuthX402.test.ts (API-AUTH-01): `pnpm exec vitest run lib/__self_audit_2026_12__/apiAuth`. With X402_SUPPORTED_NETWORKS=base-sepolia, the real route + DirectFacilitator + directSettler hand the writer chainId 8453 and an arbitrary contract address. Writer is a spy; nothing is broadcast.",
+    "fix_direction": "Do not accept requirements from the caller: settle only server-issued requirements (look up by nonce/resource) with payTo/asset pinned to defaultPayTo() and USDC_BY_NETWORK, enforce supportedNetworks in settle, and authenticate or remove the public settle route.",
+    "prior_ref": null
+  },
+  {
+    "id": "API-AUTH-02",
+    "title": "x402 score sellers serve paid data on a signature-only check and burn gas on replays and empty wallets",
+    "severity": "medium",
+    "confidence": "confirmed",
+    "files": [
+      "app/api/x402/score/route.ts:28",
+      "app/api/x402/score/route.ts:51",
+      "app/api/x402/scores/route.ts:72",
+      "lib/x402/require402.ts:86",
+      "lib/x402/directFacilitator.ts:16",
+      "lib/x402/directSettler.ts:84"
+    ],
+    "summary": "verify() checks only structure and the EIP-3009 signature. It does not check the payer's balance, the on-chain authorization nonce, or reuse of the same PAYMENT-SIGNATURE header. The routes serve the score first and settle afterwards, best-effort, with errors ignored.",
+    "impact": "A freshly generated wallet with no USDC gets every paid score for free, and one header can be replayed for the whole validity window (up to 600 s in the PoC). Each request also makes the root seat submit a transfer with a fixed gas limit and no simulation, which reverts on-chain and costs gas.",
+    "reproduction": "lib/__self_audit_2026_12__/apiAuthX402.test.ts (API-AUTH-02): the same self-signed header from an unfunded key is served twice (`paid: true`) and the writer is called twice.",
+    "fix_direction": "Settle (or at least simulate and check balanceOf/authorizationState) before serving, record used authorization nonces durably, and simulate before submitting so doomed transfers are never broadcast.",
+    "prior_ref": null
+  },
+  {
+    "id": "API-AUTH-03",
+    "title": "Raw upstream error text, including the RPC URL, is returned to unauthenticated callers",
+    "severity": "low",
+    "confidence": "confirmed",
+    "files": [
+      "lib/web2/routeHandler.ts:387",
+      "lib/x402/directSettler.ts:153",
+      "app/api/orgs/[id]/treasury/route.ts:105",
+      "app/api/(web2)/swap/quote/route.ts:78",
+      "app/api/orgs/[id]/cards/[cardId]/buffer/route.ts:52",
+      "app/api/gateway/curate/route.ts:154",
+      "app/api/gateway/deposit/route.ts:45"
+    ],
+    "summary": "createHandler's catch returns err.message for every non-quiet route. viem 2.47.4 BaseError messages include `URL: <rpc url>` verbatim (errors/utils.ts getUrl is the identity function). The x402 settler returns `transfer_failed:<message>`, and the public treasury GET returns `detail: String(e)` from vault reads on BASE_SEPOLIA_RPC_URL/BASE_RPC_URL. Several routes also echo database error messages.",
+    "impact": "If any configured RPC URL embeds a provider API key, an unauthenticated caller can trigger an RPC failure and read the key (for example by sending a malformed x402 settle request, or by hitting an un-try'd readContract such as deposit route line 45). Whether the deployed URLs are keyed was not checked, because env files are out of bounds. Database error text also reveals schema details.",
+    "reproduction": "lib/__self_audit_2026_12__/apiAuthIntegrity.test.ts (API-AUTH-03): createHandler and directSettler both return a placeholder key embedded in a viem HttpRequestError URL.",
+    "fix_direction": "Return a generic message plus the request id from createHandler and from settle/treasury/quote/buffer/curate, and log the detail server-side only. Consider redacting URL paths and query strings in logs as well.",
+    "prior_ref": null
+  },
+  {
+    "id": "API-AUTH-04",
+    "title": "Unsigned /api/auth/connect lets anyone refresh another wallet's last-seen time and activate its referrals",
+    "severity": "low",
+    "confidence": "confirmed",
+    "files": [
+      "app/api/(rewards)/auth/connect/route.ts:64",
+      "app/api/(rewards)/auth/connect/route.ts:110",
+      "app/api/(rewards)/auth/connect/route.ts:118",
+      "app/api/(rewards)/referral/apply/route.ts:107",
+      "lib/attribution/providers/referrals.ts:45"
+    ],
+    "summary": "The signature on connect is optional, yet the unsigned path still updates wallet_profiles.last_seen_at and flips referral_records pending to active for any supplied address. referral/apply rejects a referrer whose last_seen_at is less than 24 h old. That uses a recency value as if it were account age, so active referrers are rejected and stale sybil profiles pass. The referral scorer treats active plus recently seen referees as fully retained.",
+    "impact": "A third party can keep any referrer permanently unable to receive referrals by pinging connect with their address. They can also mark other people's referees as active and retained, which inflates the referrer's Network signal in the Attribution score that feeds reward weighting. No authentication or rate limit applies.",
+    "reproduction": "lib/__self_audit_2026_12__/apiAuthIntegrity.test.ts (API-AUTH-04): after one unsigned connect for the victim, a correctly signed referral/apply returns `referrer_too_new`, and a pending referral flips to active.",
+    "fix_direction": "Only mutate last_seen_at and referral status after a verified signature or Privy session, gate referral eligibility on created_at rather than last_seen_at, and rate-limit connect.",
+    "prior_ref": null
+  },
+  {
+    "id": "API-AUTH-05",
+    "title": "The paid Attribution score is served free and unthrottled at /api/attribution/score-v2",
+    "severity": "medium",
+    "confidence": "confirmed",
+    "files": [
+      "app/api/(web2)/attribution/score-v2/route.ts:26",
+      "app/api/(web2)/attribution/score-v2/route.ts:41",
+      "lib/attribution/serverScore.ts:11",
+      "app/api/x402/score/route.ts:51"
+    ],
+    "summary": "score-v2 runs the same resolveWalletActivity + computeScore pipeline that /api/x402/score sells for USDC 0.01. It has no auth, no rateLimit option, no proxy rule and no cache. Each call fans out to keyed providers: 6 chains × 2 Etherscan calls, plus Zerion, Chainalysis, and Nansen when keyed.",
+    "impact": "The x402 product can be fully bypassed. Scripted requests can exhaust the shared provider quotas or credits, which degrades every server-side score consumer (reward weighting, x402) and increases function cost.",
+    "reproduction": "lib/__self_audit_2026_12__/apiAuthX402.test.ts (API-AUTH-05): 60 back-to-back unauthenticated requests all return 200, and all 60 reach the provider layer.",
+    "fix_direction": "Add a fail-closed rate limit and a per-address cache, or restrict score-v2 to the app's own origin and session, and keep the full provider fan-out behind the paid route.",
+    "prior_ref": null
+  },
+  {
+    "id": "API-AUTH-06",
+    "title": "Any wallet can self-register as an agent, claim any ERC-8004 id and inflate its leaderboard score",
+    "severity": "low",
+    "confidence": "confirmed",
+    "files": [
+      "app/api/(web3)/agents/register/route.ts:76",
+      "app/api/(web3)/agents/mwp/route.ts:31",
+      "app/api/(web3)/agents/mwp/route.ts:40",
+      "app/api/(web3)/agents/[address]/erc8004-metadata/route.ts:36",
+      "supabase/migrations/20260325000001_ai_attribution_schema.sql:22"
+    ],
+    "summary": "register stores a caller-asserted erc8004_token_id and name without an on-chain ownership check. mwp grants +50 interpretability per never-seen hash (capped at 500), and the hash is arbitrary bytes. total_score is computed from interpretability, so the public leaderboard and the ERC-8004 metadata 'Attribution Score' can be set by the subject.",
+    "impact": "Reputation integrity: a fresh wallet can impersonate Mintware's own agent #37297 by name and id and reach a +500 score in 10 signed requests. No funds are gated on this score today.",
+    "reproduction": "lib/__self_audit_2026_12__/apiAuthIntegrity.test.ts (API-AUTH-06).",
+    "fix_direction": "Verify ownerOf(erc8004TokenId) on-chain at registration, and derive interpretability from verifiable artifacts (or at least rate-limit and decay it) instead of hash count.",
+    "prior_ref": null
+  },
+  {
+    "id": "API-AUTH-07",
+    "title": "Deck, data-room and V2 password endpoints have no attempt limit",
+    "severity": "low",
+    "confidence": "confirmed",
+    "files": [
+      "app/api/deck/unlock/route.ts:9",
+      "app/api/dataroom/unlock/route.ts:10",
+      "app/api/v2/unlock/route.ts:8",
+      "proxy.ts:33",
+      "lib/deck/gate.ts:12",
+      "lib/v2/gate.ts:10"
+    ],
+    "summary": "The unlock routes are plain handlers outside createHandler and outside the proxy RATE_LIMITS table. They compare with `!==` and set a 30-day cookie whose value is an unsalted SHA-256 of the password.",
+    "impact": "Online guessing of the investor deck, data-room and V2 (Team area) passwords is unthrottled. A leaked cookie can also be cracked offline to recover the password. Org data APIs are wallet-signed, so this exposes the gated pages and documents, not funds.",
+    "reproduction": "lib/__self_audit_2026_12__/apiAuthIntegrity.test.ts (API-AUTH-07): 300 wrong guesses all return 401, none return 429.",
+    "fix_direction": "Add a fail-closed per-IP limit (proxy rule or createHandler rateLimit), compare in constant time, and derive the cookie with an HMAC keyed by a server secret.",
+    "prior_ref": null
+  },
+  {
+    "id": "API-AUTH-08",
+    "title": "Org treasury and membership reads trust an unauthenticated ?address claim",
+    "severity": "low",
+    "confidence": "likely",
+    "files": [
+      "app/api/orgs/[id]/treasury/route.ts:37",
+      "app/api/orgs/[id]/treasury/route.ts:45",
+      "app/api/orgs/[id]/treasury/route.ts:77",
+      "app/api/orgs/mine/route.ts:11"
+    ],
+    "summary": "GET /api/orgs/:id/treasury returns the owner wallet, member count, NAV, on-chain owner and multisig signers, plus a member's supplied balance and EAS uid, whenever ?address= names the owner or an active member. Nothing proves the caller controls that address. /api/orgs/mine lists any address's orgs and roles.",
+    "impact": "Anyone who knows or guesses a member address can read the 'privileged' view and enumerate org membership. The code comment acknowledges this. Much of the data is derivable on-chain, so the impact is limited to privacy and data exposure.",
+    "reproduction": "Not reproduced with a PoC; directly visible in the cited branch (privileged = addrLc === owner_wallet || member active).",
+    "fix_direction": "Move the privileged read to a signed POST (as members/cards already do) or a verified Privy session, and keep only name/slug/vault on the public GET.",
+    "prior_ref": null
+  },
+  {
+    "id": "API-AUTH-09",
+    "title": "Curator signatures are reusable for 15 minutes and do not cover note, reason or label",
+    "severity": "info",
+    "confidence": "likely",
+    "files": [
+      "app/api/gateway/curate/route.ts:180",
+      "app/api/gateway/curate/route.ts:81",
+      "app/api/gateway/curate/route.ts:105",
+      "lib/gateway/curateAuth.ts:31"
+    ],
+    "summary": "The curate message binds the action, request, pool, chain and engine, but not curatorNote, reason or pairLabel, and it has no single-use claim (unlike lib/gateway/recordAuth.ts). The same signed body can be resubmitted inside the window with different unsigned text fields.",
+    "impact": "Someone holding a curator's signed request can replay it, for example to re-deactivate a just-reactivated pool within 15 minutes, or rewrite the logged reason/note. This needs a leaked request, and curator authority is not widened.",
+    "reproduction": "Not reproduced: static trace of buildGatewayCurateMessage vs the fields curate() persists.",
+    "fix_direction": "Include note, reason and label in the canonical message and claim the message hash once (as recordAuth does).",
+    "prior_ref": "HO-12 / R-6"
+  },
+  {
+    "id": "API-AUTH-10",
+    "title": "Documented protection layers are not wired where the docs say",
+    "severity": "info",
+    "confidence": "confirmed",
+    "files": [
+      "lib/auth/requireTeam.ts:1",
+      "proxy.ts:33",
+      ".claude/rules/route-handler.md:4",
+      "app/api/orgs/[id]/members/route.ts:37"
+    ],
+    "summary": "requireTeam.ts says every team data route calls requireTeamPermission, but no route does. Org routes use wallet signatures (and PLATFORM-01's unbound {action, issuedAt}). proxy.ts rate-limits nine paths that no longer exist but leaves out the unlock, x402 and score-v2 routes. route-handler.md says every route uses createHandler, but avatar, the unlock routes, team/session and the retired 410 routes do not. When Redis is absent or slow, createHandler's declared limits fail open (routeHandler.ts:191).",
+    "impact": "Reviewers relying on these documents will overestimate the controls in place. No direct exploit beyond the findings above.",
+    "reproduction": "`grep -rn requireTeamPermission app` returns nothing. Compare the proxy.ts RATE_LIMITS keys with `find app/api -name route.ts`.",
+    "fix_direction": "Reconcile the docs with the code, prune dead proxy rules, and add rules for the unauthenticated cost/credential routes.",
+    "prior_ref": null
+  }
+]

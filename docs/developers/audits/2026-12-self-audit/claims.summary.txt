@@ -1,0 +1,5 @@
+Severity: 0 critical, 0 high, 0 medium, 0 low, **11 informational**.  
+1. Withdrawal guarantees exceed actual exit availability.  
+2. Custody copy omits operator authority over pooled assets.  
+3. Deployment documentation omits current contracts and misstates their oracle.  
+Saved [report](<docs/developers/audits/2026-12-self-audit/claims.md>) and [JSON](<docs/developers/audits/2026-12-self-audit/claims.findings.json>); five offline assertions failed as expected. No existing files changed.

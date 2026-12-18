@@ -59,7 +59,7 @@ it('local Anvil: one approval sends once, is verified, and cannot be repeated', 
       return (await readActions(store)).find(a => a.itemId === id)!
     }
     const approve = (id: string, sign = async () => signer, wallet: string | null = signer.address.toLowerCase()) =>
-      approveAction(store, id, 'did:privy:operator', () => client, sign as never, () => wallet)
+      approveAction(store, id, 'did:privy:operator', () => client, sign as never, () => wallet, Date.now, async () => null)
     const calls = async () => Number(await client.getStorageAt({ address: target, slot: '0x0' }))
     const first = await prepare('a'.repeat(64))
     await expect(approve(first.id, undefined, null)).rejects.toThrow('privy_signing_not_allowed')

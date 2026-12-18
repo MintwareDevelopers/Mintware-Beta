@@ -23,6 +23,8 @@ export interface LifiQuoteParams {
   slippagePercent?: number // e.g. 0.5 = 0.5%
   campaignId?:  string
   referrer?:    string
+  /** Cancels the request when the caller's inputs change (useQuote). */
+  signal?:      AbortSignal
 }
 
 // Stored raw so executeSwap can use original hex values directly
@@ -64,7 +66,7 @@ function safeBigInt(val: string | undefined): bigint {
 // ─── getQuote ─────────────────────────────────────────────────────────────────
 
 export async function getQuote(params: LifiQuoteParams): Promise<LifiQuote> {
-  const { chainId, sellToken, buyToken, sellAmount, taker, slippagePercent } = params
+  const { chainId, sellToken, buyToken, sellAmount, taker, slippagePercent, signal } = params
 
   // Go through our server proxy — the API key and fee are injected there.
   // `feeBps` is intentionally NOT forwarded: the fee is a server decision so a
@@ -74,6 +76,7 @@ export async function getQuote(params: LifiQuoteParams): Promise<LifiQuote> {
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body:    JSON.stringify({ chainId, sellToken, buyToken, sellAmount, taker, slippagePercent }),
     cache:   'no-store',
+    signal,
   })
 
   if (!res.ok) {

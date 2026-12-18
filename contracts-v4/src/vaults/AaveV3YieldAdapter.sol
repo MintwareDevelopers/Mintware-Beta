@@ -56,6 +56,7 @@ contract AaveV3YieldAdapter is IYieldAdapter, Ownable, ReentrancyGuard {
     error ZeroAddress();
     error ATokenMismatch();
     error VaultAlreadySet();
+    error ReserveDataUnavailable();
 
     modifier onlyVault() {
         if (msg.sender != vault) revert OnlyVault();
@@ -157,20 +158,36 @@ contract AaveV3YieldAdapter is IYieldAdapter, Ownable, ReentrancyGuard {
     }
 
     /// @inheritdoc IYieldAdapter
-    /// @dev Active/frozen/paused-gated. NOTE: does not yet compute Aave supply-cap headroom — a full
-    ///      reserve will make `deposit`'s supply revert. Supply-cap awareness lands with the vault-side
-    ///      buffer logic (Phase 1a increment 2). Deposit is not a hot path, so a rare revert is tolerable.
+    /// @dev Active/frozen/paused-gated, and models Aave v3's supply-cap check (`ValidationLogic.
+    ///      validateSupply`): `(scaledTotalSupply + accruedToTreasury).rayMul(liquidityIndex) + amount
+    ///      <= supplyCap * 10**decimals`. Self-audit ENGINE-04: comparing against `aToken.totalSupply()`
+    ///      ignored `accruedToTreasury`, overstating headroom so a near-cap supply reverted the caller's
+    ///      whole deposit. Any read failure returns 0 (leave the amount idle) rather than guess.
     function maxSuppliable() external view override returns (uint256) {
-        ReserveConfigurationMap memory cfg = IPool(ADDRESSES_PROVIDER.getPool()).getConfiguration(address(asset));
+        address pool = ADDRESSES_PROVIDER.getPool();
+        ReserveConfigurationMap memory cfg = IPool(pool).getConfiguration(address(asset));
         if (!cfg.isActive() || cfg.isPaused() || cfg.isFrozen()) return 0;
-        // Model Aave's supply cap so the vault's `maxSuppliable()==0` idle guard degrades gracefully
-        // (no-op) against a caps-full reserve instead of reverting `SupplyCapExceeded` (found by the
-        // live Base-Sepolia fork test — the WETH market was at cap). `getSupplyCap()==0` ⇒ uncapped.
         uint256 cap = cfg.getSupplyCap();
-        if (cap == 0) return type(uint256).max;
+        if (cap == 0) return type(uint256).max; // uncapped
         uint256 capScaled = cap * (10 ** cfg.getDecimals());
-        uint256 current = aToken.totalSupply(); // index-applied ≈ Aave's counted current supply
-        return current >= capScaled ? 0 : capScaled - current;
+        uint256 used;
+        try this.supplyCapUsage(pool) returns (uint256 u) { used = u; } catch { return 0; }
+        return used >= capScaled ? 0 : capScaled - used;
+    }
+
+    /// @notice Supply counted against the reserve cap, exactly as Aave v3 computes it in this block.
+    /// @dev External so `maxSuppliable` can contain any revert or malformed return; reads
+    ///      `accruedToTreasury` from `getReserveData` word 12, which is stable across the v3.0
+    ///      `ReserveData` and v3.1+ `ReserveDataLegacy` return layouts.
+    function supplyCapUsage(address pool) external view returns (uint256) {
+        (bool ok, bytes memory data) =
+            pool.staticcall(abi.encodeWithSignature("getReserveData(address)", address(asset)));
+        if (!ok || data.length < 13 * 32) revert ReserveDataUnavailable();
+        uint256 accrued;
+        assembly ("memory-safe") { accrued := and(mload(add(data, 416)), 0xffffffffffffffffffffffffffffffff) }
+        uint256 index = IPool(pool).getReserveNormalizedIncome(address(asset));
+        // WadRayMath.rayMul: half-up rounding, as Aave does.
+        return ((aToken.scaledTotalSupply() + accrued) * index + 5e26) / 1e27;
     }
 
     function _blockRemaining() internal view returns (uint256) {

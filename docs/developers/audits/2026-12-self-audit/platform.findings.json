@@ -1,0 +1,120 @@
+[
+  {
+    "id": "PLATFORM-01",
+    "title": "Organization signatures omit the requested operation details",
+    "severity": "medium",
+    "confidence": "likely",
+    "files": [
+      "lib/org/signedFetch.ts:15",
+      "app/app/org/[slug]/(guarded)/roles/page.tsx:49",
+      "app/app/org/[slug]/(guarded)/roles/page.tsx:71",
+      "app/api/orgs/[id]/members/route.ts:37",
+      "app/api/orgs/[id]/members/route.ts:47",
+      "app/api/orgs/[id]/members/route.ts:56",
+      "lib/web2/routeHandler.ts:318",
+      "lib/web2/routeHandler.ts:334"
+    ],
+    "summary": "The shared live Team helper signs only action and issuedAt. Organization, HTTP method, member, role and other mutation parameters are outside the signed message. The member roster read and role update even declare the same action. The verifier checks signer, action and timestamp but does not bind the omitted intent or consume a one-time authorization.",
+    "impact": "An otherwise valid recent authorization does not prove consent to the particular organization operation being performed. If such a proof is disclosed or obtained outside its intended context, owner-authorized roster changes and other same-action changes are possible within that signer's existing scope. This is not arbitrary signature forgery. The current pay route records plans only, so direct treasury theft is not established.",
+    "reproduction": "Not reproduced end-to-end: no authorization reuse, signing, database mutation or network requests were performed. Static trace: signedOrgFetch -> roles page -> members POST/PATCH -> createHandler signed-message branch. The signed schema and route action collision are directly visible; deployed impact remains unverified.",
+    "fix_direction": "Sign and verify a canonical operation containing domain, organization, distinct read/write action, method, relevant payload hash, expiry and a server-issued one-time nonce. Compare the exact signed operation before any mutation and consume authorization durably.",
+    "prior_ref": "HO-12 / R-6 (shared signed-message binding and replay backlog; this is the live organization instance)"
+  },
+  {
+    "id": "PLATFORM-02",
+    "title": "Stale swap quotes can reach the wallet after trade inputs change",
+    "severity": "medium",
+    "confidence": "likely",
+    "files": [
+      "hooks/useQuote.ts:79",
+      "hooks/useQuote.ts:95",
+      "hooks/useQuote.ts:132",
+      "hooks/useQuote.ts:153",
+      "components/rewards/swap/SwapWidget.tsx:215",
+      "components/rewards/swap/SwapWidget.tsx:232",
+      "hooks/useSwap.ts:105",
+      "lib/web2/providers/lifi.ts:134"
+    ],
+    "summary": "Quote effects retain the old quote, do not pass cancellation to the LI.FI request, and publish every completion without checking the current request generation. Cleanup only clears the debounce timer. An older completion can replace a newer quote and clear loading. Confirmation combines current inputs with this quote; execution does not bind the quote to the current amount, tokens, account or chain, and sends using walletClient.chain rather than checking _txReq.chainId.",
+    "impact": "Normal response reordering or wallet/input changes can present and request signing of a transaction for an earlier trade. Depending on native value, existing allowance and router checks, this may spend an earlier amount, execute a different trade, or revert and cost gas. The wallet still requires approval; no silent transfer or demonstrated loss is claimed.",
+    "reproduction": "Not reproduced in a mounted browser or against a chain. Static async-lifecycle trace covers quote issuance, unconditional completion, confirmation and transaction submission. No transaction calldata or offensive reproduction harness was generated.",
+    "fix_direction": "Give each quote an immutable input/account/chain snapshot and generation ID; abort requests and discard stale completions, clearing the old quote immediately. Freeze the reviewed snapshot and revalidate it against the active wallet and chain before approval and submission.",
+    "prior_ref": null
+  },
+  {
+    "id": "PLATFORM-03",
+    "title": "Team funding and control screens report unverified transaction outcomes",
+    "severity": "medium",
+    "confidence": "likely",
+    "files": [
+      "app/app/org/[slug]/(guarded)/fund/page.tsx:72",
+      "app/app/org/[slug]/(guarded)/fund/page.tsx:75",
+      "app/app/org/[slug]/(guarded)/fund/page.tsx:97",
+      "app/app/org/[slug]/(guarded)/fund/page.tsx:98",
+      "app/app/org/[slug]/(guarded)/control/setup/page.tsx:105",
+      "contracts-v4/src/payments/MintwareYieldVault.sol:192",
+      "contracts-v4/src/payments/MintwareYieldVault.sol:207"
+    ],
+    "summary": "The fund page announces supplied/withdrawn immediately after writeContractAsync returns a transaction hash. It does not wait for approval or operation receipts. Its withdrawal success amount comes from the input, including a claim that everything was withdrawn, while the current vault deliberately permits partial redemption. The control setup page waits for a receipt but never checks its status before claiming multisig ownership is in place.",
+    "impact": "Pending, reverted or partially fulfilled operations appear complete. Users can rely on inaccurate balances or believe treasury ownership changed when it did not. Immediate balance refresh can remain stale. These are currently testnet Earn/Team paths; no production monetary loss or contract-level accounting defect was demonstrated.",
+    "reproduction": "Not reproduced with a wallet or live EVM. Static trace was checked against locally installed wagmi writeContract (returns hash) and viem waitForTransactionReceipt (resolves a receipt regardless of status), plus the current vault redemption implementation.",
+    "fix_direction": "Track submitted, pending, reverted and confirmed states separately; wait for a successful approval receipt before deposit. Use successful operation receipts, Withdraw events and refreshed balances to report actual results, and read back owner after transfer. Preserve unresolved transactions instead of encouraging duplicate submissions.",
+    "prior_ref": null
+  },
+  {
+    "id": "PLATFORM-04",
+    "title": "Embedded-wallet provisioning cannot retry within the provider lifetime",
+    "severity": "low",
+    "confidence": "likely",
+    "files": [
+      "components/web2/providers.tsx:36",
+      "components/web2/providers.tsx:139",
+      "components/web2/providers.tsx:143",
+      "components/web2/providers.tsx:144",
+      "components/web2/providers.tsx:199"
+    ],
+    "summary": "Automatic creation is disabled, and the manual effect sets provisioningRef before the request. The ref is never cleared after failure or keyed/reset when the authenticated user changes. A transient failure or another walletless user in the same provider lifetime cannot trigger automatic provisioning again.",
+    "impact": "Email onboarding can leave a signed-in user without a usable wallet until a reload or another manual connection flow. No key exposure or loss of existing wallet funds is implied.",
+    "reproduction": "Not reproduced against Privy. Static effect inspection confirms the component-lifetime latch and missing reset; SDK remount behavior and actual user journey were not exercised.",
+    "fix_direction": "Track provisioning by authenticated user ID, reset state on logout/user change, and permit a bounded retry after failure with a clear user-visible retry action. Keep duplicate creation protection scoped to an in-flight request and confirmed wallet existence.",
+    "prior_ref": null
+  },
+  {
+    "id": "PLATFORM-05",
+    "title": "Privileged CI jobs execute actions referenced by mutable tags",
+    "severity": "low",
+    "confidence": "confirmed",
+    "files": [
+      ".github/workflows/context-autosync.yml:13",
+      ".github/workflows/context-autosync.yml:26",
+      ".github/workflows/context-autosync.yml:31",
+      ".github/workflows/agentic-supervisor.yml:21",
+      ".github/workflows/agentic-supervisor.yml:25",
+      ".github/workflows/agentic-supervisor.yml:26",
+      ".github/workflows/agentic-supervisor.yml:36"
+    ],
+    "summary": "The write-capable context autosync job and service-role-capable supervisor job resolve third-party actions using moving major-version tags rather than immutable commit SHAs. The package lockfile does not cover these action sources.",
+    "impact": "A compromised upstream action/tag could execute changed code in a job with repository-write authority or later access to a configured database service credential. This is a conditional supply-chain hardening gap, not evidence that any referenced action is compromised. The supervisor has no credential if it has not been configured.",
+    "reproduction": "Confirmed by offline YAML inspection of uses references and job permissions/secret declarations. No workflow was dispatched and no upstream tag compromise was simulated.",
+    "fix_direction": "Pin actions in privileged workflows to reviewed full commit SHAs and let Dependabot propose explicit updates. Continue narrow job permissions and step-scoped secrets; review any remaining remotely installed tools similarly.",
+    "prior_ref": null
+  },
+  {
+    "id": "PLATFORM-06",
+    "title": "Live server authentication remains on a deprecated Privy SDK",
+    "severity": "info",
+    "confidence": "confirmed",
+    "files": [
+      "package.json:54",
+      "pnpm-lock.yaml:47",
+      "pnpm-lock.yaml:2166",
+      "pnpm-lock.yaml:2168",
+      "lib/auth/session.ts:54"
+    ],
+    "summary": "The committed lockfile resolves @privy-io/server-auth 1.32.5 and records its deprecation in favor of @privy-io/node. The live server session verifier still dynamically imports the deprecated package.",
+    "impact": "Authentication maintenance depends on a deprecated package. This is a support and migration concern only; no particular vulnerability, missing patch or authentication bypass was established from offline evidence.",
+    "reproduction": "Confirmed by parsing the committed lockfile and tracing the live session import. OSV extracted 2,029 packages but could not evaluate advisories because the offline npm database was absent.",
+    "fix_direction": "Plan a tested migration to the supported Privy server SDK, checking token-verification and signer behavior against the actual replacement version. Until then, record ownership of this dependency and run advisory checks when an approved offline database is available.",
+    "prior_ref": null
+  }
+]

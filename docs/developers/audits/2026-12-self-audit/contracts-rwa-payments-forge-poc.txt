@@ -1,0 +1,41 @@
+Warning: Found unknown `etherscan` config for profile `default` defined in foundry.toml.
+Warning: Found unknown `rpc_endpoints` config for profile `default` defined in foundry.toml.
+Compiling 181 files with Solc 0.8.26
+Solc 0.8.26 finished in 56.43s
+Compiler run successful with warnings:
+Warning (8760): This declaration has the same name as another declaration.
+  --> contracts-v4/src/rwa/MintwareRwaWrapper.sol:84:17:
+   |
+84 |     constructor(address asset, address issuer_, bytes4 pause_, bytes4 freeze_, bool enableFreeze, Admission memory admission, RedemptionMode mode)
+   |                 ^^^^^^^^^^^^^
+Note: The other declaration is here:
+   --> contracts-v4/src/rwa/MintwareRwaWrapper.sol:153:5:
+    |
+153 |     function asset() external view returns (address) { return address(underlying); }
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Warning (2018): Function state mutability can be restricted to pure
+  --> contracts-v4/test/mocks/MaliciousVenueAdapter.sol:47:5:
+   |
+47 |     function maxSuppliable() external view override returns (uint256) {
+   |     ^ (Relevant source part starts here and spans across multiple lines).
+
+
+Ran 3 tests for contracts-v4/test/self-audit-2026-12/RwaPaymentsPoC.t.sol:RwaPaymentsPoC
+[FAIL: event overstates burned shares: 1000000000000 != 100000000000] test_partial_refill_event_must_report_actual_burn() (gas: 289411)
+[FAIL: redeemer shifted surcharge to Bob: 990000000 < 1000000000] test_redeem_surcharge_must_not_charge_other_holder() (gas: 274075)
+[FAIL: refill shifted surcharge to Bob: 990000000 < 1000000000] test_refill_surcharge_must_not_charge_other_holder() (gas: 374998)
+Suite result: FAILED. 0 passed; 3 failed; 0 skipped; finished in 8.22ms (3.94ms CPU time)
+
+Ran 1 test suite in 13.70ms (8.22ms CPU time): 0 tests passed, 3 failed, 0 skipped (3 total tests)
+
+Failing tests:
+Encountered 3 failing tests in contracts-v4/test/self-audit-2026-12/RwaPaymentsPoC.t.sol:RwaPaymentsPoC
+[FAIL: event overstates burned shares: 1000000000000 != 100000000000] test_partial_refill_event_must_report_actual_burn() (gas: 289411)
+[FAIL: redeemer shifted surcharge to Bob: 990000000 < 1000000000] test_redeem_surcharge_must_not_charge_other_holder() (gas: 274075)
+[FAIL: refill shifted surcharge to Bob: 990000000 < 1000000000] test_refill_surcharge_must_not_charge_other_holder() (gas: 374998)
+
+Encountered a total of 3 failing tests, 0 tests succeeded
+
+Tip: Run `forge test --rerun` to retry only the 3 failed tests
+Tip: Run `forge test --debug --match-test <TEST_NAME>` to inspect one failing test in the debugger

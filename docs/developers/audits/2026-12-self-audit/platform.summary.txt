@@ -1,0 +1,5 @@
+Counts: 0 critical, 0 high, 3 medium, 2 low, 1 info.
+Top issue: organization signatures omit operation details.
+Second: stale swap quotes can reach wallet signing.
+Third: Team screens report unverified transaction success.
+Reports: [Markdown](docs/developers/audits/2026-12-self-audit/platform.md) · [JSON](docs/developers/audits/2026-12-self-audit/platform.findings.json). 13 tests passed; source unchanged.

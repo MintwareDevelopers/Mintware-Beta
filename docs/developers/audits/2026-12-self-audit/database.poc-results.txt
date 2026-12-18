@@ -1,0 +1,206 @@
+TAP version 13
+# Subtest: CONTROL: retained private table families enable RLS
+ok 1 - CONTROL: retained private table families enable RLS
+  ---
+  duration_ms: 1396.026041
+  type: 'test'
+  ...
+# Subtest: DATABASE-01: anon cannot read or mutate the Bridge replay ledger
+not ok 2 - DATABASE-01: anon cannot read or mutate the Bridge replay ledger
+  ---
+  duration_ms: 6.073292
+  type: 'test'
+  location: '/Users/nicolasrobinson/Downloads/Mintware Phase 1 app Build/.claude/worktrees/self-audit/docs/developers/audits/2026-12-self-audit/database.poc.test.mjs:59:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+    +   deleted: 1,
+    +   inserted: 1,
+    +   read: 1,
+    +   updated: 1
+    -   deleted: 0,
+    -   inserted: 0,
+    -   read: 0,
+    -   updated: 0
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    read: 0
+    inserted: 0
+    updated: 0
+    deleted: 0
+  actual:
+    read: 1
+    inserted: 1
+    updated: 1
+    deleted: 1
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/nicolasrobinson/Downloads/Mintware%20Phase%201%20app%20Build/.claude/worktrees/self-audit/docs/developers/audits/2026-12-self-audit/database.poc.test.mjs:74:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: DATABASE-02a: org funding columns used by active card callers exist
+not ok 3 - DATABASE-02a: org funding columns used by active card callers exist
+  ---
+  duration_ms: 0.447167
+  type: 'test'
+  location: '/Users/nicolasrobinson/Downloads/Mintware Phase 1 app Build/.claude/worktrees/self-audit/docs/developers/audits/2026-12-self-audit/database.poc.test.mjs:77:1'
+  failureType: 'testCodeFailure'
+  error: 'column "card_funding_vault_address" does not exist'
+  code: '42703'
+  name: 'error'
+  stack: |-
+    pe.Ue (file:///Users/nicolasrobinson/Downloads/Mintware%20Phase%201%20app%20Build/.claude/worktrees/self-audit/node_modules/.pnpm/@electric-sql+pglite@0.5.8/node_modules/@electric-sql/pglite/dist/chunk-2BOC2OMW.js:1:17959)
+    pe.tt (file:///Users/nicolasrobinson/Downloads/Mintware%20Phase%201%20app%20Build/.claude/worktrees/self-audit/node_modules/.pnpm/@electric-sql+pglite@0.5.8/node_modules/@electric-sql/pglite/dist/chunk-2BOC2OMW.js:1:15347)
+    pe.parse (file:///Users/nicolasrobinson/Downloads/Mintware%20Phase%201%20app%20Build/.claude/worktrees/self-audit/node_modules/.pnpm/@electric-sql+pglite@0.5.8/node_modules/@electric-sql/pglite/dist/chunk-2BOC2OMW.js:1:14021)
+    N.qe (file:///Users/nicolasrobinson/Downloads/Mintware%20Phase%201%20app%20Build/.claude/worktrees/self-audit/node_modules/.pnpm/@electric-sql+pglite@0.5.8/node_modules/@electric-sql/pglite/dist/index.js:5:1762)
+    file:///Users/nicolasrobinson/Downloads/Mintware%20Phase%201%20app%20Build/.claude/worktrees/self-audit/node_modules/.pnpm/@electric-sql+pglite@0.5.8/node_modules/@electric-sql/pglite/dist/index.js:5:1155
+    wasm://wasm/0267bb86:wasm-function[10930]:0x5a5ccf
+    wasm://wasm/0267bb86:wasm-function[3585]:0x27eaeb
+    wasm://wasm/0267bb86:wasm-function[3627]:0x2869d1
+    wasm://wasm/0267bb86:wasm-function[3637]:0x286c2d
+    wasm://wasm/0267bb86:wasm-function[9914]:0x54fd4d
+  ...
+# Subtest: DATABASE-02b: begin_card_refill accepts the exact named arguments sent by the app
+not ok 4 - DATABASE-02b: begin_card_refill accepts the exact named arguments sent by the app
+  ---
+  duration_ms: 0.815166
+  type: 'test'
+  location: '/Users/nicolasrobinson/Downloads/Mintware Phase 1 app Build/.claude/worktrees/self-audit/docs/developers/audits/2026-12-self-audit/database.poc.test.mjs:81:1'
+  failureType: 'testCodeFailure'
+  error: 'function begin_card_refill(p_org_card_id => uuid, p_amount => numeric, p_now_secs => bigint, p_lease_token => uuid, p_refill_id => text, p_member_wallet => text, p_trigger => text) does not exist'
+  code: '42883'
+  name: 'error'
+  stack: |-
+    pe.Ue (file:///Users/nicolasrobinson/Downloads/Mintware%20Phase%201%20app%20Build/.claude/worktrees/self-audit/node_modules/.pnpm/@electric-sql+pglite@0.5.8/node_modules/@electric-sql/pglite/dist/chunk-2BOC2OMW.js:1:17959)
+    pe.tt (file:///Users/nicolasrobinson/Downloads/Mintware%20Phase%201%20app%20Build/.claude/worktrees/self-audit/node_modules/.pnpm/@electric-sql+pglite@0.5.8/node_modules/@electric-sql/pglite/dist/chunk-2BOC2OMW.js:1:15347)
+    pe.parse (file:///Users/nicolasrobinson/Downloads/Mintware%20Phase%201%20app%20Build/.claude/worktrees/self-audit/node_modules/.pnpm/@electric-sql+pglite@0.5.8/node_modules/@electric-sql/pglite/dist/chunk-2BOC2OMW.js:1:14021)
+    N.qe (file:///Users/nicolasrobinson/Downloads/Mintware%20Phase%201%20app%20Build/.claude/worktrees/self-audit/node_modules/.pnpm/@electric-sql+pglite@0.5.8/node_modules/@electric-sql/pglite/dist/index.js:5:1762)
+    file:///Users/nicolasrobinson/Downloads/Mintware%20Phase%201%20app%20Build/.claude/worktrees/self-audit/node_modules/.pnpm/@electric-sql+pglite@0.5.8/node_modules/@electric-sql/pglite/dist/index.js:5:1155
+    wasm://wasm/0267bb86:wasm-function[10930]:0x5a5ccf
+    wasm://wasm/0267bb86:wasm-function[3585]:0x27eaeb
+    wasm://wasm/0267bb86:wasm-function[3627]:0x2869d1
+    wasm://wasm/0267bb86:wasm-function[3637]:0x286c2d
+    wasm://wasm/0267bb86:wasm-function[9914]:0x54fd4d
+  ...
+# Subtest: DATABASE-02c: end_card_refill accepts the app lease token
+not ok 5 - DATABASE-02c: end_card_refill accepts the app lease token
+  ---
+  duration_ms: 0.59325
+  type: 'test'
+  location: '/Users/nicolasrobinson/Downloads/Mintware Phase 1 app Build/.claude/worktrees/self-audit/docs/developers/audits/2026-12-self-audit/database.poc.test.mjs:90:1'
+  failureType: 'testCodeFailure'
+  error: 'function end_card_refill(p_org_card_id => uuid, p_lease_token => uuid, p_refund => numeric) does not exist'
+  code: '42883'
+  name: 'error'
+  stack: |-
+    pe.Ue (file:///Users/nicolasrobinson/Downloads/Mintware%20Phase%201%20app%20Build/.claude/worktrees/self-audit/node_modules/.pnpm/@electric-sql+pglite@0.5.8/node_modules/@electric-sql/pglite/dist/chunk-2BOC2OMW.js:1:17959)
+    pe.tt (file:///Users/nicolasrobinson/Downloads/Mintware%20Phase%201%20app%20Build/.claude/worktrees/self-audit/node_modules/.pnpm/@electric-sql+pglite@0.5.8/node_modules/@electric-sql/pglite/dist/chunk-2BOC2OMW.js:1:15347)
+    pe.parse (file:///Users/nicolasrobinson/Downloads/Mintware%20Phase%201%20app%20Build/.claude/worktrees/self-audit/node_modules/.pnpm/@electric-sql+pglite@0.5.8/node_modules/@electric-sql/pglite/dist/chunk-2BOC2OMW.js:1:14021)
+    N.qe (file:///Users/nicolasrobinson/Downloads/Mintware%20Phase%201%20app%20Build/.claude/worktrees/self-audit/node_modules/.pnpm/@electric-sql+pglite@0.5.8/node_modules/@electric-sql/pglite/dist/index.js:5:1762)
+    file:///Users/nicolasrobinson/Downloads/Mintware%20Phase%201%20app%20Build/.claude/worktrees/self-audit/node_modules/.pnpm/@electric-sql+pglite@0.5.8/node_modules/@electric-sql/pglite/dist/index.js:5:1155
+    wasm://wasm/0267bb86:wasm-function[10930]:0x5a5ccf
+    wasm://wasm/0267bb86:wasm-function[3585]:0x27eaeb
+    wasm://wasm/0267bb86:wasm-function[3627]:0x2869d1
+    wasm://wasm/0267bb86:wasm-function[3637]:0x286c2d
+    wasm://wasm/0267bb86:wasm-function[9914]:0x54fd4d
+  ...
+# Subtest: DATABASE-02d: agent registration can persist its unconditional metadata_url field
+not ok 6 - DATABASE-02d: agent registration can persist its unconditional metadata_url field
+  ---
+  duration_ms: 0.703333
+  type: 'test'
+  location: '/Users/nicolasrobinson/Downloads/Mintware Phase 1 app Build/.claude/worktrees/self-audit/docs/developers/audits/2026-12-self-audit/database.poc.test.mjs:97:1'
+  failureType: 'testCodeFailure'
+  error: 'column "metadata_url" of relation "ai_agent_profiles" does not exist'
+  code: '42703'
+  name: 'error'
+  stack: |-
+    pe.Ue (file:///Users/nicolasrobinson/Downloads/Mintware%20Phase%201%20app%20Build/.claude/worktrees/self-audit/node_modules/.pnpm/@electric-sql+pglite@0.5.8/node_modules/@electric-sql/pglite/dist/chunk-2BOC2OMW.js:1:17959)
+    pe.tt (file:///Users/nicolasrobinson/Downloads/Mintware%20Phase%201%20app%20Build/.claude/worktrees/self-audit/node_modules/.pnpm/@electric-sql+pglite@0.5.8/node_modules/@electric-sql/pglite/dist/chunk-2BOC2OMW.js:1:15347)
+    pe.parse (file:///Users/nicolasrobinson/Downloads/Mintware%20Phase%201%20app%20Build/.claude/worktrees/self-audit/node_modules/.pnpm/@electric-sql+pglite@0.5.8/node_modules/@electric-sql/pglite/dist/chunk-2BOC2OMW.js:1:14021)
+    N.qe (file:///Users/nicolasrobinson/Downloads/Mintware%20Phase%201%20app%20Build/.claude/worktrees/self-audit/node_modules/.pnpm/@electric-sql+pglite@0.5.8/node_modules/@electric-sql/pglite/dist/index.js:5:1762)
+    file:///Users/nicolasrobinson/Downloads/Mintware%20Phase%201%20app%20Build/.claude/worktrees/self-audit/node_modules/.pnpm/@electric-sql+pglite@0.5.8/node_modules/@electric-sql/pglite/dist/index.js:5:1155
+    wasm://wasm/0267bb86:wasm-function[10930]:0x5a5ccf
+    wasm://wasm/0267bb86:wasm-function[3585]:0x27eaeb
+    wasm://wasm/0267bb86:wasm-function[3627]:0x2869d1
+    wasm://wasm/0267bb86:wasm-function[3637]:0x286c2d
+    wasm://wasm/0267bb86:wasm-function[9914]:0x54fd4d
+  ...
+# Subtest: DATABASE-03: leaderboard view honors deny-all base-table RLS
+not ok 7 - DATABASE-03: leaderboard view honors deny-all base-table RLS
+  ---
+  duration_ms: 2.848625
+  type: 'test'
+  location: '/Users/nicolasrobinson/Downloads/Mintware Phase 1 app Build/.claude/worktrees/self-audit/docs/developers/audits/2026-12-self-audit/database.poc.test.mjs:104:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    owner-rights view exposes one score row despite deny-all base RLS
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/nicolasrobinson/Downloads/Mintware%20Phase%201%20app%20Build/.claude/worktrees/self-audit/docs/developers/audits/2026-12-self-audit/database.poc.test.mjs:112:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: DATABASE-04: current refill cron can reconcile reservations against the declared column type
+not ok 8 - DATABASE-04: current refill cron can reconcile reservations against the declared column type
+  ---
+  duration_ms: 1.690125
+  type: 'test'
+  location: '/Users/nicolasrobinson/Downloads/Mintware Phase 1 app Build/.claude/worktrees/self-audit/docs/developers/audits/2026-12-self-audit/database.poc.test.mjs:115:1'
+  failureType: 'testCodeFailure'
+  error: 'function sum(text) does not exist'
+  code: '42883'
+  name: 'error'
+  stack: |-
+    pe.Ue (file:///Users/nicolasrobinson/Downloads/Mintware%20Phase%201%20app%20Build/.claude/worktrees/self-audit/node_modules/.pnpm/@electric-sql+pglite@0.5.8/node_modules/@electric-sql/pglite/dist/chunk-2BOC2OMW.js:1:17959)
+    pe.tt (file:///Users/nicolasrobinson/Downloads/Mintware%20Phase%201%20app%20Build/.claude/worktrees/self-audit/node_modules/.pnpm/@electric-sql+pglite@0.5.8/node_modules/@electric-sql/pglite/dist/chunk-2BOC2OMW.js:1:15347)
+    pe.parse (file:///Users/nicolasrobinson/Downloads/Mintware%20Phase%201%20app%20Build/.claude/worktrees/self-audit/node_modules/.pnpm/@electric-sql+pglite@0.5.8/node_modules/@electric-sql/pglite/dist/chunk-2BOC2OMW.js:1:14021)
+    N.qe (file:///Users/nicolasrobinson/Downloads/Mintware%20Phase%201%20app%20Build/.claude/worktrees/self-audit/node_modules/.pnpm/@electric-sql+pglite@0.5.8/node_modules/@electric-sql/pglite/dist/index.js:5:1762)
+    file:///Users/nicolasrobinson/Downloads/Mintware%20Phase%201%20app%20Build/.claude/worktrees/self-audit/node_modules/.pnpm/@electric-sql+pglite@0.5.8/node_modules/@electric-sql/pglite/dist/index.js:5:1155
+    wasm://wasm/0267bb86:wasm-function[10930]:0x5a5ccf
+    wasm://wasm/0267bb86:wasm-function[3585]:0x27eaeb
+    wasm://wasm/0267bb86:wasm-function[3627]:0x2869d1
+    wasm://wasm/0267bb86:wasm-function[3637]:0x286c2d
+    wasm://wasm/0267bb86:wasm-function[9914]:0x54fd4d
+  ...
+# Subtest: CONTROL: invoker card RPCs cannot use default PUBLIC EXECUTE to bypass RLS
+ok 9 - CONTROL: invoker card RPCs cannot use default PUBLIC EXECUTE to bypass RLS
+  ---
+  duration_ms: 5.953875
+  type: 'test'
+  ...
+# Subtest: CONTROL: final agentic SECURITY DEFINER RPCs pin search_path and deny public execution
+ok 10 - CONTROL: final agentic SECURITY DEFINER RPCs pin search_path and deny public execution
+  ---
+  duration_ms: 4.19575
+  type: 'test'
+  ...
+# Subtest: CONTROL: service-only definer RPCs reject outsiders and journal mutation
+ok 11 - CONTROL: service-only definer RPCs reject outsiders and journal mutation
+  ---
+  duration_ms: 10.496
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 4
+# fail 7
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1517.756125

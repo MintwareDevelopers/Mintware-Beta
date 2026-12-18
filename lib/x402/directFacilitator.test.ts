@@ -61,4 +61,27 @@ describe('DirectFacilitator', () => {
   it('supported() advertises the exact scheme only', async () => {
     expect(await f.supported()).toEqual({ schemes: ['exact'], networks: [NETWORK] })
   })
+
+  describe('pins caller-supplied requirements (OFFCHAIN-MONEY-03)', () => {
+    const calls: unknown[] = []
+    const spy: Settler = { async settle(i) { calls.push(i); return { success: true, txHash: '0xfeed' } } }
+    const pinned = new DirectFacilitator({ supportedNetworks: [NETWORK], settler: spy, payTo: PAYTO })
+
+    it('settle() refuses an unsupported network, a non-USDC asset and a foreign payee before the settler', async () => {
+      calls.length = 0
+      const p = await signedPayload()
+      expect((await pinned.settle({ ...reqs(), network: 'base' }, p)).errorReason).toBe('unsupported_network')
+      expect((await pinned.settle({ ...reqs(), asset: '0x000000000000000000000000000000000000dEaD' }, p)).errorReason).toBe('unsupported_asset')
+      expect((await pinned.settle({ ...reqs(), payTo: '0x00000000000000000000000000000000000000bb' }, p)).errorReason).toBe('payee_not_allowed')
+      expect(calls).toHaveLength(0)
+      expect((await pinned.settle(reqs(), p)).success).toBe(true)
+      expect(calls).toHaveLength(1)
+    })
+
+    it('verify() refuses a foreign payee even when the payload matches it', async () => {
+      const other = '0x000000000000000000000000000000000000dEaD'
+      const v = await pinned.verify({ ...reqs(), payTo: other }, await signedPayload(other), 1000)
+      expect(v).toMatchObject({ isValid: false, invalidReason: 'payee_not_allowed' })
+    })
+  })
 })

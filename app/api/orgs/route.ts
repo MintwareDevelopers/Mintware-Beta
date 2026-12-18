@@ -9,12 +9,16 @@
 // =============================================================================
 
 import { createHandler } from '@/lib/web2/routeHandler'
+import { orgOperationGuard } from '@/lib/org/orgOperation'
 
 function isValidSlug(raw: string): boolean {
   return /^[a-z0-9]([a-z0-9-]{0,48}[a-z0-9])?$/.test(raw)
 }
 
 export const POST = createHandler(async (req, ctx) => {
+  // Bind the signature to this exact operation and payload (self-audit PLATFORM-01).
+  const opErr = await orgOperationGuard(req, ctx.json, { action: 'mintware-org-create', method: 'POST', path: '/api/orgs', write: true })
+  if (opErr) return opErr
   const body = await req.clone().json().catch(() => null) as Record<string, unknown> | null
   const name = body?.name
   const slug = body?.slug

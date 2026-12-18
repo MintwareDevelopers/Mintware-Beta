@@ -83,7 +83,8 @@ export function buildRequirements(i: BuildRequirementsInput): PaymentRequirement
 export type PayloadCheck = { ok: true } | { ok: false; reason: string }
 
 /** Structural validation of a payload against the requirements it claims to satisfy — BEFORE any on-chain
- *  verify. Checks scheme/network/asset/recipient match, amount ≤ max, and the EIP-3009 window vs `now`.
+ *  verify. Checks scheme/network/recipient match, amount (== max for `exact`, ≤ max otherwise), and the
+ *  EIP-3009 window vs `now`.
  *  On-chain signature recovery + funds are the facilitator's job; this is the cheap pre-filter. */
 export function checkPayloadAgainst(
   reqs: PaymentRequirements,
@@ -107,6 +108,9 @@ export function checkPayloadAgainst(
   }
   if (value <= 0n) return { ok: false, reason: 'non_positive_amount' }
   if (value > max) return { ok: false, reason: 'amount_exceeds_max' }
+  // `exact` means the payer pays exactly the price — the settled transfer IS this authorization, so anything
+  // less would buy the resource for less than its price (self-audit OFFCHAIN-MONEY-02).
+  if (reqs.scheme === 'exact' && value !== max) return { ok: false, reason: 'amount_not_exact' }
 
   // EIP-3009 validity window (seconds). validAfter < now < validBefore.
   const after = Number(auth.validAfter)

@@ -1,0 +1,5 @@
+Findings: 0 critical, 0 high, 0 medium, 0 low, 0 info.  
+Top three: none eligible; retired paths excluded under the brief.  
+Relayer: 34 tests passed; three live checks self-skipped.  
+Clippy passed both services; edge-auth tests blocked by uncached `bstr 1.13.1`.  
+Saved [report](docs/developers/audits/2026-12-self-audit/services.md) and [JSON](docs/developers/audits/2026-12-self-audit/services.findings.json).

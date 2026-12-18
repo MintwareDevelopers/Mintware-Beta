@@ -118,9 +118,13 @@ export async function markSpendFailed(id: string, reason: string): Promise<void>
 }
 
 /** Sum a member's already-recorded (non-failed) spend for the current UTC day, atomic 6dp USDC.
- *  Powers the CUMULATIVE daily cap — the pay route feeds this to withinDailyCap so a capped role
- *  can't exceed its cap across multiple batches in one day (the pre-ledger gap). */
-export async function spentTodayAtomic(orgId: string, memberWallet: string): Promise<bigint> {
+ *  Powers the CUMULATIVE daily cap pre-check in the pay route.
+ *
+ *  OFFCHAIN-MONEY-07 (2026-12 self-audit): a ledger read error used to return 0n ("nothing spent"),
+ *  which let a capped role pass the cap whenever the read failed. It now returns `null` (unknown) and
+ *  the caller must REFUSE the payment. The authoritative check is the atomic
+ *  `recordSpendEventsWithinCap` below; this read only gives an early, informative rejection. */
+export async function spentTodayAtomic(orgId: string, memberWallet: string): Promise<bigint | null> {
   try {
     const supabase = getServiceClient()
     const start = new Date()
@@ -133,14 +137,65 @@ export async function spentTodayAtomic(orgId: string, memberWallet: string): Pro
       .neq('status', 'failed')
       .gte('created_at', start.toISOString())
     if (error) {
-      log.error('treasury-spend-log', 'spentToday query failed', { message: error.message })
-      return 0n // fail-open on the read: never block a legitimate pay because the ledger read hiccuped
+      log.error('treasury-spend-log', 'spentToday query failed; refusing (fail closed)', { message: error.message })
+      return null
     }
     return (data ?? []).reduce((acc: bigint, r: { amount_atomic_usdc: string }) => {
       try { return acc + BigInt(r.amount_atomic_usdc) } catch { return acc }
     }, 0n)
   } catch (err) {
-    log.error('treasury-spend-log', 'spentToday threw', { err: err instanceof Error ? err.message : String(err) })
-    return 0n
+    log.error('treasury-spend-log', 'spentToday threw; refusing (fail closed)', { err: err instanceof Error ? err.message : String(err) })
+    return null
+  }
+}
+
+export type CappedRecordResult =
+  | { ok: true; ids: string[]; spentToday: bigint }
+  | { ok: false; reason: 'over_cap'; spentToday: bigint }
+  | { ok: false; reason: 'ledger_unavailable' }
+
+/**
+ * OFFCHAIN-MONEY-07: check the member's cumulative daily cap AND record the legs in one transaction
+ * (`record_treasury_spend_within_cap`, migration 20261218000027 — per-org advisory lock), so two
+ * concurrent pays can't both pass a check-then-insert. `capAtomic` null = uncapped (owner). Every row
+ * must belong to `orgId` and be initiated by `memberWallet`. Unlike `recordSpendEvents`, a failure here
+ * is NOT soft: the caller must refuse the payment (`ledger_unavailable`) — the cap can't be proven.
+ */
+export async function recordSpendEventsWithinCap(opts: {
+  orgId: string
+  memberWallet: string
+  capAtomic: bigint | null
+  rows: SpendRow[]
+}): Promise<CappedRecordResult> {
+  const member = opts.memberWallet.toLowerCase()
+  if (opts.rows.length === 0) return { ok: true, ids: [], spentToday: 0n }
+  if (opts.rows.some((r) => r.orgId !== opts.orgId || r.initiatedBy?.toLowerCase() !== member)) {
+    throw new Error('recordSpendEventsWithinCap: every row must match orgId and memberWallet')
+  }
+  try {
+    const supabase = getServiceClient()
+    const { data, error } = await supabase.rpc('record_treasury_spend_within_cap', {
+      p_org_id: opts.orgId,
+      p_initiated_by: member,
+      p_cap_atomic: opts.capAtomic === null ? null : opts.capAtomic.toString(),
+      p_rows: opts.rows.map(toDbRow),
+    })
+    if (error || !data || typeof data !== 'object') {
+      log.error('treasury-spend-log', 'capped record failed; refusing (fail closed)', { message: error?.message })
+      return { ok: false, reason: 'ledger_unavailable' }
+    }
+    const res = data as { ok?: boolean; reason?: string; ids?: string[]; spent_today?: string }
+    let spentToday: bigint
+    try { spentToday = BigInt(res.spent_today ?? '') } catch {
+      log.error('treasury-spend-log', 'capped record returned a malformed spent_today; refusing')
+      return { ok: false, reason: 'ledger_unavailable' }
+    }
+    if (res.ok === true && Array.isArray(res.ids)) return { ok: true, ids: res.ids.map(String), spentToday }
+    if (res.ok === false && res.reason === 'over_cap') return { ok: false, reason: 'over_cap', spentToday }
+    log.error('treasury-spend-log', 'capped record returned an unexpected shape; refusing')
+    return { ok: false, reason: 'ledger_unavailable' }
+  } catch (err) {
+    log.error('treasury-spend-log', 'capped record threw; refusing (fail closed)', { err: err instanceof Error ? err.message : String(err) })
+    return { ok: false, reason: 'ledger_unavailable' }
   }
 }

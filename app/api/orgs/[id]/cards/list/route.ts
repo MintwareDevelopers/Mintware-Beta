@@ -5,6 +5,7 @@
 import type { NextRequest } from 'next/server'
 import { createPublicClient, http } from 'viem'
 import { createHandler } from '@/lib/web2/routeHandler'
+import { orgOperationGuard } from '@/lib/org/orgOperation'
 import { requireActiveCaller } from '@/lib/org/requireActiveCaller'
 import { rpcForChain } from '@/lib/org/treasuryReader'
 import { readCardFundingGateway } from '@/lib/org/cardFundingReader'
@@ -16,6 +17,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const { id } = await params
   return createHandler(
     async (_r, ctx) => {
+      const opErr = await orgOperationGuard(_r, ctx.json, { action: 'mintware-org-cards-list', method: 'POST', path: `/api/orgs/${id}/cards/list`, write: false })
+      if (opErr) return opErr
       const auth = await requireActiveCaller(ctx.supabase, ctx.user!.address, id)
       if ('error' in auth) return ctx.json({ error: auth.error }, auth.status)
 

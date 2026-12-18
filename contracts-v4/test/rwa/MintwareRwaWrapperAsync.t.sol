@@ -68,7 +68,12 @@ contract MintwareRwaWrapperAsyncTest is Test {
         request(500);
         vm.prank(operator); vm.expectRevert(MintwareRwaWrapper.Unauthorized.selector); w.fulfillRedeem(alice, 500, 500);
         vm.expectRevert(); w.fulfillRedeem(alice, 501, 501);
-        vm.expectRevert(); w.fulfillRedeem(alice, 500, 499);
+        // Self-audit RWAPAY-06: the third argument is a floor; the earmark is always the live quote,
+        // so a lower floor cannot buy a preferential rate and a higher one reverts.
+        vm.expectRevert(MintwareRwaWrapper.InvalidAmount.selector); w.fulfillRedeem(alice, 500, 501);
+        uint256 snap = vm.snapshotState();
+        w.fulfillRedeem(alice, 500, 499); assertEq(w.claimableRedeemAssets(alice), 500);
+        assertTrue(vm.revertToState(snap));
         w.fulfillRedeem(alice, 500, 500); token.seize(address(w), 250);
         assertEq(w.backingAvailable(), 250); assertEq(w.convertToAssets(500), 250);
         assertEq(w.recover(), 0); assertEq(w.surplus(), 0);

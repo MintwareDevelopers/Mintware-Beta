@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback, useRef } from 'react'
 import { createSupabaseBrowserClient } from '@/lib/web2/supabase'
 import type { ReferralStats, ReferralRecord } from '@/lib/rewards/referral/types'
 import { useSignMessage } from 'wagmi'
-import { buildReferralApplyMessage } from '@/lib/web3/signedActionMessages'
+import { buildReferralApplyMessage, buildWalletConnectMessage } from '@/lib/web3/signedActionMessages'
 
 type ConnectResult = {
   refCode: string | null
@@ -105,14 +105,21 @@ export function useReferral(address: string | undefined): UseReferralReturn {
       let isNew = false
 
       try {
-        // ZERO wallet signatures to connect: Privy's login already authenticated the session,
-        // so we call the connect endpoint UNSIGNED (it does the last_seen touch + a deterministic
-        // ref code). The old second signature here was pure friction on first connect. A nicer
-        // Basename ref code can be claimed later with an explicit signed action.
+        // The connect endpoint mutates state for this wallet (last_seen + referral
+        // activation), so it requires an ownership signature (self-audit 2026-12
+        // API-AUTH-04). Signed once per browser — the result is cached below.
+        const connectIssuedAt = Date.now()
+        const connectAuthMessage = buildWalletConnectMessage({ address: addr, issuedAt: connectIssuedAt })
+        const connectAuthSignature = await signMessageAsync({ message: connectAuthMessage })
         const connectRes = await fetch('/api/auth/connect', {
           method:  'POST',
           headers: { 'Content-Type': 'application/json' },
-          body:    JSON.stringify({ address: addr }),
+          body:    JSON.stringify({
+            address: addr,
+            issuedAt: connectIssuedAt,
+            authMessage: connectAuthMessage,
+            authSignature: connectAuthSignature,
+          }),
         })
 
         if (connectRes.ok) {

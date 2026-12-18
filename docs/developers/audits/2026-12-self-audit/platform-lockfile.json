@@ -1,0 +1,800 @@
+{
+  "direct": [
+    {
+      "name": "@anthropic-ai/sdk",
+      "kind": "dependencies",
+      "specifier": "^1.19.0",
+      "resolved": "1.19.0",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@coinbase/wallet-sdk",
+      "kind": "dependencies",
+      "specifier": "^4.3.7",
+      "resolved": "4.3.7",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@ethereum-attestation-service/eas-sdk",
+      "kind": "dependencies",
+      "specifier": "^2.9.0",
+      "resolved": "2.9.0",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@hookform/resolvers",
+      "kind": "dependencies",
+      "specifier": "^5.9.1",
+      "resolved": "5.9.1",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@lifi/sdk",
+      "kind": "dependencies",
+      "specifier": "^3.16.2",
+      "resolved": "3.16.2",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@lifi/widget",
+      "kind": "dependencies",
+      "specifier": "^4.5.0",
+      "resolved": "4.5.0",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@metamask/sdk",
+      "kind": "dependencies",
+      "specifier": "^0.34.0",
+      "resolved": "0.34.0",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@modelcontextprotocol/sdk",
+      "kind": "dependencies",
+      "specifier": "^1.32.2",
+      "resolved": "1.32.2",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@openzeppelin/contracts",
+      "kind": "dependencies",
+      "specifier": "^5.6.1",
+      "resolved": "5.6.1",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@openzeppelin/merkle-tree",
+      "kind": "dependencies",
+      "specifier": "^1.0.8",
+      "resolved": "1.0.8",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@privy-io/react-auth",
+      "kind": "dependencies",
+      "specifier": "^3.18.0",
+      "resolved": "3.18.0",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@privy-io/server-auth",
+      "kind": "dependencies",
+      "specifier": "^1.32.5",
+      "resolved": "1.32.5",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@privy-io/wagmi",
+      "kind": "dependencies",
+      "specifier": "^4.0.3",
+      "resolved": "4.0.3",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@radix-ui/react-accordion",
+      "kind": "dependencies",
+      "specifier": "1.2.12",
+      "resolved": "1.2.12",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@radix-ui/react-alert-dialog",
+      "kind": "dependencies",
+      "specifier": "1.1.15",
+      "resolved": "1.1.15",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@radix-ui/react-aspect-ratio",
+      "kind": "dependencies",
+      "specifier": "1.1.8",
+      "resolved": "1.1.8",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@radix-ui/react-avatar",
+      "kind": "dependencies",
+      "specifier": "1.1.11",
+      "resolved": "1.1.11",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@radix-ui/react-checkbox",
+      "kind": "dependencies",
+      "specifier": "1.3.3",
+      "resolved": "1.3.3",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@radix-ui/react-collapsible",
+      "kind": "dependencies",
+      "specifier": "1.1.12",
+      "resolved": "1.1.12",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@radix-ui/react-context-menu",
+      "kind": "dependencies",
+      "specifier": "2.2.16",
+      "resolved": "2.2.16",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@radix-ui/react-dialog",
+      "kind": "dependencies",
+      "specifier": "1.1.15",
+      "resolved": "1.1.15",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@radix-ui/react-dropdown-menu",
+      "kind": "dependencies",
+      "specifier": "2.1.16",
+      "resolved": "2.1.16",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@radix-ui/react-hover-card",
+      "kind": "dependencies",
+      "specifier": "1.1.15",
+      "resolved": "1.1.15",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@radix-ui/react-label",
+      "kind": "dependencies",
+      "specifier": "2.1.8",
+      "resolved": "2.1.8",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@radix-ui/react-menubar",
+      "kind": "dependencies",
+      "specifier": "1.1.16",
+      "resolved": "1.1.16",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@radix-ui/react-navigation-menu",
+      "kind": "dependencies",
+      "specifier": "1.2.14",
+      "resolved": "1.2.14",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@radix-ui/react-popover",
+      "kind": "dependencies",
+      "specifier": "1.1.15",
+      "resolved": "1.1.15",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@radix-ui/react-progress",
+      "kind": "dependencies",
+      "specifier": "1.1.8",
+      "resolved": "1.1.8",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@radix-ui/react-radio-group",
+      "kind": "dependencies",
+      "specifier": "1.3.8",
+      "resolved": "1.3.8",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@radix-ui/react-scroll-area",
+      "kind": "dependencies",
+      "specifier": "1.2.10",
+      "resolved": "1.2.10",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@radix-ui/react-select",
+      "kind": "dependencies",
+      "specifier": "2.2.6",
+      "resolved": "2.2.6",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@radix-ui/react-separator",
+      "kind": "dependencies",
+      "specifier": "1.1.8",
+      "resolved": "1.1.8",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@radix-ui/react-slider",
+      "kind": "dependencies",
+      "specifier": "1.3.6",
+      "resolved": "1.3.6",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@radix-ui/react-slot",
+      "kind": "dependencies",
+      "specifier": "1.2.4",
+      "resolved": "1.2.4",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@radix-ui/react-switch",
+      "kind": "dependencies",
+      "specifier": "1.2.6",
+      "resolved": "1.2.6",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@radix-ui/react-tabs",
+      "kind": "dependencies",
+      "specifier": "1.1.13",
+      "resolved": "1.1.13",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@radix-ui/react-toast",
+      "kind": "dependencies",
+      "specifier": "1.2.15",
+      "resolved": "1.2.15",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@radix-ui/react-toggle",
+      "kind": "dependencies",
+      "specifier": "1.1.10",
+      "resolved": "1.1.10",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@radix-ui/react-toggle-group",
+      "kind": "dependencies",
+      "specifier": "1.1.11",
+      "resolved": "1.1.11",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@radix-ui/react-tooltip",
+      "kind": "dependencies",
+      "specifier": "1.2.8",
+      "resolved": "1.2.8",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@solana/web3.js",
+      "kind": "dependencies",
+      "specifier": "^1.98.4",
+      "resolved": "1.98.4",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@supabase/ssr",
+      "kind": "dependencies",
+      "specifier": "^0.9.0",
+      "resolved": "0.9.0",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@tanstack/react-query",
+      "kind": "dependencies",
+      "specifier": "^5.90.21",
+      "resolved": "5.90.21",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@upstash/ratelimit",
+      "kind": "dependencies",
+      "specifier": "^2.0.8",
+      "resolved": "2.0.8",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@upstash/redis",
+      "kind": "dependencies",
+      "specifier": "^1.37.0",
+      "resolved": "1.37.0",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@vercel/analytics",
+      "kind": "dependencies",
+      "specifier": "^2.0.0",
+      "resolved": "2.0.1",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@walletconnect/ethereum-provider",
+      "kind": "dependencies",
+      "specifier": "^2.23.8",
+      "resolved": "2.23.8",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "autoprefixer",
+      "kind": "dependencies",
+      "specifier": "^10.4.20",
+      "resolved": "10.4.24",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "cheerio",
+      "kind": "dependencies",
+      "specifier": "^1.2.0",
+      "resolved": "1.2.0",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "class-variance-authority",
+      "kind": "dependencies",
+      "specifier": "^0.7.1",
+      "resolved": "0.7.1",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "clsx",
+      "kind": "dependencies",
+      "specifier": "^2.1.1",
+      "resolved": "2.1.1",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "cmdk",
+      "kind": "dependencies",
+      "specifier": "1.1.1",
+      "resolved": "1.1.1",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "date-fns",
+      "kind": "dependencies",
+      "specifier": "4.1.0",
+      "resolved": "4.1.0",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "embla-carousel-react",
+      "kind": "dependencies",
+      "specifier": "8.6.0",
+      "resolved": "8.6.0",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "ethers",
+      "kind": "dependencies",
+      "specifier": "^6.16.0",
+      "resolved": "6.16.0",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "framer-motion",
+      "kind": "dependencies",
+      "specifier": "^13.1.0",
+      "resolved": "13.1.0",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "input-otp",
+      "kind": "dependencies",
+      "specifier": "1.4.2",
+      "resolved": "1.4.2",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "lucide-react",
+      "kind": "dependencies",
+      "specifier": "^0.564.0",
+      "resolved": "0.564.0",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "next",
+      "kind": "dependencies",
+      "specifier": "16.4.6",
+      "resolved": "16.4.6",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "next-themes",
+      "kind": "dependencies",
+      "specifier": "^0.4.6",
+      "resolved": "0.4.6",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "pdf-parse",
+      "kind": "dependencies",
+      "specifier": "^2.4.5",
+      "resolved": "2.4.5",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "pino-pretty",
+      "kind": "dependencies",
+      "specifier": "^13.1.2",
+      "resolved": "13.1.3",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "porto",
+      "kind": "dependencies",
+      "specifier": "~0.2.35",
+      "resolved": "0.2.35",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "react",
+      "kind": "dependencies",
+      "specifier": "19.2.4",
+      "resolved": "19.2.4",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "react-dom",
+      "kind": "dependencies",
+      "specifier": "19.2.4",
+      "resolved": "19.2.4",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "react-hook-form",
+      "kind": "dependencies",
+      "specifier": "^7.54.1",
+      "resolved": "7.71.1",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "recharts",
+      "kind": "dependencies",
+      "specifier": "^3.0.0",
+      "resolved": "3.10.1",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "sonner",
+      "kind": "dependencies",
+      "specifier": "^1.7.1",
+      "resolved": "1.7.4",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "tailwind-merge",
+      "kind": "dependencies",
+      "specifier": "^3.3.1",
+      "resolved": "3.4.0",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "tweetnacl",
+      "kind": "dependencies",
+      "specifier": "^1.0.3",
+      "resolved": "1.0.3",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "vaul",
+      "kind": "dependencies",
+      "specifier": "^1.1.2",
+      "resolved": "1.1.2",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "viem",
+      "kind": "dependencies",
+      "specifier": "^2.47.4",
+      "resolved": "2.47.4",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "wagmi",
+      "kind": "dependencies",
+      "specifier": "^3.5.0",
+      "resolved": "3.5.0",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "zod",
+      "kind": "dependencies",
+      "specifier": "^3.24.1",
+      "resolved": "3.25.76",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@electric-sql/pglite",
+      "kind": "devDependencies",
+      "specifier": "0.5.8",
+      "resolved": "0.5.8",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@nomicfoundation/hardhat-toolbox",
+      "kind": "devDependencies",
+      "specifier": "^5.0.0",
+      "resolved": "5.0.0",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@tailwindcss/postcss",
+      "kind": "devDependencies",
+      "specifier": "^4.2.0",
+      "resolved": "4.2.0",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@types/chai",
+      "kind": "devDependencies",
+      "specifier": "^5.2.3",
+      "resolved": "5.2.3",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@types/node",
+      "kind": "devDependencies",
+      "specifier": "^22",
+      "resolved": "22.19.11",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@types/pg",
+      "kind": "devDependencies",
+      "specifier": "^8.23.1",
+      "resolved": "8.23.1",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@types/react",
+      "kind": "devDependencies",
+      "specifier": "19.2.14",
+      "resolved": "19.2.14",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@types/react-dom",
+      "kind": "devDependencies",
+      "specifier": "19.2.3",
+      "resolved": "19.2.3",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "@vitest/coverage-v8",
+      "kind": "devDependencies",
+      "specifier": "^4.1.0",
+      "resolved": "4.1.0",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "chai",
+      "kind": "devDependencies",
+      "specifier": "^6.2.2",
+      "resolved": "6.2.2",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "dotenv",
+      "kind": "devDependencies",
+      "specifier": "^17.3.1",
+      "resolved": "17.3.1",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "embedded-postgres",
+      "kind": "devDependencies",
+      "specifier": "18.4.0-beta.17",
+      "resolved": "18.4.0-beta.17",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "eslint",
+      "kind": "devDependencies",
+      "specifier": "^9.39.5",
+      "resolved": "9.39.5",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "eslint-config-next",
+      "kind": "devDependencies",
+      "specifier": "16.2.12",
+      "resolved": "16.2.12",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "hardhat",
+      "kind": "devDependencies",
+      "specifier": "^2.22.19",
+      "resolved": "2.22.19",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "pg",
+      "kind": "devDependencies",
+      "specifier": "^8.23.0",
+      "resolved": "8.23.0",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "postcss",
+      "kind": "devDependencies",
+      "specifier": "^8.5",
+      "resolved": "8.5.6",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "tailwindcss",
+      "kind": "devDependencies",
+      "specifier": "^4.2.0",
+      "resolved": "4.2.0",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "tsx",
+      "kind": "devDependencies",
+      "specifier": "^4.23.15",
+      "resolved": "4.23.15",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "tw-animate-css",
+      "kind": "devDependencies",
+      "specifier": "1.3.3",
+      "resolved": "1.3.3",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "typescript",
+      "kind": "devDependencies",
+      "specifier": "5.9.3",
+      "resolved": "5.9.3",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "vitest",
+      "kind": "devDependencies",
+      "specifier": "^4.1.0",
+      "resolved": "4.1.0",
+      "matchesSpecifier": true
+    },
+    {
+      "name": "yaml",
+      "kind": "devDependencies",
+      "specifier": "2.9.0",
+      "resolved": "2.9.0",
+      "matchesSpecifier": true
+    }
+  ],
+  "packageEntries": 2029,
+  "withoutIntegrity": [],
+  "deprecated": [
+    {
+      "name": "@metamask/sdk-analytics@0.0.5",
+      "reason": "No longer maintained, superseded by @metamask/connect-analytics"
+    },
+    {
+      "name": "@metamask/sdk-communication-layer@0.33.1",
+      "reason": "No longer maintained, superseded by https://docs.metamask.io/metamask-connect"
+    },
+    {
+      "name": "@metamask/sdk-install-modal-web@0.32.1",
+      "reason": "No longer maintained, superseded by https://docs.metamask.io/metamask-connect"
+    },
+    {
+      "name": "@metamask/sdk@0.33.1",
+      "reason": "No longer maintained, superseded by https://docs.metamask.io/metamask-connect"
+    },
+    {
+      "name": "@metamask/sdk@0.34.0",
+      "reason": "No longer maintained, superseded by https://docs.metamask.io/metamask-connect"
+    },
+    {
+      "name": "@paulmillr/qr@0.2.1",
+      "reason": "Switch to \"qr\" (new package name) for security updates: npm install qr"
+    },
+    {
+      "name": "@privy-io/server-auth@1.32.5",
+      "reason": "This package is deprecated. If you are looking for the latest features and support, use @privy-io/node instead."
+    },
+    {
+      "name": "@safe-global/safe-gateway-typescript-sdk@3.23.1",
+      "reason": "Package no longer supported. Contact Support at https://www.npmjs.com/support for more info."
+    },
+    {
+      "name": "@types/minimatch@6.0.0",
+      "reason": "This is a stub types definition. minimatch provides its own type definitions, so you do not need this installed."
+    },
+    {
+      "name": "@walletconnect/ethereum-provider@2.21.1",
+      "reason": "Reliability and performance improvements. See: https://github.com/WalletConnect/walletconnect-monorepo/releases"
+    },
+    {
+      "name": "@walletconnect/sign-client@2.21.0",
+      "reason": "Reliability and performance improvements. See: https://github.com/WalletConnect/walletconnect-monorepo/releases"
+    },
+    {
+      "name": "@walletconnect/sign-client@2.21.1",
+      "reason": "Reliability and performance improvements. See: https://github.com/WalletConnect/walletconnect-monorepo/releases"
+    },
+    {
+      "name": "@walletconnect/universal-provider@2.21.0",
+      "reason": "Reliability and performance improvements. See: https://github.com/WalletConnect/walletconnect-monorepo/releases"
+    },
+    {
+      "name": "@walletconnect/universal-provider@2.21.1",
+      "reason": "Reliability and performance improvements. See: https://github.com/WalletConnect/walletconnect-monorepo/releases"
+    },
+    {
+      "name": "eslint@9.39.5",
+      "reason": "This version is no longer supported. Please see https://eslint.org/version-support for other options."
+    },
+    {
+      "name": "ethereumjs-abi@0.6.8",
+      "reason": "This library has been deprecated and usage is discouraged."
+    },
+    {
+      "name": "glob@5.0.15",
+      "reason": "Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me"
+    },
+    {
+      "name": "glob@7.1.7",
+      "reason": "Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me"
+    },
+    {
+      "name": "glob@7.2.0",
+      "reason": "Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me"
+    },
+    {
+      "name": "glob@7.2.3",
+      "reason": "Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me"
+    },
+    {
+      "name": "glob@8.1.0",
+      "reason": "Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me"
+    },
+    {
+      "name": "inflight@1.0.6",
+      "reason": "This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful."
+    },
+    {
+      "name": "lodash.isequal@4.5.0",
+      "reason": "This package is deprecated. Use require('node:util').isDeepStrictEqual instead."
+    },
+    {
+      "name": "rimraf@2.7.1",
+      "reason": "Rimraf versions prior to v4 are no longer supported"
+    },
+    {
+      "name": "rimraf@3.0.2",
+      "reason": "Rimraf versions prior to v4 are no longer supported"
+    },
+    {
+      "name": "uuid@8.3.2",
+      "reason": "uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028)."
+    },
+    {
+      "name": "uuid@9.0.1",
+      "reason": "uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028)."
+    },
+    {
+      "name": "whatwg-encoding@3.1.1",
+      "reason": "Use @exodus/bytes instead for a more spec-conformant and faster implementation"
+    }
+  ],
+  "nonRegistryResolutions": []
+}

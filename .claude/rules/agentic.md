@@ -290,11 +290,13 @@ needs its own real appraiser key; never reuse this sample key for one.
   results appear in `supervisor_run.verifications` and the review page. At most 20 pending
   receipts are considered per pass with a 20-second scheduling budget and 3-second RPC
   request timeouts. A single confirming receipt is used; later deep reorgs are not monitored.
+  AGENTIC-02 (2026-12): the queue is least-recently-checked first (a miss re-appends the record with `checkedAt`); a hash with no transaction after 6 h while the sender has no pending nonce becomes `failed`/`transaction_unconfirmed`.
 - **Privy approval (2026-12-16, user decision).** `console/privy-signing.ts` lists testnet engines owned by a
   Privy server wallet: today only the Robinhood testnet engine `0xC5d4…D8d8`, owner `0x18AE…663c` (the
   `GATEWAY_ORACLE_PRIVY_*` seat; its guardian is still the deployer). For those, the page shows **Approve and
   send** and `POST .../actions/[id]/approve` takes an empty body from any listed operator. The server checks
-  target, sender, testnet and function (`deployLiquidity`/`allocateIdle`), re-simulates, caps gas, signs with
+  target, sender, testnet and function (`deployLiquidity`/`allocateIdle`), re-checks the stored preparation
+  against the committed ops policy (`console/preparationPolicyCheck.ts`, self-audit AGENTIC-03), re-simulates, caps gas, signs with
   Privy (never a raw key), journals the hash under the lock **before** broadcast so an action is sent at most
   once, then verifies the receipt. Agents have no path to this route. Mainnet is refused in code: a real-value
   target needs a second confirmation first.
@@ -316,7 +318,9 @@ needs its own real appraiser key; never reuse this sample key for one.
 - Code first, flags off; owner applies the seven earlier migrations, T46, then T55 in the exact order in
   `docs/agentic/hosted-issuer-t55.md`. `scripts/agentic/verify-hosted-issuer.sql` checks catalogs/grants read-only.
 - `AGENTIC_STORE=supabase` plus UI, onboarding and dossier flags select hosted issuer pages/APIs. Privy supplies
-  identity; current org membership/issuer role is checked in SQL. Admin operators see all orgs via T48 console.
+  identity; current org membership/issuer role is checked in SQL. Only a verified user with a linked
+  `AGENTIC_CONSOLE_WALLETS` wallet is an operator (sees/reviews all orgs); an org's own `admin` team role is not
+  (self-audit AGENTIC-01, 2026-12-18).
   Disabled flags return 404 before store calls. There is no local-file fallback on Vercel.
 - Private bounded document storage, existing asset draft versions and T46 audit events commit through service-only
   RPCs. Issuer answers and intake approval confer no publication, launch, custody or transaction authority.

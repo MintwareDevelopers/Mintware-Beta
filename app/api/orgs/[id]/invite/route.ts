@@ -11,6 +11,7 @@
 
 import type { NextRequest } from 'next/server'
 import { createHandler } from '@/lib/web2/routeHandler'
+import { orgOperationGuard } from '@/lib/org/orgOperation'
 import { inviteIdFromKey, inviteKey } from '@/lib/org/inviteKey'
 
 function isValidEmail(raw: string): boolean {
@@ -43,6 +44,8 @@ export async function POST(
   const { id: orgId } = await params
 
   return createHandler(async (req2, ctx) => {
+    const opErr = await orgOperationGuard(req2, ctx.json, { action: 'mintware-org-invite', method: 'POST', path: `/api/orgs/${orgId}/invite`, write: true })
+    if (opErr) return opErr
     const body  = await req2.clone().json().catch(() => null) as Record<string, unknown> | null
     const email = body?.email
     const role  = (body?.role as string | undefined)?.trim() || 'contributor'

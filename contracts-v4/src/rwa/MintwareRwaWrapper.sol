@@ -327,13 +327,16 @@ contract MintwareRwaWrapper is ERC20, ReentrancyGuard {
         emit RedeemCancelled(controller, shares);
     }
     /// Earmarks existing custody backing, never pulls a second deposit from the issuer.
-    /// assets is an exact quote guard: issuer cannot choose a preferential exchange rate.
-    function fulfillRedeem(address controller, uint256 shares, uint256 assets) external nonReentrant onlyIssuer {
+    /// The earmark is always the live quote, so the issuer cannot choose a preferential exchange rate.
+    /// `minAssets` is the issuer's floor: a donation only raises the quote and can no longer front-run
+    /// the fulfil into reverting (self-audit RWAPAY-06); a fall below it still reverts.
+    function fulfillRedeem(address controller, uint256 shares, uint256 minAssets) external nonReentrant onlyIssuer {
         if (redemptionMode != RedemptionMode.Async) revert AsyncOnly();
         RedeemQueue storage q = queues[controller];
         if (shares == 0 || shares > q.pending) revert InvalidAmount();
         if (totalBacking() < claimableReserve) revert BackingDeficit();
-        if (assets != convertToAssets(shares)) revert InvalidAmount();
+        uint256 assets = convertToAssets(shares);
+        if (assets < minAssets) revert InvalidAmount();
         if (backingAvailable() < unfulfilledSupply()) emit BackingShortfall(backingAvailable(), unfulfilledSupply());
         q.pending -= shares; totalPendingShares -= shares;
         q.shares += shares; totalClaimableShares += shares;

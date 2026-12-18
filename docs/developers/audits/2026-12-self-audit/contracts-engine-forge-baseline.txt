@@ -1,0 +1,3 @@
+Warning: Found unknown `etherscan` config for profile `default` defined in foundry.toml.
+Warning: Found unknown `rpc_endpoints` config for profile `default` defined in foundry.toml.
+Compiling 206 files with Solc 0.8.26

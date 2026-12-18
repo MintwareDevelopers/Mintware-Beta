@@ -100,6 +100,14 @@ contract MintwareWeightedDistributor is EIP712, MWGuardianPausable, MWTimelocked
     mapping(bytes32 => mapping(uint256 => Epoch)) public epochs;       // vaultId → epoch → data
     mapping(bytes32 => mapping(uint256 => mapping(address => bool))) public claimed; // vaultId → epoch → wallet
 
+    /// @notice Self-audit RWAPAY-07: cumulative seconds the contract has spent paused (completed
+    ///         pauses). Claims stop while paused, so each epoch's sweep is pushed back by every
+    ///         second paused after its close — a pause can never consume the claim window.
+    uint256 public totalPausedTime;
+    uint256 private _pauseStartedAt;
+    /// @notice `totalPausedTime` when each epoch closed (vaultId → epoch).
+    mapping(bytes32 => mapping(uint256 => uint256)) public pausedTimeAtClose;
+
     // ─────────────────────────────────────────────────────────────────────────
     // Events
     // ─────────────────────────────────────────────────────────────────────────
@@ -261,6 +269,7 @@ contract MintwareWeightedDistributor is EIP712, MWGuardianPausable, MWTimelocked
         e.closedAt   = block.timestamp;
         e.expiry     = block.timestamp + CLAIM_EXPIRY;
         e.closed     = true;
+        pausedTimeAtClose[vaultId][epochNumber] = totalPausedTime;
 
         emit EpochClosed(vaultId, epochNumber, merkleRoot, total0, total1);
 
@@ -322,7 +331,10 @@ contract MintwareWeightedDistributor is EIP712, MWGuardianPausable, MWTimelocked
     function sweep(bytes32 vaultId, uint256 epochNumber) external nonReentrant whenNotPaused {
         Epoch storage e = epochs[vaultId][epochNumber];
         if (!e.closed)                     revert EpochNotClosed();
-        if (block.timestamp <= e.expiry)   revert EpochNotExpired();
+        // `expiry` is the nominal window; extend it by time spent paused since close (RWAPAY-07).
+        if (block.timestamp <= e.expiry + totalPausedTime - pausedTimeAtClose[vaultId][epochNumber]) {
+            revert EpochNotExpired();
+        }
         if (e.swept)                       revert AlreadySwept();
 
         e.swept = true;
@@ -341,6 +353,17 @@ contract MintwareWeightedDistributor is EIP712, MWGuardianPausable, MWTimelocked
     // ─────────────────────────────────────────────────────────────────────────
     // Oracle rotation — 48h timelock (C7), mirrors MintwareDistributor
     // ─────────────────────────────────────────────────────────────────────────
+
+    /// @dev RWAPAY-07: meter paused time (covers owner/guardian pause, unpause and auto-heal).
+    function _pause() internal override {
+        _pauseStartedAt = block.timestamp;
+        super._pause();
+    }
+
+    function _unpause() internal override {
+        totalPausedTime += block.timestamp - _pauseStartedAt;
+        super._unpause();
+    }
 
     function proposeOracleSigner(address proposed) external onlyOwner { _proposeOracleSigner(proposed); }
     function confirmOracleSigner() external onlyOwner { _confirmOracleSigner(); }

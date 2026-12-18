@@ -95,8 +95,15 @@ export async function executeDecision(
     throw Error('local_anvil_required')
   const keeperAction = ownerAction && activeKeeper(snapshot) && (
     options.executeLocal ? options.operator?.address.toLowerCase() === snapshot.keeper!.address.toLowerCase() : !!options.prepareForReview)
+  // recallIdle is owner/confirmed-keeper only on-chain (self-audit ENGINE-02): simulate it from that seat, and
+  // send it locally only when the operator IS the active keeper; otherwise prepare it for review.
+  const recallAction = decision.action === 'recallIdle'
+  const recallSeat = (activeKeeper(snapshot) ? snapshot.keeper!.address : snapshot.owner) as Address
+  const keeperRecall = recallAction && options.executeLocal && !!activeKeeper(snapshot)
+    && options.operator?.address.toLowerCase() === snapshot.keeper!.address.toLowerCase()
   const from = venueAction ? venue!.keeper as Address : ownerAction && !keeperAction
     ? (snapshot.owner as Address)
+    : recallAction ? (keeperRecall ? options.operator!.address : recallSeat)
     : !options.executeLocal && options.prepareForReview ? (activeKeeper(snapshot) ? snapshot.keeper!.address : snapshot.owner) as Address
     : options.operator?.address ?? '0x000000000000000000000000000000000000bEEF'
   const block = BigInt(snapshot.block)
@@ -114,7 +121,7 @@ export async function executeDecision(
     const simulation = { ok: true as const, block: snapshot.block }
     if (!options.executeLocal && !options.prepareForReview) return { decision: decision, decisionHash: hash, status: 'reported', simulation }
     if (now >= snapshot.timestamp * 1000 + 15 * 60 * 1000) throw Error('snapshot_expired')
-    if ((!options.executeLocal && options.prepareForReview) || (ownerAction && !keeperAction))
+    if ((!options.executeLocal && options.prepareForReview) || (ownerAction && !keeperAction) || (recallAction && !keeperRecall))
       return {
         decision: decision, decisionHash: hash,
         status: 'prepared',

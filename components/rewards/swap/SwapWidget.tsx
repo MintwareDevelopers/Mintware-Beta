@@ -27,6 +27,7 @@ import { SwapConfirmSheet } from './SwapConfirmSheet'
 import { useMintwarePrivy } from '@/components/web2/providers'
 import type { Token } from '@/config/tokens'
 import type { LifiQuote } from '@/lib/web2/providers/lifi'
+import { makeQuoteSnapshot, toWeiDecimal, type QuoteSnapshot } from '@/lib/web2/quoteSnapshot'
 
 const SLIPPAGE_PRESETS = [0.1, 0.5, 1.0]
 
@@ -115,7 +116,7 @@ export function SwapWidget({ preselectBuy, preselectChainId }: {
   const tolerance = slippagePercent(customSlippage, slippage)
 
   // Quote
-  const { quote, buyAmount, priceImpact, isLoading: isQuoting, error: quoteError, highImpactWarning } = useQuote({
+  const { quote, snapshot: quoteSnapshot, buyAmount, priceImpact, isLoading: isQuoting, error: quoteError, highImpactWarning } = useQuote({
     sellToken,
     buyToken,
     sellAmount,
@@ -125,6 +126,24 @@ export function SwapWidget({ preselectBuy, preselectChainId }: {
     slippagePercent: tolerance,
     enabled: isConnected && !!sellToken && !!buyToken && !!sellAmount,
   })
+
+  // The inputs as they are NOW. useSwap re-reads this (via the ref) before approval and before submission
+  // so a quote fetched for different inputs can never reach the wallet (self-audit PLATFORM-02).
+  const currentSnapshotRef = useRef<QuoteSnapshot | null>(null)
+  currentSnapshotRef.current = (() => {
+    if (!sellToken || !buyToken || !address || tolerance === null || !sellAmount) return null
+    try {
+      return makeQuoteSnapshot({
+        chainId,
+        sellToken: sellToken.address,
+        buyToken: buyToken.address,
+        sellAmountWei: toWeiDecimal(sellAmount, sellToken.decimals),
+        taker: address,
+        slippagePercent: tolerance,
+        feeBps: chainConfig?.feeBps ?? 50,
+      })
+    } catch { return null }
+  })()
 
   // ── USD value from quote (LI.FI provides fromAmountUSD) ───────────────────
   const sellAmountUSD: number | null = useMemo(() => {
@@ -231,12 +250,16 @@ export function SwapWidget({ preselectBuy, preselectChainId }: {
   // Called by the confirm sheet — this triggers the actual wallet popup
   async function handleConfirmSwap() {
     if (!quote || !sellToken || !buyToken) return
+    // useSwap refuses (with the existing "refresh the quote" error) when quoteSnapshot no longer matches
+    // currentSnapshot, the wallet account or the wallet chain.
     setShowWalletHint(false)
     await executeSwap({
       quote,
       sellToken,
       buyToken,
       sellAmount: toWei(sellAmount, sellToken.decimals),
+      quoteSnapshot,
+      currentSnapshot: () => currentSnapshotRef.current,
     })
     // Sheet stays visible (showing "Waiting for wallet…") until success or error
   }

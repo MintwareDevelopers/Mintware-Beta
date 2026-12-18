@@ -27,6 +27,9 @@ export const GET = createHandler(async (req, ctx) => {
     .select('merkle_root, total0_wei, total1_wei, deadline, claim_index')
     .eq('vault_id', vaultId)
     .eq('epoch_number', Number(epoch))
+    // The close cron stores the tree before its tx confirms (tx_hash null until success): never serve
+    // proofs for a root that may not be on-chain.
+    .not('tx_hash', 'is', null)
     .maybeSingle()
 
   if (error)  return ctx.json({ error: 'lookup failed' }, 500)

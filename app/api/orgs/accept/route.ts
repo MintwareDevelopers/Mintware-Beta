@@ -10,9 +10,13 @@
 
 import { attestOrgMembership } from '@/lib/rewards/eas'
 import { createHandler } from '@/lib/web2/routeHandler'
+import { orgOperationGuard } from '@/lib/org/orgOperation'
 import { inviteIdFromKey } from '@/lib/org/inviteKey'
 
 export const POST = createHandler(async (req, ctx) => {
+  // Bind the signature to this exact operation and payload (self-audit PLATFORM-01).
+  const opErr = await orgOperationGuard(req, ctx.json, { action: 'mintware-org-accept', method: 'POST', path: '/api/orgs/accept', write: true })
+  if (opErr) return opErr
   const body   = await req.clone().json().catch(() => null) as Record<string, unknown> | null
   const orgId  = body?.org_id
   const inviteId = inviteIdFromKey(body?.invite)

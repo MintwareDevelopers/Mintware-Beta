@@ -1,9 +1,11 @@
 // GET /api/orgs/mine?address=0x… — the orgs a wallet belongs to (owned + active memberships), for the
-// /app/org hub. Public-ish read (org names/slugs/roles, no emails). Keyed by wallet so the hub can list
-// "your orgs" without a signed request.
+// /app/org hub (org names/slugs/roles, no emails). Keyed by wallet so the hub can list "your orgs" without
+// a signed request — but the wallet must belong to the caller's verified Privy session (the `privy-token`
+// cookie or a Bearer access token; lib/org/provenCaller.ts — self-audit 2026-12 API-AUTH-08).
 
 import type { NextRequest } from 'next/server'
 import { createHandler } from '@/lib/web2/routeHandler'
+import { provenCallerAddress } from '@/lib/org/provenCaller'
 
 export const dynamic = 'force-dynamic'
 const EVM_RE = /^0x[a-fA-F0-9]{40}$/
@@ -11,6 +13,9 @@ const EVM_RE = /^0x[a-fA-F0-9]{40}$/
 export const GET = createHandler(async (req, ctx) => {
   const address = new URL(req.url).searchParams.get('address')?.toLowerCase()
   if (!address || !EVM_RE.test(address)) return ctx.json({ error: 'valid ?address= required' }, 400)
+  if (!(await provenCallerAddress(req, address))) {
+    return ctx.json({ success: false, error: 'session required', code: 'SESSION_REQUIRED', orgs: [] }, 401)
+  }
 
   // Owned orgs.
   const { data: owned } = await ctx.supabase

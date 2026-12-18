@@ -95,8 +95,14 @@ describe('checkPayloadAgainst', () => {
     expect(checkPayloadAgainst(reqs(), payload({ value: '0' }), NOW)).toMatchObject({ ok: false, reason: 'non_positive_amount' })
   })
 
-  it('allows amount below max (seller may charge less than the ceiling)', () => {
-    expect(checkPayloadAgainst(reqs(), payload({ value: '500000' }), NOW)).toEqual({ ok: true })
+  // Was "allows amount below max" — that was self-audit OFFCHAIN-MONEY-02: under `exact` the signed value is
+  // what settles, so an underpayment bought the full resource.
+  it('rejects amount below the price for the exact scheme', () => {
+    expect(checkPayloadAgainst(reqs(), payload({ value: '500000' }), NOW)).toMatchObject({ ok: false, reason: 'amount_not_exact' })
+  })
+
+  it('allows amount below max for a non-exact scheme', () => {
+    expect(checkPayloadAgainst(reqs({ scheme: 'deferred' }), payload({ value: '500000' }, { scheme: 'deferred' }), NOW)).toEqual({ ok: true })
   })
 
   it('enforces the requirements + EIP-3009 validity windows', () => {

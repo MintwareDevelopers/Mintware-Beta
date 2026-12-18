@@ -2,18 +2,20 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { NextRequest } from 'next/server'
 
 const require402Spy = vi.fn()
+const settleSpy = vi.fn(async () => ({ success: true, txHash: '0xfeed' }) as { success: boolean; txHash?: string; errorReason?: string })
+const scoreSpy = vi.fn(async (a: string) => ({ score: 100, tier: 'bronze', address: a }))
 vi.mock('@/lib/x402/require402', () => ({
   require402: (...args: unknown[]) => require402Spy(...args),
   readPaymentSignature: () => null,
 }))
 vi.mock('@/lib/x402/config', () => ({
-  getFacilitator: () => ({ settle: vi.fn(async () => ({ success: true })) }),
+  getFacilitator: () => ({ settle: settleSpy }),
   defaultPayTo: () => '0x7fD88B026B65B9f54FFE694bB422bBCC504D7E06',
   supportedNetworks: () => ['base-sepolia'],
   USDC_BY_NETWORK: { 'base-sepolia': '0x036CbD53842c5426634e7929541eC2318f3dCF7e' },
 }))
 vi.mock('@/lib/attribution/serverScore', () => ({
-  getServerLegacyScore: vi.fn(async (a: string) => ({ score: 100, tier: 'bronze', address: a })),
+  getServerLegacyScore: (a: string) => scoreSpy(a),
 }))
 
 import { POST } from '@/app/api/x402/scores/route'
@@ -29,7 +31,7 @@ const call = (body: unknown) =>
 const PAID = { paid: true, payer: '0xpayer', holdId: 'h1', requirements: {}, payload: {} }
 
 describe('POST /api/x402/scores — batch score seller', () => {
-  beforeEach(() => require402Spy.mockReset())
+  beforeEach(() => { require402Spy.mockReset(); settleSpy.mockClear(); scoreSpy.mockClear() })
 
   it('400s when addresses[] is missing/empty', async () => {
     expect((await call({})).status).toBe(400)
@@ -72,5 +74,24 @@ describe('POST /api/x402/scores — batch score seller', () => {
     const r = await call({ addresses: [addr('1')] })
     expect(r.status).toBe(402)
     expect(r.headers.get('PAYMENT-REQUIRED')).toBe('x')
+  })
+
+  it('settles before serving and serves nothing when settlement fails (OFFCHAIN-MONEY-01)', async () => {
+    require402Spy.mockResolvedValue({ ...PAID })
+    settleSpy.mockResolvedValueOnce({ success: false, errorReason: 'transfer_reverted' })
+    const r = await call({ addresses: [addr('1'), addr('2')] })
+    expect(r.status).toBe(402)
+    expect(r.headers.get('PAYMENT-REQUIRED')).toBeTruthy()
+    const j = await r.json()
+    expect(j.error).toBe('settlement_failed')
+    expect(j.scores).toBeUndefined()
+    expect(scoreSpy).not.toHaveBeenCalled()
+  })
+
+  it('returns the settlement tx hash with the scores', async () => {
+    require402Spy.mockResolvedValue({ ...PAID })
+    const j = await (await call({ addresses: [addr('1')] })).json()
+    expect(settleSpy).toHaveBeenCalledTimes(1)
+    expect(j.txHash).toBe('0xfeed')
   })
 })

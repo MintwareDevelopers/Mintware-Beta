@@ -46,7 +46,7 @@ export default function RolesPage({ params }: { params: Promise<{ slug: string }
   // Roster read = signed POST (owner-only, includes emails).
   const refresh = useCallback(async () => {
     if (!orgId || !address) return
-    const res = await signedOrgFetch({ path: `/api/orgs/${orgId}/members`, action: 'mintware-org-members', method: 'POST', address, signMessageAsync }).catch(() => null)
+    const res = await signedOrgFetch({ path: `/api/orgs/${orgId}/members`, action: 'mintware-org-members-read', method: 'POST', address, signMessageAsync }).catch(() => null)
     if (res && res.ok) { const d = await res.json(); if (Array.isArray(d.members)) setMembers(d.members) }
   }, [orgId, address, signMessageAsync])
   useEffect(() => { void refresh() }, [refresh])
@@ -68,7 +68,7 @@ export default function RolesPage({ params }: { params: Promise<{ slug: string }
     if (!orgId || !address) return
     setBusy(memberId)
     try {
-      const res = await signedOrgFetch({ path: `/api/orgs/${orgId}/members`, action: 'mintware-org-members', method: 'PATCH', payload: { memberId, role }, address, signMessageAsync })
+      const res = await signedOrgFetch({ path: `/api/orgs/${orgId}/members`, action: 'mintware-org-members-update', method: 'PATCH', payload: { memberId, role }, address, signMessageAsync })
       if (res.ok) refresh(); else { const d = await res.json(); setMsg(d.error ?? 'failed') }
     } finally { setBusy('') }
   }

@@ -18,6 +18,8 @@ import {
   SAFE_FACTORY_ABI, VAULT_OWNABLE_ABI, buildSafeInitializer, safeAddressFromLogs, safeContractsFor,
 } from '@/lib/org/safeDeploy'
 
+const OWNER_ABI = [{ type: 'function', name: 'owner', stateMutability: 'view', inputs: [], outputs: [{ type: 'address' }] }] as const
+
 interface Member { wallet: string | null; role: string; status: string }
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`
 
@@ -55,7 +57,7 @@ export default function MultisigSetup({ params }: { params: Promise<{ slug: stri
   const seedSigners = useCallback(async () => {
     if (!org || !address) return
     const base = [org.ownerWallet?.toLowerCase() ?? '']
-    const res = await signedOrgFetch({ path: `/api/orgs/${org.id}/members`, action: 'mintware-org-members', method: 'POST', address, signMessageAsync }).catch(() => null)
+    const res = await signedOrgFetch({ path: `/api/orgs/${org.id}/members`, action: 'mintware-org-members-read', method: 'POST', address, signMessageAsync }).catch(() => null)
     if (res && res.ok) {
       const d = await res.json()
       for (const m of (d.members as Member[]) ?? []) {
@@ -84,6 +86,8 @@ export default function MultisigSetup({ params }: { params: Promise<{ slug: stri
       })
       setStatus('Confirming deployment…')
       const receipt = await pc!.waitForTransactionReceipt({ hash })
+      // Self-audit PLATFORM-03: a mined receipt can still be a revert.
+      if (receipt.status !== 'success') throw new Error('Transaction failed')
       const addr = safeAddressFromLogs(receipt.logs)
       if (!addr) { setStatus('Deployed, but couldn’t read the Safe address — check the tx.'); return }
       setSafeAddr(addr)
@@ -102,7 +106,11 @@ export default function MultisigSetup({ params }: { params: Promise<{ slug: stri
         abi: VAULT_OWNABLE_ABI, address: org.vault as Address, functionName: 'transferOwnership',
         args: [safeAddr], chainId: org.chainId,
       })
-      await pc!.waitForTransactionReceipt({ hash })
+      const receipt = await pc!.waitForTransactionReceipt({ hash })
+      if (receipt.status !== 'success') throw new Error('Transaction failed')
+      // Read the owner back rather than assume the transfer took effect.
+      const owner = await pc!.readContract({ abi: OWNER_ABI, address: org.vault as Address, functionName: 'owner' })
+      if ((owner as string).toLowerCase() !== safeAddr.toLowerCase()) throw new Error('Transaction failed')
       setDone(true)
       setStatus('Done — your treasury is now behind the multisig.')
     } catch (e) {

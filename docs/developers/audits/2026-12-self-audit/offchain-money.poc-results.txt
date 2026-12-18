@@ -1,0 +1,27 @@
+     × one signed authorization from an unfunded wallet must not buy the resource twice 55ms
+     × a 1-atomic-unit authorization must not buy 50 paid lookups 9ms
+     × settle must reject a network outside the supported list and a non-USDC asset 6ms
+     × a retry after the post-sign epoch update fails must not sign the same root for another epoch number 2ms
+     × the sweep deposit selector must exist on the single-asset vault the card is funded from 2ms
+     × the webhook sweep must use the card funding vault, not the org treasury vault (static) 4ms
+     × the go-live state must be one the org_cards CHECK and the refill gate accept 1ms
+     × an unreadable ledger must not count as zero spent today 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  lib/__self_audit_2026_12__/offchainMoney.test.ts > OFFCHAIN-MONEY-01: x402 serves paid resources from an unspent, replayable, unfunded authorization > one signed authorization from an unfunded wallet must not buy the resource twice
+AssertionError: expected 2 to be less than or equal to 1
+ FAIL  lib/__self_audit_2026_12__/offchainMoney.test.ts > OFFCHAIN-MONEY-02: batch score price is a maximum, not an amount > a 1-atomic-unit authorization must not buy 50 paid lookups
+AssertionError: expected 200 to be 402 // Object.is equality
+ FAIL  lib/__self_audit_2026_12__/offchainMoney.test.ts > OFFCHAIN-MONEY-03: public /api/x402/settle relays caller-chosen transfers with the root seat paying gas > settle must reject a network outside the supported list and a non-USDC asset
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+ FAIL  lib/__self_audit_2026_12__/offchainMoney.test.ts > OFFCHAIN-MONEY-04: universal bridge re-signs one Merkle root under a second epoch after a lost write > a retry after the post-sign epoch update fails must not sign the same root for another epoch number
+AssertionError: expected 2 to be 1 // Object.is equality
+ FAIL  lib/__self_audit_2026_12__/offchainMoney.test.ts > OFFCHAIN-MONEY-05: refund sweep targets the org treasury with a selector the vault does not have > the sweep deposit selector must exist on the single-asset vault the card is funded from
+AssertionError: expected [ '0xab92bc71', '0x8cf552c6', …(47) ] to include '0xa08fcc1a'
+ FAIL  lib/__self_audit_2026_12__/offchainMoney.test.ts > OFFCHAIN-MONEY-05: refund sweep targets the org treasury with a selector the vault does not have > the webhook sweep must use the card funding vault, not the org treasury vault (static)
+AssertionError: expected 'sweep: async (orgCardId) => {\n      …' to contain 'card_funding_vault_address'
+ FAIL  lib/__self_audit_2026_12__/offchainMoney.test.ts > OFFCHAIN-MONEY-06: Bridge go-live writes a card state the schema rejects and refill would refuse > the go-live state must be one the org_cards CHECK and the refill gate accept
+AssertionError: expected [ 'OPEN', 'PAUSED', 'CLOSED' ] to include 'live'
+ FAIL  lib/__self_audit_2026_12__/offchainMoney.test.ts > OFFCHAIN-MONEY-07: treasury pay daily cap fails open on a ledger read error > an unreadable ledger must not count as zero spent today
+AssertionError: expected 0n not to be 0n // Object.is equality
+ Test Files  1 failed (1)
+      Tests  8 failed | 1 passed (9)

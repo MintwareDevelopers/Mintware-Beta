@@ -1,10 +1,10 @@
 import { project } from '../supervisor/inbox'
 import { registry } from '../supervisor/registry'
 import { beforeEach, expect, it, vi } from 'vitest'
-import { encodeFunctionData, type PublicClient, type Hex } from 'viem'
+import { encodeFunctionData, TransactionNotFoundError, type PublicClient, type Hex } from 'viem'
 import { PREPARED_ACTION_ABI } from '@/lib/web3/artifacts/preparedActions'
 import { assertReview, decodedAction, safeOutput } from './action-model'
-import { readActions, reviewActions, simulateAction, recordSubmission, verifySubmissions } from './actions'
+import { readActions, reviewActions, simulateAction, recordSubmission, verifySubmissions, UNCONFIRMED_AFTER_MS } from './actions'
 import type { SupervisorStore } from '../ops/journal'
 import { runOnce } from '../supervisor/run'
 export const keeper = '0x0000000000000000000000000000000000001234'
@@ -94,6 +94,24 @@ it.each(['success', 'reverted', 'target', 'calldata', 'sender', 'value', 'chain'
   await verifySubmissions(store, () => client as unknown as PublicClient)
   expect(reviewActions(events)[0].state).toBe(['pending', 'reorg'].includes(mode) ? 'submitted' : mode === 'success' ? 'done' : 'failed')
   if (!['pending', 'reorg'].includes(mode)) expect(await verifySubmissions(store, () => client as unknown as PublicClient)).toEqual([])
+})
+it('rotates unconfirmed hashes and makes a dropped hash terminal only after the age bound with no pending nonce', async () => {
+  const id = reviewActions(events)[0].id
+  await recordSubmission(store, id, hash, 'admin', [keeper], at)
+  const missing = { ...client, getTransaction: vi.fn(async () => { throw new TransactionNotFoundError({ hash }) }),
+    getTransactionReceipt: vi.fn(async () => { throw Error('not found') }), getTransactionCount: vi.fn(async () => 7) }
+  const factory = () => missing as unknown as PublicClient
+  expect(await verifySubmissions(store, factory, at + 1000)).toEqual([])
+  expect(events.at(-1)).toMatchObject({ status: 'submitted', checkedAt: at + 1000 })
+  expect(missing.getTransactionCount).not.toHaveBeenCalled()
+  missing.getTransactionCount.mockResolvedValueOnce(6) // Sender still has a pending transaction: keep waiting.
+  expect(await verifySubmissions(store, factory, at + UNCONFIRMED_AFTER_MS)).toEqual([])
+  expect(reviewActions(events, at + 1000)[0].state).toBe('submitted')
+  expect(await verifySubmissions(store, factory, at + UNCONFIRMED_AFTER_MS + 1)).toEqual([{ id, status: 'failed' }])
+  expect(events.at(-1)).toMatchObject({ status: 'failed', failure: 'transaction_unconfirmed' })
+  expect(reviewActions(events, at + 1000)[0].state).toBe('failed')
+  const timed = { ...inbox(), item: { ...inbox().item, expiresAt: at + 900000 } }
+  expect(project([timed, ...events.slice(1)], at + 900001)[0].state).toBe('expired') // No longer pinned open by a stuck submission.
 })
 it('next supervisor pass verifies submitted actions even with no due skills', async () => {
   const id = reviewActions(events)[0].id
