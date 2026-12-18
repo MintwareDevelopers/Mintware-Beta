@@ -26,6 +26,9 @@ import {
   assembleLpInputs,
   buildClaimIndex,
   submitCloseEpoch,
+  CloseEpochNotSentError,
+  CloseEpochRevertedError,
+  CloseEpochOutcomeUnknownError,
   type RawLpPosition,
 } from '@/lib/rewards/vault/weightedEpochCloser'
 import {
@@ -61,6 +64,20 @@ async function loadPercentiles(wallets: string[]): Promise<Map<string, number> |
   }
 }
 
+// Per-vault outcomes that mean "something needs attention" — any of these makes the whole
+// run answer non-2xx so the cron failure is visible (RWAPAY-03).
+const FAILURE_STATUSES = new Set([
+  'error',
+  'read_failed',
+  'persist_failed',
+  'pending_close_unreconciled',
+  'close_not_sent',
+  'close_reverted',
+  'close_outcome_unknown',
+  'closed_unrecorded',
+  'closed_counter_stale',
+])
+
 export const POST = createHandler(async (_req, ctx) => {
   const keeperKey = process.env.KEEPER_PRIVATE_KEY as Hex | undefined
   if (!keeperKey) {
@@ -68,23 +85,78 @@ export const POST = createHandler(async (_req, ctx) => {
   }
 
   // Vaults wired to the distributor with an epoch due to close.
-  const { data: vaults } = await ctx.supabase
+  const { data: vaults, error: vaultsErr } = await ctx.supabase
     .from('social_vaults')
     .select('id, chain_id, weighted_distributor_address, weighted_distributor_vault_id, token0_decimals, token1_decimals, current_epoch, epoch_ends_at, fees0, fees1')
     .not('weighted_distributor_address', 'is', null)
 
+  if (vaultsErr) {
+    ctx.log.error('vault-weighted-epoch-close', 'vault read failed', { error: vaultsErr.message })
+    return ctx.json({ success: false, error: 'vault_read_failed', closed: 0 }, 500)
+  }
   if (!vaults?.length) return ctx.json({ closed: 0, vaults: 0 })
 
   const results: Array<{ vault: string; status: string; tx?: string }> = []
 
+  // Advance the off-chain epoch counter to match the contract, which opens N+1 on close
+  // (RWAPAY-05). Returns false on a Supabase error.
+  const advanceEpoch = async (vaultRowId: string, closedEpoch: number): Promise<boolean> => {
+    const { error } = await ctx.supabase
+      .from('social_vaults')
+      .update({ current_epoch: closedEpoch + 1 })
+      .eq('id', vaultRowId)
+    if (error) {
+      ctx.log.error('vault-weighted-epoch-close', 'epoch counter update failed', { vault: vaultRowId, error: error.message })
+      return false
+    }
+    return true
+  }
+
   for (const v of vaults) {
+    const epoch = Number(v.current_epoch)
     try {
+      if (v.epoch_ends_at && Date.now() < new Date(v.epoch_ends_at).getTime()) {
+        results.push({ vault: v.id, status: 'not_due' })
+        continue
+      }
+
+      // 0. Never replace the proofs of an epoch that already has a persisted tree (RWAPAY-05).
+      //    A confirmed row (tx_hash set) means the contract already closed this epoch and only
+      //    the off-chain counter is stale; a pending row (tx_hash null) means a previous run's
+      //    on-chain outcome is unknown — an operator must reconcile it against the chain.
+      const { data: existing, error: existingErr } = await ctx.supabase
+        .from('vault_weighted_epochs')
+        .select('merkle_root, tx_hash')
+        .eq('vault_id', v.id)
+        .eq('epoch_number', epoch)
+        .maybeSingle()
+      if (existingErr) {
+        ctx.log.error('vault-weighted-epoch-close', 'epoch row read failed', { vault: v.id, error: existingErr.message })
+        results.push({ vault: v.id, status: 'read_failed' })
+        continue
+      }
+      if (existing?.tx_hash) {
+        const ok = await advanceEpoch(v.id, epoch)
+        results.push({ vault: v.id, status: ok ? 'already_closed_counter_reconciled' : 'closed_counter_stale', tx: existing.tx_hash })
+        continue
+      }
+      if (existing) {
+        ctx.log.error('vault-weighted-epoch-close', 'pending close with unknown outcome; manual reconciliation required', { vault: v.id, epoch, root: existing.merkle_root })
+        results.push({ vault: v.id, status: 'pending_close_unreconciled' })
+        continue
+      }
+
       // 1. LP positions for this vault's open epoch.
-      const { data: positions } = await ctx.supabase
+      const { data: positions, error: posErr } = await ctx.supabase
         .from('vault_lp_positions')
         .select('wallet, liquidity_units, lock_tier, deposited_at')
         .eq('vault_id', v.id)
         .eq('status', 'active')
+      if (posErr) {
+        ctx.log.error('vault-weighted-epoch-close', 'positions read failed', { vault: v.id, error: posErr.message })
+        results.push({ vault: v.id, status: 'read_failed' })
+        continue
+      }
 
       if (!positions?.length) { results.push({ vault: v.id, status: 'no_positions' }); continue }
 
@@ -99,10 +171,16 @@ export const POST = createHandler(async (_req, ctx) => {
 
       // 2. Referral graph (referred → referrer) for these wallets.
       const wallets = raw.map((r) => r.wallet.toLowerCase())
-      const { data: refs } = await ctx.supabase
+      const { data: refs, error: refsErr } = await ctx.supabase
         .from('referral_records')
         .select('referrer, referred')
         .in('referred', wallets)
+      if (refsErr) {
+        // A missing referral graph would silently drop referral rewards — fail closed.
+        ctx.log.error('vault-weighted-epoch-close', 'referral read failed', { vault: v.id, error: refsErr.message })
+        results.push({ vault: v.id, status: 'read_failed' })
+        continue
+      }
       const referrerByWallet = new Map<string, string>()
       for (const r of refs ?? []) referrerByWallet.set(r.referred.toLowerCase(), r.referrer.toLowerCase())
 
@@ -114,7 +192,7 @@ export const POST = createHandler(async (_req, ctx) => {
       const deadline = Math.floor(Date.now() / 1000) + SIG_WINDOW_SECS
       const signed = await buildAndSignWeightedEpoch({
         vaultId: v.weighted_distributor_vault_id as `0x${string}`,
-        epochNumber: Number(v.current_epoch),
+        epochNumber: epoch,
         distributorAddress: v.weighted_distributor_address as `0x${string}`,
         chainId: Number(v.chain_id),
         feesPot: { amount0: Number(v.fees0 ?? 0), amount1: Number(v.fees1 ?? 0) },
@@ -125,34 +203,85 @@ export const POST = createHandler(async (_req, ctx) => {
         scoresAvailable,
       })
 
-      // 5. Submit closeEpoch on-chain via the keeper.
-      const rpcUrl = CHAIN_RPC[Number(v.chain_id) === 8453 ? 'base' : 'base_sepolia']
-      const txHash = await submitCloseEpoch(
-        {
-          distributorAddress: v.weighted_distributor_address as `0x${string}`,
-          chainId: Number(v.chain_id),
-          rpcUrl,
-          keeperPrivateKey: keeperKey,
-        },
-        signed.closeEpochArgs
-      )
-
-      // 6. Persist the tree for the claim route.
-      await ctx.supabase.from('vault_weighted_epochs').upsert({
+      // 5. Persist the signed tree BEFORE submitting (RWAPAY-03): a root must never land
+      //    on-chain without its proofs stored. tx_hash stays null until the receipt confirms.
+      const { error: persistErr } = await ctx.supabase.from('vault_weighted_epochs').upsert({
         vault_id: v.id,
-        epoch_number: Number(v.current_epoch),
+        epoch_number: epoch,
         merkle_root: signed.merkleRoot,
         total0_wei: signed.total0Wei,
         total1_wei: signed.total1Wei,
         deadline,
-        tx_hash: txHash,
+        tx_hash: null,
         claim_index: buildClaimIndex(signed),
         tree_json: signed.treeDump,
         margin_required0: signed.marginRequired.amount0,
         margin_required1: signed.marginRequired.amount1,
       }, { onConflict: 'vault_id,epoch_number' })
+      if (persistErr) {
+        ctx.log.error('vault-weighted-epoch-close', 'proof persistence failed; not submitting', { vault: v.id, error: persistErr.message })
+        results.push({ vault: v.id, status: 'persist_failed' })
+        continue
+      }
 
-      ctx.log.info('vault-weighted-epoch-close', 'closed', { vault: v.id, epoch: v.current_epoch, tx: txHash })
+      // 6. Submit closeEpoch on-chain via the keeper; resolves only on a successful receipt.
+      const rpcUrl = CHAIN_RPC[Number(v.chain_id) === 8453 ? 'base' : 'base_sepolia']
+      let txHash: `0x${string}`
+      try {
+        txHash = await submitCloseEpoch(
+          {
+            distributorAddress: v.weighted_distributor_address as `0x${string}`,
+            chainId: Number(v.chain_id),
+            rpcUrl,
+            keeperPrivateKey: keeperKey,
+            expectedEpoch: epoch,
+          },
+          signed.closeEpochArgs
+        )
+      } catch (e) {
+        if (e instanceof CloseEpochNotSentError || e instanceof CloseEpochRevertedError) {
+          // Definitively not on-chain → drop the pending tree so a later run can re-sign.
+          const { error: delErr } = await ctx.supabase
+            .from('vault_weighted_epochs')
+            .delete()
+            .eq('vault_id', v.id)
+            .eq('epoch_number', epoch)
+            .is('tx_hash', null)
+          if (delErr) ctx.log.error('vault-weighted-epoch-close', 'pending row cleanup failed', { vault: v.id, error: delErr.message })
+          ctx.log.error('vault-weighted-epoch-close', 'close not applied on-chain', { vault: v.id, error: String(e) })
+          results.push({
+            vault: v.id,
+            status: e instanceof CloseEpochRevertedError ? 'close_reverted' : 'close_not_sent',
+            ...(e instanceof CloseEpochRevertedError ? { tx: e.txHash } : {}),
+          })
+          continue
+        }
+        if (e instanceof CloseEpochOutcomeUnknownError) {
+          // Keep the pending tree: the root may be on-chain.
+          ctx.log.error('vault-weighted-epoch-close', 'close outcome unknown; pending tree kept', { vault: v.id, tx: e.txHash, error: String(e) })
+          results.push({ vault: v.id, status: 'close_outcome_unknown', ...(e.txHash ? { tx: e.txHash } : {}) })
+          continue
+        }
+        throw e
+      }
+
+      // 7. Mark the persisted tree confirmed, then reconcile the epoch counter.
+      const { error: markErr } = await ctx.supabase
+        .from('vault_weighted_epochs')
+        .update({ tx_hash: txHash })
+        .eq('vault_id', v.id)
+        .eq('epoch_number', epoch)
+      if (markErr) {
+        ctx.log.error('vault-weighted-epoch-close', 'confirmed close not recorded', { vault: v.id, tx: txHash, error: markErr.message })
+        results.push({ vault: v.id, status: 'closed_unrecorded', tx: txHash })
+        continue
+      }
+      if (!(await advanceEpoch(v.id, epoch))) {
+        results.push({ vault: v.id, status: 'closed_counter_stale', tx: txHash })
+        continue
+      }
+
+      ctx.log.info('vault-weighted-epoch-close', 'closed', { vault: v.id, epoch, tx: txHash })
       results.push({ vault: v.id, status: 'closed', tx: txHash })
     } catch (e) {
       if (e instanceof ScoreSourceUnavailableError) {
@@ -165,5 +294,13 @@ export const POST = createHandler(async (_req, ctx) => {
     }
   }
 
-  return ctx.json({ vaults: vaults.length, closed: results.filter((r) => r.status === 'closed').length, results })
+  const failed = results.filter((r) => FAILURE_STATUSES.has(r.status)).length
+  const body = {
+    success: failed === 0,
+    vaults: vaults.length,
+    closed: results.filter((r) => r.status === 'closed').length,
+    failed,
+    results,
+  }
+  return failed > 0 ? ctx.json(body, 500) : ctx.json(body)
 }, { auth: 'bearer-token' })

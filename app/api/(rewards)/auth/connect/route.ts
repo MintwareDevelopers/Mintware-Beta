@@ -16,7 +16,8 @@
 //   - Address fallback:  "5Fns", "3kXm" (base58, no prefix)
 //   - Existing legacy:   "mw_3f9a12" (untouched — permanent)
 //
-// Body:  { address: string }
+// Body:  { address, issuedAt, authMessage, authSignature } — buildWalletConnectMessage, signed
+//        by `address` (required; self-audit 2026-12 API-AUTH-04)
 // Returns: { ref_code: string, is_new: boolean }
 // =============================================================================
 
@@ -61,40 +62,35 @@ export const POST = createHandler(async (req, ctx) => {
   const address  = normalizeAddress(rawAddr)
   const isSolana = solanaEnabled && SOLANA_RE.test(rawAddr)
 
-  // Ownership signature is OPTIONAL. A plain connect (no signature) does only the low-stakes
-  // last_seen touch + a DETERMINISTIC ref code — so connecting to view costs ZERO wallet
-  // signatures (Privy's login already authenticated the session; a second app signature was
-  // pure friction). A signature is required only to CLAIM a nicer Basename-derived ref code,
-  // where proving the wallet is yours matters (so a code can't be squatted).
+  // Self-audit 2026-12 API-AUTH-04: the ownership signature is REQUIRED. Every path below
+  // mutates state for `address` (last_seen_at, which the referral 24 h gate reads, and the
+  // pending → active referral flip), so an unsigned caller must not be able to act for a
+  // wallet it does not control. The client signs once per browser (useReferral caches the
+  // verified connect in localStorage).
   const signaturePresent =
     typeof authMessage === 'string' && typeof authSignature === 'string' && typeof issuedAt === 'number'
-  let ownershipProven = false
 
-  if (signaturePresent) {
-    if (Math.abs(Date.now() - (issuedAt as number)) > 15 * 60 * 1000) {
-      return ctx.json({ error: 'authorization expired' }, 401)
-    }
-    const expectedMessage = buildWalletConnectMessage({ address, issuedAt: issuedAt as number })
-    if (authMessage !== expectedMessage) {
-      return ctx.json({ error: 'authorization payload mismatch' }, 401)
-    }
-    if (EVM_RE.test(rawAddr)) {
-      const signer = await recoverMessageAddress({
-        message: authMessage as string,
-        signature: authSignature as `0x${string}`,
-      }).catch(() => null)
-      if (!signer || signer.toLowerCase() !== address) {
-        return ctx.json({ error: 'invalid authorization signature' }, 401)
-      }
-      ownershipProven = true
-    } else {
-      return ctx.json({ error: 'solana connect authorization unavailable while paused' }, 410)
-    }
-  } else if (isSolana) {
-    // No signature + Solana → nothing safe to do while Solana is paused.
+  if (isSolana) {
+    // Solana connect authorization is unavailable while Solana is paused.
     return ctx.json({ error: 'solana connect authorization unavailable while paused' }, 410)
   }
-
+  if (!signaturePresent) {
+    return ctx.json({ error: 'authorization required' }, 401)
+  }
+  if (Math.abs(Date.now() - (issuedAt as number)) > 15 * 60 * 1000) {
+    return ctx.json({ error: 'authorization expired' }, 401)
+  }
+  const expectedMessage = buildWalletConnectMessage({ address, issuedAt: issuedAt as number })
+  if (authMessage !== expectedMessage) {
+    return ctx.json({ error: 'authorization payload mismatch' }, 401)
+  }
+  const signer = await recoverMessageAddress({
+    message: authMessage as string,
+    signature: authSignature as `0x${string}`,
+  }).catch(() => null)
+  if (!signer || signer.toLowerCase() !== address) {
+    return ctx.json({ error: 'invalid authorization signature' }, 401)
+  }
   // ── Check if wallet already exists with a ref_code ────────────────────────
   const { data: existing, error: lookupErr } = await ctx.supabase
     .from('wallet_profiles')
@@ -128,19 +124,14 @@ export const POST = createHandler(async (req, ctx) => {
   }
 
   // ── New wallet — generate a ref code ──────────────────────────────────────
-  // Basename-derived codes are claimable identifiers, so only resolve them when ownership
-  // was proven by a signature. Unsigned connects get the deterministic (unclaimable) code;
-  // the user can upgrade to a Basename code later via a signed claim.
+  // Ownership is proven by the required signature above, so the Basename-derived
+  // (claimable) code can be resolved here.
   let refCode: string
-  if (ownershipProven) {
-    try {
-      refCode = await generateRefCodeForWallet(address, ctx.supabase)
-    } catch (err) {
-      ctx.log.error('auth/connect', 'generateRefCodeForWallet error', { err: String(err) })
-      refCode = isSolana ? address.slice(0, 6) : 'mw_' + address.slice(2, 8)
-    }
-  } else {
-    refCode = isSolana ? address.slice(0, 6) : 'mw_' + address.slice(2, 8)
+  try {
+    refCode = await generateRefCodeForWallet(address, ctx.supabase)
+  } catch (err) {
+    ctx.log.error('auth/connect', 'generateRefCodeForWallet error', { err: String(err) })
+    refCode = 'mw_' + address.slice(2, 8)
   }
 
   // Insert only for genuinely new wallets. If a concurrent request wins the race
@@ -190,7 +181,7 @@ export const POST = createHandler(async (req, ctx) => {
     ref_code: refCode,
     is_new:   true,
   })
-}, { auth: 'none' })
+}, { auth: 'none', rateLimit: { scope: 'auth-connect', max: 10, windowMs: 60_000 } })
 
 export const GET = createHandler(async (_req, ctx) => {
   return ctx.json({ error: 'method not allowed' }, 405)

@@ -210,3 +210,17 @@ describe('twoTokenMerkleBuilder', () => {
     expect(res.root.toLowerCase()).toBe(expectedLeaf.toLowerCase())
   })
 })
+
+// RWAPAY-04 (self-audit 2026-12): rounding must never push Σ leaves above the funded pot.
+describe('allocateUnits (largest remainder, never over-allocates)', () => {
+  it('does not round three 1/3 shares of 2 units up to 3', async () => {
+    const { allocateUnits } = await import('@/lib/rewards/vault/twoTokenMerkleBuilder')
+    const out = allocateUnits([2e-6 / 3, 2e-6 / 3, 2e-6 / 3], 6)
+    expect(out.reduce((s, x) => s + x, 0n)).toBeLessThanOrEqual(2n)
+    expect(out.reduce((s, x) => s + x, 0n)).toBeGreaterThan(0n)
+  })
+  it('keeps exact integer allocations unchanged', async () => {
+    const { allocateUnits } = await import('@/lib/rewards/vault/twoTokenMerkleBuilder')
+    expect(allocateUnits([1.5, 0, -1, 2], 6)).toEqual([1_500_000n, 0n, 0n, 2_000_000n])
+  })
+})

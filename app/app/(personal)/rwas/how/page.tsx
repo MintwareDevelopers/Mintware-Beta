@@ -2,11 +2,18 @@ import Link from 'next/link'
 import { FlowDiagram } from '@/components/ui2/FlowDiagram'
 import { RWA_STACK, RWA_STACK_CONTRACTS, RWA_STACK_DISCLOSURE } from '@/lib/rwa/units'
 
-// /app/rwas/how — the owned engine explained. Static and light-only.
+// /app/rwas/how — the general explainer for real-world asset markets: the basics first, then the mechanics.
+// Static and light-only. The example parcel is the worked example, linked once.
 
 const WRAP = 'max-w-[1160px] mx-auto px-8 max-[900px]:px-5'
 const EY = 'text-[15px] font-medium text-ink-mid'
 const H2 = 'text-ink text-[clamp(30px,3.6vw,48px)] leading-[1.04]'
+
+const BASICS = [
+  { t: 'What an RWA token is', d: 'A token that stands for a share of something real, like a parcel of land. The issuer holds the asset, decides who may own the token and publishes a dated appraisal of its value.' },
+  { t: 'Why most never trade', d: 'A sale needs someone on the other side. Most asset tokens have no pool and no regular buyers, so holders are stuck until the issuer finds one.' },
+  { t: 'What Mintware adds', d: 'A market for each asset: one shared pool, priced near the issuer’s appraisal, open only to traders the issuer approves. People who add to the pool share its trading fees.' },
+]
 
 const RULES: { k: string; t: string; d: string }[] = [
   { k: 'Band', t: 'Trades stay near the appraisal', d: 'Trades stay inside the outer band or narrow the gap toward the appraisal. Fees use the pre-swap band, with a lower fee in the core.' },
@@ -22,12 +29,33 @@ export default function RwaHow() {
     <div className="text-ink">
       <section>
         <div className={`${WRAP} pt-10 pb-10`}>
-          <span className="rounded-[7px] px-2.5 py-1 text-[13px] font-semibold" style={{ background: 'var(--mw-pale)', color: '#1F3BE0' }}>How property works</span>
-          <h1 className="mt-5 max-w-[16ch] text-[clamp(44px,5.6vw,80px)] leading-[.98] text-balance">How a property gets a market</h1>
+          <Link href="/app/rwas" className="text-[14.5px] font-semibold no-underline" style={{ color: 'var(--mw-ink-3)' }}>← Real-world assets</Link>
+          <h1 className="mt-6 max-w-[16ch] text-[clamp(44px,5.6vw,80px)] leading-[.98] text-balance">How real-world asset markets work</h1>
           <p className="mt-6 max-w-[38em] text-[clamp(18px,1.7vw,21px)] leading-[1.5]" style={{ color: 'var(--mw-ink-2)' }}>
-            A property token still needs someone on the other side of every trade. Mintware gives it a market:
-            approved holders share one position, priced near a dated appraisal, with the issuer&apos;s rules checked on every trade.
+            A token can stand for land, a building or a fund. Making the token is the easy part. Giving it a market where people can actually buy and sell is the hard part, and that is what Mintware does.
           </p>
+        </div>
+      </section>
+
+      {/* THE BASICS — three plain answers before any mechanics */}
+      <section>
+        <div className={`${WRAP} py-12 grid gap-5 min-[900px]:grid-cols-3`}>
+          {BASICS.map((b) => (
+            <div key={b.t} className="rounded-[22px] mw-raise p-7">
+              <h2 className="text-[26px] leading-[1.1]">{b.t}</h2>
+              <p className="mt-3 text-[16px] leading-[1.55]" style={{ color: 'var(--mw-ink-2)' }}>{b.d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* WORKED EXAMPLE */}
+      <section>
+        <div className={`${WRAP} py-4`}>
+          <Link href="/app/rwas/wcp7" className="rounded-[24px] p-7 max-sm:p-5 flex flex-wrap items-center justify-between gap-4 no-underline text-ink" style={{ background: '#E9EEFD' }}>
+            <div><h3 className="text-[24px]">See it with an example</h3><p className="mt-1 text-[15px]" style={{ color: 'var(--mw-ink-2)' }}>Willow Creek Parcel 7, a fictional land parcel whose market is set up on a test network.</p></div>
+            <span className="ew-btn">Open the example</span>
+          </Link>
         </div>
       </section>
 
@@ -120,7 +148,7 @@ export default function RwaHow() {
             Before any real asset: an external audit of the engine and hook, review of venue and holder eligibility,
             integration with the issuer&apos;s production token, and a production deployment.
           </p>
-          <Link href="/app/rwas/proof" className="mt-4 inline-flex text-[13.5px] font-semibold text-peri-deep no-underline hover:underline">View archived proof from the previous model →</Link>
+          <Link href="/app/rwas/wcp7?tab=record" className="mt-4 inline-flex text-[13.5px] font-semibold text-peri-deep no-underline hover:underline">See the example’s contracts and record</Link>
         </div>
       </section>
 

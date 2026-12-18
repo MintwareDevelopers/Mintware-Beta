@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { decodeFunctionData, getAddress, parseAbi } from 'viem'
+import { decodeFunctionData, getAddress } from 'viem'
+import { YIELD_VAULT_ABI } from '@/lib/web3/artifacts/mintwareYieldVault'
 import { buildDepositCall, bufferSweepEnabled, computeSweepAtomic } from './sweep'
 
 const VAULT = '0x1234567890123456789012345678901234567890'
 const MEMBER = '0xabcdefabcdefabcdefabcdefabcdefabcdefabcd'
-const DEPOSIT_ABI = parseAbi(['function depositUSDC(uint256 assets, uint256 minShares, address to) returns (uint256)'])
 
 describe('computeSweepAtomic', () => {
   it('sweeps the surplus above target', () => {
@@ -38,13 +38,16 @@ describe('bufferSweepEnabled', () => {
 })
 
 describe('buildDepositCall', () => {
-  it('encodes depositUSDC(assets, minShares, to) to the vault', () => {
+  it('encodes the card funding vault deposit(assets, receiver) (OFFCHAIN-MONEY-05)', () => {
     const call = buildDepositCall({ vaultAddress: VAULT, assetsAtomic: 150_000_000n, minShares: 0n, to: MEMBER })
     expect(call.to).toBe(getAddress(VAULT))
     expect(call.value).toBe('0x0')
-    const decoded = decodeFunctionData({ abi: DEPOSIT_ABI, data: call.data })
-    expect(decoded.functionName).toBe('depositUSDC')
-    expect(decoded.args).toEqual([150_000_000n, 0n, getAddress(MEMBER)])
+    const decoded = decodeFunctionData({ abi: YIELD_VAULT_ABI, data: call.data })
+    expect(decoded.functionName).toBe('deposit')
+    expect(decoded.args).toEqual([150_000_000n, getAddress(MEMBER)])
+  })
+  it('refuses a minShares floor the vault cannot enforce', () => {
+    expect(() => buildDepositCall({ vaultAddress: VAULT, assetsAtomic: 1n, minShares: 1n, to: MEMBER })).toThrow()
   })
   it('rejects bad inputs', () => {
     expect(() => buildDepositCall({ vaultAddress: 'x', assetsAtomic: 1n, minShares: 0n, to: MEMBER })).toThrow()

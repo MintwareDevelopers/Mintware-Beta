@@ -15,10 +15,16 @@ import { createSupabaseServiceClient } from '@/lib/web2/supabase'
 import { settleUniversalEpochs } from '@/lib/rewards/universal/settler'
 import { getServerLegacyScore } from '@/lib/attribution/serverScore'
 
-function makeSupabaseMock(signalRows: object[]) {
+type MockOptions = {
+  existingEpoch?: { id: string; merkle_root: string | null; trade_count: number } | null
+  existingAllocations?: { source_trade_ids: string[] }[]
+  allocationsInsertError?: string | null
+}
+
+function makeSupabaseMock(signalRows: object[], options: MockOptions = {}) {
   const insertEpochSingle = vi.fn().mockResolvedValue({ data: { id: 'epoch-1' }, error: null })
-  const insertAllocations = vi.fn().mockResolvedValue({ error: null })
   const updateTradeSignalsIn = vi.fn().mockResolvedValue({ error: null })
+  const updateTradeSignals = vi.fn()
 
   const tradeSignalsSelect = {
     is: vi.fn().mockReturnThis(),
@@ -32,29 +38,32 @@ function makeSupabaseMock(signalRows: object[]) {
       single: insertEpochSingle,
     }),
   }
+  const epochInsertSpy = vi.fn().mockReturnValue(epochInsert)
+  const epochLookup = vi.fn().mockResolvedValue({ data: options.existingEpoch ?? null, error: null })
 
-  const allocationsInsert = vi.fn().mockResolvedValue({ error: null })
-
-  const tradeSignalsUpdate = {
-    in: updateTradeSignalsIn,
-  }
+  const allocationsInsert = vi.fn().mockResolvedValue({
+    error: options.allocationsInsertError ? { message: options.allocationsInsertError } : null,
+  })
+  const allocationsLookup = vi.fn().mockResolvedValue({ data: options.existingAllocations ?? [], error: null })
 
   const from = vi.fn((table: string) => {
     if (table === 'trade_signals') {
       return {
         select: vi.fn().mockReturnValue(tradeSignalsSelect),
-        update: vi.fn().mockReturnValue(tradeSignalsUpdate),
+        update: updateTradeSignals.mockReturnValue({ in: updateTradeSignalsIn }),
       }
     }
 
     if (table === 'universal_reward_epochs') {
       return {
-        insert: vi.fn().mockReturnValue(epochInsert),
+        select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ maybeSingle: epochLookup }) }),
+        insert: epochInsertSpy,
       }
     }
 
     if (table === 'universal_reward_allocations') {
       return {
+        select: vi.fn().mockReturnValue({ eq: allocationsLookup }),
         insert: allocationsInsert,
       }
     }
@@ -66,10 +75,32 @@ function makeSupabaseMock(signalRows: object[]) {
     mock: { from },
     spies: {
       insertEpochSingle,
+      epochInsertSpy,
       allocationsInsert,
+      updateTradeSignals,
       updateTradeSignalsIn,
     },
   }
+}
+
+const matureSignal = {
+  id: '8453:0xabc:1',
+  chain_id: 8453,
+  pool_id: '0xpool',
+  tx_hash: '0xabc',
+  log_index: 1,
+  block_number: 100,
+  swapper: '0xaaaa000000000000000000000000000000000001',
+  referrer: '0xbbbb000000000000000000000000000000000002',
+  amount_in_raw: '1000000',
+  amount_out_raw: '100000000',
+  dynamic_fee_bps: 30,
+  capture_amount_raw: '0',
+  tick_after: 42,
+  pyth_timestamp: 1710000000,
+  hook_data: '0x',
+  observed_at: '2026-04-01T00:00:00.000Z',
+  created_at: '2026-03-30T00:00:00.000Z',
 }
 
 describe('universal epoch settler', () => {
@@ -156,5 +187,82 @@ describe('universal epoch settler', () => {
     expect(allocationRows.some((row) => row.recipient_type === 'treasury')).toBe(true)
     expect(allocationRows.some((row) => row.recipient_type === 'lp_pool')).toBe(true)
     expect(allocationRows.every((row) => Array.isArray(row.source_trade_ids))).toBe(true)
+  })
+
+  describe('resume after a mid-way failure (OFFCHAIN-MONEY-09)', () => {
+    it('a failed allocation insert leaves the epoch, and the rerun completes it without a duplicate insert', async () => {
+      const first = makeSupabaseMock([matureSignal], { allocationsInsertError: 'connection reset' })
+      vi.mocked(createSupabaseServiceClient).mockReturnValue(first.mock as never)
+      await expect(settleUniversalEpochs()).rejects.toThrow('Failed to insert allocations')
+      expect(first.spies.updateTradeSignalsIn).not.toHaveBeenCalled()
+
+      // The epoch row now exists with the root from the first run but no allocations.
+      const firstEpoch = first.spies.epochInsertSpy.mock.calls[0][0] as { merkle_root: string; trade_count: number }
+      const rerun = makeSupabaseMock([matureSignal], {
+        existingEpoch: { id: 'epoch-1', merkle_root: firstEpoch.merkle_root, trade_count: firstEpoch.trade_count },
+        existingAllocations: [],
+      })
+      vi.mocked(createSupabaseServiceClient).mockReturnValue(rerun.mock as never)
+
+      const result = await settleUniversalEpochs()
+
+      expect(rerun.spies.epochInsertSpy).not.toHaveBeenCalled()
+      expect(rerun.spies.allocationsInsert).toHaveBeenCalledTimes(1)
+      const rows = rerun.spies.allocationsInsert.mock.calls[0][0] as Array<Record<string, unknown>>
+      expect(rows.every((row) => row.epoch_id === 'epoch-1')).toBe(true)
+      expect(rerun.spies.updateTradeSignals).toHaveBeenCalledWith({ settled_epoch_id: 'epoch-1' })
+      expect(rerun.spies.updateTradeSignalsIn).toHaveBeenCalledWith('id', ['8453:0xabc:1'])
+      expect(result.epochs_settled).toBe(1)
+      expect(result.skipped).toBeUndefined()
+    })
+
+    it('a failed signal mark is completed on rerun without re-inserting the epoch or allocations', async () => {
+      const rerun = makeSupabaseMock([matureSignal], {
+        existingEpoch: { id: 'epoch-1', merkle_root: '0xroot', trade_count: 1 },
+        existingAllocations: [{ source_trade_ids: ['8453:0xabc:1'] }],
+      })
+      vi.mocked(createSupabaseServiceClient).mockReturnValue(rerun.mock as never)
+
+      const result = await settleUniversalEpochs()
+
+      expect(rerun.spies.epochInsertSpy).not.toHaveBeenCalled()
+      expect(rerun.spies.allocationsInsert).not.toHaveBeenCalled()
+      expect(rerun.spies.updateTradeSignalsIn).toHaveBeenCalledWith('id', ['8453:0xabc:1'])
+      expect(result.signals_settled).toBe(1)
+    })
+
+    it('never attaches a recomputed result to a different published root; it skips instead of throwing', async () => {
+      const rerun = makeSupabaseMock([matureSignal], {
+        existingEpoch: { id: 'epoch-1', merkle_root: '0xdifferent', trade_count: 1 },
+        existingAllocations: [],
+      })
+      vi.mocked(createSupabaseServiceClient).mockReturnValue(rerun.mock as never)
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+      const result = await settleUniversalEpochs()
+
+      expect(rerun.spies.allocationsInsert).not.toHaveBeenCalled()
+      expect(rerun.spies.updateTradeSignalsIn).not.toHaveBeenCalled()
+      expect(result.epochs_settled).toBe(0)
+      expect(result.skipped).toEqual([{ epoch_key: expect.any(String), reason: 'resume_root_mismatch' }])
+      warn.mockRestore()
+    })
+
+    it('leaves a late signal outside the published allocations unsettled and reports it', async () => {
+      const late = { ...matureSignal, id: '8453:0xdef:2', tx_hash: '0xdef', log_index: 2 }
+      const rerun = makeSupabaseMock([matureSignal, late], {
+        existingEpoch: { id: 'epoch-1', merkle_root: '0xroot', trade_count: 1 },
+        existingAllocations: [{ source_trade_ids: ['8453:0xabc:1'] }],
+      })
+      vi.mocked(createSupabaseServiceClient).mockReturnValue(rerun.mock as never)
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+      const result = await settleUniversalEpochs()
+
+      expect(rerun.spies.updateTradeSignalsIn).toHaveBeenCalledWith('id', ['8453:0xabc:1'])
+      expect(result.signals_settled).toBe(1)
+      expect(result.skipped?.[0].reason).toBe('signals_outside_published_epoch:1')
+      warn.mockRestore()
+    })
   })
 })

@@ -1,11 +1,13 @@
 import { notFound } from 'next/navigation'
-import { RwaMarket } from '@/components/rwa/RwaMarket'
-import { getUnit } from '@/lib/rwa/units'
+import { RwaAsset } from '@/components/rwa/RwaAsset'
+import { ASSET_TABS, getUnit, type AssetTab } from '@/lib/rwa/units'
 
-// /app/rwas/[unit] — the live market for one RWA liquidity unit (`wcp7` on Base Sepolia).
-export default async function RwaUnitPage({ params }: { params: Promise<{ unit: string }> }) {
+// /app/rwas/[unit] — one asset's page (`wcp7` on Base Sepolia), with Overview · Trading · Record tabs (?tab=).
+export default async function RwaUnitPage({ params, searchParams }: { params: Promise<{ unit: string }>; searchParams?: Promise<{ tab?: string }> }) {
   const { unit } = await params
   const u = getUnit(unit)
   if (!u) notFound()
-  return <RwaMarket slug={u.slug} />
+  const asked = (await searchParams)?.tab
+  const tab: AssetTab = ASSET_TABS.some(([k]) => k === asked) ? asked as AssetTab : 'overview'
+  return <RwaAsset slug={u.slug} tab={tab} />
 }

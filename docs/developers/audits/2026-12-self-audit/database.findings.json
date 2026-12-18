@@ -1,0 +1,74 @@
+[
+  {
+    "id": "DATABASE-01",
+    "title": "Bridge webhook replay ledger lacks RLS and grant restrictions",
+    "severity": "medium",
+    "confidence": "confirmed",
+    "files": [
+      "supabase/migrations/20260827000002_bridge_card_rail_hardening.sql:14",
+      "supabase/migrations/20260819000001_rls_backfill_hardening.sql:4",
+      "app/api/cards/bridge/webhook/route.ts:57"
+    ],
+    "summary": "bridge_webhook_events is created after the RLS backfill and has no later ENABLE ROW LEVEL SECURITY or grant revocation in the scoped SQL. Under the default anon/authenticated grants explicitly documented by this repository, the replay ledger permits unauthenticated reads and writes. An isolated PGlite fixture confirmed SELECT, INSERT, UPDATE and DELETE as anon.",
+    "impact": "Untrusted callers can change or erase webhook deduplication state and disclose event IDs/timestamps. A pre-existing matching ID causes the legitimate handler to acknowledge a webhook as a replay without reconciliation. Repeated processing still requires a valid signed delivery within its freshness window; no signature forgery or direct fund theft was demonstrated. Bridge is documented as pre-enable and production grants/application were not inspected.",
+    "reproduction": "Offline test DATABASE-01 in docs/developers/audits/2026-12-self-audit/database.poc.test.mjs; run node --test docs/developers/audits/2026-12-self-audit/database.poc.test.mjs. Expected-denial assertion fails: each CRUD operation affects one synthetic row, and the service-role insert of the anonymously preclaimed synthetic ID raises 23505. Production exposure not reproduced.",
+    "fix_direction": "Add a migration enabling deny-all RLS on bridge_webhook_events and revoking PUBLIC/anon/authenticated table access while retaining the service role's required access. Include this table in catalog-level role regression checks.",
+    "prior_ref": null
+  },
+  {
+    "id": "DATABASE-02",
+    "title": "Committed schema is incompatible with current card and agent callers",
+    "severity": "medium",
+    "confidence": "confirmed",
+    "files": [
+      "supabase/migrations/20260818000001_org_tenancy.sql:22",
+      "supabase/migrations/20260826000004_card_buffer_reaudit_fixes.sql:15",
+      "supabase/migrations/20260826000004_card_buffer_reaudit_fixes.sql:25",
+      "lib/org/bufferRefill.ts:59",
+      "lib/org/bufferRefill.ts:265",
+      "lib/org/bufferRefill.ts:334",
+      "lib/org/bufferRefill.ts:538",
+      "lib/org/requireActiveCaller.ts:31",
+      "supabase/migrations/20260325000001_ai_attribution_schema.sql:7",
+      "app/api/(web3)/agents/register/route.ts:76",
+      "app/api/(web3)/agents/[address]/erc8004-metadata/route.ts:18"
+    ],
+    "summary": "No scoped SQL adds orgs.card_funding_vault_address/card_funding_chain_id, the token-fenced seven-argument begin_card_refill and three-argument end_card_refill used by the current app, or the AI profile metadata columns used by agent registration/metadata reads. The latest committed refill functions still accept three and one/two arguments, have no lease token, and end returns void. The app also assumes an atomic attempt insert and source-change trigger absent from the scoped SQL.",
+    "impact": "A database implementing the committed definitions cannot serve these current callers: card funding reads fail, requireActiveCaller can misreport an existing org as missing, refill RPC resolution fails closed, and agent registration's unconditional metadata_url write fails. This prevents enabling the documented card refill flow and makes rebuild/preview behavior depend on undocumented database changes. No live outage or fund loss is asserted.",
+    "reproduction": "Offline tests DATABASE-02a through DATABASE-02d in docs/developers/audits/2026-12-self-audit/database.poc.test.mjs; run node --test docs/developers/audits/2026-12-self-audit/database.poc.test.mjs. Actual migration definitions yield SQLSTATE 42703 for the funding and metadata columns and 42883 for both exact named-argument refill calls. No PostgREST or live database was contacted.",
+    "fix_direction": "Commit the missing schema changes together with the caller contract: funding columns and source-change protection, token-owned refill leases, atomic durable attempts, explicit RPC grants and obsolete-overload cleanup, plus AI profile metadata columns. Validate actual named-argument calls against migrated SQL before enabling the card rail.",
+    "prior_ref": null
+  },
+  {
+    "id": "DATABASE-03",
+    "title": "AI leaderboard view bypasses the base tables' deny-all RLS",
+    "severity": "low",
+    "confidence": "confirmed",
+    "files": [
+      "supabase/migrations/20260325000001_ai_attribution_schema.sql:63",
+      "supabase/migrations/20260819000001_rls_backfill_hardening.sql:46",
+      "app/api/(web3)/agents/leaderboard/route.ts:8"
+    ],
+    "summary": "ai_agent_leaderboard remains an owner-rights view with no security_invoker option or anon/authenticated revoke. Enabling deny-all RLS on ai_agent_profiles and ai_agent_scores therefore does not restrict the view under the repository's documented grants and a privileged migration owner.",
+    "impact": "The intended service-only database boundary is incomplete: anon can query the leaderboard while direct score-table reads return no rows. Current leaderboard fields are already intentionally returned by an unauthenticated API, and the join/ranking view is not automatically updatable, so no additional sensitive-data disclosure or write bypass was established. This is defense in depth, not a high-severity privacy finding.",
+    "reproduction": "Offline test DATABASE-03 in docs/developers/audits/2026-12-self-audit/database.poc.test.mjs; run node --test docs/developers/audits/2026-12-self-audit/database.poc.test.mjs. With one synthetic profile/score and the actual backfill applied, anon reads zero base rows and one leaderboard row. Live ownership/grants not verified.",
+    "fix_direction": "Set security_invoker on the view and revoke PUBLIC/anon/authenticated access if the server route is the intended boundary, preserving service SELECT. Alternatively document the deliberate public-view exception and its explicit column projection rather than claiming all underlying data is service-only.",
+    "prior_ref": null
+  },
+  {
+    "id": "DATABASE-04",
+    "title": "Refill cron invokes a reservation reconciler that aggregates a text column",
+    "severity": "info",
+    "confidence": "confirmed",
+    "files": [
+      "supabase/migrations/20260819000003_card_swipe_events_and_permits.sql:42",
+      "supabase/migrations/20260826000004_card_buffer_reaudit_fixes.sql:71",
+      "app/api/(rewards)/cron/card-buffer-refill/route.ts:62"
+    ],
+    "summary": "reconcile_card_reservations calls SUM(amount_atomic_usdc), but the migration declares that field as text and no later scoped SQL changes its type. PostgreSQL rejects SUM(text) even with no matching rows. The current refill cron still invokes this legacy reconciler and ignores its RPC error.",
+    "impact": "When the refill cron is enabled it incurs a failed reconciliation call per selected card, and any retained legacy reservations cannot be released by this routine. The predicate is Lithic-only, that rail is retired, and no active Bridge funds impact was demonstrated; the finding is informational and included solely because current code still calls the function.",
+    "reproduction": "Offline test DATABASE-04 in docs/developers/audits/2026-12-self-audit/database.poc.test.mjs; run node --test docs/developers/audits/2026-12-self-audit/database.poc.test.mjs. Calling the actual migration function as service_role on the empty swipe ledger raises SQLSTATE 42883: function sum(text) does not exist.",
+    "fix_direction": "Remove the obsolete call if legacy reservations no longer need reconciliation. If it remains necessary, use validated numeric conversion or a compatible column migration and handle the RPC error explicitly.",
+    "prior_ref": null
+  }
+]

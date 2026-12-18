@@ -1,0 +1,13 @@
+error: failed to download `alloy-json-abi v1.7.1`
+
+Caused by:
+  unable to get packages from source
+
+Caused by:
+  failed to unpack package `alloy-json-abi v1.7.1`
+
+Caused by:
+  failed to create directory `/Users/nicolasrobinson/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloy-json-abi-1.7.1`
+
+Caused by:
+  Operation not permitted (os error 1)

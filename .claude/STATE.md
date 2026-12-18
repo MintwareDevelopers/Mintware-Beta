@@ -24,7 +24,7 @@ App, Personal (open to everyone; top bar, bottom bar on phones, `PersonalShell`)
 (`/app/start`), the RWA property demo (`/app/rwas`) and simulated previews (`/app/previews/*`, reachable, not in the
 menu). Screens live in `components/earn/*`; the money path is `components/earn/useMarket.ts`, error wording is
 `lib/earn/problem.ts`. Every problem says where the money is, then what happened, then what to do, and a slow
-receipt is never reported as a failure. **Team** (`/app/team`, `/app/org/*`) keeps the sidebar `AppShell` behind the
+receipt is never reported as a failure. **Team** (`/app/org/*`; `/app/team/*` redirects there since the example screens were removed 2026-12-17) keeps the sidebar `AppShell` behind the
 V2 access code; an org's treasury is its `MintwareYieldVault` read by `lib/org/treasuryReader.ts`. Legacy routes
 redirect (see `next.config.mjs`). The canonical route inventory is the AUTO block below.
 
@@ -45,6 +45,10 @@ redirect (see `next.config.mjs`). The canonical route inventory is the AUTO bloc
   `MintwareRwaAppraisalHook` for permissions and dated appraisals on Base Sepolia. Installation is
   pending; the previous model's transaction proof remains viewable from `config/rwa-archive/`. See
   [`rules/rwa-liquidity.md`](rules/rwa-liquidity.md).
+- **Market openings** (2026-12-18) — the team puts up its token at a named price and the community pairs USDC up
+  to a hard cap; at close the market opens in one step on the shared engine or everyone is refunded. Team locked
+  at least 90 days; everyone else in and out at any time. Contracts built and tested, not deployed; the page
+  `/app/openings/[slug]` (PR #626) shows a labelled example. Spec: `docs/developers/market-opening-spec.md`.
 - **Agent layer** (`lib/agentic`, 2026-12) — policy-bounded agents for monitoring, capital operations,
   RWA appraisal preparation, onboarding, holder servicing and NAV reporting, with a supervisor inbox,
   operator console, MCP server and go-live preflight. **All flags default OFF; `/app/agentic` pages and
@@ -60,7 +64,7 @@ fee ledger, cost-basis RPCs, portfolio and leaderboard surfaces) are retired. Le
 names remain for MarketEngine registry, curation, discovery, and receipt-verified transaction events. The old
 Gateway rule was replaced with the current MarketEngine reference.
 
-Arc/CCTP settlement, Lithic, spend-in-place YPN, campaigns, Treasury senior/junior new issuance, matched launch,
+Arc/CCTP settlement, Lithic, spend-in-place YPN, campaigns, Treasury senior/junior new issuance, the old matched-launch vault (revived in simpler form as market openings),
 lock tiers, and ULV/JIT/MEV as a live product are retired or parked. MarketEngine V3/JIT is parked. Do not present
 these as current functionality. Historic reports remain historical records.
 
@@ -160,7 +164,7 @@ _Source: `config/deployments.json` (the one committed deploy record). **No entry
 | `ULVVault` | testnet · base-sepolia | `0x6c0D6460b7Eb094864F6b557506f5519B0c75132` | deprecated |
 
 **61 recorded with a full address, 1 flagged as a GAP** (truncated in the rules — complete from the broadcast).
-**17 of 23 `src` contracts have NO deploy record** (testnet-only stack, libraries, abstracts, or genuinely undeployed — assume NOT deployed unless listed above).
+**20 of 26 `src` contracts have NO deploy record** (testnet-only stack, libraries, abstracts, or genuinely undeployed — assume NOT deployed unless listed above).
 <!-- /AUTO:build-status -->
 
 ---
@@ -210,9 +214,7 @@ _Source: `config/deployments.json` (the one committed deploy record). **No entry
 | Route | File |
 |---|---|
 | `/` | `app/page.tsx` |
-| `/agent/[address]` | `app/(web3)/agent/[address]/page.tsx` |
 | `/agents` | `app/agents/page.tsx` |
-| `/agents/leaderboard` | `app/(web3)/agents/leaderboard/page.tsx` |
 | `/angels` | `app/angels/page.tsx` |
 | `/app` | `app/app/page.tsx` |
 | `/app/activity` | `app/app/(personal)/activity/page.tsx` |
@@ -232,6 +234,7 @@ _Source: `config/deployments.json` (the one committed deploy record). **No entry
 | `/app/agentic/review/[assetId]` | `app/app/agentic/review/[assetId]/page.tsx` |
 | `/app/markets` | `app/app/(personal)/markets/page.tsx` |
 | `/app/markets/[pool]` | `app/app/(personal)/markets/[pool]/page.tsx` |
+| `/app/openings/[slug]` | `app/app/(personal)/openings/[slug]/page.tsx` |
 | `/app/org` | `app/app/org/(guarded)/page.tsx` |
 | `/app/org/[slug]` | `app/app/org/[slug]/(guarded)/page.tsx` |
 | `/app/org/[slug]/accept` | `app/app/org/[slug]/accept/page.tsx` |
@@ -260,13 +263,8 @@ _Source: `config/deployments.json` (the one committed deploy record). **No entry
 | `/app/rwas/wrap/[wrapper]` | `app/app/(personal)/rwas/wrap/[wrapper]/page.tsx` |
 | `/app/start` | `app/app/start/page.tsx` |
 | `/app/swap` | `app/app/(personal)/swap/page.tsx` |
-| `/app/team` | `app/app/team/page.tsx` |
-| `/app/team/cards` | `app/app/team/cards/page.tsx` |
-| `/app/team/policy` | `app/app/team/policy/page.tsx` |
-| `/app/team/team` | `app/app/team/team/page.tsx` |
 | `/audit` | `app/audit/page.tsx` |
 | `/cards` | `app/cards/page.tsx` |
-| `/curate` | `app/curate/page.tsx` |
 | `/dataroom` | `app/dataroom/page.tsx` |
 | `/deck` | `app/deck/page.tsx` |
 | `/docs` | `app/docs/page.tsx` |

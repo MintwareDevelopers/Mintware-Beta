@@ -74,7 +74,6 @@ export function V1Agents() {
         accent="for agents."
         lede="Agents pay for data, compute and APIs one request at a time in USDC, and get paid the same way. Try the handshake against Mintware’s own paid endpoint."
         actions={<>
-          <Link href="/agents/leaderboard" className="mw-btn-quiet">Agent leaderboard</Link>
           <Link href="/docs" className="mw-btn">Start building</Link>
         </>}
       />
@@ -143,7 +142,6 @@ export function V1Agents() {
               <p className="text-[14px] mt-1.5 mb-0 leading-[1.55]" style={{ color: '#3F4A73' }}>
                 Mintware is registered agent <b>#37297</b> on Base under ERC-8004. Any agent can carry an on-chain identity others can look up.
               </p>
-              <Link href="/agents/leaderboard" className="inline-block mt-2 text-[13.5px] font-semibold no-underline hover:underline" style={{ color: '#1F3BE0' }}>See the leaderboard →</Link>
             </div>
           </div>
         </div>

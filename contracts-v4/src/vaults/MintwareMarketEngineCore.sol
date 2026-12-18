@@ -86,6 +86,8 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
     bool internal immutable quoteIsToken0;
     uint64 internal immutable maxMarkAge;
     uint16 internal immutable maxSpotMarkDeviationBps;
+    /// @dev 10**(nonQuoteDecimals + 18 - quoteDecimals): raw non-quote units whose spot quote value equals the WAD price.
+    uint256 internal immutable spotPriceProbe;
     uint256 internal immutable minInitialContribution;
     uint256 internal immutable principalCap;
     uint16 internal immutable maxPositionBps;
@@ -215,6 +217,8 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
         token1Decimals = decimals1;
         quoteDecimals = config.quoteAsset == currency0 ? decimals0 : decimals1;
         quoteIsToken0 = config.quoteAsset == currency0;
+        spotPriceProbe = 10 ** (uint256(config.quoteAsset == currency0 ? decimals1 : decimals0) + 18
+            - (config.quoteAsset == currency0 ? decimals0 : decimals1));
         maxMarkAge = config.maxMarkAge;
         maxSpotMarkDeviationBps = config.maxSpotMarkDeviationBps;
         minInitialContribution = config.minInitialContribution;
@@ -267,6 +271,9 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
             return(0, returndatasize())
         }
     }
+
+    /// @dev Must equal `MintwareMarketLifecycleModule.KEEPER_SLOT` (its keeper identity is the first word).
+    bytes32 private constant KEEPER_SLOT = keccak256("mintware.market.keeper.v1");
 
     /// @dev Self calls originate only from the selector-restricted, codehash-pinned keeper module.
     modifier onlyOwnerOrSelf() {
@@ -337,16 +344,12 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
 
         uint256 received0;
         uint256 received1;
-        if (amount0 != 0) {
-            uint256 before0 = token0.balanceOf(address(this));
-            token0.safeTransferFromExact(amount0);
-            received0 = token0.balanceOf(address(this)) - before0;
-        }
-        if (amount1 != 0) {
-            uint256 before1 = token1.balanceOf(address(this));
-            token1.safeTransferFromExact(amount1);
-            received1 = token1.balanceOf(address(this)) - before1;
-        }
+        // `safeTransferFromExact` reverts unless this engine's balance rose by exactly `amount`, so the
+        // former before/after balance reads were redundant (removed to fund ENGINE-01 within EIP-170).
+        if (amount0 != 0) token0.safeTransferFromExact(amount0);
+        if (amount1 != 0) token1.safeTransferFromExact(amount1);
+        received0 = amount0;
+        received1 = amount1;
 
         // New contributions enter the already-bound per-token yield adapters up to current capacity.
         // Any capacity shortfall stays as liquid engine balance and remains included in NAV.
@@ -366,7 +369,19 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
             if (contribution < minInitialContribution) revert InitialContributionTooSmall();
             sharesMinted = MWMarketShareMath.sharesForBootstrap(navAfter, quoteDecimals);
         } else {
-            sharesMinted = MWMarketShareMath.sharesForDeposit(contribution, navBefore, supplyBefore);
+            // Holder-favourable entry (self-audit ENGINE-01): exits are pro-rata in kind, so pricing an
+            // entry at the mark alone lets a deposit→withdraw round trip take the mark–spot gap from
+            // existing holders. Value the contribution at min(mark, spot) and existing NAV at
+            // max(mark, spot); both are linear in price, so no price between the two can favour entry.
+            (uint256 spot0, uint256 spot1) = _spotPrices(currentSqrtPriceX96);
+            uint256 navBeforeSpot = _navFrom(
+                assets0Before, assets1Before, liquidityBefore, spot0, spot1, currentSqrtPriceX96
+            );
+            sharesMinted = MWMarketShareMath.sharesForDeposit(
+                Math.min(contribution, _navAt(spot0, spot1, currentSqrtPriceX96) - navBeforeSpot),
+                Math.max(navBefore, navBeforeSpot),
+                supplyBefore
+            );
         }
         if (sharesMinted < minSharesOut) revert ZeroShares();
         if (navAfter > principalCap) revert PrincipalCapExceeded();
@@ -388,12 +403,19 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
 
     /// @notice Recall adapter assets into idle balances without requiring an LP deployment.
     /// @dev Kept separate from `deployLiquidity`: recall remains useful when the LP cap is full or
-    ///      pool conditions make a new position undesirable. Withdrawals recall their own exit shares.
+    ///      pool conditions make a new position undesirable. Owner or configured keeper only (self-audit
+    ///      ENGINE-02: a public recall let anyone grief adapter yield); withdrawals recall their own exit
+    ///      shares. Not pause-gated so adapters can be de-risked during an incident. Recall moves value
+    ///      only into the engine, so the keeper calls it directly without the module's rate limits.
     function recallIdle(uint256 amount0, uint256 amount1)
         external
         nonReentrant
         returns (uint256 received0, uint256 received1)
     {
+        uint256 keeperWord;
+        bytes32 keeperSlot = KEEPER_SLOT; // the lifecycle module's KeeperStorage.keeperAddress
+        assembly ("memory-safe") { keeperWord := sload(keeperSlot) }
+        if (msg.sender != address(this) && msg.sender != address(uint160(keeperWord))) _checkOwner();
         _requireActivated();
         _beforePositionChange();
         if (amount0 == 0 && amount1 == 0) revert ZeroAmount();
@@ -667,15 +689,10 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
             payout0 = Math.mulDiv(owed0, fraction, 1e18);
             payout1 = Math.mulDiv(owed1, fraction, 1e18);
         }
+        // Self-audit ENGINE-03: no zero-value probe (it always failed for tokens that reject
+        // zero transfers). Each isolated real-amount transfer below detects a frozen recipient;
+        // any undelivered leg stays in NAV and the burn is sized from the NAV actually delivered.
         bool recipientIncomplete;
-        if (payout0 != 0 && !_exitTransferAvailable(token0, recipient)) {
-            payout0 = 0;
-            recipientIncomplete = true;
-        }
-        if (payout1 != 0 && !_exitTransferAvailable(token1, recipient)) {
-            payout1 = 0;
-            recipientIncomplete = true;
-        }
         (amount0Out, bucketComplete) = _payExitBucket(token0, recipient, payout0);
         if (!bucketComplete) recipientIncomplete = true;
         (amount1Out, bucketComplete) = _payExitBucket(token1, recipient, payout1);
@@ -759,11 +776,6 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
         } catch {
             return (0, false);
         }
-    }
-
-    /// @dev A zero-value transfer probe detects frozen/blacklisted recipient buckets before either payout.
-    function _exitTransferAvailable(IERC20 token, address recipient) private returns (bool) {
-        try this.payExact(token, recipient, 0) { return true; } catch { return false; }
     }
 
     /// @notice PoolManager callback for this engine's typed add/remove/fee-collection actions.
@@ -877,6 +889,14 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
         (uint256 marketPrice,) = MWMarketValuation.freshPriceWad(nonQuoteMark, maxMarkAge);
         if (quoteIsToken0) return (1e18, marketPrice);
         return (marketPrice, 1e18);
+    }
+
+    /// @dev WAD prices (same shape as `_readPrices`) implied by the pool spot. One whole non-quote
+    ///      token priced at spot: quoteValueRaw(10**d, d, q, p) = p / 10**(18-q), so valuing
+    ///      `spotPriceProbe` = 10**(d+18-q) raw units at spot yields p directly with a single floor.
+    function _spotPrices(uint160 sqrtPriceX96) internal view returns (uint256 price0, uint256 price1) {
+        uint256 spot = MWV4PositionMath.quoteValue(spotPriceProbe, sqrtPriceX96, quoteIsToken0);
+        return quoteIsToken0 ? (uint256(1e18), spot) : (spot, uint256(1e18));
     }
 
     function _navAt(uint256 price0, uint256 price1, uint160 sqrtPriceX96) internal view returns (uint256 nav) {

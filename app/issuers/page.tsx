@@ -22,7 +22,7 @@ export default function IssuersPage() {
         tag="For asset owners"
         title={<>Bring a real asset. Leave with a market.</>}
         lede="Tokenizing makes a token. Mintware gives it a market people can trade, with depth from your own holders instead of a rented market maker."
-        actions={<><Btn href="#talk">Bring your asset</Btn><Btn2 href="/app/markets">See a market</Btn2></>}
+        actions={<><Btn href="#talk">Bring your asset</Btn><Btn2 href="/app/rwas">See the asset markets</Btn2>{process.env.AGENTIC_WRAP_UI_ENABLED === 'true' && <Btn2 href="/app/rwas/issue">Wrap a token on testnet</Btn2>}</>}
         aside={<div className="ew-vivid p-6 grid place-items-center min-h-[380px]" style={{ background: 'radial-gradient(70% 80% at 100% 110%,#FFB59B88,transparent 70%),var(--mw-vivid)' }}><GlassCube className="w-full max-w-[420px]" /></div>}
       />
 

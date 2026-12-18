@@ -18,7 +18,7 @@ export default function RwasPage() {
         tag="Real-world assets"
         title={<>Real assets, finally liquid</>}
         lede="Tokenizing a building or a share makes it divisible. A market makes it tradeable. Mintware gives each real asset its own market, with the way out shown before you start."
-        actions={<><Btn href="/app/rwas">See the property demo</Btn><Btn2 href="/issuers">Bring an asset</Btn2></>}
+        actions={<><Btn href="/app/rwas">Browse real-world assets</Btn><Btn2 href="/issuers">Bring an asset</Btn2></>}
         aside={
           <div className="ew-card p-6 grid gap-3">
             {ASSETS.map(([t, d, tag, now]) => (
@@ -48,7 +48,7 @@ export default function RwasPage() {
         <ExitPanels />
       </Section>
 
-      <Band title="See it with a building" lede="Walk through a wrapped property on a test network: the asset, the paperwork, the market and the way out." aside={<Btn href="/app/rwas" light>Open the property demo</Btn>} />
+      <Band title="See it with a building" lede="Walk through a wrapped property on a test network: the asset, the paperwork, the market and the way out." aside={<Btn href="/app/rwas/wcp7" light>Open the example parcel</Btn>} />
     </SitePage>
   )
 }

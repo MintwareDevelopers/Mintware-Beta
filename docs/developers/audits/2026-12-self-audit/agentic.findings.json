@@ -1,0 +1,59 @@
+[
+  {
+    "id": "AGENTIC-01",
+    "title": "Any customer org admin becomes a global issuer operator and can read and review every tenant's private intake",
+    "severity": "high",
+    "confidence": "confirmed",
+    "files": [
+      "lib/agentic/issuer/access.ts:17",
+      "lib/auth/rbac.ts:76",
+      "supabase/migrations/20261215000001_agentic_hosted_issuer.sql:33",
+      "supabase/migrations/20261215000001_agentic_hosted_issuer.sql:47",
+      "supabase/migrations/20261215000001_agentic_hosted_issuer.sql:93",
+      "app/api/agentic/onboarding/[assetId]/route.ts:21",
+      "app/api/agentic/onboarding/[assetId]/route.ts:52"
+    ],
+    "summary": "issuerIdentity() sets admin = (session.role === 'admin'). session.role is the caller's team role in their own active customer org (Privy custom metadata), not a Mintware operator grant. agentic_issuer_access treats p_admin as a global bypass: 'list' returns every tenant's flow, the membership check for read/document/start/upload/answer is skipped, and 'review' (approve/return) is allowed. The hosted console deliberately does the opposite (AGENTIC_CONSOLE_WALLETS only; rules/agentic.md says an org admin must never reach the operator console).",
+    "impact": "With AGENTIC_STORE=supabase and the UI/onboarding/dossier flags on, an admin of any customer org (including one who only administers their own org) can list all issuers' intakes, download other tenants' private NAV/issuer-pack/dossier documents, answer their questions, start flows in other tenants and approve or return their intake reviews. Cross-tenant confidential data exposure plus authorization bypass on the operator review step.",
+    "reproduction": "lib/__self_audit_2026_12__/agentic-issuer-admin.test.ts — `pnpm exec vitest run lib/__self_audit_2026_12__/agentic-issuer-admin` (PGlite, real migrations). A user verified as role 'admin' with only org-B wallet gets 200 on POST read, GET document (returns tenant A's NAV text) and POST review for tenant A; secure behaviour would be 404.",
+    "fix_direction": "Derive the issuer-operator flag from the same operator allowlist as the hosted console (operatorWallets() / AGENTIC_CONSOLE_WALLETS), never from the per-customer team role; optionally bind admin to a server-side operator table checked in SQL.",
+    "prior_ref": null
+  },
+  {
+    "id": "AGENTIC-02",
+    "title": "Twenty never-mined submissions permanently stop receipt verification of all later console actions",
+    "severity": "medium",
+    "confidence": "confirmed",
+    "files": [
+      "lib/agentic/console/actions.ts:107",
+      "lib/agentic/console/actions.ts:122",
+      "lib/agentic/console/actions.ts:90",
+      "lib/agentic/console/actions.ts:91",
+      "lib/agentic/supervisor/inbox.ts:42",
+      "supabase/migrations/20261215010057_agentic_alert_delivery.sql:14"
+    ],
+    "summary": "verifySubmissions takes `[...latest.values()].filter(status==='submitted').slice(0, 20)` in first-seen order. A hash with no receipt (wallet speed-up/cancel replaced it, dropped from mempool, or a Privy approval whose broadcast failed after the hash was journaled) is caught and left 'submitted' forever; the journal read retains the latest human_action per id regardless of age. Once 20 such records exist, newer submissions are never examined. Stuck submissions also never expire in the inbox projection, so their blockers stay open, and an action stuck 'submitted' can never be re-approved (assertReview requires 'pending'). The Privy console signer shares the gateway seat's nonce space (pending nonce from a public RPC), which makes replaced/dropped transactions more likely.",
+    "impact": "Liveness failure of the human-approval loop: verified transactions stay 'submitted', inbox blockers never clear, public status cannot show all-clear, and operators cannot re-approve the affected actions. No direct fund loss (testnet only).",
+    "reproduction": "lib/__self_audit_2026_12__/agentic-verify-starvation.test.ts — `pnpm exec vitest run lib/__self_audit_2026_12__/agentic-verify-starvation`. With 20 stuck records a mined, matching transaction remains 'submitted' after 3 passes; control test with 19 stuck records verifies it as 'done'.",
+    "fix_direction": "Order the verification queue by oldest last-checked (or round-robin) instead of first-seen, and give unconfirmed hashes a terminal 'unconfirmed/dropped' state after a bounded age (checking the sender nonce has advanced) so operators can re-prepare.",
+    "prior_ref": null
+  },
+  {
+    "id": "AGENTIC-03",
+    "title": "Privy console approval trusts journal-stored preparations without re-deriving them from the agent policy",
+    "severity": "low",
+    "confidence": "possible",
+    "files": [
+      "lib/agentic/console/actions.ts:69",
+      "lib/agentic/console/privy-signing.ts:13",
+      "lib/agentic/supervisor/inbox.ts:28",
+      "app/api/agentic/console/actions/[id]/approve/route.ts:5",
+      ".github/workflows/agentic-supervisor.yml:24"
+    ],
+    "summary": "Any journal event with kind 'inbox' and item.type 'prepared' becomes a reviewable action. approveAction checks only target, sender, testnet and function name, then simulates and signs with the Privy server wallet; it does not recompute decide(snapshot, policy) or check the amounts/minLiquidity against the policy. Any holder of the Supabase service-role key (Vercel runtime, and the GitHub supervisor job, which runs tag-pinned third-party actions and pnpm-installed code with that secret in its environment) can append a crafted preparation that one operator click turns into a Privy-signed deployLiquidity/allocateIdle with attacker-chosen arguments.",
+    "impact": "Bounded to two owner functions on one testnet engine; requires service-role compromise plus an operator click on an action that displays its decoded arguments. Defense in depth only.",
+    "reproduction": "not reproduced end-to-end: code reading (approveAction -> simulateAction -> assertReview performs no policy re-derivation).",
+    "fix_direction": "Bind Privy approvals to a decisionHash/policyHash recorded by the supervisor and re-verify the decision against a fresh snapshot and the committed policy before signing; pin workflow actions by commit SHA.",
+    "prior_ref": null
+  }
+]

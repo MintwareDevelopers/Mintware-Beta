@@ -1,0 +1,204 @@
+
+ RUN  v4.1.0 /Users/nicolasrobinson/Downloads/Mintware Phase 1 app Build/.claude/worktrees/self-audit
+
+ ✓ lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-01 unauthenticated /api/x402/settle drives the root gas payer at attacker-chosen targets > submits on Base mainnet to an arbitrary contract, although only base-sepolia is configured 161ms
+ ✓ lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-02 /api/x402/score serves without funds and replays one payment > an empty wallet's self-signed header is accepted twice; each call queues a doomed gas-paid transfer 60ms
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174660,"requestId":"b991a051-a645-41c1-8e34-34e0056b1b30","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174663,"requestId":"00dc243b-5ecd-470e-bd66-9f5dc84e28ff","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174664,"requestId":"8ce39f8e-5134-410a-99de-53e53dfcc0d9","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174666,"requestId":"0be270b0-e144-4c34-84c5-3b445f1320a5","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174666,"requestId":"d520059e-342f-4092-a640-1bb2a5f7065d","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174668,"requestId":"9c2f03f3-3464-4d48-b6e2-8601715fca23","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174669,"requestId":"70c82da6-bed5-49d3-bc32-0983d0f635c6","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174670,"requestId":"119b6ca7-a115-4b5c-9551-6317ef4617b0","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174670,"requestId":"7fc7ee8a-7e2b-4be2-9175-9659a56603bd","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174670,"requestId":"05dbf8a7-b233-4c8e-8498-1e78cfac6775","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174670,"requestId":"1b0c9b1b-3b5c-4feb-8980-16b1e99ff0a7","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174670,"requestId":"26f3faa3-fc6f-4384-934d-9e4adcc26549","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174670,"requestId":"24761d72-6712-4782-90d3-2e9a3cc79c3e","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174671,"requestId":"918a270f-377a-4de4-affe-36b6f61dd379","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174671,"requestId":"1d2796da-2722-4d5d-841d-293fa6e6ca09","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174671,"requestId":"8a19a6eb-a208-484c-bcef-cffebf0b90b4","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174671,"requestId":"755982b9-5638-4d4c-a970-0437c001bb1b","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174671,"requestId":"cc7ca340-62ac-414c-9ce3-5594ef97eee4","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174672,"requestId":"5ef9dbc7-ba34-4520-ab92-73f608a9a4c1","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174672,"requestId":"3d9acb48-7d4e-4fb9-b74b-11de86fbe244","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174672,"requestId":"f2014af3-c22a-48af-980f-1508307b6489","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174673,"requestId":"222b729a-0b80-4fcd-bda2-f7efad4d6cc7","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174674,"requestId":"53a847a2-7a90-47ed-8db5-e5732b2c9227","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174674,"requestId":"a7b6840e-6344-489b-9f9b-786577385680","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174674,"requestId":"8267f669-6357-49a9-ac74-353314c74507","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174675,"requestId":"7703c9ec-da4b-4d50-a9b4-6ccf96ca7802","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174675,"requestId":"391abaee-5c31-49dd-9383-a245654ec4c2","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174676,"requestId":"627febab-eb48-43ee-b0e2-96ee128d1d8d","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174676,"requestId":"2738d5e6-57fa-40d8-82e2-844116905498","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174676,"requestId":"d83971b8-2857-4f08-964f-a5a69815805e","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174676,"requestId":"53d496fb-c3e3-40de-b7ad-bac192df2896","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174676,"requestId":"c21bbb47-376a-4c7a-b5bc-971ef60ab4d7","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174677,"requestId":"edbb1293-a2a7-413b-be2b-780c2f4b1415","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174677,"requestId":"00dee1be-7151-400b-854f-f7ef5eb047f5","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174677,"requestId":"0eed4822-e75d-403a-ac44-7703e12aadc1","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174677,"requestId":"333728e7-4eeb-4728-9011-dcc4dc7620b9","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174678,"requestId":"ddcd91bd-38d6-4953-85de-942364a69139","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174678,"requestId":"c18ef941-c2e2-4c8e-8a01-c7a263f3f193","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174678,"requestId":"a414daae-f514-4dbb-9e4d-8bba00f0cf72","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174678,"requestId":"b830668a-f6b1-4ef6-9abd-454d912f40d9","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174678,"requestId":"caa12441-0973-49b1-8190-04ed0b3626c7","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174679,"requestId":"20173132-9718-4fe2-befd-2e867b89d0ea","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174679,"requestId":"63c85886-647d-4790-914a-f2f87d54da66","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174679,"requestId":"f0696472-27cc-41df-8ec5-310e626deaf7","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174679,"requestId":"e0a472d1-d496-4939-afb5-b4dfb3989cd4","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174679,"requestId":"e7ff4fe9-5b5b-4728-a97c-4772eb6ff008","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174681,"requestId":"81e2098a-2432-442a-9df3-b77c5540ec91","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174681,"requestId":"f5a5c5fa-32de-40c8-afb1-da497cb9040e","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174681,"requestId":"c93c03dd-cd99-4216-990f-2a904c310c86","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174681,"requestId":"1d8e4c6b-8cb4-449d-ae5d-d434535c528a","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174681,"requestId":"db7f599a-87e5-44d5-ad1a-761b3c4c0799","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174681,"requestId":"7132514b-1f6f-49bc-85ee-76d6c5ca194c","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174681,"requestId":"939ca88d-8e35-42c1-bac5-16d66ae9d595","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174681,"requestId":"92785ef1-5d03-47a9-be87-b3ecbe29e622","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174681,"requestId":"e82e9e9c-5085-4716-b2ef-25583e395089","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174681,"requestId":"189f6c56-7cda-4526-86a2-bb13f64d71ad","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174682,"requestId":"68e257eb-b1fc-42e8-81e0-6673666b795b","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174682,"requestId":"36acee3e-2530-4bf8-a411-cd6732e793b8","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174682,"requestId":"fb6f0e3f-cece-4350-8b4b-26838a8cd1b8","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+stdout | lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429
+{"level":"info","tag":"attribution","msg":"scored wallet","ts":1797559174682,"requestId":"9bea2433-1018-45c0-b864-96309acc0c75","address":"0x1111111111111111111111111111111111111111","score":1,"tier":"bronze","source":"mock","degraded":null}
+
+ ✓ lib/__self_audit_2026_12__/apiAuthX402.test.ts > API-AUTH-05 /api/attribution/score-v2 is the same compute, free and unthrottled > serves 60 back-to-back requests with no payment, auth or 429 42ms
+stderr | lib/__self_audit_2026_12__/apiAuthIntegrity.test.ts > API-AUTH-04 unsigned connect griefs a referrer and flips referral status > a stranger blocks referrals to a victim by pinging connect with the victim address
+{"level":"warn","tag":"referral/apply","msg":"Referrer too new","ts":1797559174831,"requestId":"3b5c16fb-ce7a-462a-8c79-baa14845fb46","referrer":"0xabababababababababababababababababababab","last_seen_at":"2026-12-18T01:59:34.823Z","ageMs":8}
+
+ ✓ lib/__self_audit_2026_12__/apiAuthIntegrity.test.ts > API-AUTH-04 unsigned connect griefs a referrer and flips referral status > a stranger blocks referrals to a victim by pinging connect with the victim address 440ms
+ ✓ lib/__self_audit_2026_12__/apiAuthIntegrity.test.ts > API-AUTH-04 unsigned connect griefs a referrer and flips referral status > a stranger flips another wallet's pending referral to active (no signature) 1ms
+ ✓ lib/__self_audit_2026_12__/apiAuthIntegrity.test.ts > API-AUTH-06 self-registered agent inflates its leaderboard score > ten random MWP hashes take interpretability from 0 to the 500 cap 86ms
+ ✓ lib/__self_audit_2026_12__/apiAuthIntegrity.test.ts > API-AUTH-07 password gates have no attempt limit > 300 wrong guesses at /api/deck/unlock all get 401, never 429 27ms
+stderr | lib/__self_audit_2026_12__/apiAuthIntegrity.test.ts > API-AUTH-03 RPC URL echoed in error responses > createHandler returns the thrown viem message (incl. URL) to the caller
+{"level":"error","tag":"handler","msg":"Unhandled error in route handler","ts":1797559174948,"requestId":"60850184-f903-49e1-bcde-a2ee6c4c860a","error":"HTTP request failed.\n\nStatus: 500\nURL: https://rpc.example.invalid/v2/PROVIDER_KEY_PLACEHOLDER\n\nVersion: viem@2.47.4"}
+
+ ✓ lib/__self_audit_2026_12__/apiAuthIntegrity.test.ts > API-AUTH-03 RPC URL echoed in error responses > createHandler returns the thrown viem message (incl. URL) to the caller 1ms
+ ✓ lib/__self_audit_2026_12__/apiAuthIntegrity.test.ts > API-AUTH-03 RPC URL echoed in error responses > directSettler returns transfer_failed:<message incl. URL> to /api/x402/settle callers 18ms
+
+ Test Files  2 passed (2)
+      Tests  9 passed (9)
+   Start at  20:59:33
+   Duration  985ms (transform 291ms, setup 0ms, import 596ms, tests 838ms, environment 0ms)
+

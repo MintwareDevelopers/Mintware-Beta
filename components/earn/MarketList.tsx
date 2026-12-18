@@ -43,7 +43,7 @@ export function MarketList() {
       <h2 className="text-[26px] mt-12">Being worked on</h2>
       <p className="mt-1 text-[16px]" style={{ color: 'var(--mw-ink-3)' }}>These aren’t open, and there’s no date yet.</p>
       <div className="grid gap-3 mt-4 sm:grid-cols-3">{NEXT.map(([a, b]) => <div key={a} className="rounded-[20px] p-5" style={{ background: '#EEF2FD' }}><b className="font-semibold text-[16px]">{a}</b><p className="text-[14.5px] mt-1" style={{ color: 'var(--mw-ink-3)' }}>{b}</p></div>)}</div>
-      <p className="mt-6 text-[15px]" style={{ color: 'var(--mw-ink-3)' }}>Want to see how property could work? <Link href="/app/rwas" className="underline" style={{ color: '#2746FF' }}>Open the property demo</Link></p>
+      <p className="mt-6 text-[15px]" style={{ color: 'var(--mw-ink-3)' }}>Looking for property and other real assets? <Link href="/app/rwas" className="underline" style={{ color: '#2746FF' }}>Browse real-world assets</Link></p>
     </div>
   )
 }

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "ENGINE-01",
+    "title": "Deposit at the mark, withdraw in kind: round trips take the mark-spot gap from existing holders",
+    "severity": "medium",
+    "confidence": "confirmed",
+    "files": ["contracts-v4/src/vaults/MintwareMarketEngineCore.sol:330", "contracts-v4/src/vaults/MintwareMarketEngineCore.sol:579", "contracts-v4/src/vaults/MintwareMarketLifecycleModule.sol:437", "contracts-v4/test/market-engine/MarketEngineInvariant.t.sol:307"],
+    "summary": "Deposits are valued at the external mark while spot may differ by up to maxSpotMarkDeviationBps; complete withdrawals are pro-rata in kind with no mark. Depositing the token the mark overvalues and withdrawing immediately returns more real value than was put in. The invariant suite checks fairness in marked NAV so it cannot detect this.",
+    "impact": "Riskless, fee-free, repeatable (flash-loanable) value extraction from existing holders, roughly gap x quote-side NAV share per episode, capped near the band (5%). PoC: +1.3% per round trip at a 4% gap; 20 loops at 4.9% took ~2.2% of the pool. Deployed instances use fixed marks, so the gap grows with normal market drift.",
+    "reproduction": "contracts-v4/test/self-audit-2026-12/EngineSelfAudit.t.sol EngineMarkBandArbitragePoC; forge test --match-path 'contracts-v4/test/self-audit-2026-12/Engine*' -vv",
+    "fix_direction": "Price entries against the depositor (deposited asset at min(mark, spot), NAV at max(mark, spot)) or charge an entry fee >= the band, and/or block same-block deposit-withdraw; avoid fixed marks on markets taking outside capital; add a spot-valued fairness invariant.",
+    "prior_ref": null
+  },
+  {
+    "id": "ENGINE-02",
+    "title": "recallIdle is permissionless and not pause-gated",
+    "severity": "low",
+    "confidence": "confirmed",
+    "files": ["contracts-v4/src/vaults/MintwareMarketEngineCore.sol:392", "contracts-v4/src/vaults/MintwareMarketEngineCore.sol:405"],
+    "summary": "recallIdle has no owner/keeper check and no whenNotPaused, unlike allocateIdle. Its NatSpec is attached to _swapIdleExactIn, so the intended access level is undocumented.",
+    "impact": "Anyone can repeatedly pull all lending/yield adapter capital (e.g. Aave on the Base Sepolia lending market) back to idle cash, griefing yield, and can spend adapters' per-block withdraw caps so other exits in that block are incomplete. No principal loss.",
+    "reproduction": "EngineRecallIdlePoC::test_ENGINE02_strangerCanRecallAllAdapterCapital in contracts-v4/test/self-audit-2026-12/EngineSelfAudit.t.sol",
+    "fix_direction": "Gate recallIdle with onlyOwnerOrSelf (withdrawals already recall their own share) or document and rate-limit it.",
+    "prior_ref": null
+  },
+  {
+    "id": "ENGINE-03",
+    "title": "Zero-value recipient probe means a token that reverts on 0-transfers can never be withdrawn",
+    "severity": "low",
+    "confidence": "confirmed",
+    "files": ["contracts-v4/src/vaults/MintwareMarketEngineCore.sol:671", "contracts-v4/src/vaults/MintwareMarketEngineCore.sol:765"],
+    "summary": "withdraw probes each recipient leg with payExact(token, recipient, 0). A token that reverts on zero-value transfers always fails the probe, so its payout is forced to 0 on every exit; the constructor does not reject such tokens.",
+    "impact": "Holders' share of that token is permanently locked (shares retained, later exits revert ZeroAmount); if both tokens behave this way every exit reverts.",
+    "reproduction": "EngineZeroTransferTokenPoC::test_ENGINE03_zeroTransferRevertingLegIsNeverDelivered in contracts-v4/test/self-audit-2026-12/EngineSelfAudit.t.sol",
+    "fix_direction": "Drop the zero-amount probe and rely on the already-isolated payExact of the real amount, or probe with the actual amount; add a curation check for the quirk.",
+    "prior_ref": null
+  },
+  {
+    "id": "ENGINE-04",
+    "title": "AaveV3YieldAdapter.maxSuppliable overstates headroom near the supply cap, reverting user deposits",
+    "severity": "low",
+    "confidence": "likely",
+    "files": ["contracts-v4/src/vaults/AaveV3YieldAdapter.sol:163", "contracts-v4/src/vaults/MintwareMarketEngineCore.sol:809"],
+    "summary": "Headroom is computed from aToken.totalSupply(), but Aave v3's supply-cap check also counts accruedToTreasury. The engine supplies min(amount, maxSuppliable) inside deposit, so an over-estimate makes Aave revert and the whole deposit fails instead of leaving the surplus idle.",
+    "impact": "Deposits of the lent token fail while the reserve is within accruedToTreasury of its cap. No loss of funds.",
+    "reproduction": "not reproduced: requires an Aave v3 fork near cap; reasoned from Aave v3 ValidationLogic.validateSupply",
+    "fix_direction": "Include accruedToTreasury in the headroom, or make deposit-time adapter supply best-effort so failure leaves funds idle.",
+    "prior_ref": null
+  },
+  {
+    "id": "ENGINE-05",
+    "title": "Engine owner is single-step Ownable with renounceOwnership enabled",
+    "severity": "info",
+    "confidence": "confirmed",
+    "files": ["contracts-v4/src/lib/MWGuardianPausable.sol:26", "contracts-v4/src/vaults/MintwareV4PoolVault.sol:14"],
+    "summary": "MarketEngine inherits plain Ownable via MWGuardianPausable and does not disable renounce, unlike MintwareMarketPolicy and all adapters (Ownable2Step, renounce disabled).",
+    "impact": "A mistaken transfer or renounce permanently removes owner operations (liquidity deployment, keeper config, unpause). Exits remain available.",
+    "reproduction": "inspection",
+    "fix_direction": "Use Ownable2Step and override renounceOwnership to revert.",
+    "prior_ref": null
+  },
+  {
+    "id": "ENGINE-06",
+    "title": "sanitizeAmountInput reads '1,000' as 1.000",
+    "severity": "info",
+    "confidence": "confirmed",
+    "files": ["lib/marketEngine/amountInput.ts:3"],
+    "summary": "A single comma with no period is always treated as a decimal separator, so US-formatted '1,000' becomes 1.000 while '1,000,000' becomes 1000000.",
+    "impact": "User is offered a 1000x smaller amount than intended (shown on review); no loss.",
+    "reproduction": "inspection (deterministic string logic)",
+    "fix_direction": "Treat a comma followed by exactly three digits as ambiguous and ask, or reject commas.",
+    "prior_ref": null
+  }
+]

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { privateKeyToAccount } from 'viem/accounts'
-import { directSettler, type DirectSettleWriter } from './directSettler'
+import { directSettler, SimulationFailedError, type DirectSettleWriter } from './directSettler'
 import { EIP3009_TRANSFER_TYPES, usdcDomainFor } from './verifyAuthorization'
 import { USDC_BY_NETWORK } from './config'
 import type { PaymentPayload, PaymentRequirements } from './types'
@@ -87,5 +87,41 @@ describe('directSettler', () => {
     const out = await directSettler({ writer }).settle({ payload: await signedPayload(), reqs: reqs({ network: 'solana' }) })
     expect(out.errorReason).toBe('unsupported_network')
     expect(calls).toHaveLength(0)
+  })
+
+  it('never calls a caller-supplied contract — only the network USDC (OFFCHAIN-MONEY-03)', async () => {
+    const { writer, calls } = recordingWriter()
+    const out = await directSettler({ writer }).settle({
+      payload: await signedPayload(),
+      reqs: reqs({ asset: '0x000000000000000000000000000000000000dEaD' }),
+    })
+    expect(out).toEqual({ success: false, errorReason: 'unsupported_asset' })
+    expect(calls).toHaveLength(0)
+  })
+
+  it('rejects an underpayment for the exact scheme (OFFCHAIN-MONEY-02)', async () => {
+    const { writer, calls } = recordingWriter()
+    const out = await directSettler({ writer }).settle({ payload: await signedPayload({ value: '1' }), reqs: reqs() })
+    expect(out.errorReason).toBe('amount_not_exact')
+    expect(calls).toHaveLength(0)
+  })
+
+  describe('never returns a raw RPC error to the caller (API-AUTH-03)', () => {
+    const url = 'https://rpc.example.invalid/v2/PROVIDER_KEY_PLACEHOLDER'
+    const throwing = (err: unknown): DirectSettleWriter => ({ async submit() { throw err } })
+
+    it('maps a failed simulation to simulation_failed with no URL', async () => {
+      const out = await directSettler({ writer: throwing(new SimulationFailedError(new Error(`HTTP request failed. URL: ${url}`))) })
+        .settle({ payload: await signedPayload(), reqs: reqs() })
+      expect(out).toEqual({ success: false, errorReason: 'simulation_failed' })
+      expect(JSON.stringify(out)).not.toMatch(/https?:\/\/|PROVIDER_KEY/)
+    })
+
+    it('maps any other submit failure to transfer_failed with no URL', async () => {
+      const out = await directSettler({ writer: throwing(new Error(`HTTP request failed. URL: ${url}`)) })
+        .settle({ payload: await signedPayload(), reqs: reqs() })
+      expect(out).toEqual({ success: false, errorReason: 'transfer_failed' })
+      expect(JSON.stringify(out)).not.toMatch(/https?:\/\/|PROVIDER_KEY/)
+    })
   })
 })

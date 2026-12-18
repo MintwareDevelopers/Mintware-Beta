@@ -1,8 +1,7 @@
 'use client'
 
-// TeamTerminalShell — the Team workspace of the shared AppShell. Both the illustrative `/app/team/*`
-// terminal AND the real `/app/org/[slug]/*` treasury render here, so crossing between "preview" and
-// "real" sections never changes the chrome. NAV hrefs resolve to the real org page once a wallet has an
+// TeamTerminalShell — the Team workspace of the shared AppShell: the org hub and the real `/app/org/[slug]/*`
+// treasury render here. NAV hrefs resolve to the real org page once a wallet has an
 // active org (Overview/Cards/Policy/Team & Roles). Allocation, Team Swap and Developers were illustrative-only
 // with no real page behind them and were removed (2026-10-31); swapping lives in Personal → Swap.
 
@@ -16,31 +15,24 @@ import { can, type Permission } from '@/lib/auth/rbac'
 type NavItem = ShellNavItem & { perm?: Permission }
 
 function buildNav(activeOrgSlug: string | null): { groups: { title?: string; items: NavItem[] }[] } {
-  const org = (path: string) => (activeOrgSlug ? `/app/org/${activeOrgSlug}${path ? `/${path}` : ''}` : null)
+  // Without an org there is nothing real to show yet: just the org hub and the way to create one. (The
+  // illustrative /app/team/* screens were removed 2026-12-17.)
+  if (!activeOrgSlug) return { groups: [{ items: [{ href: '/app/org', label: 'Your organizations', exact: true }, { href: '/app/org/new', label: 'Create an organization' }] }] }
+  const org = (path: string) => `/app/org/${activeOrgSlug}${path ? `/${path}` : ''}`
   return {
     groups: [
-      { items: [{ href: org('') ?? '/app/team', label: 'Overview', exact: true }] },
-      {
-        title: 'Treasury',
-        items: [
-          ...(activeOrgSlug ? [{ href: org('fund')!, label: 'Treasury yield' }] : []),
-        ],
-      },
+      { items: [{ href: org(''), label: 'Overview', exact: true }] },
+      { title: 'Treasury', items: [{ href: org('fund'), label: 'Treasury yield' }] },
       {
         title: 'Spend',
-        items: [
-          { href: org('cards') ?? '/app/team/cards', label: 'Cards & Spend' },
-          ...(activeOrgSlug
-            ? [{ href: org('pay')!, label: 'Pay a vendor' }, { href: org('payroll')!, label: 'Payroll' }, { href: org('activity')!, label: 'Activity' }]
-            : []),
-        ],
+        items: [{ href: org('cards'), label: 'Cards & Spend' }, { href: org('pay'), label: 'Pay a vendor' }, { href: org('payroll'), label: 'Payroll' }, { href: org('activity'), label: 'Activity' }],
       },
       {
         title: 'Admin',
         items: [
           // The real page is "Treasury control" (multisig + role caps) — there is no approvals queue yet.
-          { href: org('control') ?? '/app/team/policy', label: 'Treasury controls', perm: 'spend:approve' },
-          { href: org('roles') ?? '/app/team/team', label: 'Team & Roles', perm: 'roles:manage' },
+          { href: org('control'), label: 'Treasury controls', perm: 'spend:approve' },
+          { href: org('roles'), label: 'Team & Roles', perm: 'roles:manage' },
         ],
       },
     ],
@@ -67,7 +59,7 @@ export function TeamTerminalShell({ children }: { children: React.ReactNode }) {
           <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold" style={{ color: 'var(--mw-peri-deep)' }}>
             <span className="w-[7px] h-[7px] rounded-full inline-block" style={{ background: active ? '#22A45D' : 'var(--mw-btn)' }} />{active ? 'Treasury' : 'Preview'}
           </span>
-          <span className="block mt-1">{active ? `${active.name}: real treasury actions run here.` : 'Design preview. Create an org to go live.'}</span>
+          <span className="block mt-1">{active ? `${active.name}: real treasury actions run here.` : 'Create an organization to get started.'}</span>
         </div>
       }
     >

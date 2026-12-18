@@ -1,12 +1,14 @@
 // GET /api/x402/score?address=0x… — the P1 DOGFOOD SELLER: a Mintware Attribution score lookup sold over
-// x402. Unpaid → 402 PAYMENT-REQUIRED. Paid + verified (NAV hold) → the real per-wallet score (6-chain
-// compute), with settlement kicked best-effort (deferred scheme tolerates async). This is Mintware being an
+// x402. Unpaid → 402 PAYMENT-REQUIRED. Paid + verified → the transfer is settled on-chain FIRST, and only a
+// successful settlement serves the real per-wallet score (6-chain compute); a failed settle is a 402
+// (self-audit OFFCHAIN-MONEY-01). This is Mintware being an
 // x402 SELLER of its own compute, on its own rail. Spec: docs/developers/agentkit-compute-402-spec.md §3C.
 
 import { createHandler } from '@/lib/web2/routeHandler'
 import { require402, readPaymentSignature } from '@/lib/x402/require402'
 import { getFacilitator, defaultPayTo, supportedNetworks, USDC_BY_NETWORK } from '@/lib/x402/config'
 import { getServerLegacyScore } from '@/lib/attribution/serverScore'
+import { settleBeforeServe } from '@/lib/x402/settleBeforeServe'
 
 export const dynamic = 'force-dynamic'
 
@@ -47,11 +49,25 @@ export const GET = createHandler(async (req, ctx) => {
     return res
   }
 
-  // Paid + verified (hold placed). Serve the resource, then settle best-effort (deferred-friendly).
-  const score = await getServerLegacyScore(address)
-  facilitator
-    .settle(decision.requirements, decision.payload)
-    .catch((e) => ctx.log.warn('x402', 'settle failed (deferred)', { err: String(e) }))
+  // Verified is not paid: settle (and confirm the transfer mined) BEFORE serving. Unfunded / replayed /
+  // reverted payments get a 402 and nothing is served.
+  const settled = await settleBeforeServe(decision, facilitator, (reason) =>
+    ctx.log.warn('x402', 'settle failed; not serving', { reason, payer: decision.payer }),
+  )
+  if (!('settled' in settled)) {
+    const res = ctx.json(settled.body, settled.status)
+    for (const [k, v] of Object.entries(settled.headers)) res.headers.set(k, v)
+    return res
+  }
 
-  return ctx.json({ paid: true, payer: decision.payer, holdId: decision.holdId, address, score })
+  let score: Awaited<ReturnType<typeof getServerLegacyScore>>
+  try {
+    score = await getServerLegacyScore(address)
+  } catch (e) {
+    // Payment already settled — return the receipt so the payer can reconcile rather than a bare 500.
+    ctx.log.error('x402', 'score compute failed after settlement', { err: String(e), txHash: settled.txHash })
+    return ctx.json({ paid: true, payer: decision.payer, txHash: settled.txHash, address, error: 'score_unavailable' }, 502)
+  }
+
+  return ctx.json({ paid: true, payer: decision.payer, holdId: decision.holdId, txHash: settled.txHash, address, score })
 })

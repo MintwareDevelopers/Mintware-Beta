@@ -35,12 +35,14 @@ export const POST = createHandler(async (req, ctx) => {
     return ctx.json({ error: 'submission failed' }, 500)
   }
 
-  const { data: score } = await ctx.supabase.from('ai_agent_scores').select('interpretability, mwp_submissions').eq('address', address).maybeSingle()
-  const current  = Number(score?.interpretability ?? 0)
-  const bonus    = Math.min(50, Math.max(0, 500 - current))
+  // Self-audit 2026-12 API-AUTH-06: an MWP hash is self-reported and unverifiable, so it is
+  // recorded (submission count, transparency flag, last hash) but no longer adds to
+  // `interpretability`, which feeds the public `total_score` / leaderboard rank.
+  const { data: score } = await ctx.supabase.from('ai_agent_scores').select('mwp_submissions').eq('address', address).maybeSingle()
+  const bonus    = 0
   const newCount = (score?.mwp_submissions ?? 0) + 1
 
-  await ctx.supabase.from('ai_agent_scores').update({ interpretability: current + bonus, mwp_submissions: newCount, is_transparent: true, last_mwp_hash: mwpHash }).eq('address', address)
+  await ctx.supabase.from('ai_agent_scores').update({ mwp_submissions: newCount, is_transparent: true, last_mwp_hash: mwpHash }).eq('address', address)
 
   return ctx.json({ ok: true, bonus, newCount })
 })

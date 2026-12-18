@@ -8,8 +8,8 @@
 
 import { use, useEffect, useState } from 'react'
 import Link from 'next/link'
-import { formatUnits, parseUnits } from 'viem'
-import { useAccount, useReadContract, useSignMessage, useSwitchChain, useWriteContract } from 'wagmi'
+import { formatUnits, parseEventLogs, parseUnits } from 'viem'
+import { useAccount, usePublicClient, useReadContract, useSignMessage, useSwitchChain, useWriteContract } from 'wagmi'
 import { PageHead, Kpi, IconGrow } from '@/components/web2/TeamKit'
 import { MwAuthGuard } from '@/components/web2/MwAuthGuard'
 import { useMintwareIdentity } from '@/lib/web3/useMintwareIdentity'
@@ -38,6 +38,16 @@ export default function TreasuryYieldPage({ params }: { params: Promise<{ slug: 
     if (d?.org) setOrg({ id: d.org.id, name: d.org.name, vault: d.treasuryVaultAddress, chainId: d.treasuryChainId, owner: d.org.ownerWallet ?? '' })
   }).catch(() => {})
   useEffect(() => { reload() }, [slug, address]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const publicClient = usePublicClient({ chainId: org?.chainId ?? undefined })
+  // Self-audit PLATFORM-03: a hash is not an outcome. Wait for the receipt and only continue on success.
+  const confirmed = async (hash: `0x${string}`) => {
+    if (!publicClient) throw new Error('Transaction failed')
+    setStatus('Confirming…')
+    const receipt = await publicClient.waitForTransactionReceipt({ hash })
+    if (receipt.status !== 'success') throw new Error('Transaction failed')
+    return receipt
+  }
 
   const isOwner = !!(org && address && org.owner.toLowerCase() === address.toLowerCase())
   const vaultAddr = (org?.vault as `0x${string}`) ?? undefined
@@ -69,9 +79,9 @@ export default function TreasuryYieldPage({ params }: { params: Promise<{ slug: 
     try {
       await ensureChain()
       setStatus('Approve USDC…')
-      await writeContractAsync({ abi: ERC20_ABI, address: usdcAddr as `0x${string}`, functionName: 'approve', args: [vaultAddr, atomic], chainId: org.chainId })
+      await confirmed(await writeContractAsync({ abi: ERC20_ABI, address: usdcAddr as `0x${string}`, functionName: 'approve', args: [vaultAddr, atomic], chainId: org.chainId }))
       setStatus('Supplying…')
-      await writeContractAsync({ abi: YIELD_VAULT_ABI, address: vaultAddr, functionName: 'deposit', args: [atomic, address as `0x${string}`], chainId: org.chainId })
+      await confirmed(await writeContractAsync({ abi: YIELD_VAULT_ABI, address: vaultAddr, functionName: 'deposit', args: [atomic, address as `0x${string}`], chainId: org.chainId }))
       setStatus(`Supplied ${amount} USDC ✓`)
       setAmount(''); refresh()
     } catch (e) { setStatus((e as Error)?.message?.slice(0, 140) || 'transaction failed') }
@@ -94,8 +104,14 @@ export default function TreasuryYieldPage({ params }: { params: Promise<{ slug: 
     try {
       await ensureChain()
       setStatus('Withdrawing (buffer-first)…')
-      await writeContractAsync({ abi: YIELD_VAULT_ABI, address: vaultAddr, functionName: 'redeem', args: [sharesToBurn, address as `0x${string}`, address as `0x${string}`], chainId: org.chainId })
-      setStatus(max ? 'Withdrew everything ✓' : `Withdrew ${amount} USDC ✓`)
+      const receipt = await confirmed(await writeContractAsync({ abi: YIELD_VAULT_ABI, address: vaultAddr, functionName: 'redeem', args: [sharesToBurn, address as `0x${string}`, address as `0x${string}`], chainId: org.chainId }))
+      // The vault may redeem partially (buffer/adapter liquidity), so report what its Withdraw event says.
+      const ev = parseEventLogs({ abi: YIELD_VAULT_ABI, eventName: 'Withdraw', logs: receipt.logs })
+        .find((l) => l.address.toLowerCase() === vaultAddr.toLowerCase() && (l.args.owner as string).toLowerCase() === address!.toLowerCase())
+      if (!ev) throw new Error('Transaction failed')
+      const got = ev.args.assets as bigint
+      const burned = ev.args.shares as bigint
+      setStatus(max && burned === sharesToBurn ? 'Withdrew everything ✓' : `Withdrew ${formatUnits(got, 6)} USDC ✓`)
       setAmount(''); refresh()
     } catch (e) { setStatus((e as Error)?.message?.slice(0, 140) || 'transaction failed') }
   }

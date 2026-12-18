@@ -11,6 +11,7 @@
 
 import type { NextRequest } from 'next/server'
 import { createHandler } from '@/lib/web2/routeHandler'
+import { orgOperationGuard } from '@/lib/org/orgOperation'
 import { parseBufferConfig } from '@/lib/cards/bufferConfig'
 
 export const dynamic = 'force-dynamic'
@@ -18,6 +19,8 @@ export const dynamic = 'force-dynamic'
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string; cardId: string }> }) {
   const { id, cardId } = await params
   return createHandler(async (r, ctx) => {
+    const opErr = await orgOperationGuard(r, ctx.json, { action: 'mintware-card-buffer-config', method: 'POST', path: `/api/orgs/${id}/cards/${cardId}/buffer`, write: true })
+    if (opErr) return opErr
     const caller = ctx.user!.address.toLowerCase()
     const body = await r.clone().json().catch(() => ({}))
 

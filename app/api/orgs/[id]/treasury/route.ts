@@ -4,11 +4,15 @@
 //
 // GET  /api/orgs/:id/treasury[?address=0x..]  — public. Org + on-chain snapshot + member count
 //                                               (+ the caller's own supplied balance if ?address is a member).
+//                                               ?address is honoured only with a verified Privy session that
+//                                               owns it (lib/org/provenCaller.ts — self-audit 2026-12 API-AUTH-08).
 // PATCH /api/orgs/:id/treasury                — owner-only (signed-message). Records vault + chain.
 
 import type { NextRequest } from 'next/server'
 import { createHandler } from '@/lib/web2/routeHandler'
+import { orgOperationGuard } from '@/lib/org/orgOperation'
 import { makeTreasuryReader, readSafeInfo, rpcForChain } from '@/lib/org/treasuryReader'
+import { provenCallerAddress } from '@/lib/org/provenCaller'
 
 export const dynamic = 'force-dynamic'
 
@@ -32,9 +36,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     // Who's asking — gate the sensitive fields (owner wallet, member count, financial snapshot, on-chain
     // owner + multisig signers) to the org OWNER or an ACTIVE MEMBER. A public/unknown caller gets only
     // name/slug/funded + the vault address (a public contract) — never the owner's wallet, the team's
-    // signer set, or the treasury figures. (Hardening follow-up: signature-proven reads; ?address is a
-    // known-address gate, not a cryptographic one.)
-    const addrLc = address && EVM_RE.test(address) ? address.toLowerCase() : null
+    // signer set, or the treasury figures. The ?address claim counts only when a verified Privy session
+    // on this request owns that wallet; otherwise the caller gets the public view (API-AUTH-08).
+    const addrLc = await provenCallerAddress(r, address)
     let memberRow: { role: string | null; status: string | null; eas_uid: string | null } | null = null
     if (addrLc) {
       const { data: mem } = await ctx.supabase
@@ -102,7 +106,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     } catch (e) {
       // A vault that doesn't answer as ERC-4626 (e.g. one recorded under the retired senior/junior model) still
       // lets the org pages render; the figures just show as unavailable.
-      return ctx.json({ ...base, funded: true, snapshot: null, control: null, member: null, error: 'treasury_read_failed', detail: String(e) })
+      // The error text can carry the RPC URL — log it, never return it (self-audit 2026-12 API-AUTH-03).
+      ctx.log.warn('orgs/treasury', 'treasury read failed', { error: e instanceof Error ? e.message : String(e) })
+      return ctx.json({ ...base, funded: true, snapshot: null, control: null, member: null, error: 'treasury_read_failed' })
     }
   })(req)
 }
@@ -111,6 +117,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const { id } = await params
   return createHandler(
     async (r, ctx) => {
+      const opErr = await orgOperationGuard(r, ctx.json, { action: 'mintware-org-treasury', method: 'PATCH', path: `/api/orgs/${id}/treasury`, write: true })
+      if (opErr) return opErr
       const body = await r.clone().json().catch(() => ({}))
       const vault = String(body.treasuryVaultAddress ?? '').trim()
       const chainId = Number(body.treasuryChainId)

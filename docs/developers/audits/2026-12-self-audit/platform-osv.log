@@ -1,0 +1,5 @@
+Starting filesystem walk for root: /
+Scanned /Users/nicolasrobinson/Downloads/Mintware Phase 1 app Build/.claude/worktrees/self-audit/pnpm-lock.yaml file and found 2029 packages
+End status: 0 dirs visited, 1 inodes visited, 1 Extract calls, 36.736083ms elapsed, 36.736ms wall time
+could not load db for npm ecosystem: unable to fetch OSV database: no offline version of the OSV database is available
+Error during extraction: (extracting as vulnmatch/osvlocal) could not load db for npm ecosystem: unable to fetch OSV database: no offline version of the OSV database is available

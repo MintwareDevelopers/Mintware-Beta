@@ -1,14 +1,16 @@
 // POST /api/x402/scores — BATCH Attribution score lookup sold over x402. Body: { addresses: string[] }.
 // The agent-native "reputation-gate a whole set of counterparties in one paid call" primitive. Priced at
 // (unique address count × per-score price), so N lookups = N × $0.01. Mirrors the single-score seller
-// (GET /api/x402/score): unpaid → 402 PAYMENT-REQUIRED; paid + verified → all scores; settle best-effort.
-// The price is derived server-side from the (de-duped) body, and the facilitator enforces the paid amount
-// equals it — so an underpayment for a larger set is rejected. Spec: docs/developers/agentkit-compute-402-spec.md.
+// (GET /api/x402/score): unpaid → 402 PAYMENT-REQUIRED; paid + verified → settled on-chain FIRST, then all
+// scores; a failed settle is a 402 and nothing is served (self-audit OFFCHAIN-MONEY-01).
+// The price is derived server-side from the (de-duped) body, and for the `exact` scheme the signed amount
+// must EQUAL it (protocol.ts checkPayloadAgainst) — so an underpayment for a larger set is rejected. Spec: docs/developers/agentkit-compute-402-spec.md.
 
 import { createHandler } from '@/lib/web2/routeHandler'
 import { require402, readPaymentSignature } from '@/lib/x402/require402'
 import { getFacilitator, defaultPayTo, supportedNetworks, USDC_BY_NETWORK } from '@/lib/x402/config'
 import { getServerLegacyScore } from '@/lib/attribution/serverScore'
+import { settleBeforeServe } from '@/lib/x402/settleBeforeServe'
 
 export const dynamic = 'force-dynamic'
 
@@ -63,12 +65,22 @@ export const POST = createHandler(async (req, ctx) => {
   )
 
   if (!decision.paid) {
-    const res = ctx.json(decision.body, decision.status)
+    const res = ctx.json({ ...decision.body, priceAtomic }, decision.status)
     for (const [k, v] of Object.entries(decision.headers)) res.headers.set(k, v)
     return res
   }
 
-  // Paid + verified. Serve every score; a per-address failure is isolated, never fails the batch.
+  // Verified is not paid: settle (and confirm the transfer mined) BEFORE serving anything.
+  const settled = await settleBeforeServe(decision, facilitator, (reason) =>
+    ctx.log.warn('x402', 'batch settle failed; not serving', { reason, payer: decision.payer }),
+  )
+  if (!('settled' in settled)) {
+    const res = ctx.json({ ...settled.body, priceAtomic }, settled.status)
+    for (const [k, v] of Object.entries(settled.headers)) res.headers.set(k, v)
+    return res
+  }
+
+  // Paid + settled. Serve every score; a per-address failure is isolated, never fails the batch.
   const scores = await Promise.all(
     unique.map(async (address) => {
       try {
@@ -79,14 +91,11 @@ export const POST = createHandler(async (req, ctx) => {
     }),
   )
 
-  facilitator
-    .settle(decision.requirements, decision.payload)
-    .catch((e) => ctx.log.warn('x402', 'batch settle failed (deferred)', { err: String(e) }))
-
   return ctx.json({
     paid: true,
     payer: decision.payer,
     holdId: decision.holdId,
+    txHash: settled.txHash,
     count: unique.length,
     priceAtomic,
     scores,

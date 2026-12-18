@@ -141,7 +141,7 @@ export function ThreeWays() {
   const ways: [string, boolean, string, string, string, string][] = [
     ['Now, on test networks', true, 'Build the markets you use, and earn from them', 'You’re not watching from the side. Your money is the market, and every trade pays you a share.', '/app/markets', 'See the markets'],
     ['Built, opening next', false, 'Bring a real asset. Leave with a market.', 'You keep the asset and stay in control. Our agents prepare the wrap and the paperwork, a person checks it, and it opens with a market around it.', '/issuers', 'How it works for owners'],
-    ['Next', false, 'Real assets, finally liquid', 'Stock Tokens, gold and property, tradeable and within reach, with the way out shown before you start.', '/app/rwas', 'See the property demo'],
+    ['Next', false, 'Real assets, finally liquid', 'Stock Tokens, gold and property, tradeable and within reach, with the way out shown before you start.', '/app/rwas', 'Browse real-world assets'],
   ]
   return (
     <div>

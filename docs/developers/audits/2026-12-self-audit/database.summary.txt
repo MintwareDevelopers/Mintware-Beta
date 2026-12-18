@@ -1,0 +1,5 @@
+Saved [report](<docs/developers/audits/2026-12-self-audit/database.md>) and [JSON](<docs/developers/audits/2026-12-self-audit/database.findings.json>).  
+Counts: Critical 0 · High 0 · Medium 2 · Low 1 · Info 1.  
+1. Bridge replay ledger lacks RLS; anonymous CRUD reproduced locally.  
+2. Missing schema changes break current card and agent callers.  
+3. Leaderboard view bypasses RLS; its data is already public.

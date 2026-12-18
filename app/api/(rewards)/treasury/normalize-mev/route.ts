@@ -24,6 +24,15 @@ const handler = createHandler(async (_req, ctx) => {
     tokensChecked:       report.tokensChecked,
     totalUsdcDeposited:  report.totalUsdcDeposited,
   })
+  // OFFCHAIN-MONEY-08: a failed swap/approve/deposit (incl. a rejected LI.FI quote or a
+  // gas-price refusal) must not read as a successful run.
+  const failed = report.results.filter((r) => r.status === 'error')
+  if (failed.length > 0) {
+    ctx.log.error('normalize-mev', 'Normalization had failures', {
+      failed: failed.map((r) => ({ symbol: r.symbol, error: r.error })),
+    })
+    return ctx.json({ ok: false, report }, 500)
+  }
   return ctx.json({ ok: true, report })
 }, { auth: 'bearer-token' })
 

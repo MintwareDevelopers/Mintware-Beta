@@ -566,7 +566,7 @@ export const RWA_WRAPPER_ABI = [
         "internalType": "uint256"
       },
       {
-        "name": "assets",
+        "name": "minAssets",
         "type": "uint256",
         "internalType": "uint256"
       }

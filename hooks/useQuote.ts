@@ -7,6 +7,7 @@ import { getQuote as getLifiQuote } from '@/lib/web2/providers/lifi'
 import { fetchBestRoute, type MwInternalQuote } from '@/lib/web2/providers/mwInternal'
 import type { Token } from '@/config/tokens'
 import type { LifiQuote } from '@/lib/web2/providers/lifi'
+import { createRequestGate, makeQuoteSnapshot, toWeiDecimal, type QuoteSnapshot } from '@/lib/web2/quoteSnapshot'
 
 // A quote is either the LI.FI aggregator route or an internal Mintware V4-pool route
 // (chosen per-quote by the meta-router when it beats LI.FI). Discriminate on `provider`.
@@ -14,6 +15,8 @@ export type Quote = LifiQuote | MwInternalQuote
 
 interface QuoteState {
   quote: Quote | null
+  /** The exact inputs `quote` was fetched for. Execution must refuse when these no longer match. */
+  snapshot: QuoteSnapshot | null
   buyAmount: string
   priceImpact: number | null
   isLoading: boolean
@@ -38,6 +41,7 @@ export function useQuote(params: UseQuoteParams): QuoteState {
   const chainId = useChainId()
   const [state, setState] = useState<QuoteState>({
     quote: null,
+    snapshot: null,
     buyAmount: '',
     priceImpact: null,
     isLoading: false,
@@ -47,12 +51,18 @@ export function useQuote(params: UseQuoteParams): QuoteState {
 
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const abortRef = useRef<AbortController | null>(null)
+  // Only the latest request may publish (self-audit PLATFORM-02): a late response for older inputs is dropped.
+  const gateRef = useRef(createRequestGate())
 
   const { sellToken, buyToken, sellAmount, taker, feeRecipient, feeBps, slippagePercent, enabled = true } = params
 
   useEffect(() => {
-    // Clear previous timer
+    // Clear previous timer, cancel any in-flight request and retire its generation.
     if (timerRef.current) clearTimeout(timerRef.current)
+    abortRef.current?.abort()
+    abortRef.current = null
+    const gate = gateRef.current
+    const requestId = gate.begin()
 
     // Reset if inputs invalid
     if (
@@ -67,6 +77,7 @@ export function useQuote(params: UseQuoteParams): QuoteState {
     ) {
       setState({
         quote: null,
+        snapshot: null,
         buyAmount: '',
         priceImpact: null,
         isLoading: false,
@@ -76,12 +87,22 @@ export function useQuote(params: UseQuoteParams): QuoteState {
       return
     }
 
-    setState(prev => ({ ...prev, isLoading: true, error: null }))
+    // Inputs changed: the previous quote no longer describes this trade, so drop it immediately.
+    setState({
+      quote: null,
+      snapshot: null,
+      buyAmount: '',
+      priceImpact: null,
+      isLoading: true,
+      error: null,
+      highImpactWarning: false,
+    })
 
     timerRef.current = setTimeout(async () => {
-      // Cancel previous in-flight request
-      abortRef.current?.abort()
-      abortRef.current = new AbortController()
+      if (!gate.isCurrent(requestId)) return
+      const controller = new AbortController()
+      abortRef.current = controller
+      const { signal } = controller
 
       try {
         const chainConfig = getChainConfig(chainId)
@@ -90,7 +111,17 @@ export function useQuote(params: UseQuoteParams): QuoteState {
         }
 
         // Convert decimal amount to wei
-        const sellAmountWei = toWei(sellAmount, sellToken.decimals)
+        const sellAmountWei = toWeiDecimal(sellAmount, sellToken.decimals)
+        const effectiveFeeBps = feeBps ?? chainConfig.feeBps
+        const snapshot = makeQuoteSnapshot({
+          chainId,
+          sellToken: sellToken.address,
+          buyToken: buyToken.address,
+          sellAmountWei,
+          taker,
+          slippagePercent,
+          feeBps: effectiveFeeBps,
+        })
 
         const lifi: LifiQuote = await getLifiQuote({
           chainId,
@@ -98,9 +129,11 @@ export function useQuote(params: UseQuoteParams): QuoteState {
           buyToken:   buyToken.address,
           sellAmount: sellAmountWei,
           taker,
-          feeBps:     feeBps ?? chainConfig.feeBps,
+          feeBps:     effectiveFeeBps,
           slippagePercent,
+          signal,
         })
+        if (signal.aborted || !gate.isCurrent(requestId)) return
 
         // Meta-router augmentation (flag-gated). fetchBestRoute asks whether a Mintware V4 pool
         // beats this LI.FI quote — comparing net output gas-inclusive — and returns an executable
@@ -116,8 +149,9 @@ export function useQuote(params: UseQuoteParams): QuoteState {
           lifiGasCostUsd: lifi.gasCostUSD  != null ? parseFloat(lifi.gasCostUSD)  : null,
           fromAmountUsd:  lifi.fromAmountUSD != null ? parseFloat(lifi.fromAmountUSD) : null,
           slippageBps: Math.round(slippagePercent * 100),
-          signal: abortRef.current.signal,
+          signal,
         }).catch(() => null)
+        if (signal.aborted || !gate.isCurrent(requestId)) return
 
         const quote: Quote = internal ?? lifi
         const buyAmountDecimal = fromWei(quote.buyAmount, buyToken.decimals)
@@ -131,6 +165,7 @@ export function useQuote(params: UseQuoteParams): QuoteState {
 
         setState({
           quote,
+          snapshot,
           buyAmount: buyAmountDecimal,
           priceImpact: impact,
           isLoading: false,
@@ -138,9 +173,11 @@ export function useQuote(params: UseQuoteParams): QuoteState {
           highImpactWarning: impact !== null && impact > 2,
         })
       } catch (err: unknown) {
+        if (signal.aborted || !gate.isCurrent(requestId)) return
         const msg = err instanceof Error ? err.message : 'Quote failed'
         setState({
           quote: null,
+          snapshot: null,
           buyAmount: '',
           priceImpact: null,
           isLoading: false,
@@ -152,17 +189,13 @@ export function useQuote(params: UseQuoteParams): QuoteState {
 
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current)
+      abortRef.current?.abort()
+      abortRef.current = null
+      gate.invalidate()
     }
   }, [chainId, sellToken?.address, buyToken?.address, sellAmount, taker, enabled, feeRecipient, feeBps, slippagePercent]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return state
-}
-
-function toWei(amount: string, decimals: number): string {
-  const [whole, frac = ''] = amount.split('.')
-  const fracPadded = frac.slice(0, decimals).padEnd(decimals, '0')
-  const raw = BigInt(whole || '0') * BigInt(10 ** decimals) + BigInt(fracPadded || '0')
-  return raw.toString()
 }
 
 function fromWei(amount: string, decimals: number): string {

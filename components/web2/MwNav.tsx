@@ -35,7 +35,7 @@ export function MwNav() {
     { href: '/app/portfolio', label: 'Portfolio' },
     { href: '/app/swap', label: 'Swap' },
     { href: '/app/markets', label: 'Markets' },
-    { href: '/agents/leaderboard', label: 'Agents' },
+    { href: '/agents', label: 'Agents' },
   ]
 
   const menuIcon = (

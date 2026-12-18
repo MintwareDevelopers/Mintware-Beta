@@ -1,0 +1,10 @@
+ × lib/__self_audit_2026_12__/rwaPayWeightedEpoch.test.ts > rwaPay audit reproductions (RWAPAY-03/04/05) > RWAPAY-04: rounded allocations must not exceed the funded token pot 10ms
+ × lib/__self_audit_2026_12__/rwaPayWeightedEpoch.test.ts > rwaPay audit reproductions (RWAPAY-03/04/05) > RWAPAY-03: a failed proof persistence must not be reported as closed 3ms
+ × lib/__self_audit_2026_12__/rwaPayWeightedEpoch.test.ts > rwaPay audit reproductions (RWAPAY-03/04/05) > RWAPAY-05: a successful close must advance the off-chain epoch counter 1ms
+ × lib/__self_audit_2026_12__/rwaPayWeightedEpoch.test.ts > rwaPay audit reproductions (RWAPAY-03/04/05) > RWAPAY-05: a retry must not replace proofs for an already confirmed on-chain root 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  lib/__self_audit_2026_12__/rwaPayWeightedEpoch.test.ts > rwaPay audit reproductions (RWAPAY-03/04/05) > RWAPAY-04: rounded allocations must not exceed the funded token pot
+ FAIL  lib/__self_audit_2026_12__/rwaPayWeightedEpoch.test.ts > rwaPay audit reproductions (RWAPAY-03/04/05) > RWAPAY-03: a failed proof persistence must not be reported as closed
+ FAIL  lib/__self_audit_2026_12__/rwaPayWeightedEpoch.test.ts > rwaPay audit reproductions (RWAPAY-03/04/05) > RWAPAY-05: a successful close must advance the off-chain epoch counter
+ FAIL  lib/__self_audit_2026_12__/rwaPayWeightedEpoch.test.ts > rwaPay audit reproductions (RWAPAY-03/04/05) > RWAPAY-05: a retry must not replace proofs for an already confirmed on-chain root
+      Tests  4 failed (4)
