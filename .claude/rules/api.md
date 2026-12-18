@@ -36,6 +36,9 @@ cost-basis RPCs, fee ledger, and associated crons were retired. Discover refresh
 - Public Attribution scoring is served through `/api/attribution/score-v2`; AI-agent routes are listed in the
   generated route inventory.
 - Referral, swap, rewards, organization, RWA-demo, and x402 routes are implemented under `app/api/`.
+- `GET /api/openings/[slug]?account=` reads one live market opening from its contract (phase, cap, total, terms,
+  backers and recent pairs from `Paired` events, and the account's paid/claimable/allowance). No auth, 8 s cache,
+  rate-limited; reader in `lib/openings/read.ts`.
 - Former campaign worker endpoints and legacy LP Gateway portfolio surfaces are not current APIs.
 
 ## Supabase and handlers

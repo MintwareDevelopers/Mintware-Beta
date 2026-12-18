@@ -7,130 +7,77 @@
 //   • the "ends on" chip and bar under the title follow PayPal's fundraiser page;
 //   • the steps are a real sequence (commit → pair → open or refund → team unlock), so they are numbered.
 // The fill bar carries the one thing a crowdfund bar doesn't: the mark where the market is able to open.
+// A live opening reads every number from its contract (useOpening); nothing on the page is estimated.
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { openingNumbers, pairPreview, type Opening } from '@/lib/openings/openings'
+import { liveView, openingNumbers, pairPreview, type Opening, type OpeningView } from '@/lib/openings/openings'
+import { useOpening } from './useOpening'
 
 const WRAP = 'max-w-[1160px] mx-auto px-8 max-[900px]:px-5 max-[640px]:px-3'
 const INK2 = { color: 'var(--mw-ink-2)' }
 const INK3 = { color: 'var(--mw-ink-3)' }
 const CARD = 'mw-raise rounded-[24px] p-7 max-sm:p-5'
 const H2 = 'text-[clamp(26px,2.8vw,36px)] leading-[1.08]'
+const CORAL = { background: 'var(--mw-coral-bg)', color: 'var(--mw-coral-ink)' }
+const BLUE = { background: '#E6ECFF', color: '#1F3BE0' }
+const FAUCET = 'https://faucet.circle.com'
 
 const usd = (n: number, d = 0) => `$${n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}`
 const num = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 0 })
+const money = (n: number) => usd(n, n % 1 === 0 ? 0 : 2)
 
-const PHASE: Record<Opening['phase'], { label: string; style: React.CSSProperties }> = {
+const PHASE: Record<OpeningView['phase'], { label: string; style: React.CSSProperties }> = {
   upcoming: { label: 'Opens soon', style: { background: 'var(--mw-well)', color: 'var(--mw-ink-2)' } },
-  open: { label: 'Pairing open', style: { background: '#E6ECFF', color: '#1F3BE0' } },
-  opened: { label: 'Market open', style: { background: '#E6ECFF', color: '#1F3BE0' } },
-  missed: { label: 'Did not open · refunded', style: { background: 'var(--mw-coral-bg)', color: 'var(--mw-coral-ink)' } },
+  open: { label: 'Pairing open', style: BLUE },
+  opened: { label: 'Market open', style: BLUE },
+  missed: { label: 'Did not open · refunded', style: CORAL },
 }
 
+type State = ReturnType<typeof useOpening>
+
 export function OpeningPage({ o }: { o: Opening }) {
-  const n = openingNumbers(o)
-  const steps = [
-    { t: 'The team puts up its tokens', d: `${num(o.teamTokens)} ${o.symbol} at ${usd(o.price, 2)} each, committed ${o.committedOn}. That sets the most USDC that can pair: ${usd(n.cap)}.` },
-    { t: 'The community pairs USDC', d: `Anyone can bring USDC until ${o.closesOn}, up to ${usd(o.walletCap)} per wallet. The USDC waits in the opening and is not used until the close.` },
-    { t: 'The market opens, or everyone is refunded', d: `If at least ${usd(o.minFill)} from ${o.minBackers} people comes in, the pool is created at ${usd(o.price, 2)} and filled in one step. If not, everyone gets their USDC back in full.` },
-    { t: 'The team’s lock ends', d: `The team’s half stays locked for ${o.lockDays} days, until ${o.unlocksOn}, with no early release for anyone. Until then the community earns all of the trading fees.` },
-  ]
+  const s = useOpening(o)
+  const [now, setNow] = useState(() => Math.floor(Date.now() / 1000))
+  useEffect(() => { const t = setInterval(() => setNow(Math.floor(Date.now() / 1000)), 30_000); return () => clearInterval(t) }, [])
+  const v: OpeningView | null = o.live ? (s.live ? liveView(s.live, now) : null) : (o.sample ?? null)
 
   return (
     <div className="text-ink">
-      {/* HEADER — PayPal fundraiser: title, status chips, then the story */}
       <section className={`${WRAP} pt-[clamp(20px,2.5vw,32px)]`}>
         <Link href="/app/markets" className="text-[14.5px] font-semibold no-underline" style={INK3}>← Markets</Link>
         <div className="mt-5 flex flex-wrap items-center gap-2.5">
-          <span className="rounded-[7px] px-2.5 py-1 text-[13px] font-semibold" style={PHASE[o.phase].style}>{PHASE[o.phase].label}</span>
-          {o.example && <span className="rounded-[7px] px-2.5 py-1 text-[13px] font-semibold" style={{ background: 'var(--mw-coral-bg)', color: 'var(--mw-coral-ink)' }}>Example</span>}
-          <span className="text-[14px]" style={INK3}>{o.kind} · closes {o.closesOn}</span>
+          {v && <span className="rounded-[7px] px-2.5 py-1 text-[13px] font-semibold" style={v.due ? CORAL : PHASE[v.phase].style}>{v.due ? 'Pairing over' : PHASE[v.phase].label}</span>}
+          {o.example && <span className="rounded-[7px] px-2.5 py-1 text-[13px] font-semibold" style={CORAL}>Example</span>}
+          {o.live && <span className="rounded-[7px] px-2.5 py-1 text-[13px] font-semibold" style={{ background: 'var(--mw-well)', color: 'var(--mw-ink-2)' }}>Test network</span>}
+          {v && <span className="text-[14px]" style={INK3}>{o.kind} · {v.phase === 'open' && !v.due ? 'closes' : 'closed'} {v.closesOn}</span>}
         </div>
         <h1 className="mt-4 text-[clamp(40px,5vw,68px)] leading-[1] text-balance">{o.name} is opening its market</h1>
-        <p className="mt-5 max-w-[40em] text-[clamp(17px,1.6vw,20px)] leading-[1.5]" style={INK2}>
-          The team is putting up {num(o.teamTokens)} {o.symbol} at {usd(o.price, 2)} each. Bring USDC to pair alongside them. If enough people join by {o.closesOn}, the market opens and you earn all of its trading fees until the team’s lock ends.
-        </p>
+        {v ? (
+          <p className="mt-5 max-w-[40em] text-[clamp(17px,1.6vw,20px)] leading-[1.5]" style={INK2}>
+            The team is putting up {num(v.teamTokens)} {o.symbol} at {usd(v.price, 2)} each. Bring USDC to pair alongside them. If at least {money(v.minFill)} comes in by {v.closesOn}, the market opens: the team can’t leave for {v.lockDays} days, and you can leave any time.
+          </p>
+        ) : (
+          <p className="mt-5 text-[17px]" style={INK3}>{s.failed ? 'We can’t reach the test network right now. Try again in a moment.' : 'Reading the opening from the test network…'}</p>
+        )}
       </section>
 
-      <section className={`${WRAP} pt-10 pb-6 grid gap-8 items-start min-[980px]:grid-cols-[minmax(0,1.45fr)_minmax(340px,1fr)]`}>
-        {/* RIGHT PANEL first in the DOM on phones: the action comes before the story */}
-        <aside className="min-[980px]:order-2 min-[980px]:sticky min-[980px]:top-24">
-          <PairPanel o={o} />
-        </aside>
-
-        <div className="min-[980px]:order-1 grid gap-6">
-          {/* HOW IT RUNS — a real sequence, so numbered */}
-          <div className={CARD}>
-            <h2 className={H2}>How this opening runs</h2>
-            <ol className="mt-6 grid gap-5">
-              {steps.map((s, i) => {
-                const done = i === 0 || (i === 1 && o.phase !== 'upcoming' && o.phase !== 'open') || (i === 2 && o.phase === 'opened')
-                const now = (i === 1 && o.phase === 'open') || (i === 0 && o.phase === 'upcoming')
-                return (
-                  <li key={s.t} className="grid grid-cols-[36px_1fr] gap-4">
-                    <span className="h-9 w-9 rounded-full grid place-items-center text-[15px] font-semibold"
-                      style={now ? { background: '#2746FF', color: '#fff' } : done ? { background: '#E6ECFF', color: '#1F3BE0' } : { background: 'var(--mw-well)', color: 'var(--mw-ink-3)' }}>
-                      {done ? '✓' : i + 1}
-                    </span>
-                    <div>
-                      <h3 className="text-[18px] font-semibold leading-[1.3]">{s.t}{now && <span className="ml-2 align-middle rounded-[6px] px-2 py-0.5 text-[12.5px] font-semibold" style={{ background: 'var(--mw-coral-bg)', color: 'var(--mw-coral-ink)' }}>Now</span>}</h3>
-                      <p className="mt-1 text-[15.5px] leading-[1.55]" style={INK2}>{s.d}</p>
-                    </div>
-                  </li>
-                )
-              })}
-            </ol>
-          </div>
-
-          {/* WHAT YOU END UP HOLDING — the one plain statement about pairing */}
-          <div className={CARD}>
-            <h2 className={H2}>What you end up holding</h2>
-            <p className="mt-4 text-[16px] leading-[1.6]" style={INK2}>
-              Your USDC doesn’t sit still. When the market opens, your USDC becomes half USDC and half {o.symbol}, bought at the opening price of {usd(o.price, 2)}. As people trade, the mix changes: if {o.symbol} falls you hold more of it, if it rises you hold less. You can take your share out at any time, in both tokens.
-            </p>
-          </div>
-
-          {/* THE TERMS — the facts behind the panel */}
-          <div className={CARD}>
-            <h2 className={H2}>The terms</h2>
-            <dl className="mt-5 grid gap-3 min-[640px]:grid-cols-2">
-              <Term k="Opening price" v={`${usd(o.price, 2)} per ${o.symbol}`} />
-              <Term k="Team puts up" v={`${num(o.teamTokens)} ${o.symbol}`} />
-              <Term k="Most USDC that can pair" v={usd(n.cap)} />
-              <Term k="Needed to open" v={`${usd(o.minFill)} from ${o.minBackers} people`} />
-              <Term k="Most per wallet" v={usd(o.walletCap)} />
-              <Term k="Team lock" v={`${o.lockDays} days, until ${o.unlocksOn}`} />
-              <Term k="Trading fees until then" v="All to the community" />
-              <Term k="Mintware’s share of fees" v="Not set yet" />
-            </dl>
-            <p className="mt-5 text-[14.5px] leading-[1.55]" style={INK3}>
-              If more than {usd(n.cap)} comes in, everyone is scaled back by the same share and gets the rest back, so getting in first wins nothing. Any of the team’s tokens that aren’t matched go back to the team.
-            </p>
-          </div>
-
-          {/* OPENING DAY — the protections, briefly */}
-          <div className={CARD}>
-            <h2 className={H2}>Opening day</h2>
-            <ul className="mt-5 grid gap-4">
-              <Point t="Created and filled in one step" d={`Nobody can set up the pool first at another price. It starts at ${usd(o.price, 2)} with all the paired USDC in it.`} />
-              <Point t="No trades in the first block" d="Bots can’t buy in the same moment the pool appears." />
-              <Point t="A higher fee for the first minutes" d="Early trades pay a higher fee that falls back to normal. It goes to the people in the pool, so quick flips pay the community." />
-            </ul>
-          </div>
-
-          {/* ABOUT */}
-          <div className={CARD}>
-            <h2 className={H2}>About {o.name}</h2>
-            <p className="mt-4 text-[16px] leading-[1.6]" style={INK2}>{o.blurb}</p>
-          </div>
-        </div>
-      </section>
+      {v && (
+        <section className={`${WRAP} pt-10 pb-6 grid gap-8 items-start min-[980px]:grid-cols-[minmax(0,1.45fr)_minmax(340px,1fr)]`}>
+          {/* The action comes before the story on phones */}
+          <aside className="min-[980px]:order-2 min-[980px]:sticky min-[980px]:top-24">
+            <PairPanel o={o} v={v} s={s} />
+          </aside>
+          <Story o={o} v={v} />
+        </section>
+      )}
 
       <section className={`${WRAP} pb-16`}>
         {o.example && (
           <p className="text-[13px] text-ink-soft">
-            Example only. {o.name} and {o.symbol} are fictional and the figures are made up to show how an opening works. No opening contract is live yet, and none of this can be paired today.
+            {o.name} and {o.symbol} are fictional. {o.live
+              ? <>This opening runs on Base Sepolia, a test network: the USDC and {o.symbol} are test tokens with no value. The contracts have had an internal review, not an external audit. <a href={`${o.live.explorer}/address/${o.live.opening}`} target="_blank" rel="noopener noreferrer" className="underline">See the opening contract</a>.</>
+              : 'The figures are sample figures to show how an opening works.'}
           </p>
         )}
       </section>
@@ -138,59 +85,196 @@ export function OpeningPage({ o }: { o: Opening }) {
   )
 }
 
+function Story({ o, v }: { o: Opening; v: OpeningView }) {
+  const steps = [
+    { t: 'The team puts up its tokens', d: `${num(v.teamTokens)} ${o.symbol} at ${usd(v.price, 2)} each. That sets the most USDC that can pair: ${money(v.cap)}.` },
+    { t: 'The community pairs USDC', d: `Anyone can bring USDC until ${v.closesOn}, up to ${money(v.walletCap)} per wallet. It waits in the opening and isn’t used until the close. Once ${money(v.cap)} is in, pairing stops.` },
+    { t: v.phase === 'missed' ? 'It didn’t open, so everyone was refunded' : 'The market opens, or everyone is refunded', d: `If at least ${money(v.minFill)} comes in, the pool is created at ${usd(v.price, 2)} and filled in one step. If not, everyone gets their USDC back in full.` },
+    { t: 'The team’s lock ends', d: `The team’s half stays locked for ${v.lockDays} days after opening${v.unlocksOn ? `, until ${v.unlocksOn}` : ''}, with no early release for anyone. Everyone else can take their share out at any time.` },
+  ]
+  const current = v.phase === 'upcoming' ? 0 : v.phase === 'open' ? (v.due ? 2 : 1) : v.phase === 'opened' ? 3 : -1
+  const doneUpTo = v.phase === 'missed' ? 2 : current - 1
+
+  return (
+    <div className="min-[980px]:order-1 grid gap-6">
+      <div className={CARD}>
+        <h2 className={H2}>How this opening runs</h2>
+        <ol className="mt-6 grid gap-5">
+          {steps.map((st, i) => {
+            const done = i <= doneUpTo, now = i === current
+            return (
+              <li key={st.t} className="grid grid-cols-[36px_1fr] gap-4">
+                <span className="h-9 w-9 rounded-full grid place-items-center text-[15px] font-semibold"
+                  style={now ? { background: '#2746FF', color: '#fff' } : done ? BLUE : { background: 'var(--mw-well)', color: 'var(--mw-ink-3)' }}>
+                  {done ? '✓' : i + 1}
+                </span>
+                <div>
+                  <h3 className="text-[18px] font-semibold leading-[1.3]">{st.t}{now && <span className="ml-2 align-middle rounded-[6px] px-2 py-0.5 text-[12.5px] font-semibold" style={CORAL}>Now</span>}</h3>
+                  <p className="mt-1 text-[15.5px] leading-[1.55]" style={INK2}>{st.d}</p>
+                </div>
+              </li>
+            )
+          })}
+        </ol>
+      </div>
+
+      <div className={CARD}>
+        <h2 className={H2}>What you end up holding</h2>
+        <p className="mt-4 text-[16px] leading-[1.6]" style={INK2}>
+          Your USDC doesn’t sit still. When the market opens, your USDC becomes half USDC and half {o.symbol}, bought at the opening price of {usd(v.price, 2)}. As people trade, the mix changes: if {o.symbol} falls you hold more of it, if it rises you hold less. You can take your share out at any time, in both tokens.
+        </p>
+      </div>
+
+      <div className={CARD}>
+        <h2 className={H2}>The terms</h2>
+        <dl className="mt-5 grid gap-3 min-[640px]:grid-cols-2">
+          <Term k="Opening price" v={`${usd(v.price, 2)} per ${o.symbol}`} />
+          <Term k="Team puts up" v={`${num(v.teamTokens)} ${o.symbol}`} />
+          <Term k="Most USDC that can pair" v={money(v.cap)} />
+          <Term k="Needed to open" v={money(v.minFill)} />
+          <Term k="Most per wallet" v={money(v.walletCap)} />
+          <Term k="Team lock" v={v.unlocksOn ? `Until ${v.unlocksOn}` : `${v.lockDays} days after opening`} />
+          <Term k="Trading fee" v="1%, shared by everyone in the pool" />
+          <Term k="Mintware’s share of fees" v="None" />
+        </dl>
+        <p className="mt-5 text-[14.5px] leading-[1.55]" style={INK3}>
+          Pairing stops once {money(v.cap)} is in, and the market can open early. Any of the team’s tokens that aren’t matched go back to the team. Fees go to every share alike, the team’s included.
+        </p>
+      </div>
+
+      <div className={CARD}>
+        <h2 className={H2}>Opening day</h2>
+        <ul className="mt-5 grid gap-4">
+          <Point t="Created and filled in one step" d={`Nobody can set up the pool first at another price. It starts at ${usd(v.price, 2)} with all the paired USDC in it.`} />
+          <Point t="No trading before it opens" d="The pool exists from the moment the team commits, but nobody can trade in it or add to it until the opening opens it." />
+          <Point t="Anyone can add later" d="After opening, new money goes in at the pool’s current mix of USDC and the token, so everyone’s share stays fair whatever the price." />
+        </ul>
+      </div>
+
+      <div className={CARD}>
+        <h2 className={H2}>About {o.name}</h2>
+        <p className="mt-4 text-[16px] leading-[1.6]" style={INK2}>{o.blurb}</p>
+      </div>
+    </div>
+  )
+}
+
 /** GoFundMe's sticky panel: amount against the goal, the action, then recent supporters. */
-function PairPanel({ o }: { o: Opening }) {
-  const n = openingNumbers(o)
-  const [input, setInput] = useState('500')
-  const p = pairPreview(o, Number(input.replace(/,/g, '')) || 0)
-  const open = o.phase === 'open'
+function PairPanel({ o, v, s }: { o: Opening; v: OpeningView; s: State }) {
+  const n = openingNumbers(v)
+  const [input, setInput] = useState('10')
+  const p = pairPreview(v, Number(input.replace(/,/g, '')) || 0)
+  const acct = s.live?.account ?? null
+  const paid = acct ? Number(acct.paid) / 1e6 : 0
+  const usdcHeld = acct ? Number(acct.usdc) / 1e6 : null
+  const canPair = !!o.live && v.phase === 'open' && !v.due
+  const claimable = acct && !acct.settled && Number(acct.paid) > 0 && (v.phase === 'opened' || v.phase === 'missed')
 
   return (
     <div className="mw-raise rounded-[24px] p-6 max-sm:p-5">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-[34px] font-semibold leading-none tabular-nums">{usd(o.matched)}</span>
-        <span className="text-[14.5px]" style={INK3}>of {usd(n.cap)}</span>
+        <span className="text-[34px] font-semibold leading-none tabular-nums">{money(v.matched)}</span>
+        <span className="text-[14.5px]" style={INK3}>of {money(v.cap)}</span>
       </div>
-      <p className="mt-2 text-[14.5px]" style={INK2}>paired by {num(o.backers)} people · closes {o.closesOn}</p>
+      <p className="mt-2 text-[14.5px]" style={INK2}>paired by {num(v.backers)} {v.backers === 1 ? 'person' : 'people'} · {v.phase === 'open' && !v.due ? 'closes' : 'closed'} {v.closesOn}</p>
 
       <FillBar fill={n.fill} need={n.needFill} met={n.willOpen} />
       <p className="mt-3 text-[14px] leading-[1.5]" style={INK2}>
-        {n.willOpen
-          ? `Enough to open: past ${usd(o.minFill)} from ${o.minBackers} people.`
-          : `Opens at ${usd(o.minFill)} from ${o.minBackers} people. Below that by ${o.closesOn}, everyone is refunded.`}
+        {v.phase === 'opened' ? 'It reached its target and the market is open.'
+          : v.phase === 'missed' ? 'It didn’t reach its target, so everyone gets their USDC back.'
+          : n.willOpen ? `Enough to open: past ${money(v.minFill)}.`
+          : `Opens at ${money(v.minFill)}. Below that by ${v.closesOn}, everyone is refunded.`}
       </p>
 
-      <div className="mt-6 border-t pt-5" style={{ borderColor: 'var(--mw-line, rgba(11,20,64,.08))' }}>
-        <label htmlFor="pair-usdc" className="text-[14.5px] font-semibold">USDC to pair</label>
-        <div className="mt-2 flex items-center rounded-[14px] px-4 h-[52px]" style={{ background: 'var(--mw-well)' }}>
-          <input id="pair-usdc" inputMode="decimal" value={input} onChange={(e) => setInput(e.target.value)}
-            className="w-full bg-transparent text-[20px] font-semibold tabular-nums outline-none" aria-describedby="pair-preview" />
-          <span className="text-[15px] font-semibold" style={INK3}>USDC</span>
+      {canPair && (
+        <div className="mt-6 border-t pt-5" style={{ borderColor: 'var(--mw-line)' }}>
+          <label htmlFor="pair-usdc" className="text-[14.5px] font-semibold">USDC to pair</label>
+          <div className="mt-2 flex items-center rounded-[14px] px-4 h-[52px]" style={{ background: 'var(--mw-well)' }}>
+            <input id="pair-usdc" inputMode="decimal" value={input} onChange={(e) => setInput(e.target.value)} disabled={s.busy}
+              className="w-full bg-transparent text-[20px] font-semibold tabular-nums outline-none" aria-describedby="pair-preview" />
+            <span className="text-[15px] font-semibold" style={INK3}>USDC</span>
+          </div>
+          <div id="pair-preview" className="mt-3 grid gap-1.5 text-[14.5px]">
+            <div className="flex justify-between"><span style={INK3}>Stays as USDC</span><span className="tabular-nums">{usd(p.usdcPart, 2)}</span></div>
+            <div className="flex justify-between"><span style={INK3}>Becomes {o.symbol}</span><span className="tabular-nums">{num(p.tokenPart)} {o.symbol}</span></div>
+            {p.capped && <p className="text-[13.5px]" style={{ color: 'var(--mw-coral-ink)' }}>The most one wallet can bring is {money(v.walletCap)}.</p>}
+          </div>
+          <button type="button" disabled={s.busy || (!!s.address && p.amount <= 0)} onClick={() => s.pair(String(p.amount))}
+            className="ew-btn mt-5 w-full justify-center disabled:opacity-55 disabled:cursor-not-allowed">
+            {s.address ? 'Pair USDC' : 'Connect to pair'}
+          </button>
+          {s.address && (
+            <p className="mt-2.5 text-[13.5px] text-center" style={INK3}>
+              {paid > 0 ? `You’ve paired ${money(paid)} of your ${money(v.walletCap)}. ` : ''}
+              {usdcHeld != null && <>You have {money(usdcHeld)} test USDC. </>}
+              <a href={FAUCET} target="_blank" rel="noopener noreferrer" className="underline">Get test USDC</a>
+            </p>
+          )}
         </div>
-        <div id="pair-preview" className="mt-3 grid gap-1.5 text-[14.5px]">
-          <div className="flex justify-between"><span style={INK3}>Stays as USDC</span><span className="tabular-nums">{usd(p.usdcPart, 2)}</span></div>
-          <div className="flex justify-between"><span style={INK3}>Becomes {o.symbol}</span><span className="tabular-nums">{num(p.tokenPart)} {o.symbol}</span></div>
-          {p.capped && <p className="text-[13.5px]" style={{ color: 'var(--mw-coral-ink)' }}>The most one wallet can bring is {usd(o.walletCap)}.</p>}
-        </div>
-        <button type="button" disabled={!open || o.example} className="ew-btn mt-5 w-full justify-center disabled:opacity-55 disabled:cursor-not-allowed">
-          Pair USDC
-        </button>
-        {o.example && <p className="mt-2.5 text-[13.5px] text-center" style={INK3}>Example — pairing opens once the opening contract is on testnet.</p>}
-      </div>
+      )}
 
-      <div className="mt-6 border-t pt-5" style={{ borderColor: 'var(--mw-line, rgba(11,20,64,.08))' }}>
-        <h3 className="text-[15px] font-semibold">Recent{o.example ? ' (example)' : ''}</h3>
-        <ul className="mt-3 grid gap-2.5">
-          {o.recent.map((r) => (
-            <li key={r.who} className="flex justify-between text-[14.5px]">
-              <span className="font-mono text-[13.5px]" style={INK2}>{r.who}</span>
-              <span className="tabular-nums">{usd(r.amount)}</span>
-            </li>
-          ))}
-        </ul>
+      {o.live && v.due && (
+        <div className="mt-6 border-t pt-5" style={{ borderColor: 'var(--mw-line)' }}>
+          <h3 className="text-[15px] font-semibold">{n.willOpen ? 'Ready to open' : 'Ready to refund'}</h3>
+          <p className="mt-1 text-[14px] leading-[1.5]" style={INK2}>
+            {n.willOpen ? 'Pairing is over. Anyone can open the market now, in one step.' : 'Pairing is over without enough to open. Anyone can close it so everyone can take their USDC back.'}
+          </p>
+          <button type="button" disabled={s.busy} onClick={() => s.close()} className="ew-btn mt-4 w-full justify-center disabled:opacity-55">
+            {n.willOpen ? 'Open the market' : 'Close and refund'}
+          </button>
+        </div>
+      )}
+
+      {o.live && claimable && (
+        <div className="mt-6 border-t pt-5" style={{ borderColor: 'var(--mw-line)' }}>
+          <h3 className="text-[15px] font-semibold">{v.phase === 'opened' ? 'Your share is ready' : 'Your USDC is ready to come back'}</h3>
+          <p className="mt-1 text-[14px]" style={INK2}>You paired {money(paid)}.</p>
+          <button type="button" disabled={s.busy} onClick={() => s.claim()} className="ew-btn mt-4 w-full justify-center disabled:opacity-55">
+            {v.phase === 'opened' ? 'Claim your share' : 'Get your USDC back'}
+          </button>
+        </div>
+      )}
+
+      {o.live && <Progress o={o} s={s} />}
+
+      <div className="mt-6 border-t pt-5" style={{ borderColor: 'var(--mw-line)' }}>
+        <h3 className="text-[15px] font-semibold">Recent</h3>
+        {v.recent.length === 0 ? (
+          <p className="mt-2 text-[14px]" style={INK3}>Nobody has paired yet.</p>
+        ) : (
+          <ul className="mt-3 grid gap-2.5">
+            {v.recent.map((r, i) => (
+              <li key={`${r.who}-${i}`} className="flex justify-between text-[14.5px]">
+                <span className="font-mono text-[13.5px]" style={INK2}>{r.who}</span>
+                <span className="tabular-nums">{money(r.amount)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   )
+}
+
+/** Where a move is, and where the money is if it stopped. */
+function Progress({ o, s }: { o: Opening; s: State }) {
+  const label: Partial<Record<State['step'], string>> = {
+    switch: 'Switching your wallet to Base Sepolia…', approve: 'Approve test USDC in your wallet…',
+    wallet: 'Confirm in your wallet…', sending: 'Sending…',
+  }
+  if (s.step === 'idle') return null
+  const link = s.hash && o.live ? <a href={`${o.live.explorer}/tx/${s.hash}`} target="_blank" rel="noopener noreferrer" className="underline">See it on the explorer</a> : null
+  if (s.step === 'done') return <p className="mt-4 text-[14px]" role="status" style={{ color: '#1F3BE0' }}>Done. {link}</p>
+  if ((s.step === 'problem' || s.step === 'late') && s.problem) {
+    return (
+      <div className="mt-4 rounded-[14px] p-4" role="alert" style={CORAL}>
+        <p className="text-[14.5px] font-semibold">{s.problem.title}</p>
+        <p className="mt-1 text-[13.5px]">{s.problem.money}. {s.problem.note}.</p>
+        <p className="mt-1 text-[13.5px]">{s.problem.body} {link}</p>
+      </div>
+    )
+  }
+  return <p className="mt-4 text-[14px]" role="status" style={INK2}>{label[s.step]}</p>
 }
 
 /** The fill bar, with a mark where the market is able to open. */
