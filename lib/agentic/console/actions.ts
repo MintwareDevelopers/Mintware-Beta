@@ -6,6 +6,7 @@ import { project } from '../supervisor/inbox'
 import { registry } from '../supervisor/registry'
 import { PreparationSchema, assertReview, decodedAction, actionSummary, type ReviewAction, type SimulationRequest } from './action-model'
 import { privyConsoleSigner, privyWalletFor } from './privy-signing'
+import { preparationPolicyViolation } from './policy-check'
 import type { z } from 'zod'
 
 export function reviewActions(events: Record<string, unknown>[], now = Date.now()): ReviewAction[] {
@@ -65,13 +66,17 @@ export async function recordSubmission(store: SupervisorStore, id: string, txHas
 }
 const MAX_GAS = 3_000_000n
 /** Operator-approved Privy signing. The signed hash is journaled under the store lock BEFORE broadcast, so an
- * action is sent at most once: a concurrent or repeated approval finds it submitted (or conflicts) and stops. */
-export async function approveAction(store: SupervisorStore, id: string, actor: string, clientFor = actionClient, signerFor = privyConsoleSigner, walletFor = privyWalletFor, now = Date.now) {
+ * action is sent at most once: a concurrent or repeated approval finds it submitted (or conflicts) and stops.
+ * AGENTIC-03: the journal-stored preparation is re-validated against the committed ops policy and the live pool
+ * price before any signer is requested; a journal writer alone cannot choose the signed arguments. */
+export async function approveAction(store: SupervisorStore, id: string, actor: string, clientFor = actionClient, signerFor = privyConsoleSigner, walletFor = privyWalletFor, now = Date.now, policyCheck = preparationPolicyViolation) {
   const action = (await readActions(store, now())).find(a => a.id === id)
   if (!action) throw Error('preparation_changed_or_missing')
   const wallet = walletFor(action), p = action.transaction
   if (!wallet || !p) throw Error('privy_signing_not_allowed')
   const input = { account: p.from, chainId: p.chainId, to: p.to, data: p.data, value: p.value }
+  const violation = await policyCheck(p, clientFor(p.chainId))
+  if (violation) throw Error(`preparation_outside_policy:${violation}`)
   const signer = await signerFor(wallet)
   const simulated = await simulateAction(store, id, input, clientFor, now)
   if (!simulated.ok) throw Error('simulation_failed')

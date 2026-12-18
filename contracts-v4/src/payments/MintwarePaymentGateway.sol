@@ -4,6 +4,7 @@ pragma solidity ^0.8.26;
 import {AccessControl} from "@openzeppelin/contracts/access/AccessControl.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {IYieldVault} from "./IYieldVault.sol";
 import {MWTimelockedRiskParams} from "../lib/MWTimelockedRiskParams.sol";
 
@@ -112,8 +113,10 @@ contract MintwarePaymentGateway is AccessControl, ReentrancyGuard, Pausable, MWT
         if (shares == 0) revert RefillLimitExceeded();
 
         refillDone[refillId] = true;
-        uint256 burned = shares;
+        // Self-audit RWAPAY-02: report the shares actually burned (an illiquid source burns fewer).
+        uint256 sharesBefore = IERC20(address(vault)).balanceOf(member);
         delivered = vault.gatewayRedeem(member, shares);
+        uint256 burned = sharesBefore - IERC20(address(vault)).balanceOf(member);
         if (delivered > remaining) revert RefillLimitExceeded();
         userRefilled[member][day] = userUsed + delivered;
         globalRefilled[day] = globalUsed + delivered;

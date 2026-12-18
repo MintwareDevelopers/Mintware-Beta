@@ -94,6 +94,8 @@ The fund page announces supplied/withdrawn immediately after writeContractAsync 
 
 ### PLATFORM-04 — Embedded-wallet provisioning cannot retry within the provider lifetime
 
+**Status (2026-12-18): fixed on `audit/2026-12-self-audit`.** Provisioning retries up to 3 times per user; `createOnLogin` stays off.
+
 **Severity:** low. **Confidence:** likely.
 
 **Evidence:** `components/web2/providers.tsx:36`; `components/web2/providers.tsx:139`; `components/web2/providers.tsx:143`; `components/web2/providers.tsx:144`; `components/web2/providers.tsx:199`.
@@ -109,6 +111,8 @@ Automatic creation is disabled, and the manual effect sets provisioningRef befor
 **Prior reference:** None identified in the available prior reports.
 
 ### PLATFORM-05 — Privileged CI jobs execute actions referenced by mutable tags
+
+**Status (2026-12-18): fixed on `audit/2026-12-self-audit`.** All workflow actions pinned to commit SHAs.
 
 **Severity:** low. **Confidence:** confirmed.
 

@@ -146,7 +146,7 @@ contract MarketEngineKeeperTest is MarketEngineFixture {
         vm.expectRevert(); vm.prank(bot);
         k.keeperAllocateIdle(1,0,REASON,HASH);
         vm.prank(bob); engine.harvest();
-        vm.prank(bob); engine.recallIdle(1,1);
+        engine.recallIdle(1,1); // owner-only since self-audit ENGINE-02; still independent of keeper policy
         uint256 shares = engine.balanceOf(alice)/10;
         vm.prank(alice); (uint256 burned,,) = engine.withdraw(shares,alice,0,0);
         assertEq(burned,shares);
@@ -156,7 +156,7 @@ contract MarketEngineKeeperTest is MarketEngineFixture {
         _configure(1,0,0); _configure(2,0,0); _configure(5,10000,0);
         _configure(0,0,0);
         vm.prank(bob); engine.harvest();
-        vm.prank(bob); engine.recallIdle(1,1);
+        engine.recallIdle(1,1); // owner-only since self-audit ENGINE-02; still independent of keeper policy
         uint256 shares=engine.balanceOf(alice)/10;
         vm.prank(alice); engine.withdraw(shares,alice,0,0);
         _moveToTick(-500); _markAtSpot();

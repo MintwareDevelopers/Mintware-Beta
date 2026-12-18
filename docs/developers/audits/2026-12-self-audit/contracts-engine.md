@@ -76,6 +76,8 @@ deployed instances.
 
 ### ENGINE-02 — `recallIdle` is permissionless and not pause-gated
 
+**Status (2026-12-18): fixed on `audit/2026-12-self-audit`.** `recallIdle` restricted to owner, confirmed keeper or self; the agentic runner simulates/sends it from that seat or prepares it for review.
+
 - **Severity:** low
 - **Confidence:** confirmed (PoC)
 - **Evidence:** `MintwareMarketEngineCore.sol:392-403` has `nonReentrant` only — no `onlyOwnerOrSelf`, no
@@ -93,6 +95,8 @@ deployed instances.
 
 ### ENGINE-03 — Zero-value recipient probe blocks tokens that revert on 0-transfers
 
+**Status (2026-12-18): fixed on `audit/2026-12-self-audit`.** Zero-value probe removed; exits rely on isolated real-amount transfers.
+
 - **Severity:** low (requires such a token in a curated pool)
 - **Confidence:** confirmed (PoC)
 - **Evidence:** `MintwareMarketEngineCore.sol:671-678` calls `_exitTransferAvailable`, which does
@@ -107,6 +111,8 @@ deployed instances.
   `_payExitBucket`), or probe only when `payout != 0` with the actual amount; add a curation check for the quirk.
 
 ### ENGINE-04 — `AaveV3YieldAdapter.maxSuppliable` overstates headroom near the supply cap
+
+**Status (2026-12-18): fixed on `audit/2026-12-self-audit`.** Headroom follows Aave's cap check (scaled supply + accruedToTreasury × income); unreadable data gives 0. Mock-verified only.
 
 - **Severity:** low
 - **Confidence:** likely (not reproduced; needs an Aave fork near cap)

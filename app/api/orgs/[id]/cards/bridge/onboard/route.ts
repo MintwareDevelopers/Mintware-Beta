@@ -138,8 +138,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       async goLive() {
         // idempotent: only claim go-live if not already live (guards concurrent onboarding runs from
         // double-provisioning once push-provisioning is wired in).
-        await ctx.supabase.from('org_cards').update({ bridge_live_at: now(), state: 'live' })
-          .eq('id', cardId).is('bridge_live_at', null)
+        // OFFCHAIN-MONEY-06 (2026-12 self-audit): the live state is 'OPEN' — the only value the
+        // org_cards CHECK (OPEN|PAUSED|CLOSED) and the refill gate (bufferRefill.ts) treat as active.
+        // The old 'live' value was rejected by the CHECK and the error was ignored. Never reopens a
+        // CLOSED card; a write error now fails the step instead of being silently dropped.
+        const { error } = await ctx.supabase.from('org_cards')
+          .update({ bridge_live_at: now(), state: 'OPEN', state_changed_at: now() })
+          .eq('id', cardId).is('bridge_live_at', null).neq('state', 'CLOSED')
+        if (error) throw new Error(`go-live persist failed: ${error.message}`)
       },
 
       log: (m, meta) => ctx.log.info('cards.bridge', m, meta),

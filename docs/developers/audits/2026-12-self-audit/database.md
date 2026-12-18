@@ -74,6 +74,8 @@ Result: **11 tests, 4 control tests passed, 7 expected failing assertions, zero 
 
 ### DATABASE-03 — AI leaderboard view bypasses base-table deny-all RLS
 
+**Status (2026-12-18): fixed on `audit/2026-12-self-audit`.** Migration `20261218000030` sets `security_invoker` and revokes writes. Not yet applied.
+
 **Severity:** low. **Confidence:** confirmed under documented grants and privileged migration ownership.
 
 **Evidence.** `supabase/migrations/20260325000001_ai_attribution_schema.sql:63` creates `ai_agent_leaderboard` as a plain view. The backfill enables RLS on the source tables at `supabase/migrations/20260819000001_rls_backfill_hardening.sql:46`, but no scoped statement gives this view `security_invoker` or restricts its grants. The separate September view-hardening migration applies only to retired Gateway views.

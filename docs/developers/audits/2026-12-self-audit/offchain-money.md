@@ -157,6 +157,8 @@ The PoCs make no network calls and read no env secrets. Wallets are `generatePri
 
 ### OFFCHAIN-MONEY-05: Refund sweep wiring (low, confirmed)
 
+**Status (2026-12-18): fixed on `audit/2026-12-self-audit`.** Sweep deposits into the verified card funding vault via `deposit(assets, receiver)`; unset vault skips.
+
 **Evidence.** In `webhook/route.ts`:
 
 - Lines 103, 111 and 119 use `treasury_vault_address`/`treasury_chain_id`, while refill and `cardFundingReader.ts:16` require the separate card-funding vault.
@@ -167,6 +169,8 @@ The PoCs make no network calls and read no env secrets. Wallets are `generatePri
 
 ### OFFCHAIN-MONEY-06: Go-live state mismatch (low, confirmed)
 
+**Status (2026-12-18): fixed on `audit/2026-12-self-audit`.** Go-live writes `OPEN` and never reopens a closed card.
+
 **Evidence.**
 
 - `onboard/route.ts:141` writes `state:'live'` and ignores the update error.
@@ -176,6 +180,8 @@ The PoCs make no network calls and read no env secrets. Wallets are `generatePri
 **Impact.** Onboarding never completes. With a patched schema, refills never run after go-live, so the card declines. Fail-closed.
 
 ### OFFCHAIN-MONEY-07: Pay daily cap (low, confirmed)
+
+**Status (2026-12-18): fixed on `audit/2026-12-self-audit`.** Ledger read error refuses (503); cap check and insert are atomic in migration `20261218000027` (not yet applied — pay returns 503 until it is).
 
 **Evidence.**
 
@@ -189,6 +195,8 @@ The PoCs make no network calls and read no env secrets. Wallets are `generatePri
 
 ### OFFCHAIN-MONEY-09: Settler atomicity (low, likely)
 
+**Status (2026-12-18): fixed on `audit/2026-12-self-audit`.** Settler resumes a half-written epoch idempotently and never rewrites a published root.
+
 **Evidence.**
 
 - `settler.ts:108` inserts the epoch with `status='published'` and its root.
@@ -200,6 +208,8 @@ The PoCs make no network calls and read no env secrets. Wallets are `generatePri
 
 ### OFFCHAIN-MONEY-10: Webhook dedup before processing (low, likely)
 
+**Status (2026-12-18): fixed on `audit/2026-12-self-audit`.** Transient failures release the event id and return 503 so Bridge redelivers (migration `20261218000026`).
+
 **Evidence.**
 
 - `webhook/route.ts:56-65` records the event id first.
@@ -209,6 +219,8 @@ The PoCs make no network calls and read no env secrets. Wallets are `generatePri
 **Impact.** A transient refill failure is not retried until the next spend, so the buffer can run dry and cards decline.
 
 ### OFFCHAIN-MONEY-11: Root seat concentration and default (low, confirmed)
+
+**Status (2026-12-18): open (ops).** Code still defaults `ORACLE_SIGNER_PROVIDER` to `env-key` with the shared `DISTRIBUTOR_PRIVATE_KEY` fallback, contrary to `.claude/rules/deployments.md`; a key-custody decision.
 
 **Evidence.**
 

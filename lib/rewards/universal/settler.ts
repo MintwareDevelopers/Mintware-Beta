@@ -18,7 +18,11 @@ export interface UniversalSettleReport {
   epochs_settled: number
   signals_settled: number
   results: UniversalEpochSettleResult[]
+  /** Epochs left for operator review instead of blocking the run (present only when non-empty). */
+  skipped?: { epoch_key: string; reason: string }[]
 }
+
+type ExistingEpoch = { id: string; merkle_root: string | null; trade_count: number | null }
 
 function buildPolicyFromEnv(): UniversalAllocationPolicy {
   const treasuryAddress = (process.env.MINTWARE_TREASURY_ADDRESS ?? '').toLowerCase()
@@ -85,6 +89,7 @@ export async function settleUniversalEpochs(): Promise<UniversalSettleReport> {
   }
 
   const results: UniversalEpochSettleResult[] = []
+  const skipped: { epoch_key: string; reason: string }[] = []
   let signalsSettled = 0
 
   for (const [epochKey, signals] of groups) {
@@ -93,6 +98,53 @@ export async function settleUniversalEpochs(): Promise<UniversalSettleReport> {
 
     if (new Date(epochEnd).getTime() > Date.now() - settleDelayMinutes * 60_000) {
       continue
+    }
+
+    // Resume a half-written epoch (OFFCHAIN-MONEY-09). The epoch, its allocations and the signal marks are
+    // three separate writes; a failure between them used to leave an epoch row whose UNIQUE epoch_key made
+    // every later run throw, stalling every subsequent epoch and the bridge step. A rerun now completes the
+    // missing writes against the existing row, and never rewrites a published root.
+    const { data: existingRow, error: existingErr } = await supabase
+      .from('universal_reward_epochs')
+      .select('id, merkle_root, trade_count')
+      .eq('epoch_key', epochKey)
+      .maybeSingle()
+
+    if (existingErr) {
+      throw new Error(`[universalSettler] Failed to look up epoch ${epochKey}: ${existingErr.message}`)
+    }
+    const existing = (existingRow ?? null) as ExistingEpoch | null
+
+    let epochId: string
+    let signalIds = signals.map((signal) => signal.id)
+    let insertAllocations = true
+
+    if (existing) {
+      const { data: priorAllocations, error: priorErr } = await supabase
+        .from('universal_reward_allocations')
+        .select('source_trade_ids')
+        .eq('epoch_id', existing.id)
+
+      if (priorErr) {
+        throw new Error(`[universalSettler] Failed to read allocations for ${epochKey}: ${priorErr.message}`)
+      }
+
+      if ((priorAllocations ?? []).length > 0) {
+        // Allocations were written; only the signal marks are missing. Mark exactly the signals the
+        // recorded allocations cover — a late signal outside them is left unsettled and reported.
+        const covered = new Set<string>()
+        for (const row of priorAllocations as { source_trade_ids: string[] | null }[]) {
+          for (const tradeId of row.source_trade_ids ?? []) covered.add(String(tradeId))
+        }
+        const uncovered = signalIds.filter((id) => !covered.has(id))
+        signalIds = signalIds.filter((id) => covered.has(id))
+        if (uncovered.length > 0) {
+          skipped.push({ epoch_key: epochKey, reason: `signals_outside_published_epoch:${uncovered.length}` })
+        }
+        if (signalIds.length === 0) continue
+        insertAllocations = false
+      }
+      epochId = existing.id
     }
 
     const allocation = await allocateUniversalEpoch({
@@ -105,64 +157,77 @@ export async function settleUniversalEpochs(): Promise<UniversalSettleReport> {
       ? buildUniversalMerkleTree(allocation.summary.entries)
       : null
 
-    const { data: epochRow, error: epochErr } = await supabase
-      .from('universal_reward_epochs')
-      .insert({
-        epoch_key: epochKey,
-        chain_id: signals[0].chain_id,
-        pool_id: signals[0].pool_id,
-        epoch_start: epochStart,
-        epoch_end: epochEnd,
-        trade_count: signals.length,
-        total_value_usd: allocation.summary.total_value_usd,
-        total_allocated_usd: allocation.summary.total_allocated_usd,
-        merkle_root: merkle?.root ?? null,
-        total_usdc_wei: merkle?.total_usdc_wei ?? null,
-        tree_json: merkle?.tree_dump ?? null,
-        status: 'published',
+    if (existing && insertAllocations) {
+      // Epoch row exists without allocations. Re-insert them only when the recomputed tree reproduces the
+      // recorded root and trade count exactly; a different result must never be attached to a published root.
+      if ((merkle?.root ?? null) !== (existing.merkle_root ?? null) || Number(existing.trade_count) !== signals.length) {
+        skipped.push({ epoch_key: epochKey, reason: 'resume_root_mismatch' })
+        continue
+      }
+    }
+
+    if (!existing) {
+      const { data: epochRow, error: epochErr } = await supabase
+        .from('universal_reward_epochs')
+        .insert({
+          epoch_key: epochKey,
+          chain_id: signals[0].chain_id,
+          pool_id: signals[0].pool_id,
+          epoch_start: epochStart,
+          epoch_end: epochEnd,
+          trade_count: signals.length,
+          total_value_usd: allocation.summary.total_value_usd,
+          total_allocated_usd: allocation.summary.total_allocated_usd,
+          merkle_root: merkle?.root ?? null,
+          total_usdc_wei: merkle?.total_usdc_wei ?? null,
+          tree_json: merkle?.tree_dump ?? null,
+          status: 'published',
+        })
+        .select('id')
+        .single()
+
+      if (epochErr || !epochRow) {
+        throw new Error(`[universalSettler] Failed to insert epoch ${epochKey}: ${epochErr?.message}`)
+      }
+      epochId = epochRow.id
+    }
+
+    if (insertAllocations) {
+      const proofMap = new Map<string, string[]>()
+      if (merkle) {
+        for (const leaf of merkle.leaves) {
+          proofMap.set(leaf.recipient.toLowerCase(), leaf.proof)
+        }
+      }
+
+      const allocationRows = allocation.summary.entries.map((entry) => {
+        const isWalletLeaf = /^0x[a-fA-F0-9]{40}$/.test(entry.recipient)
+        const amountWei = isWalletLeaf ? String(Math.round(entry.amount_usd * 1e6)) : null
+        return {
+          epoch_id: epochId!,
+          recipient: entry.recipient,
+          recipient_type: entry.recipient_type,
+          source_trade_ids: entry.source_trade_ids,
+          quality: entry.quality,
+          amount_usd: entry.amount_usd,
+          amount_usdc_wei: amountWei,
+          merkle_proof: isWalletLeaf ? (proofMap.get(entry.recipient.toLowerCase()) ?? []) : null,
+          included_in_merkle: Boolean(isWalletLeaf),
+        }
       })
-      .select('id')
-      .single()
 
-    if (epochErr || !epochRow) {
-      throw new Error(`[universalSettler] Failed to insert epoch ${epochKey}: ${epochErr?.message}`)
-    }
+      const { error: allocErr } = await supabase
+        .from('universal_reward_allocations')
+        .insert(allocationRows)
 
-    const proofMap = new Map<string, string[]>()
-    if (merkle) {
-      for (const leaf of merkle.leaves) {
-        proofMap.set(leaf.recipient.toLowerCase(), leaf.proof)
+      if (allocErr) {
+        throw new Error(`[universalSettler] Failed to insert allocations for ${epochKey}: ${allocErr.message}`)
       }
     }
 
-    const allocationRows = allocation.summary.entries.map((entry) => {
-      const isWalletLeaf = /^0x[a-fA-F0-9]{40}$/.test(entry.recipient)
-      const amountWei = isWalletLeaf ? String(Math.round(entry.amount_usd * 1e6)) : null
-      return {
-        epoch_id: epochRow.id,
-        recipient: entry.recipient,
-        recipient_type: entry.recipient_type,
-        source_trade_ids: entry.source_trade_ids,
-        quality: entry.quality,
-        amount_usd: entry.amount_usd,
-        amount_usdc_wei: amountWei,
-        merkle_proof: isWalletLeaf ? (proofMap.get(entry.recipient.toLowerCase()) ?? []) : null,
-        included_in_merkle: Boolean(isWalletLeaf),
-      }
-    })
-
-    const { error: allocErr } = await supabase
-      .from('universal_reward_allocations')
-      .insert(allocationRows)
-
-    if (allocErr) {
-      throw new Error(`[universalSettler] Failed to insert allocations for ${epochKey}: ${allocErr.message}`)
-    }
-
-    const signalIds = signals.map((signal) => signal.id)
     const { error: settleErr } = await supabase
       .from('trade_signals')
-      .update({ settled_epoch_id: epochRow.id })
+      .update({ settled_epoch_id: epochId! })
       .in('id', signalIds)
 
     if (settleErr) {
@@ -179,12 +244,17 @@ export async function settleUniversalEpochs(): Promise<UniversalSettleReport> {
       merkle_root: merkle?.root ?? null,
       wallets_included: merkle?.leaves.length ?? 0,
     })
-    signalsSettled += signals.length
+    signalsSettled += signalIds.length
+  }
+
+  if (skipped.length > 0) {
+    console.warn('[universalSettler] epochs left for operator review', skipped)
   }
 
   return {
     epochs_settled: results.length,
     signals_settled: signalsSettled,
     results,
+    ...(skipped.length > 0 ? { skipped } : {}),
   }
 }

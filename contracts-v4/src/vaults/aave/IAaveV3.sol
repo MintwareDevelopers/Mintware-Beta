@@ -23,6 +23,8 @@ interface IPool {
     /// @notice `amount == type(uint256).max` withdraws the full balance. Returns amount withdrawn.
     function withdraw(address asset, uint256 amount, address to) external returns (uint256);
     function getConfiguration(address asset) external view returns (ReserveConfigurationMap memory);
+    /// @notice The reserve's current liquidity index (ray) — what supply-cap validation multiplies by.
+    function getReserveNormalizedIncome(address asset) external view returns (uint256);
 }
 
 interface IAToken {
@@ -30,6 +32,8 @@ interface IAToken {
     /// @notice Index-applied total aToken supply — the reserve's current supplied amount, used to
     ///         model Aave's supply-cap headroom in `maxSuppliable()`.
     function totalSupply() external view returns (uint256);
+    /// @notice Supply in scaled (index-free) units — Aave's supply-cap check uses this, not `totalSupply`.
+    function scaledTotalSupply() external view returns (uint256);
     /// @notice The underlying this aToken represents — used to VERIFY the adapter was wired to the
     ///         correct aToken for its asset (guards against a mis-configured / attacker-swapped aToken).
     function UNDERLYING_ASSET_ADDRESS() external view returns (address);

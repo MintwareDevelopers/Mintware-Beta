@@ -272,6 +272,9 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
         }
     }
 
+    /// @dev Must equal `MintwareMarketLifecycleModule.KEEPER_SLOT` (its keeper identity is the first word).
+    bytes32 private constant KEEPER_SLOT = keccak256("mintware.market.keeper.v1");
+
     /// @dev Self calls originate only from the selector-restricted, codehash-pinned keeper module.
     modifier onlyOwnerOrSelf() {
         if (msg.sender != address(this)) _checkOwner();
@@ -400,12 +403,19 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
 
     /// @notice Recall adapter assets into idle balances without requiring an LP deployment.
     /// @dev Kept separate from `deployLiquidity`: recall remains useful when the LP cap is full or
-    ///      pool conditions make a new position undesirable. Withdrawals recall their own exit shares.
+    ///      pool conditions make a new position undesirable. Owner or configured keeper only (self-audit
+    ///      ENGINE-02: a public recall let anyone grief adapter yield); withdrawals recall their own exit
+    ///      shares. Not pause-gated so adapters can be de-risked during an incident. Recall moves value
+    ///      only into the engine, so the keeper calls it directly without the module's rate limits.
     function recallIdle(uint256 amount0, uint256 amount1)
         external
         nonReentrant
         returns (uint256 received0, uint256 received1)
     {
+        uint256 keeperWord;
+        bytes32 keeperSlot = KEEPER_SLOT; // the lifecycle module's KeeperStorage.keeperAddress
+        assembly ("memory-safe") { keeperWord := sload(keeperSlot) }
+        if (msg.sender != address(this) && msg.sender != address(uint160(keeperWord))) _checkOwner();
         _requireActivated();
         _beforePositionChange();
         if (amount0 == 0 && amount1 == 0) revert ZeroAmount();
@@ -679,15 +689,10 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
             payout0 = Math.mulDiv(owed0, fraction, 1e18);
             payout1 = Math.mulDiv(owed1, fraction, 1e18);
         }
+        // Self-audit ENGINE-03: no zero-value probe (it always failed for tokens that reject
+        // zero transfers). Each isolated real-amount transfer below detects a frozen recipient;
+        // any undelivered leg stays in NAV and the burn is sized from the NAV actually delivered.
         bool recipientIncomplete;
-        if (payout0 != 0 && !_exitTransferAvailable(token0, recipient)) {
-            payout0 = 0;
-            recipientIncomplete = true;
-        }
-        if (payout1 != 0 && !_exitTransferAvailable(token1, recipient)) {
-            payout1 = 0;
-            recipientIncomplete = true;
-        }
         (amount0Out, bucketComplete) = _payExitBucket(token0, recipient, payout0);
         if (!bucketComplete) recipientIncomplete = true;
         (amount1Out, bucketComplete) = _payExitBucket(token1, recipient, payout1);
@@ -771,11 +776,6 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
         } catch {
             return (0, false);
         }
-    }
-
-    /// @dev A zero-value transfer probe detects frozen/blacklisted recipient buckets before either payout.
-    function _exitTransferAvailable(IERC20 token, address recipient) private returns (bool) {
-        try this.payExact(token, recipient, 0) { return true; } catch { return false; }
     }
 
     /// @notice PoolManager callback for this engine's typed add/remove/fee-collection actions.

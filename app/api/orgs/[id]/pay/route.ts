@@ -16,7 +16,7 @@ import { createHandler } from '@/lib/web2/routeHandler'
 import { orgOperationGuard } from '@/lib/org/orgOperation'
 import { makeTreasuryReader, rpcForChain } from '@/lib/org/treasuryReader'
 import { policyForRole, withinDailyCap } from '@/lib/org/rolePresets'
-import { recordSpendEvents, spentTodayAtomic, type SpendRow } from '@/lib/treasury/spendLog'
+import { recordSpendEventsWithinCap, spentTodayAtomic, type SpendRow } from '@/lib/treasury/spendLog'
 
 export const dynamic = 'force-dynamic'
 const EVM_RE = /^0x[a-fA-F0-9]{40}$/
@@ -64,8 +64,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       if (!policy.canPayVendors) return ctx.json({ error: `role "${policy.label}" cannot pay from the treasury` }, 403)
 
       // Belt: CUMULATIVE daily cap — this batch's total PLUS what the caller already spent today
-      // (from the ledger) must fit under the cap. Owner (null cap) always passes.
+      // (from the ledger) must fit under the cap. Owner (null cap) always passes. This is an early
+      // pre-check only; the authoritative cap check is atomic with the insert below
+      // (OFFCHAIN-MONEY-07). An unreadable ledger refuses the payment (fail closed).
       const spentToday = await spentTodayAtomic(org.id, caller)
+      if (spentToday === null) return ctx.json({ error: 'spend_ledger_unavailable' }, 503)
       if (!withinDailyCap(policy, total, spentToday)) {
         return ctx.json({
           error: 'over your daily cap', cap: policy.dailyCapUsdc?.toString() ?? null,
@@ -97,7 +100,19 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         memo: clip(l.memo, 280) ?? batchMemo,
         status: 'recorded',
       }))
-      const recorded = await recordSpendEvents(rows)
+      // Record every leg AND re-check the cap in one transaction under a per-org lock, so two
+      // concurrent pays can't both pass the pre-check above and together exceed the cap.
+      const capped = await recordSpendEventsWithinCap({ orgId: org.id, memberWallet: caller, capAtomic: policy.dailyCapUsdc, rows })
+      if (!capped.ok) {
+        if (capped.reason === 'over_cap') {
+          return ctx.json({
+            error: 'over your daily cap', cap: policy.dailyCapUsdc?.toString() ?? null,
+            spentToday: capped.spentToday.toString(), requested: total.toString(),
+          }, 403)
+        }
+        return ctx.json({ error: 'spend_ledger_unavailable' }, 503)
+      }
+      const recorded = capped.ids
 
       const plan = {
         vault: org.treasury_vault_address,

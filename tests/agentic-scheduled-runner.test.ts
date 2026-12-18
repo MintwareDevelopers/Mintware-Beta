@@ -93,7 +93,8 @@ it('keeps the parsed workflow on main with read-only permissions, public testnet
   expect(job.if).toBe("github.ref == 'refs/heads/main' && github.event.repository.default_branch == 'main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')")
   expect(job['timeout-minutes']).toBe(10)
   expect(job.permissions).toBeUndefined()
-  expect(job.steps[0]).toEqual({ uses: 'actions/checkout@v7', with: { ref: 'main', 'persist-credentials': false } })
+  // Pinned to the v7.0.1 commit SHA (self-audit PLATFORM-05).
+  expect(job.steps[0]).toEqual({ uses: 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1', with: { ref: 'main', 'persist-credentials': false } })
   expect(job.steps.at(-1).env).toEqual({
     SUPABASE_SERVICE_ROLE_KEY: '${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}',
     NEXT_PUBLIC_SUPABASE_URL: '${{ vars.NEXT_PUBLIC_SUPABASE_URL }}',

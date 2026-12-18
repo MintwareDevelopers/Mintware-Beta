@@ -5,12 +5,13 @@ import { WagmiProvider as PrivyWagmiProvider } from '@privy-io/wagmi'
 import { WagmiProvider, useAccount, type State } from 'wagmi'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { wagmiConfig } from '@/lib/web3/wagmi'
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { useReferral } from '@/lib/rewards/referral/useReferral'
 import { RefCodePrompt } from '@/components/rewards/referral/RefCodePrompt'
 import { AppModeProvider } from './AppMode'
 import { activeRole, type MintwareOrgMeta } from '@/lib/auth/rbac'
 import { MW_ROLE_COOKIE } from '@/lib/auth/cookies'
+import { createEmbeddedWalletProvisioner } from './embeddedWalletProvisioning'
 
 const PRIVY_APP_ID = process.env.NEXT_PUBLIC_PRIVY_APP_ID?.trim() ?? ''
 const PRIVY_ENABLED = PRIVY_APP_ID.length > 0
@@ -133,19 +134,30 @@ function PrivySessionBridge({ children }: { children: ReactNode }) {
 
   // Manually provision an embedded wallet for wallet-less (email/social) users.
   // We do this instead of Privy's automatic `createOnLogin` because that flow is
-  // broken in 3.18 (see PRIVY_CONFIG). `createWallet()` is headless and no-ops for
-  // users who already have a wallet. Guard: only when authenticated with zero
-  // wallets, and only once (createWallet() throws if a wallet already exists).
-  const provisioningRef = useRef(false)
+  // broken in 3.18 (see PRIVY_CONFIG). `createWallet()` is headless. The guard keeps
+  // exactly one create in flight, is scoped to the authenticated user (reset on logout
+  // or user change), and retries a failed create a bounded number of times with backoff.
+  const [provisionRetryTick, setProvisionRetryTick] = useState(0)
+  const [provisioner] = useState(() =>
+    createEmbeddedWalletProvisioner({
+      createWallet,
+      onRetryDue: () => setProvisionRetryTick((tick) => tick + 1),
+    }),
+  )
   useEffect(() => {
-    if (!ready || !walletsReady || !authenticated) return
-    if (wallets.length > 0 || provisioningRef.current) return
-    provisioningRef.current = true
-    createWallet().catch((err) => {
-      // "user already has an embedded wallet" is benign; anything else is logged.
-      console.warn('[privy] embedded wallet provisioning skipped:', err)
-    })
-  }, [ready, walletsReady, authenticated, wallets.length, createWallet])
+    provisioner.setCreateWallet(createWallet)
+  }, [provisioner, createWallet])
+  useEffect(() => () => provisioner.dispose(), [provisioner])
+  const userId = user?.id ?? null
+  useEffect(() => {
+    if (!ready) return
+    if (!authenticated || !userId) {
+      provisioner.reset()
+      return
+    }
+    if (!walletsReady || wallets.length > 0) return
+    provisioner.request(userId)
+  }, [provisioner, ready, walletsReady, authenticated, userId, wallets.length, provisionRetryTick])
   const evmWalletAddresses = wallets
     .map((wallet) => wallet.address)
     .filter((address): address is string => /^0x[0-9a-fA-F]{40}$/.test(address))

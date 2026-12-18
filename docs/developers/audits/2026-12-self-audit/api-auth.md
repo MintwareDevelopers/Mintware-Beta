@@ -90,6 +90,8 @@ Commit `12ba2bad30876b19eb909fa03cbc3393755c91d0` (branch `audit/2026-12-self-au
 
 ### API-AUTH-03 — Raw upstream error text, including the RPC URL, is returned to unauthenticated callers
 
+**Status (2026-12-18): fixed on `audit/2026-12-self-audit`.** createHandler returns a generic `INTERNAL_ERROR` and logs the detail; x402 settle returns fixed codes.
+
 **Severity:** low. This becomes medium if any configured RPC URL carries an API key; that was not checked, because `.env*` is off limits. **Confidence:** confirmed for the mechanism.
 
 **Evidence:**
@@ -108,6 +110,8 @@ Commit `12ba2bad30876b19eb909fa03cbc3393755c91d0` (branch `audit/2026-12-self-au
 
 ### API-AUTH-04 — Unsigned `/api/auth/connect` lets anyone refresh another wallet's last-seen time and activate its referrals
 
+**Status (2026-12-18): fixed on `audit/2026-12-self-audit`.** `/api/auth/connect` requires a wallet signature (client signs once per browser).
+
 **Severity:** low. **Confidence:** confirmed.
 
 **Evidence:**
@@ -124,6 +128,8 @@ Commit `12ba2bad30876b19eb909fa03cbc3393755c91d0` (branch `audit/2026-12-self-au
 
 ### API-AUTH-06 — Any wallet can self-register as an agent, claim any ERC-8004 id and inflate its leaderboard score
 
+**Status (2026-12-18): fixed on `audit/2026-12-self-audit`.** Register verifies ERC-8004 `ownerOf` on Base (fails closed); MWP submissions no longer raise the score.
+
 **Severity:** low. **Confidence:** confirmed.
 
 **Evidence:**
@@ -139,6 +145,8 @@ Commit `12ba2bad30876b19eb909fa03cbc3393755c91d0` (branch `audit/2026-12-self-au
 
 ### API-AUTH-07 — Deck, data-room and V2 password endpoints have no attempt limit
 
+**Status (2026-12-18): fixed on `audit/2026-12-self-audit`.** Unlock routes: per-IP failure limit (10 / 15 min), declared rate limit, constant-time compare.
+
 **Severity:** low. **Confidence:** confirmed.
 
 **Evidence:**
@@ -153,6 +161,8 @@ Commit `12ba2bad30876b19eb909fa03cbc3393755c91d0` (branch `audit/2026-12-self-au
 **Suggested fix direction:** Add a per-IP limit, compare in constant time, and use an HMAC cookie keyed by a server secret.
 
 ### API-AUTH-08 — Org treasury and membership reads trust an unauthenticated `?address` claim
+
+**Status (2026-12-18): fixed on `audit/2026-12-self-audit`.** `?address` honoured only when a verified Privy session lists that wallet.
 
 **Severity:** low. **Confidence:** likely; this was not run as a PoC.
 

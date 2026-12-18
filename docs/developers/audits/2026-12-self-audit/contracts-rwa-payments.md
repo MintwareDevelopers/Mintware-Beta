@@ -70,6 +70,8 @@ fee-charging 4626 source, so realistic magnitude depends on the curated source.
 
 ### RWAPAY-02 — Refilled event overstates burned shares (low, confirmed)
 
+**Status (2026-12-18): fixed on `audit/2026-12-self-audit`.** `Refilled` reports the measured share burn.
+
 `MintwarePaymentGateway.refill` sets `burned = shares` (`:115`) before `gatewayRedeem` (`:116`), which burns fewer
 shares when liquidity is short. The event (`:120`) reported 500e9 shares against 100e9 actually burned in the PoC.
 Off-chain ledgers driven by the event will drift. Fix: emit the measured balance delta.
@@ -87,12 +89,16 @@ funder-of-record after 90 days. Pre-enable today: the distributor is undeployed 
 
 ### RWAPAY-04 — Rounded leaves exceed the funded pot (low, confirmed)
 
+**Status (2026-12-18): fixed on `audit/2026-12-self-audit`.** Largest-remainder allocation never exceeds the funded pot.
+
 `toWei` uses `Math.round` per leaf (`twoTokenMerkleBuilder.ts:42`). Three LPs splitting a 2-wei pot get 1 wei each
 (total 3). Float scaling by `10**18` loses precision above 2^53. The pot comes from DB floats (`route.ts:120`), not
 on-chain `pot0/pot1`. The contract's C5 check (`MintwareWeightedDistributor.sol:256`) reverts `OverAllocated`, so this
 is a liveness issue, not a loss.
 
 ### RWAPAY-05 — Epoch number never reconciled; possible proof overwrite (low, likely)
+
+**Status (2026-12-18): fixed on `audit/2026-12-self-audit`.** Counter advances after a confirmed close; a confirmed epoch is never re-signed; unresolved pending rows stop for an operator.
 
 No code updates `social_vaults.current_epoch`, `fees0/fees1`, or `epoch_ends_at`, and the cron ignores `epoch_ends_at`.
 The contract increments `currentEpoch` on close (`:267`), so every run after the first signs a stale epoch
@@ -104,11 +110,15 @@ estimation, a reverting close throws instead, hence "likely".
 
 ### RWAPAY-06 — Exact-quote fulfil griefable during shortfall (low, confirmed)
 
+**Status (2026-12-18): fixed on `audit/2026-12-self-audit`.** `fulfillRedeem`'s third argument is now a floor; the live quote is reserved, so donations can't grief it.
+
 `fulfillRedeem` requires `assets == convertToAssets(shares)` (`MintwareRwaWrapper.sol:336`). In a shortfall,
 `totalAssets()` is the raw `balanceOf` minus the reserve (`:156`, `:280`). A 2-unit transfer from any eligible holder
 front-runs the issuer's tx and makes it revert `InvalidAmount`. It delays redemptions exactly when backing is impaired.
 
 ### RWAPAY-07 — Pause consumes the claim window; owner can sweep allocations (low, confirmed)
+
+**Status (2026-12-18): fixed on `audit/2026-12-self-audit`.** Paused time is metered; an epoch's sweep waits expiry + pause time since close.
 
 `claim` (`:280`) and `sweep` (`:322`) are both `whenNotPaused`, while `expiry` keeps running. The owner can call
 `setMaxPauseDuration(0)` instantly, which disables `unpauseAfterTimeout`, pause past expiry, then unpause and

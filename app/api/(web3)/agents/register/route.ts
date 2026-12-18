@@ -1,11 +1,14 @@
 // =============================================================================
 // POST /api/agents/register — upsert agent into ai_agent_profiles + ai_agent_scores
-// Idempotent. Optional erc8004TokenId links the wallet to an ERC-8004 token.
+// Idempotent. Optional erc8004TokenId links the wallet to an ERC-8004 token — only when
+// the registering wallet owns that token in the ERC-8004 Identity Registry on Base
+// (self-audit 2026-12 API-AUTH-06; fails closed if ownership cannot be read).
 // =============================================================================
 
 import { recoverMessageAddress } from 'viem'
 import { buildAgentRegisterMessage } from '@/lib/web3/signedActionMessages'
 import { createHandler } from '@/lib/web2/routeHandler'
+import { readErc8004Owner } from './erc8004Owner'
 
 interface RegisterBody {
   address?:          string
@@ -69,6 +72,25 @@ export const POST = createHandler(async (req, ctx) => {
 
   if (!signer || signer.toLowerCase() !== address) {
     return ctx.json({ error: 'invalid authorization signature' }, 401)
+  }
+
+  // API-AUTH-06: a claimed ERC-8004 id must be owned on-chain by the registering wallet.
+  if (body.erc8004TokenId !== undefined && body.erc8004TokenId !== null) {
+    const tokenId = body.erc8004TokenId
+    if (typeof tokenId !== 'number' || !Number.isSafeInteger(tokenId) || tokenId < 0) {
+      return ctx.json({ error: 'invalid erc8004TokenId' }, 400)
+    }
+    const ownership = await readErc8004Owner(BigInt(tokenId))
+    if (!ownership.ok) {
+      if (ownership.reason === 'not_found') {
+        return ctx.json({ error: 'erc8004 token not found' }, 403)
+      }
+      ctx.log.warn('agents/register', 'ERC-8004 ownership read failed', { tokenId })
+      return ctx.json({ error: 'erc8004 ownership could not be verified' }, 503)
+    }
+    if (ownership.owner !== address) {
+      return ctx.json({ error: 'erc8004 token not owned by address' }, 403)
+    }
   }
 
   const base = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://mintware.finance'

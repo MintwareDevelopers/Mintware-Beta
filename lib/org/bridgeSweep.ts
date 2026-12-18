@@ -12,7 +12,7 @@ export type SweepResult =
 
 /**
  * Sweep the buffer surplus (above target) back into the vault. Signs an exact-amount approve to the
- * vault then depositUSDC(surplus, minShares, to=member), each receipt-confirmed when `confirm` is
+ * vault then deposit(surplus, receiver) on the card funding vault, each receipt-confirmed when `confirm` is
  * supplied. Returns `nothing` when there's no material surplus, `disabled` when the flag is off.
  * The approve is scoped to exactly the swept amount (no standing allowance to the vault).
  */

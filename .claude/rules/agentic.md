@@ -295,7 +295,8 @@ needs its own real appraiser key; never reuse this sample key for one.
   Privy server wallet: today only the Robinhood testnet engine `0xC5d4…D8d8`, owner `0x18AE…663c` (the
   `GATEWAY_ORACLE_PRIVY_*` seat; its guardian is still the deployer). For those, the page shows **Approve and
   send** and `POST .../actions/[id]/approve` takes an empty body from any listed operator. The server checks
-  target, sender, testnet and function (`deployLiquidity`/`allocateIdle`), re-simulates, caps gas, signs with
+  target, sender, testnet and function (`deployLiquidity`/`allocateIdle`), re-checks the stored preparation
+  against the committed ops policy (`console/preparationPolicyCheck.ts`, self-audit AGENTIC-03), re-simulates, caps gas, signs with
   Privy (never a raw key), journals the hash under the lock **before** broadcast so an action is sent at most
   once, then verifies the receipt. Agents have no path to this route. Mainnet is refused in code: a real-value
   target needs a second confirmation first.

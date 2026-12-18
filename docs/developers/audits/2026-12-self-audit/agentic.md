@@ -90,6 +90,8 @@ age once the sender nonce has advanced.
 
 ### AGENTIC-03 — Privy approval does not re-derive the decision from policy (low, possible)
 
+**Status (2026-12-18): fixed on `audit/2026-12-self-audit`.** Approval re-checks the stored preparation against the committed ops policy (`preparationPolicyCheck.ts`) before any signer; re-validation, not full re-derivation.
+
 **Evidence.** Any `{kind:'inbox', item:{type:'prepared', transaction}}` journal event becomes a review action
 (`supervisor/inbox.ts:28-31`, `console/actions.ts:11-28`). `approveAction` (`console/actions.ts:69-99`) checks target,
 sender, testnet and function (`console/privy-signing.ts:13-19`), simulates, and signs with the Privy wallet. It does not

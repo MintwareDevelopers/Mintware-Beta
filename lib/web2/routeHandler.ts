@@ -384,9 +384,17 @@ export function createHandler(
     try {
       return await fn(req, ctx)
     } catch (err) {
-      const message = opts.quiet ? 'Request failed' : err instanceof Error ? err.message : String(err)
-      log.error('handler', 'Unhandled error in route handler', { error: message })
-      return errorResponse(message, 500, 'INTERNAL_ERROR')
+      // Self-audit 2026-12 API-AUTH-03: never echo an unhandled error's text to the
+      // caller — upstream errors (e.g. viem's HttpRequestError) embed RPC URLs and
+      // database messages. The detail is logged server-side under the request id
+      // (also returned as X-Request-Id) so operators can correlate.
+      if (!opts.quiet) {
+        const detail = err instanceof Error ? err.message : String(err)
+        log.error('handler', 'Unhandled error in route handler', { error: detail })
+      } else {
+        log.error('handler', 'Unhandled error in route handler (quiet route)')
+      }
+      return errorResponse('Internal error', 500, 'INTERNAL_ERROR')
     }
   }
 }
