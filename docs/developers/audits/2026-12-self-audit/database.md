@@ -74,7 +74,7 @@ Result: **11 tests, 4 control tests passed, 7 expected failing assertions, zero 
 
 ### DATABASE-03 — AI leaderboard view bypasses base-table deny-all RLS
 
-**Status (2026-12-18): fixed on `audit/2026-12-self-audit`.** Migration `20261218000030` sets `security_invoker` and revokes writes. Not yet applied.
+**Status (2026-12-18): fixed and applied.** Migration `20261218000030` sets `security_invoker` and revokes writes; applied to production 2026-12-18. In production the base tables are not deny-all: dashboard-created `SELECT` policies for `public` make `ai_agent_profiles` and `ai_agent_scores` intentionally readable by the anon key (public leaderboard data), and with no write policies anon cannot modify them. The view now follows those policies, so anon reads through it are by design.
 
 **Severity:** low. **Confidence:** confirmed under documented grants and privileged migration ownership.
 

@@ -95,7 +95,12 @@ events are receipt-verified and idempotent. See migration `20261028000003_remove
   tables that shipped WITHOUT it after the original hardening pass** — the money-path tables
   (`swap_quotes`, `token_pool_deductions`, `vault_lp_positions`, `vault_weighted_epochs`),
   `orgs`/`org_members`/`waitlist` (PII/emails), the `ai_agent_*`/`ai_*` scoring + oracle-signature
-  tables, `vault_rebalance_proposals`, and the shelved RWA tables. Deny-all is safe because all are
+  tables, `vault_rebalance_proposals`, and the shelved RWA tables. **Exception (verified in production
+  2026-12-18):** `ai_agent_profiles` and `ai_agent_scores` also carry dashboard-created `SELECT` policies
+  for role `public` ("AI agent profiles/scores are publicly readable"), so the anon key can read them
+  (the public agent leaderboard data); no insert/update/delete policy exists, so writes stay denied. No
+  migration creates these policies. `ai_agent_leaderboard` is `security_invoker` (`20261218000030`), so it
+  follows those policies. Deny-all is safe because all are
   accessed **only** via server routes on the service-role client (BYPASSRLS); none are read by the
   browser. **RLS is the only gate** — Supabase applies no REVOKE, so default anon grants otherwise
   allow direct PostgREST read/write. ⚠ Core tables (`campaigns`/`wallet_profiles`/`referral_records`/
