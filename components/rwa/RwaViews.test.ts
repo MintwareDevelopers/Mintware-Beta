@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { RwaOverview } from './RwaOverview'
-import { RwaMarket } from './RwaMarket'
+import { RwaAsset } from './RwaAsset'
+import { RwaBrowse } from './RwaBrowse'
 import { RwaIssuerConsole } from './RwaIssuerConsole'
 import { RwaProof } from './RwaProof'
 import RwaUnitPage from '@/app/app/(personal)/rwas/[unit]/page'
@@ -34,8 +34,8 @@ const snapshot: RwaUnitLive = {
 }
 const setRead = (unit: RwaUnitLive | null, failed = false) => vi.mocked(useRwaUnit).mockReturnValue({ unit, failed, now: 1010, reload: vi.fn() })
 const views = [
-  ['overview', () => createElement(RwaOverview)],
-  ['market', () => createElement(RwaMarket, { slug: 'wcp7' })],
+  ['asset overview', () => createElement(RwaAsset, { slug: 'wcp7' })],
+  ['asset trading', () => createElement(RwaAsset, { slug: 'wcp7', tab: 'trading' })],
   ['issuer', () => createElement(RwaIssuerConsole)],
 ] as const
 
@@ -46,7 +46,7 @@ describe.each(views)('%s owned-engine view', (_name, view) => {
     const html = renderToStaticMarkup(view())
     expect(html).toContain('mw-raise')
     expect(html).toContain('non-transferable')
-    expect(html).toContain('1970-01-01 00:16:40 UTC')
+    if (_name !== 'asset trading') expect(html).toContain('1970-01-01 00:16:40 UTC')
     expect(html).toContain('href="/app/rwas/')
     expect(html.match(/Testnet demonstration/g)).toHaveLength(1)
     expect(html.match(/unaudited/g)).toHaveLength(1)
@@ -83,27 +83,45 @@ describe.each(views)('%s owned-engine view', (_name, view) => {
 
 it('reads wallet permissions and keeps a stale NAV unavailable while showing in-kind holdings', () => {
   setRead({ ...snapshot, engine: { ...snapshot.engine!, nav: null }, hook: { ...snapshot.hook!, fresh: false } })
-  const html = renderToStaticMarkup(createElement(RwaMarket, { slug: 'wcp7' }))
+  const html = renderToStaticMarkup(createElement(RwaAsset, { slug: 'wcp7', tab: 'trading' }))
   expect(useRwaUnit).toHaveBeenCalledWith('wcp7', 12_000, account)
   expect(html).toContain('Appraisal stale')
   expect(html).toContain('Unavailable — appraisal may be stale')
-  expect(html).toContain('Your trading permission</td><td class="px-5 py-3">Not allowed')
-  expect(html).toContain('Your liquidity permission</td><td class="px-5 py-3">Allowed')
+  expect(html).toMatch(/Your trading permission<\/span><span[^>]*>Not allowed/)
+  expect(html).toMatch(/Your liquidity permission<\/span><span[^>]*>Allowed/)
   expect(html).toContain('Your shares')
   expect(html).toContain('Full in-kind exits need no appraisal')
 })
 
 it('relocated pages select the owned unit and archived proof independently', async () => {
   const market = await RwaUnitPage({ params: Promise.resolve({ unit: 'WCP7' }) })
-  expect(market.type).toBe(RwaMarket)
+  expect(market.type).toBe(RwaAsset)
   expect(market.props.slug).toBe('wcp7')
+  expect(market.props.tab).toBe('overview')
+  const record = await RwaUnitPage({ params: Promise.resolve({ unit: 'wcp7' }), searchParams: Promise.resolve({ tab: 'record' }) })
+  expect(record.props.tab).toBe('record')
+  const bogus = await RwaUnitPage({ params: Promise.resolve({ unit: 'wcp7' }), searchParams: Promise.resolve({ tab: 'nope' }) })
+  expect(bogus.props.tab).toBe('overview')
   const proof = await RwaProofPage({ searchParams: Promise.resolve({ unit: 'wcp7' }) })
   expect(proof.type).toBe(RwaProof)
   const html = renderToStaticMarkup(proof)
   expect(useRwaUnit).not.toHaveBeenCalled()
   expect(html).toContain('Archived proof · previous model')
   expect(html).toContain('https://sepolia.basescan.org/tx/')
+  expect(html).toContain('href="/app/rwas/wcp7?tab=record"')
+})
+
+it('the front page lists each asset as a card and links the explainer and issuer side once', () => {
+  const html = renderToStaticMarkup(createElement(RwaBrowse))
+  expect(html).toContain('Real-world assets')
+  expect(html).toContain('Willow Creek Parcel 7')
   expect(html).toContain('href="/app/rwas/wcp7"')
+  expect(html.match(/href="\/app\/rwas\/how"/g)).toHaveLength(1)
+  expect(html).toContain('href="/issuers"')
+  expect(html).toContain('$100.00')
+  expect(html).not.toContain('Test issuer wrapper')
+  expect(html.match(/Testnet demonstration/g)).toHaveLength(1)
+  expect(renderToStaticMarkup(createElement(RwaBrowse, { wrapper: 'pending' }))).toContain('Test issuer wrapper')
 })
 
 it('the relocated explanation retains the diagram and covers permissioned in-kind exits', () => {

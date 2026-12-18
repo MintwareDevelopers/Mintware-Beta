@@ -71,7 +71,7 @@ export function RwaDocs() {
     <p>Permission revocation does not by itself gate pool removal or collection. However, issuer freezes, blocked recipients, unreadable adapter NAV or failed fee collection can still prevent a withdrawal. A recenter that cannot re-add liquidity reverts atomically, restoring the original position.</p>
     <H2 id="routing-status">What is not enabled yet</H2>
     <p>The committed deployment record says swaps are disabled: the adapter swap switch is off and no router is allowed. Trading needs a permissioned router approved in <code>allowedWrappers</code>, its trader principal allowed to swap, the switch enabled, and all hook and native transfer checks satisfied. The owned engine’s optional idle-swap path is deliberately disabled.</p>
-    <p>The asset and allowlist are test-only fixtures with open setters, not production issuer controls. The app’s <Link href="/app/rwas">RWA unit</Link> and <Link href="/docs/integrating#public-reads">public read endpoint</Link> expose current reads separately from these recorded deployment facts.</p>
+    <p>The asset and allowlist are test-only fixtures with open setters, not production issuer controls. The app’s <Link href="/app/rwas/wcp7">RWA unit page</Link> and <Link href="/docs/integrating#public-reads">public read endpoint</Link> expose current reads separately from these recorded deployment facts.</p>
     <DocTable caption="Shared RWA stack reference" headers={['Contract', 'Explorer']} rows={RWA_STACK_CONTRACTS.map((contract) => [
       contract.name,
       <a key={contract.name} href={`${contract.explorer}/address/${contract.address}`} target="_blank" rel="noreferrer"><code>{contract.address}</code></a>,

@@ -1,7 +1,7 @@
 'use client'
 
-// /app/rwas — the example property's own page, built from one live read of its market (useRwaUnit). Section by
-// section it follows proven patterns (checked on Mobbin, 2026-12-17):
+// /app/rwas/[unit] — one asset's page, built from one live read of its market (useRwaUnit). One page with tabs
+// (Overview · Trading · Record), never several pages about the same asset. Sections follow proven patterns (Mobbin):
 //   • the property header follows Zillow's listing: a big image, the price large, key numbers, then fact chips;
 //   • the price band follows Uniswap's price-range screen: a shaded band with the lowest/highest price boxes under it;
 //   • what the market can take follows usage meters (Unify): label, bar, figure on the right;
@@ -10,24 +10,26 @@
 // Prices come from pool ticks: Uniswap orders the pair by address, so which side is the dollar is known.
 
 import Link from 'next/link'
-import { RWA_QUOTE_ASSET, RWA_STACK_CONTRACTS, RWA_UNITS } from '@/lib/rwa/units'
+import { useAccount } from 'wagmi'
+import { RWA_QUOTE_ASSET, RWA_STACK, RWA_STACK_CONTRACTS, RWA_UNITS, ASSET_TABS, getUnit, type AssetTab } from '@/lib/rwa/units'
 import { useRwaUnit, rwaStatus, STATUS_CLS, type RwaUnitLive } from './useRwaUnit'
 import { LiveDot, ReadState, Disclosure, observedDate } from './RwaVisuals'
 
 const WRAP = 'max-w-[1160px] mx-auto px-8 max-[900px]:px-5 max-[640px]:px-3'
 const H2 = 'text-[clamp(30px,3.6vw,48px)] leading-[1.04]'
 const SECTION = `${WRAP} pt-[clamp(64px,8vw,112px)]`
+const SECTION_FIRST = `${WRAP} pt-[clamp(40px,5vw,64px)]`
 const INK2 = { color: 'var(--mw-ink-2)' }
 const INK3 = { color: 'var(--mw-ink-3)' }
 const CARD = 'mw-raise rounded-[24px] p-7 max-sm:p-5'
 
-const money = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-const pct = (n: number, d = 1) => `${n > 0 ? '+' : ''}${(n * 100).toFixed(d)}%`
-const units = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 })
+export const money = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+export const pct = (n: number, d = 1) => `${n > 0 ? '+' : ''}${(n * 100).toFixed(d)}%`
+export const units = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 })
 const shortDate = (t: number) => new Date(t * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
 /** Everything the page shows, derived once from the live read. */
-function derive(u: RwaUnitLive) {
+export function derive(u: RwaUnitLive) {
   const e = u.engine, h = u.hook
   if (!e || !h) return null
   const quote = e.balances.find((b) => b.token.toLowerCase() === RWA_QUOTE_ASSET)
@@ -53,9 +55,12 @@ function derive(u: RwaUnitLive) {
 }
 type Derived = NonNullable<ReturnType<typeof derive>>
 
-export function RwaOverview() {
-  const base = RWA_UNITS[0]
-  const { unit, failed, now } = useRwaUnit(base.slug)
+
+/** One asset's page: the listing header, then tabs (Zillow listing pattern: one page, tabs, never three pages). */
+export function RwaAsset({ slug, tab = 'overview' }: { slug: string; tab?: AssetTab }) {
+  const base = getUnit(slug) ?? RWA_UNITS[0]
+  const { address } = useAccount()
+  const { unit, failed, now } = useRwaUnit(base.slug, 12_000, address)
   const status = rwaStatus(unit)
   const d = unit ? derive(unit) : null
   const h = unit?.hook ?? null
@@ -64,8 +69,9 @@ export function RwaOverview() {
   return (
     <div className="text-ink">
       {/* THE PROPERTY — Zillow listing pattern */}
-      <section className={`${WRAP} pt-[clamp(24px,3vw,40px)]`}>
-        <div className="flex flex-wrap items-center gap-2.5">
+      <section className={`${WRAP} pt-[clamp(20px,2.5vw,32px)]`}>
+        <Link href="/app/rwas" className="text-[14.5px] font-semibold no-underline" style={INK3}>← Real-world assets</Link>
+        <div className="mt-5 flex flex-wrap items-center gap-2.5">
           <span className="rounded-[7px] px-2.5 py-1 text-[13px] font-semibold" style={{ background: 'var(--mw-pale)', color: '#1F3BE0' }}>Property</span>
           <span className="rounded-[7px] px-2.5 py-1 text-[13px] font-semibold" style={{ background: 'var(--mw-coral-bg)', color: 'var(--mw-coral-ink)' }}>Example</span>
           {unit && unit.source !== 'undeployed' && <LiveDot block={unit.block} failed={failed} label={base.chainName} />}
@@ -97,9 +103,20 @@ export function RwaOverview() {
         </div>
       </section>
 
-      {d && h && unit && <>
+      {/* TABS */}
+      <nav aria-label="Asset sections" className={`${WRAP} mt-[clamp(40px,5vw,64px)]`}>
+        <div className="flex gap-1 overflow-x-auto" style={{ borderBottom: '1px solid #E0E6F6' }}>
+          {ASSET_TABS.map(([key, label]) => (
+            <Link key={key} href={key === 'overview' ? `/app/rwas/${base.slug}` : `/app/rwas/${base.slug}?tab=${key}`} scroll={false} aria-current={tab === key ? 'page' : undefined}
+              className="px-4 py-3 text-[16px] font-semibold no-underline whitespace-nowrap -mb-px"
+              style={tab === key ? { color: '#0B1440', borderBottom: '2.5px solid #2746FF' } : { color: 'var(--mw-ink-3)', borderBottom: '2.5px solid transparent' }}>{label}</Link>
+          ))}
+        </div>
+      </nav>
+
+      {tab === 'overview' && d && h && unit && <>
         {/* PRICE BAND — Uniswap price-range pattern */}
-        <section className={SECTION}>
+        <section className={SECTION_FIRST}>
           <h2 className={H2}>The price stays near the appraisal</h2>
           <p className="mt-4 max-w-[40em] text-[18px] leading-[1.5]" style={INK2}>
             Inside the tight band a trade pays {h.coreFeePips / 10000}%; further out it pays {h.specFeePips / 10000}%. A trade that would push the
@@ -147,22 +164,109 @@ export function RwaOverview() {
         <section className={SECTION}>
           <h2 className={H2}>Where the money is</h2>
           <Holdings d={d} symbol={base.symbol} />
-          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[14px]" style={INK3}>
-            <span>On the network:</span>
-            {RWA_STACK_CONTRACTS.map((c) => <a key={c.name} href={`${c.explorer}/address/${c.address}`} target="_blank" rel="noopener noreferrer" className="underline" style={{ color: 'inherit' }}>{c.name}</a>)}
-          </div>
         </section>
       </>}
 
+      {tab === 'trading' && unit?.engine && h && <TradingTab unit={unit} connected={!!address} snap={snap} symbol={base.symbol} />}
+
+      {tab === 'record' && <RecordTab slug={base.slug} />}
+
       <section className={`${WRAP} pt-[clamp(48px,6vw,80px)]`}>
         <div className="rounded-[24px] p-7 max-sm:p-5 flex flex-wrap items-center justify-between gap-4" style={{ background: '#E9EEFD' }}>
-          <div><h3 className="text-[24px]">How it works underneath</h3><p className="mt-1 text-[15px]" style={INK2}>The engine, the appraisal hook and the issuer’s role, step by step.</p></div>
-          <div className="flex flex-wrap gap-3"><Link href="/app/rwas/how" className="ew-btn">How property works</Link><Link href={`/app/rwas/${base.slug}`} className="ew-btn-2">Market details</Link></div>
+          <div><h3 className="text-[24px]">New to real-world asset markets?</h3><p className="mt-1 text-[15px]" style={INK2}>What these tokens are, why they rarely trade, and what Mintware adds.</p></div>
+          <Link href="/app/rwas/how" className="ew-btn">How RWA markets work</Link>
         </div>
         <Disclosure chainName={base.chainName} symbol={base.symbol} />
       </section>
     </div>
   )
+}
+
+/** Trading tab: who may trade or add liquidity, read live per wallet, and how money comes back out. */
+function TradingTab({ unit, connected, snap, symbol }: { unit: RwaUnitLive; connected: boolean; snap: string; symbol: string }) {
+  const p = unit.hook!.permissions, e = unit.engine!, d = derive(unit)
+  return <>
+    <section className={SECTION_FIRST}>
+      <h2 className={H2}>Who can trade</h2>
+      <p className="mt-4 max-w-[40em] text-[18px] leading-[1.5]" style={INK2}>
+        The issuer approves every trader and every liquidity provider. The checks run on the network on every trade, not in this app.
+      </p>
+      <div className="mt-8 grid gap-6 items-stretch min-[900px]:grid-cols-2">
+        <div className={CARD}>
+          <h3 className="text-[26px]">Your wallet{snap}</h3>
+          {connected ? (
+            <ul className="mt-4 p-0 list-none">
+              <Row label="Your trading permission" ok={p.accountSwap} yes="Allowed" no="Not allowed" />
+              <Row label="Your liquidity permission" ok={p.accountLiquidity} yes="Allowed" no="Not allowed" />
+            </ul>
+          ) : <p className="mt-2 text-[15px]" style={INK2}>Connect a wallet to read your permissions and shares.</p>}
+          <p className="mt-5 text-[14.5px] leading-[1.55]" style={INK3}>Approval comes from the issuer. On this test network the issuer is a test fixture.</p>
+        </div>
+        <div className={CARD}>
+          <h3 className="text-[26px]">How a trade works</h3>
+          <ol className="mt-4 grid gap-3 p-0 list-none text-[15.5px]" style={INK2}>
+            {['You swap through Uniswap’s permissioned router.', 'The hook checks your approval, a fresh appraisal and the price band.', `The ${symbol} token checks you can receive it.`].map((t, i) => (
+              <li key={t} className="flex gap-3"><span className="w-6 h-6 rounded-full grid place-items-center shrink-0 text-[12px] font-semibold" style={{ background: '#E6ECFF', color: '#1F3BE0' }}>{i + 1}</span>{t}</li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+    <section className={SECTION}>
+      <h2 className={H2}>Adding liquidity and taking it out</h2>
+      <p className="mt-4 max-w-[40em] text-[18px] leading-[1.5]" style={INK2}>
+        Approved holders put in property units and dollars, and get shares in the whole market. Shares are non-transferable. Full in-kind exits need no appraisal: you get your share of the property units and dollars back.
+      </p>
+      {d && <Holdings d={d} symbol={symbol} />}
+      <dl className="mt-6 grid gap-4 grid-cols-2 min-[760px]:grid-cols-3">
+        <Fact k="Market value" v={e.nav == null ? 'Unavailable — appraisal may be stale' : money(Number(e.nav) / 1e6)} />
+        <Fact k="Shares issued" v={`${units(Number(e.supply) / 1e18)} · one non-transferable share class`} />
+        <Fact k="Your shares" v={e.shares == null ? (connected ? 'Unavailable' : 'Connect a wallet to see') : units(Number(e.shares) / 1e18)} />
+      </dl>
+      <p className="mt-4 text-[14.5px] leading-[1.55]" style={INK3}>Incomplete delivery needs a valid grace-period mark and keeps shares for the value not delivered. The issuer’s transfer rules still apply.</p>
+    </section>
+  </>
+}
+
+/** Record tab: the contracts, what each layer is, and the earlier test run. */
+function RecordTab({ slug }: { slug: string }) {
+  return <>
+    <section className={SECTION_FIRST}>
+      <h2 className={H2}>What it runs on</h2>
+      <ul className="mt-8 grid gap-4 p-0 list-none min-[860px]:grid-cols-3">
+        {RWA_STACK.map((l) => (
+          <li key={l.label} className={CARD}>
+            <span className="rounded-full px-3 py-1 text-[13px] font-semibold" style={{ background: '#E6ECFF', color: '#1F3BE0' }}>{l.status}</span>
+            <h3 className="mt-4 text-[22px]">{l.label}</h3>
+            {l.lines.map((t) => <p key={t} className="mt-1.5 text-[15px]" style={INK2}>{t}</p>)}
+          </li>
+        ))}
+      </ul>
+    </section>
+    <section className={SECTION}>
+      <h2 className={H2}>The contracts</h2>
+      <ul className="mt-8 grid gap-3 p-0 list-none sm:grid-cols-2">
+        {RWA_STACK_CONTRACTS.map((c) => (
+          <li key={c.name}>
+            <a href={`${c.explorer}/address/${c.address}`} target="_blank" rel="noopener noreferrer" className="mw-raise-sm block rounded-[18px] p-5 no-underline text-ink">
+              <span className="text-[16px] font-semibold">{c.name} ↗</span>
+              <span className="mt-1 block break-all font-geist-mono text-[12.5px]" style={INK3}>{c.address}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+    <section className={SECTION}>
+      <Link href={`/app/rwas/proof?unit=${slug}`} className={`${CARD} flex flex-wrap items-center justify-between gap-4 no-underline text-ink`}>
+        <div><h3 className="text-[24px]">The earlier test run</h3><p className="mt-1 text-[15px]" style={INK2}>Every transaction from the previous model, deploy to exit. Kept as a record; separate from this market.</p></div>
+        <span className="ew-btn-2">Open the record</span>
+      </Link>
+    </section>
+  </>
+}
+
+function Fact({ k, v }: { k: string; v: string }) {
+  return <div className="rounded-[16px] px-5 py-4" style={{ background: '#fff', boxShadow: '0 0 0 1px #E3E9F8' }}><dt className="text-[13.5px]" style={INK3}>{k}</dt><dd className="mt-1 text-[17px] font-semibold">{v}</dd></div>
 }
 
 function KeyNum({ v, k }: { v: string; k: string }) {
@@ -179,7 +283,7 @@ function Chip({ icon, children }: { icon: string; children: React.ReactNode }) {
 }
 
 /** The parcel itself: an isometric plot with field rows, drawn in brand colours. */
-function Parcel() {
+export function Parcel({ caption = true }: { caption?: boolean }) {
   return (
     <figure className="m-0 rounded-[28px] overflow-hidden" style={{ background: 'linear-gradient(170deg,#F6F8FF 0%,#E3EAFE 100%)', boxShadow: '0 40px 80px -40px rgba(26,47,176,.5),0 0 0 1px #E3E9F8' }}>
       <svg viewBox="0 0 560 360" className="w-full h-auto block" role="img" aria-label="Illustration of the example land parcel">
@@ -196,7 +300,7 @@ function Parcel() {
         <g transform="translate(352 120)"><path d="M0 0c0-16 26-16 26 0 0 14-13 28-13 28S0 14 0 0Z" fill="#FF8F6B" /><circle cx="13" cy="1" r="4.5" fill="#fff" /></g>
         {[[408, 210], [430, 198], [452, 186]].map(([x, y], i) => <g key={i} transform={`translate(${x} ${y})`}><circle r="9" fill="#2A9E8A" opacity=".18" /><circle r="5" fill="#2746FF" opacity=".55" /></g>)}
       </svg>
-      <figcaption className="px-5 pb-4 text-[13px]" style={INK3}>Fictional parcel, drawn for the example</figcaption>
+      {caption && <figcaption className="px-5 pb-4 text-[13px]" style={INK3}>Fictional parcel, drawn for the example</figcaption>}
     </figure>
   )
 }
@@ -310,11 +414,11 @@ function AppraisalClock({ observedAt, validUntil, now }: { observedAt: number; v
   )
 }
 
-function Row({ label, ok, yes, no }: { label: string; ok: boolean; yes: string; no: string }) {
+function Row({ label, ok, yes, no }: { label: string; ok: boolean | null; yes: string; no: string }) {
   return (
     <li className="flex items-center justify-between gap-4 py-3.5 text-[16px]" style={{ borderTop: '1px solid #E0E6F6' }}>
       <span>{label}</span>
-      <span className="rounded-full px-3 py-1 text-[13px] font-semibold shrink-0" style={ok ? { background: '#E6ECFF', color: '#1F3BE0' } : { background: 'var(--mw-coral-bg)', color: 'var(--mw-coral-ink)' }}>{ok ? yes : no}</span>
+      <span className="rounded-full px-3 py-1 text-[13px] font-semibold shrink-0" style={ok == null ? { background: 'var(--mw-well)', color: 'var(--mw-ink-3)' } : ok ? { background: '#E6ECFF', color: '#1F3BE0' } : { background: 'var(--mw-coral-bg)', color: 'var(--mw-coral-ink)' }}>{ok == null ? 'Unavailable' : ok ? yes : no}</span>
     </li>
   )
 }

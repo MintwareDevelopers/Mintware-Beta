@@ -26,7 +26,7 @@ export function RwaProof({ slug }: { slug: string }) {
       <section>
         <div className={`${WRAP} pt-9 pb-10`}>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <Link href={`/app/rwas/${u.slug}`} className="text-[13.5px] font-semibold text-ink-mid no-underline hover:text-ink">← Back to the market</Link>
+            <Link href={`/app/rwas/${u.slug}?tab=record`} className="text-[13.5px] font-semibold text-ink-mid no-underline hover:text-ink">← Back to the asset</Link>
             <ChainTabs units={RWA_UNITS} active={u.slug} href={(s) => `/app/rwas/proof?unit=${s}`} />
           </div>
           <div className={`${EY} mt-7`}>Archived proof · previous model</div>

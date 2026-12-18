@@ -13,11 +13,11 @@ const MENUS: { key: string; label: string; items: Item[] }[] = [
     ['/app/markets', 'Earn', 'Put tokens to work and share trading fees', 'M4 14l4-5 4 3 5-7'],
     ['/app/swap', 'Swap', 'Change one token for another, with real money', 'M4 7h11l-3-3M16 13H5l3 3'],
     ['/app/portfolio', 'Portfolio', 'What’s working and what’s sitting still', 'M3 6h14v10H3zM3 9h14'],
-    ['/app/rwas', 'Property demo', 'How a building could have a market', 'M4 17V8l6-4 6 4v9zM8 17v-5h4v5'],
+    ['/app/rwas', 'Real-world assets', 'Property and other assets with a market', 'M4 17V8l6-4 6 4v9zM8 17v-5h4v5'],
   ] },
   { key: 'issuers', label: 'For issuers', items: [
     ['/issuers', 'Bring an asset', 'Give your token somewhere to trade', 'M10 4v12M4 10h12'],
-    ['/app/rwas/how', 'How property works', 'The steps, from deed to market', 'M5 3h7l3 3v11H5zM8 9h4M8 12h4'],
+    ['/app/rwas/how', 'How RWA markets work', 'What they are and what Mintware adds', 'M5 3h7l3 3v11H5zM8 9h4M8 12h4'],
   ] },
 ]
 const PLAIN: [string, string][] = [['/#how', 'How it works'], ['/#safety', 'Safety'], ['/docs', 'Docs']]
