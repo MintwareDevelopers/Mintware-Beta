@@ -10,6 +10,7 @@
 | `MintwarePaymentGateway` | Relayer-only Earn-share refill to a member's registered buffer wallet. No merchant settlement or spend-from-NAV entry point. |
 | `MintwareIdleYieldAdapter` | Custody-only adapter; assets remain held and do not earn yield. Used by the Robinhood testnet MarketEngine. |
 | `AIAttribution` v3 | Fundless attestation ledger on Base mainnet; the only current mainnet contract entry. |
+| `MintwareMarketOpening` / `MintwareOpeningHook` / `MintwareOpeningMarketEngine` | Market openings (2026-12-18, built, not deployed): escrow and hard cap, refunds if the target is missed, one-step open on the unchanged engine core, team locked at least 90 days, later adds in the pool's current mix. Spec: `docs/developers/market-opening-spec.md`. |
 | `MintwareRwaAppraisalHook` and RWA demo contracts | Testnet demonstration only; not a production asset or valuation service. |
 
 ## Deployment status

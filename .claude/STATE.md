@@ -45,6 +45,10 @@ redirect (see `next.config.mjs`). The canonical route inventory is the AUTO bloc
   `MintwareRwaAppraisalHook` for permissions and dated appraisals on Base Sepolia. Installation is
   pending; the previous model's transaction proof remains viewable from `config/rwa-archive/`. See
   [`rules/rwa-liquidity.md`](rules/rwa-liquidity.md).
+- **Market openings** (2026-12-18) — the team puts up its token at a named price and the community pairs USDC up
+  to a hard cap; at close the market opens in one step on the shared engine or everyone is refunded. Team locked
+  at least 90 days; everyone else in and out at any time. Contracts built and tested, not deployed; the page
+  `/app/openings/[slug]` (PR #626) shows a labelled example. Spec: `docs/developers/market-opening-spec.md`.
 - **Agent layer** (`lib/agentic`, 2026-12) — policy-bounded agents for monitoring, capital operations,
   RWA appraisal preparation, onboarding, holder servicing and NAV reporting, with a supervisor inbox,
   operator console, MCP server and go-live preflight. **All flags default OFF; `/app/agentic` pages and
@@ -60,7 +64,7 @@ fee ledger, cost-basis RPCs, portfolio and leaderboard surfaces) are retired. Le
 names remain for MarketEngine registry, curation, discovery, and receipt-verified transaction events. The old
 Gateway rule was replaced with the current MarketEngine reference.
 
-Arc/CCTP settlement, Lithic, spend-in-place YPN, campaigns, Treasury senior/junior new issuance, matched launch,
+Arc/CCTP settlement, Lithic, spend-in-place YPN, campaigns, Treasury senior/junior new issuance, the old matched-launch vault (revived in simpler form as market openings),
 lock tiers, and ULV/JIT/MEV as a live product are retired or parked. MarketEngine V3/JIT is parked. Do not present
 these as current functionality. Historic reports remain historical records.
 
