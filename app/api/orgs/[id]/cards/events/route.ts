@@ -4,6 +4,7 @@
 
 import type { NextRequest } from 'next/server'
 import { createHandler } from '@/lib/web2/routeHandler'
+import { orgOperationGuard } from '@/lib/org/orgOperation'
 import { requireActiveCaller } from '@/lib/org/requireActiveCaller'
 
 export const dynamic = 'force-dynamic'
@@ -12,6 +13,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const { id } = await params
   return createHandler(
     async (_r, ctx) => {
+      const opErr = await orgOperationGuard(_r, ctx.json, { action: 'mintware-org-cards-events', method: 'POST', path: `/api/orgs/${id}/cards/events`, write: false })
+      if (opErr) return opErr
       const auth = await requireActiveCaller(ctx.supabase, ctx.user!.address, id)
       if ('error' in auth) return ctx.json({ error: auth.error }, auth.status)
 

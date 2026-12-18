@@ -11,7 +11,7 @@
 
 import { verifyTypedData, isAddress } from 'viem'
 import type { Eip3009Authorization } from './types'
-import { USDC_BY_NETWORK } from './config'
+import { USDC_BY_NETWORK } from './networks'
 
 /** EIP-3009 `TransferWithAuthorization` typed-data struct — field order + types define the typehash.
  *  Byte-identical to the client signers (AgentKit/Eliza/MCP). `nonce` is bytes32 (a random 32-byte id),

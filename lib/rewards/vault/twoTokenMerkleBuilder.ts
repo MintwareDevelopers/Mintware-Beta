@@ -38,9 +38,39 @@ export interface TwoTokenMerkleResult {
 /** Convert a nominal token amount to raw integer units for `decimals`. */
 export function toWei(amount: number, decimals: number): bigint {
   if (!(amount > 0)) return 0n
-  // Scale then round to avoid float dust; never emit a negative.
-  const scaled = Math.round(amount * 10 ** decimals)
+  // Scale then round DOWN (RWAPAY-04, self-audit 2026-12): Math.round could round several
+  // leaves up and push Σ leaves above the funded pot, which the distributor rejects
+  // (OverAllocated) and which would over-promise claimants. Flooring can only leave dust
+  // unallocated, never over-allocate. Never emit a negative.
+  const scaled = Math.floor(amount * 10 ** decimals)
   return scaled > 0 ? BigInt(scaled) : 0n
+}
+
+/**
+ * Largest-remainder conversion of nominal amounts to integer units (RWAPAY-04).
+ * Each leaf gets floor(amount × 10^decimals); the leftover units up to
+ * floor(Σ amount × 10^decimals) go one each to the largest fractional remainders.
+ * Σ result therefore never exceeds the floored scaled total (never over-allocates the
+ * pot by rounding), while small pots split across many LPs are not floored to nothing.
+ */
+export function allocateUnits(amounts: number[], decimals: number): bigint[] {
+  const scale = 10 ** decimals
+  const scaled = amounts.map((a) => (a > 0 ? a * scale : 0))
+  const base = scaled.map((x) => Math.floor(x))
+  const target = Math.floor(scaled.reduce((s, x) => s + x, 0))
+  let leftover = target - base.reduce((s, x) => s + x, 0)
+  if (leftover > 0) {
+    const order = scaled
+      .map((x, i) => ({ i, rem: x - base[i] }))
+      .filter((r) => r.rem > 0)
+      .sort((a, b) => b.rem - a.rem || a.i - b.i)
+    for (const { i } of order) {
+      if (leftover <= 0) break
+      base[i] += 1
+      leftover -= 1
+    }
+  }
+  return base.map((x) => (x > 0 ? BigInt(x) : 0n))
 }
 
 /**
@@ -55,11 +85,13 @@ export function buildTwoTokenMerkleTree(
   token0Decimals: number,
   token1Decimals: number
 ): TwoTokenMerkleResult {
+  const amounts0 = allocateUnits(entries.map((e) => e.amount0), token0Decimals)
+  const amounts1 = allocateUnits(entries.map((e) => e.amount1), token1Decimals)
   const rows = entries
-    .map((e) => ({
+    .map((e, i) => ({
       wallet: e.wallet.toLowerCase(),
-      amount0Wei: toWei(e.amount0, token0Decimals),
-      amount1Wei: toWei(e.amount1, token1Decimals),
+      amount0Wei: amounts0[i],
+      amount1Wei: amounts1[i],
     }))
     .filter((r) => r.amount0Wei > 0n || r.amount1Wei > 0n)
 

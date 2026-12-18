@@ -1,4 +1,4 @@
-import { createPublicClient, http, keccak256, recoverTransactionAddress, type Hex, type Address, type PublicClient } from 'viem'
+import { createPublicClient, http, keccak256, recoverTransactionAddress, TransactionNotFoundError, type Hex, type Address, type PublicClient } from 'viem'
 import { agenticChains } from '../chains'
 import { digest } from '../ops/store'
 import type { SupervisorStore } from '../ops/journal'
@@ -97,6 +97,11 @@ export async function approveAction(store: SupervisorStore, id: string, actor: s
   const result = (await verifySubmissions(store, clientFor, now())).find(r => r.id === id)
   return { txHash, status: (result?.status ?? 'submitted') as 'submitted' | 'done' | 'failed' }
 }
+const VERIFY_BATCH = 20
+/** A hash with no transaction at the node after this long, while the sender has nothing pending, is treated as
+ * dropped or replaced: terminal `failed` / `transaction_unconfirmed`, so the item can expire and be re-prepared. */
+export const UNCONFIRMED_AFTER_MS = 6 * 3600_000
+const notFound = (error: unknown) => error instanceof TransactionNotFoundError || (error as Error | undefined)?.name === 'TransactionNotFoundError'
 export async function verifySubmissions(store: SupervisorStore, clientFor = actionClient, now = Date.now()) {
   const deadline = Date.now() + 20000
   const release = await store.lock('inbox-projection')
@@ -104,13 +109,31 @@ export async function verifySubmissions(store: SupervisorStore, clientFor = acti
   try {
     const latest = new Map<string, Record<string, unknown>>()
     for (const e of await store.entries({ latestRuns: 100 })) if (e.kind === 'human_action' && e.action === 'signature') latest.set(String(e.id), e)
-    for (const e of [...latest.values()].filter(e => e.status === 'submitted').slice(0, 20)) {
+    // Least recently checked first: an unconfirmed hash is re-stamped after each miss, so it cannot hold the window.
+    const lastChecked = (e: Record<string, unknown>) => Number(e.checkedAt ?? e.at ?? 0)
+    const queue = [...latest.values()].filter(e => e.status === 'submitted').sort((a, b) => lastChecked(a) - lastChecked(b))
+    for (const e of queue.slice(0, VERIFY_BATCH)) {
       if (Date.now() >= deadline) break
       try {
         const p = PreparationSchema.parse(e.transaction), client = clientFor(p.chainId), hash = e.txHash as Hex
-        if (await client.getChainId() !== p.chainId) continue
-        const [receipt, tx] = await Promise.all([client.getTransactionReceipt({ hash }), client.getTransaction({ hash })])
-        if (receipt.blockHash !== (await client.getBlock({ blockNumber: receipt.blockNumber })).hash) continue
+        if (await client.getChainId() !== p.chainId) throw Error('rpc_chain_mismatch')
+        const [receiptResult, txResult] = await Promise.allSettled([client.getTransactionReceipt({ hash }), client.getTransaction({ hash })])
+        if (txResult.status === 'rejected') {
+          if (notFound(txResult.reason) && now - Number(e.at) >= UNCONFIRMED_AFTER_MS) {
+            const from = p.from as Address
+            const [mined, pending] = await Promise.all([client.getTransactionCount({ address: from, blockTag: 'latest' }),
+              client.getTransactionCount({ address: from, blockTag: 'pending' })])
+            if (mined === pending) {
+              await store.append({ ...e, status: 'failed', verifiedAt: now, failure: 'transaction_unconfirmed' })
+              results.push({ id: String(e.id), status: 'failed' })
+              continue
+            }
+          }
+          throw txResult.reason
+        }
+        if (receiptResult.status === 'rejected') throw receiptResult.reason
+        const receipt = receiptResult.value, tx = txResult.value
+        if (receipt.blockHash !== (await client.getBlock({ blockNumber: receipt.blockNumber })).hash) throw Error('non_canonical_receipt')
         const matches = tx.hash.toLowerCase() === hash.toLowerCase() && receipt.transactionHash.toLowerCase() === hash.toLowerCase() &&
           tx.blockHash === receipt.blockHash && tx.to?.toLowerCase() === p.to.toLowerCase() &&
           receipt.to?.toLowerCase() === p.to.toLowerCase() && tx.from.toLowerCase() === p.from.toLowerCase() &&
@@ -119,7 +142,10 @@ export async function verifySubmissions(store: SupervisorStore, clientFor = acti
         await store.append({ ...e, status, verifiedAt: now, block: String(receipt.blockNumber),
           ...(status === 'failed' ? { failure: matches ? 'transaction_reverted' : 'transaction_mismatch' } : {}) })
         results.push({ id: String(e.id), status })
-      } catch { /* Not mined / temporarily unavailable: retain submitted for the next pass. */ }
+      } catch {
+        // Not mined / temporarily unavailable: retain submitted, stamp the check so others get the next pass.
+        try { await store.append({ ...e, checkedAt: now }) } catch { /* Retried next pass in the old order. */ }
+      }
     }
   } finally { await release() }
   return results

@@ -13,6 +13,7 @@
 
 import type { NextRequest } from 'next/server'
 import { createHandler } from '@/lib/web2/routeHandler'
+import { orgOperationGuard } from '@/lib/org/orgOperation'
 import { makeTreasuryReader, rpcForChain } from '@/lib/org/treasuryReader'
 import { policyForRole, withinDailyCap } from '@/lib/org/rolePresets'
 import { recordSpendEvents, spentTodayAtomic, type SpendRow } from '@/lib/treasury/spendLog'
@@ -27,6 +28,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const { id } = await params
   return createHandler(
     async (r, ctx) => {
+      const opErr = await orgOperationGuard(r, ctx.json, { action: 'mintware-org-pay', method: 'POST', path: `/api/orgs/${id}/pay`, write: true })
+      if (opErr) return opErr
       const body = await r.clone().json().catch(() => ({}))
       const legs: Leg[] = Array.isArray(body.payments) ? body.payments : []
       if (legs.length === 0) return ctx.json({ error: 'payments[] required' }, 400)

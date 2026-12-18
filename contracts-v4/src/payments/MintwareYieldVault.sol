@@ -193,10 +193,8 @@ contract MintwareYieldVault is ERC4626, Ownable, Pausable, ReentrancyGuard {
         uint256 available = maxWithdraw(owner_);
         uint256 target = claim < available ? claim : available;
         uint256 taBefore = totalAssets();
-        (uint256 got, uint256 cost) = _pull(target);
-        assets_ = got;
-        uint256 burned = cost == 0 ? 0 : Math.mulDiv(cost, totalSupply() + VIRTUAL, taBefore + 1, Math.Rounding.Ceil);
-        if (burned > shares_) burned = shares_;
+        uint256 burned;
+        (assets_, burned) = _settleRedeem(shares_, target, taBefore);
         if (msg.sender != owner_ && allowed != type(uint256).max && burned < shares_) {
             _approve(owner_, msg.sender, allowed - burned);
         }
@@ -220,12 +218,28 @@ contract MintwareYieldVault is ERC4626, Ownable, Pausable, ReentrancyGuard {
         uint256 available = maxWithdraw(owner_);
         uint256 target = claim < available ? claim : available;
         uint256 taBefore = totalAssets();
-        uint256 cost;
-        (assets_, cost) = _pull(target);
-        uint256 burned = cost == 0 ? 0 : Math.mulDiv(cost, totalSupply() + VIRTUAL, taBefore + 1, Math.Rounding.Ceil);
-        if (burned > shares_) burned = shares_;
+        uint256 burned;
+        (assets_, burned) = _settleRedeem(shares_, target, taBefore);
         if (burned != 0) { _burn(owner_, burned); IERC20(asset()).safeTransfer(receiver, assets_); }
         emit Withdraw(msg.sender, receiver, owner_, assets_, burned);
+    }
+    /// @dev Pull `target` and size the share burn from its measured source cost. When the source's
+    ///      exit cost exceeds the value of `shares_` (e.g. an exit surcharge), the redeemer bears the
+    ///      excess exactly as in `withdraw()`: the payout is cut by the shortfall, which stays in the
+    ///      vault as cash, so remaining holders never fund it (self-audit RWAPAY-01).
+    function _settleRedeem(uint256 shares_, uint256 target, uint256 taBefore)
+        internal returns (uint256 assets_, uint256 burned)
+    {
+        uint256 cost;
+        (assets_, cost) = _pull(target);
+        uint256 supply = totalSupply() + VIRTUAL;
+        burned = cost == 0 ? 0 : Math.mulDiv(cost, supply, taBefore + 1, Math.Rounding.Ceil);
+        if (burned > shares_) {
+            uint256 shortfall = cost - Math.mulDiv(shares_, taBefore + 1, supply);
+            if (shortfall >= assets_) revert InsufficientLiquidity();
+            assets_ -= shortfall;
+            burned = shares_;
+        }
     }
     function _authorize(address owner_, uint256 shares_) internal {
         if (msg.sender != owner_) _spendAllowance(owner_, msg.sender, shares_);

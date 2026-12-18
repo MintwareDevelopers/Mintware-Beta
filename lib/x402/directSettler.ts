@@ -7,14 +7,16 @@
 //
 // This is the right settle model when the seller just wants the fee in a wallet. X402_SETTLE_PROVIDER=direct explicitly enables this payment flow.
 //
-// Self-guarding: before spending gas it re-checks the payload (recipient == payTo, amount, window) and the
-// EIP-3009 signature, so a bad request is rejected off-chain rather than reverting on-chain.
+// Self-guarding: before spending gas it re-checks the payload (recipient == payTo, amount, window), the
+// EIP-3009 signature and the asset (canonical USDC only), then simulates the transfer, so a bad or unfunded
+// request is rejected off-chain rather than reverting on-chain.
 
 import { createPublicClient, createWalletClient, http, defineChain, parseSignature, isAddress } from 'viem'
 import { getOracleSigner } from '@/lib/web3/oracleSigner'
+import { log } from '@/lib/logger'
 import { checkPayloadAgainst } from './protocol'
 import { verifyEip3009Authorization } from './verifyAuthorization'
-import { USDC_BY_NETWORK } from './config'
+import { USDC_BY_NETWORK, isPinnedAsset } from './networks'
 import type { Settler } from './facilitator'
 
 /** USDC EIP-3009 `transferWithAuthorization` (v,r,s form — universal across all EIP-3009 USDC tokens). */
@@ -63,6 +65,14 @@ export interface DirectSettleWriter {
   }): Promise<{ txHash: `0x${string}`; status: 'success' | 'reverted' }>
 }
 
+/** Thrown by a writer when the pre-broadcast simulation rejects the transfer (nothing was sent). */
+export class SimulationFailedError extends Error {
+  constructor(readonly cause: unknown) {
+    super('x402 transfer simulation failed')
+    this.name = 'SimulationFailedError'
+  }
+}
+
 const viemWriter: DirectSettleWriter = {
   async submit(i) {
     const chain = defineChain({
@@ -74,15 +84,24 @@ const viemWriter: DirectSettleWriter = {
     const account = await getOracleSigner('root')
     const walletClient = createWalletClient({ account, chain, transport: http(i.rpc) })
     const publicClient = createPublicClient({ chain, transport: http(i.rpc) })
-    const txHash = await walletClient.writeContract({
-      address: i.usdc,
-      abi: USDC_EIP3009_ABI,
-      functionName: 'transferWithAuthorization',
-      args: [i.from, i.to, i.value, i.validAfter, i.validBefore, i.nonce, i.v, i.r, i.s],
-      account,
-      chain,
-      gas: 150_000n,
-    })
+    // Simulate first (self-audit OFFCHAIN-MONEY-01): a transfer that cannot succeed — payer without the USDC,
+    // authorization nonce already used, bad signature — throws here and is never broadcast, so the gas payer
+    // is not made to mine doomed transactions. No fixed gas literal: writeContract estimates gas from the
+    // simulated request, which fails the same way if state changed in between.
+    let request
+    try {
+      ;({ request } = await publicClient.simulateContract({
+        address: i.usdc,
+        abi: USDC_EIP3009_ABI,
+        functionName: 'transferWithAuthorization',
+        args: [i.from, i.to, i.value, i.validAfter, i.validBefore, i.nonce, i.v, i.r, i.s],
+        account,
+        chain,
+      }))
+    } catch (e) {
+      throw new SimulationFailedError(e)
+    }
+    const txHash = await walletClient.writeContract(request)
     const receipt = await publicClient.waitForTransactionReceipt({ hash: txHash })
     return { txHash, status: receipt.status === 'success' ? 'success' : 'reverted' }
   },
@@ -98,6 +117,8 @@ export function directSettler(cfg: { writer?: DirectSettleWriter } = {}): Settle
 
       // Guard off-chain so a bad request never spends gas: recipient == payTo, amount/window (checkPayloadAgainst),
       // then the EIP-3009 signature itself. The USDC contract enforces the same on-chain as a backstop.
+      // Only ever call the network's canonical USDC — never a caller-supplied contract (OFFCHAIN-MONEY-03).
+      if (!isPinnedAsset(reqs.network, reqs.asset)) return { success: false, errorReason: 'unsupported_asset' }
       const now = Math.floor(Date.now() / 1000)
       const pre = checkPayloadAgainst(reqs, payload, now)
       if (!pre.ok) return { success: false, errorReason: pre.reason }
@@ -108,7 +129,7 @@ export function directSettler(cfg: { writer?: DirectSettleWriter } = {}): Settle
       const sigOk = await verifyEip3009Authorization({ network: reqs.network, asset: reqs.asset, authorization: auth, signature })
       if (!sigOk) return { success: false, errorReason: 'invalid_payment_signature' }
 
-      const usdc = (reqs.asset && isAddress(reqs.asset) ? reqs.asset : USDC_BY_NETWORK[reqs.network]) as `0x${string}` | undefined
+      const usdc = USDC_BY_NETWORK[reqs.network] as `0x${string}` | undefined
       if (!usdc || !isAddress(usdc)) return { success: false, errorReason: 'unknown_usdc_asset' }
 
       let value: bigint, validAfter: bigint, validBefore: bigint
@@ -150,7 +171,15 @@ export function directSettler(cfg: { writer?: DirectSettleWriter } = {}): Settle
         if (status !== 'success') return { success: false, txHash, errorReason: 'transfer_reverted' }
         return { success: true, txHash }
       } catch (e) {
-        return { success: false, errorReason: `transfer_failed:${String(e instanceof Error ? e.message : e)}` }
+        // Never echo the raw error: viem messages embed the RPC URL (which can carry a provider key) and node
+        // internals. Callers get a fixed reason code; the detail goes to the server log only (API-AUTH-03).
+        const simulation = e instanceof SimulationFailedError
+        const detail = simulation ? e.cause : e
+        log.warn('x402', simulation ? 'direct settle simulation failed' : 'direct settle transfer failed', {
+          err: String(detail instanceof Error ? detail.message : detail),
+          network: reqs.network,
+        })
+        return { success: false, errorReason: simulation ? 'simulation_failed' : 'transfer_failed' }
       }
     },
   }

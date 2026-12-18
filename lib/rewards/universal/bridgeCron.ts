@@ -1,5 +1,5 @@
 import { createSupabaseServiceClient } from '@/lib/web2/supabase'
-import { publishUniversalEpochToDistributor } from './distributionBridge'
+import { publishUniversalEpochToDistributor, universalPublishTarget } from './distributionBridge'
 
 export interface UniversalBridgeReportItem {
   epoch_id: string
@@ -29,8 +29,26 @@ export async function bridgeUniversalEpochsToDistributor(limit = 25): Promise<Un
     throw new Error(`[universalBridgeCron] failed to load bridgeable epochs: ${error.message}`)
   }
 
+  // Epochs linked to a distribution before signing (OFFCHAIN-MONEY-04 fix) whose signature or final write
+  // failed: resume them under their reserved epoch number. Only when this deployment publishes roots.
+  let resumable: Array<{ id: string }> = []
+  if (universalPublishTarget()) {
+    const { data: linked, error: linkedErr } = await supabase
+      .from('universal_reward_epochs')
+      .select('id')
+      .not('distribution_id', 'is', null)
+      .is('published_at', null)
+      .order('epoch_start', { ascending: true })
+      .limit(limit)
+    if (linkedErr) {
+      throw new Error(`[universalBridgeCron] failed to load unpublished linked epochs: ${linkedErr.message}`)
+    }
+    resumable = linked ?? []
+  }
+
+  const rows = [...(data ?? []), ...resumable]
   const results: UniversalBridgeReportItem[] = []
-  for (const row of data ?? []) {
+  for (const row of rows) {
     try {
       const result = await publishUniversalEpochToDistributor(row.id)
       results.push(result)
@@ -43,7 +61,7 @@ export async function bridgeUniversalEpochsToDistributor(limit = 25): Promise<Un
   }
 
   return {
-    attempted: (data ?? []).length,
+    attempted: rows.length,
     bridged: results.filter((item) => item.distribution_id).length,
     results,
   }

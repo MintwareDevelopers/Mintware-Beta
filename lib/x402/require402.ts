@@ -25,7 +25,7 @@ export interface Paid {
   payload: PaymentPayload
   payer?: string
   holdId?: string
-  /** The requirements this payment satisfied — pass to the facilitator's settle after serving. */
+  /** The requirements this payment satisfied — settle them (settleBeforeServe) BEFORE serving. */
   requirements: PaymentRequirements
 }
 
@@ -66,8 +66,9 @@ function challenge(cfg: Require402Config, error?: string): Unpaid {
 
 /**
  * Decide whether to serve. `paymentSignatureHeader` is the raw `PAYMENT-SIGNATURE` header value (or null).
- * On any problem the caller returns the `Unpaid` (402) verbatim; on success the caller serves the resource
- * and then calls `facilitator.settle(result.requirements, result.payload, result.holdId)`.
+ * On any problem the caller returns the `Unpaid` (402) verbatim. `paid: true` only means the payload is
+ * well-formed and correctly signed — NOT that the payer is funded or the nonce unused — so the caller must
+ * settle first (`settleBeforeServe` in ./settleBeforeServe) and serve only on success (OFFCHAIN-MONEY-01).
  */
 export async function require402(
   paymentSignatureHeader: string | null,

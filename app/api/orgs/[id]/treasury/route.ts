@@ -8,6 +8,7 @@
 
 import type { NextRequest } from 'next/server'
 import { createHandler } from '@/lib/web2/routeHandler'
+import { orgOperationGuard } from '@/lib/org/orgOperation'
 import { makeTreasuryReader, readSafeInfo, rpcForChain } from '@/lib/org/treasuryReader'
 
 export const dynamic = 'force-dynamic'
@@ -111,6 +112,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const { id } = await params
   return createHandler(
     async (r, ctx) => {
+      const opErr = await orgOperationGuard(r, ctx.json, { action: 'mintware-org-treasury', method: 'PATCH', path: `/api/orgs/${id}/treasury`, write: true })
+      if (opErr) return opErr
       const body = await r.clone().json().catch(() => ({}))
       const vault = String(body.treasuryVaultAddress ?? '').trim()
       const chainId = Number(body.treasuryChainId)

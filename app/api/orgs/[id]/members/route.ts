@@ -4,6 +4,7 @@
 
 import type { NextRequest } from 'next/server'
 import { createHandler } from '@/lib/web2/routeHandler'
+import { orgOperationGuard } from '@/lib/org/orgOperation'
 import { ROLE_PRESETS, type RolePreset } from '@/lib/org/rolePresets'
 
 export const dynamic = 'force-dynamic'
@@ -25,6 +26,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const { id } = await params
   return createHandler(
     async (_r, ctx) => {
+      const opErr = await orgOperationGuard(_r, ctx.json, { action: 'mintware-org-members-read', method: 'POST', path: `/api/orgs/${id}/members`, write: false })
+      if (opErr) return opErr
       const gate = await assertOwner(ctx, id)
       if (!gate.ok) return ctx.json({ error: gate.msg }, gate.code)
       const { data } = await ctx.supabase
@@ -34,7 +37,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         .order('invited_at', { ascending: true })
       return ctx.json({ members: data ?? [] })
     },
-    { auth: 'signed-message', action: 'mintware-org-members' },
+    { auth: 'signed-message', action: 'mintware-org-members-read' },
   )(req)
 }
 
@@ -42,6 +45,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const { id } = await params
   return createHandler(
     async (r, ctx) => {
+      const opErr = await orgOperationGuard(r, ctx.json, { action: 'mintware-org-members-update', method: 'PATCH', path: `/api/orgs/${id}/members`, write: true })
+      if (opErr) return opErr
       const gate = await assertOwner(ctx, id)
       if (!gate.ok) return ctx.json({ error: gate.msg }, gate.code)
       const body = await r.clone().json().catch(() => ({}))
@@ -53,6 +58,6 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       if (error) return ctx.json({ error: 'update failed' }, 500)
       return ctx.json({ ok: true, memberId, role })
     },
-    { auth: 'signed-message', action: 'mintware-org-members' },
+    { auth: 'signed-message', action: 'mintware-org-members-update' },
   )(req)
 }
