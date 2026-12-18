@@ -516,6 +516,58 @@
         "verified": "2026-12-16",
         "source": "scripts/ops/launch-lending-market.mjs (Privy-signed, 22/22 successful) + on-chain read-back",
         "note": "Owner-only counterparty depth for the WBTC/USDC test pool."
+      },
+      "MarketOpening_Example_Opening": {
+        "address": "0xF5d7d5bcECD6C0372921466523a91E9A120f444E",
+        "runtimeCodeHash": "0xc382c16ce2cfae9770e6d666c64768004f8e815513d09d54bd7671d75737bd7b",
+        "deployTx": "0x7e481c2c9519bcf70ff561cb37d2c393119c7594f031022995cf36f0aa6f63a0",
+        "chainId": 84532,
+        "status": "testnet, internal-audit-only",
+        "deployBlock": 73479923,
+        "note": "Example market opening (Northfield Solar test token, 1,000 NFS at about $0.10, cap $100.11, opens at $20, $50 per wallet, pairing closes 2026-12-25, team lock 90 days). Installed 2026-12-18 by scripts/ops/launch-market-opening.mjs, signed by the Privy RWA seat 0xAF8E…d5ca, 11/11 receipts successful; fork-rehearsed first. TESTNET ONLY, NO VALUE, internal audit only."
+      },
+      "MarketOpening_Example_Hook": {
+        "address": "0x3d590A2a5940B11c55b9DD84d03Ec11Cb3DDA880",
+        "runtimeCodeHash": "0xe743c54372b58ba63224d4c4cddda42716f29c88bc3864367f957b5056265816",
+        "deployTx": "0x083241e6e267fd6d7066e396027639588cb385aa984ffdc5b7fb7943b9d3f412",
+        "chainId": 84532,
+        "status": "testnet, internal-audit-only",
+        "deployBlock": 73479923,
+        "note": "Example market opening (Northfield Solar test token, 1,000 NFS at about $0.10, cap $100.11, opens at $20, $50 per wallet, pairing closes 2026-12-25, team lock 90 days). Installed 2026-12-18 by scripts/ops/launch-market-opening.mjs, signed by the Privy RWA seat 0xAF8E…d5ca, 11/11 receipts successful; fork-rehearsed first. TESTNET ONLY, NO VALUE, internal audit only."
+      },
+      "MarketOpening_Example_Engine": {
+        "address": "0xcf26FdA5f292187534eED2d841907036A620fCf6",
+        "runtimeCodeHash": "0x8926839978042591d79d47be5934402d2b8c9b577186f7a0be8e8ce142f6ea01",
+        "deployTx": "0x13a79a4aee83ff0a73f7ac95e87f253e2f9a0e75559fe512337379da164b4c75",
+        "chainId": 84532,
+        "status": "testnet, internal-audit-only",
+        "deployBlock": 73479923,
+        "note": "Example market opening (Northfield Solar test token, 1,000 NFS at about $0.10, cap $100.11, opens at $20, $50 per wallet, pairing closes 2026-12-25, team lock 90 days). Installed 2026-12-18 by scripts/ops/launch-market-opening.mjs, signed by the Privy RWA seat 0xAF8E…d5ca, 11/11 receipts successful; fork-rehearsed first. TESTNET ONLY, NO VALUE, internal audit only."
+      },
+      "MarketOpening_Example_Token": {
+        "address": "0x79643eD8c87c9BAab5A4aaDb1c279b2Bf2395c96",
+        "runtimeCodeHash": "0xbde0b07f1d23914f145ade09d89897e06bcb7ab8dff09dc1c5a26c2c120fb30f",
+        "deployTx": "0x5978fb02ed8458f3bf968e3779059ee38b2bc6deac4fff298ec543a6e98c4f15",
+        "chainId": 84532,
+        "status": "testnet, internal-audit-only",
+        "deployBlock": 73479923,
+        "note": "Example market opening (Northfield Solar test token, 1,000 NFS at about $0.10, cap $100.11, opens at $20, $50 per wallet, pairing closes 2026-12-25, team lock 90 days). Installed 2026-12-18 by scripts/ops/launch-market-opening.mjs, signed by the Privy RWA seat 0xAF8E…d5ca, 11/11 receipts successful; fork-rehearsed first. TESTNET ONLY, NO VALUE, internal audit only."
+      },
+      "MarketOpening_Example_IdleAdapter0": {
+        "address": "0x8E42847064EecCA2133067EE3cCEF381037aD9F2",
+        "runtimeCodeHash": "0xe6f61ed4c52ebf277c6d772ec88c150432354e7ce7a2f34f236b0dfc4000d5ae",
+        "chainId": 84532,
+        "status": "testnet, internal-audit-only",
+        "deployBlock": 73479923,
+        "note": "Example market opening (Northfield Solar test token, 1,000 NFS at about $0.10, cap $100.11, opens at $20, $50 per wallet, pairing closes 2026-12-25, team lock 90 days). Installed 2026-12-18 by scripts/ops/launch-market-opening.mjs, signed by the Privy RWA seat 0xAF8E…d5ca, 11/11 receipts successful; fork-rehearsed first. TESTNET ONLY, NO VALUE, internal audit only."
+      },
+      "MarketOpening_Example_IdleAdapter1": {
+        "address": "0x83a8F7E53eD99aD1ea08976eE9570a3eb14f0Db6",
+        "runtimeCodeHash": "0x3d4df7e69b96998fcaeaed0ef07947af6f7272f2d781569440ffabd21cf7302c",
+        "chainId": 84532,
+        "status": "testnet, internal-audit-only",
+        "deployBlock": 73479923,
+        "note": "Example market opening (Northfield Solar test token, 1,000 NFS at about $0.10, cap $100.11, opens at $20, $50 per wallet, pairing closes 2026-12-25, team lock 90 days). Installed 2026-12-18 by scripts/ops/launch-market-opening.mjs, signed by the Privy RWA seat 0xAF8E…d5ca, 11/11 receipts successful; fork-rehearsed first. TESTNET ONLY, NO VALUE, internal audit only."
       }
     },
     "robinhood-testnet": {

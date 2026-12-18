@@ -47,7 +47,8 @@ redirect (see `next.config.mjs`). The canonical route inventory is the AUTO bloc
   [`rules/rwa-liquidity.md`](rules/rwa-liquidity.md).
 - **Market openings** (2026-12-18) — the team puts up its token at a named price and the community pairs USDC up
   to a hard cap; at close the market opens in one step on the shared engine or everyone is refunded. Team locked
-  at least 90 days; everyone else in and out at any time. Contracts built and tested, not deployed; the page
+  at least 90 days; everyone else in and out at any time. Contracts built and tested; one example opening installed on Base Sepolia
+  2026-12-18 (`MarketOpening_Example_*` in `config/deployments.json`, pairing until 2026-12-25). The page
   `/app/openings/[slug]` (PR #626) shows a labelled example. Spec: `docs/developers/market-opening-spec.md`.
 - **Agent layer** (`lib/agentic`, 2026-12) — policy-bounded agents for monitoring, capital operations,
   RWA appraisal preparation, onboarding, holder servicing and NAV reporting, with a supervisor inbox,
@@ -114,6 +115,12 @@ _Source: `config/deployments.json` (the one committed deploy record). **No entry
 | `EthSeniorDemo_Settlement` | testnet · base-sepolia | `0x6d0a1520e47bAE8F5304859a6a0193dDa567A9E0` | deprecated |
 | `EthSeniorDemo_TreasuryVault` | testnet · base-sepolia | `0xb84776B8CB27C924A3B4e704C0FF826CB4A98A1c` | deprecated |
 | `EthSeniorDemo_YieldAdapter` | testnet · base-sepolia | `0xd01EcCF90Ac339B836c85e800ca11235D48F916f` | deprecated |
+| `MarketOpening_Example_Engine` | testnet · base-sepolia | `0xcf26FdA5f292187534eED2d841907036A620fCf6` | testnet, internal-audit-only |
+| `MarketOpening_Example_Hook` | testnet · base-sepolia | `0x3d590A2a5940B11c55b9DD84d03Ec11Cb3DDA880` | testnet, internal-audit-only |
+| `MarketOpening_Example_IdleAdapter0` | testnet · base-sepolia | `0x8E42847064EecCA2133067EE3cCEF381037aD9F2` | testnet, internal-audit-only |
+| `MarketOpening_Example_IdleAdapter1` | testnet · base-sepolia | `0x83a8F7E53eD99aD1ea08976eE9570a3eb14f0Db6` | testnet, internal-audit-only |
+| `MarketOpening_Example_Opening` | testnet · base-sepolia | `0xF5d7d5bcECD6C0372921466523a91E9A120f444E` | testnet, internal-audit-only |
+| `MarketOpening_Example_Token` | testnet · base-sepolia | `0x79643eD8c87c9BAab5A4aaDb1c279b2Bf2395c96` | testnet, internal-audit-only |
 | `MarketSeed_Lending` | testnet · base-sepolia | `0x711564C0495C24260a8C95eA494FcC4E5431c377` | testnet, internal-audit-only |
 | `MintwareEthSettlement` | testnet · base-sepolia | `0x20140811123db9C00CA1dF1023BA4fE758B98c5F` | testnet |
 | `MintwareFixedTestMark` | testnet · base-sepolia | `0x11fbbDC9954A2Ca6C1eA9E5786d3725d7803dC8D` | testnet |
@@ -163,7 +170,7 @@ _Source: `config/deployments.json` (the one committed deploy record). **No entry
 | `ULVHook` | testnet · base-sepolia | `0x9f3c27B16e152f8dbf2A16Ce7DA4045Bd6100AC8` | deprecated |
 | `ULVVault` | testnet · base-sepolia | `0x6c0D6460b7Eb094864F6b557506f5519B0c75132` | deprecated |
 
-**61 recorded with a full address, 1 flagged as a GAP** (truncated in the rules — complete from the broadcast).
+**67 recorded with a full address, 1 flagged as a GAP** (truncated in the rules — complete from the broadcast).
 **20 of 26 `src` contracts have NO deploy record** (testnet-only stack, libraries, abstracts, or genuinely undeployed — assume NOT deployed unless listed above).
 <!-- /AUTO:build-status -->
 

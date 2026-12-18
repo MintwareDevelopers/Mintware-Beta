@@ -1,6 +1,9 @@
 # Market opening — contracts
 
-Status: built and tested locally, 2026-12-18. Not deployed. Testnet first; external audit gates real value.
+Status: merged 2026-12-18 (PR #627). One example opening installed on Base Sepolia the same day by
+`scripts/ops/launch-market-opening.mjs` (Privy-signed, fork-rehearsed by
+`contracts-v4/test/fork/MarketOpeningBaseSepoliaFork.t.sol`); addresses in `config/deployments.json`
+(`MarketOpening_Example_*`). Testnet only; external audit gates real value.
 
 Owner decisions (2026-12-18): revive community-matched openings as a small stage in front of the shared
 MarketEngine, not by restoring the deleted `MintwareMatchedLiquidityVault` (on `archive/2026-10-pre-engine`).
