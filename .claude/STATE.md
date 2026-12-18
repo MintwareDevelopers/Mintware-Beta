@@ -263,6 +263,7 @@ _Source: `config/deployments.json` (the one committed deploy record). **No entry
 | `/app/rwas/wrap/[wrapper]` | `app/app/(personal)/rwas/wrap/[wrapper]/page.tsx` |
 | `/app/start` | `app/app/start/page.tsx` |
 | `/app/swap` | `app/app/(personal)/swap/page.tsx` |
+| `/audit` | `app/audit/page.tsx` |
 | `/cards` | `app/cards/page.tsx` |
 | `/dataroom` | `app/dataroom/page.tsx` |
 | `/deck` | `app/deck/page.tsx` |
