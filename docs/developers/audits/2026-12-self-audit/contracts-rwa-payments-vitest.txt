@@ -1,0 +1,63 @@
+
+ RUN  v4.1.0 /Users/nicolasrobinson/Downloads/Mintware Phase 1 app Build/.claude/worktrees/self-audit
+
+ ❯ lib/__self_audit_2026_12__/contracts-rwa-payments.test.ts (3 tests | 3 failed) 16ms
+     × rounded allocations must not exceed the funded token pot 12ms
+     × a failed proof persistence must not be reported as closed 2ms
+     × a retry must not replace proofs for an already confirmed on-chain root 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  lib/__self_audit_2026_12__/contracts-rwa-payments.test.ts > contracts-rwa-payments audit reproductions > rounded allocations must not exceed the funded token pot
+AssertionError: expected 3 to be less than or equal to 2
+ ❯ lib/__self_audit_2026_12__/contracts-rwa-payments.test.ts:73:36
+     71|     const allocation = computeWeightedDistribution(lps, { amount0: 0.0…
+     72|     const tree = buildTwoTokenMerkleTree(allocation.entries, 6, 6)
+     73|     expect(BigInt(tree.total0Wei)).toBeLessThanOrEqual(2n)
+       |                                    ^
+     74|   })
+     75|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  lib/__self_audit_2026_12__/contracts-rwa-payments.test.ts > contracts-rwa-payments audit reproductions > a failed proof persistence must not be reported as closed
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ lib/__self_audit_2026_12__/contracts-rwa-payments.test.ts:80:27
+     78|     const result = await h.run()
+     79|     expect(h.persisted()).toBeUndefined()
+     80|     expect(result.closed).toBe(0)
+       |                           ^
+     81|   })
+     82|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  lib/__self_audit_2026_12__/contracts-rwa-payments.test.ts > contracts-rwa-payments audit reproductions > a retry must not replace proofs for an already confirmed on-chain root
+AssertionError: expected '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb…' to be '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…' // Object.is equality
+
+Expected: "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+Received: "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+
+ ❯ lib/__self_audit_2026_12__/contracts-rwa-payments.test.ts:94:39
+     92|     // can still return its hash. No receipt/reconciliation is request…
+     93|     await h.run()
+     94|     expect(h.persisted().merkle_root).toBe(confirmedRoot)
+       |                                       ^
+     95|   })
+     96| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 6 passed (7)
+      Tests  3 failed | 43 passed (46)
+   Start at  15:54:55
+   Duration  1.85s (transform 620ms, setup 0ms, import 3.60s, tests 111ms, environment 1ms)
+

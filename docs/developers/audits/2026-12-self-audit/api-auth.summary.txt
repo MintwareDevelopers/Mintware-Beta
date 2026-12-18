@@ -1,0 +1,3 @@
+api-auth: 0 critical, 0 high, 3 medium, 5 low, 2 info
+Top: API-AUTH-01 public x402 settle drives root gas payer at arbitrary contracts on Base mainnet; API-AUTH-02 x402 score served on signature-only check (empty wallet + replay, gas burn); API-AUTH-05 paid score free and unthrottled at score-v2
+PoCs: pnpm exec vitest run lib/__self_audit_2026_12__/apiAuth (9 passed)

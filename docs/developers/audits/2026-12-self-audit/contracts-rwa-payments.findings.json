@@ -1,0 +1,139 @@
+[
+  {
+    "id": "RWAPAY-01",
+    "title": "Earn vault redeem()/gatewayRedeem() socialise source exit surcharges to remaining holders",
+    "severity": "medium",
+    "confidence": "confirmed",
+    "files": [
+      "contracts-v4/src/payments/MintwareYieldVault.sol:192",
+      "contracts-v4/src/payments/MintwareYieldVault.sol:198",
+      "contracts-v4/src/payments/MintwareYieldVault.sol:199",
+      "contracts-v4/src/payments/MintwareYieldVault.sol:219",
+      "contracts-v4/src/payments/MintwareYieldVault.sol:226",
+      "contracts-v4/src/payments/MintwareYieldVault.sol:243"
+    ],
+    "summary": "redeem() and _redeemFor() target the full previewRedeem(shares_) claim, measure the source-side cost of delivering it, convert that cost into shares, then cap the burn at shares_. When the yield source debits more NAV than it delivers (an exit surcharge / non-linear exit cost), the required burn exceeds shares_, the excess is silently capped away, and the NAV loss falls on every other holder. withdraw() charges the exiter instead (reverts), and the repo's own test test_withdraw_source_surcharge_does_not_reduce_remaining_holders_value states the intended invariant; redeem and the gateway refill path violate it for partial as well as full redemptions.",
+    "impact": "Bounded value transfer from remaining Earn holders to redeemers (and to card-refill members) equal to the source's exit cost on every redeem/refill. With a 1% surcharge, a 500-unit partial redeem by Alice cost Bob 3.33 units of a 1000-unit position. Requires a source whose exit debit exceeds delivered assets; a linear-fee ERC-4626 source valued by previewRedeem does not trigger it.",
+    "reproduction": "contracts-v4/test/self-audit-2026-12/RwaPayFindings.t.sol (RwaPayEarnTest::test_RWAPAY01_*; control test_control_withdraw_charges_exiter passes). forge test --out docs/developers/audits/2026-12-self-audit/rwa-payments-forge-out --cache-path docs/developers/audits/2026-12-self-audit/rwa-payments-forge-cache --match-path 'contracts-v4/test/self-audit-2026-12/RwaPay*'. Output: docs/developers/audits/2026-12-self-audit/contracts-rwa-payments-forge-poc2.txt",
+    "fix_direction": "When the cost-derived burn exceeds shares_, reduce the pulled target (iterate or pull min(claim, value of shares_ net of measured cost)) or revert, so the redeemer bears the source cost exactly as withdraw() does.",
+    "prior_ref": null
+  },
+  {
+    "id": "RWAPAY-02",
+    "title": "Gateway Refilled event reports requested shares, not shares burned",
+    "severity": "low",
+    "confidence": "confirmed",
+    "files": [
+      "contracts-v4/src/payments/MintwarePaymentGateway.sol:115",
+      "contracts-v4/src/payments/MintwarePaymentGateway.sol:116",
+      "contracts-v4/src/payments/MintwarePaymentGateway.sol:120"
+    ],
+    "summary": "refill() sets burned = shares (the capped request) before calling gatewayRedeem, which can burn fewer shares on an illiquid source (it burns only shares backing what it obtained). The Refilled event's sharesBurned field therefore overstates the burn.",
+    "impact": "Off-chain reconciliation of member share balances / card-buffer ledgers driven by the event is wrong by up to the unfilled portion (5x in the PoC). No direct on-chain loss.",
+    "reproduction": "RwaPayEarnTest::test_RWAPAY02_partial_refill_event_reports_actual_burn (reported 500e9 vs actual 100e9).",
+    "fix_direction": "Measure the member's share balance before/after gatewayRedeem (or have gatewayRedeem return burned shares) and emit the measured value.",
+    "prior_ref": null
+  },
+  {
+    "id": "RWAPAY-03",
+    "title": "Weighted epoch close cron reports success without confirming the tx or the proof persistence",
+    "severity": "medium",
+    "confidence": "confirmed",
+    "files": [
+      "app/api/(rewards)/cron/vault-weighted-epoch-close/route.ts:130",
+      "app/api/(rewards)/cron/vault-weighted-epoch-close/route.ts:141",
+      "app/api/(rewards)/cron/vault-weighted-epoch-close/route.ts:156",
+      "lib/rewards/vault/weightedEpochCloser.ts:131",
+      "app/api/(rewards)/cron/vault-weighted-epoch-close/route.ts:97"
+    ],
+    "summary": "The cron submits closeEpoch, never waits for a receipt, then upserts the Merkle tree into vault_weighted_epochs without checking the returned error, and counts the vault as closed. If the write fails after the on-chain close succeeds, the root is committed on-chain but the proofs exist nowhere. The tree cannot be rebuilt deterministically: daysHeld uses Date.now() and percentiles are fetched live, so a later rebuild yields a different root. Conversely a reverted close is still persisted and reported as closed.",
+    "impact": "LP rewards for that epoch become unclaimable through the app; after the 90-day window they are swept to the funder-of-record. Monitoring sees 'closed'. Pre-enable today: the distributor is not in config/deployments.json and nothing populates vault_lp_positions, so the cron currently no-ops.",
+    "reproduction": "lib/__self_audit_2026_12__/rwaPayWeightedEpoch.test.ts 'RWAPAY-03' (pnpm exec vitest run lib/__self_audit_2026_12__/rwaPayWeightedEpoch.test.ts). Output: contracts-rwa-payments-vitest2.txt",
+    "fix_direction": "Persist the signed tree (status=pending) before submission, wait for the receipt, mark confirmed only on status=success, check every Supabase error, and snapshot inputs (block/time) so the tree is reproducible.",
+    "prior_ref": null
+  },
+  {
+    "id": "RWAPAY-04",
+    "title": "Per-leaf Math.round lets signed totals exceed the funded pot",
+    "severity": "low",
+    "confidence": "confirmed",
+    "files": [
+      "lib/rewards/vault/twoTokenMerkleBuilder.ts:39",
+      "lib/rewards/vault/twoTokenMerkleBuilder.ts:42",
+      "lib/rewards/vault/twoTokenMerkleBuilder.ts:89",
+      "app/api/(rewards)/cron/vault-weighted-epoch-close/route.ts:120",
+      "contracts-v4/src/MintwareWeightedDistributor.sol:256"
+    ],
+    "summary": "toWei rounds each wallet's float allocation to nearest, so the sum of leaves can exceed the pot by up to n/2 wei (3 wei allocated from a 2 wei pot in the PoC). Float math on amount*10**18 above 2^53 adds further imprecision, and the pot itself is read from social_vaults.fees0/fees1 floats rather than the on-chain Epoch.pot0/pot1.",
+    "impact": "The contract's C5 guard reverts closeEpoch with OverAllocated, so no funds are lost, but the epoch cannot close until someone over-funds it; combined with RWAPAY-05 the rail stalls.",
+    "reproduction": "rwaPayWeightedEpoch.test.ts 'RWAPAY-04'.",
+    "fix_direction": "Do allocation in integer wei against the on-chain pot read from getEpoch, floor every leaf, and assert sum <= pot before signing.",
+    "prior_ref": null
+  },
+  {
+    "id": "RWAPAY-05",
+    "title": "Cron never reconciles the epoch number; later runs sign stale epochs and can overwrite confirmed proofs",
+    "severity": "low",
+    "confidence": "likely",
+    "files": [
+      "app/api/(rewards)/cron/vault-weighted-epoch-close/route.ts:71",
+      "app/api/(rewards)/cron/vault-weighted-epoch-close/route.ts:117",
+      "app/api/(rewards)/cron/vault-weighted-epoch-close/route.ts:153",
+      "contracts-v4/src/MintwareWeightedDistributor.sol:233",
+      "contracts-v4/src/MintwareWeightedDistributor.sol:267"
+    ],
+    "summary": "The contract opens epoch N+1 on every close, but no code anywhere updates social_vaults.current_epoch (or fees0/fees1/epoch_ends_at; the cron does not filter on epoch_ends_at). After the first close, every later run signs for epoch N, which fails on-chain. If a later run's submission returns a hash (pending first tx, RPC that does not simulate), the upsert on (vault_id, epoch_number) replaces the confirmed epoch's claim_index with a tree for a root that never landed.",
+    "impact": "Reward rail liveness: epochs after the first never close via the cron, and funds funded into them cannot be swept because sweep requires a closed epoch (manual oracle signing is the only recovery). In the overwrite case, already-closed rewards lose their served proofs.",
+    "reproduction": "rwaPayWeightedEpoch.test.ts 'RWAPAY-05' tests (no social_vaults update after close; second run overwrites merkle_root). Not reproduced: whether viem writeContract returns a hash for a reverting close depends on gas estimation; with default estimation it throws, so the overwrite needs a pending or non-simulated submission.",
+    "fix_direction": "Read currentEpoch(vaultId) and getEpoch from the contract as the source of truth, skip epochs not yet due, and make the persisted row insert-only once confirmed.",
+    "prior_ref": null
+  },
+  {
+    "id": "RWAPAY-06",
+    "title": "RWA wrapper exact-quote fulfillRedeem can be griefed by a small donation during a shortfall",
+    "severity": "low",
+    "confidence": "confirmed",
+    "files": [
+      "contracts-v4/src/rwa/MintwareRwaWrapper.sol:336",
+      "contracts-v4/src/rwa/MintwareRwaWrapper.sol:156",
+      "contracts-v4/src/rwa/MintwareRwaWrapper.sol:280"
+    ],
+    "summary": "fulfillRedeem requires assets == convertToAssets(shares) exactly. During a shortfall convertToAssets depends on the raw underlying balance, so any eligible holder can front-run the issuer's transaction with a small transfer to the wrapper and make it revert InvalidAmount.",
+    "impact": "Repeated griefing delays async redemptions while the wrapper is under-backed (when holders most want out). Cost to the attacker is the donated units, which accrue to remaining holders. No theft.",
+    "reproduction": "RwaPayWrapperTest::test_RWAPAY06_fulfil_quote_not_griefable_by_donation (2-unit donation, reverts InvalidAmount).",
+    "fix_direction": "Accept a min-assets bound (assets >= minAssets, assets computed on-chain) or a tolerance band instead of exact equality, preserving the no-preferential-rate property.",
+    "prior_ref": null
+  },
+  {
+    "id": "RWAPAY-07",
+    "title": "Distributor owner can hold a pause across the claim window and sweep allocated rewards to itself",
+    "severity": "low",
+    "confidence": "confirmed",
+    "files": [
+      "contracts-v4/src/lib/MWGuardianPausable.sol",
+      "contracts-v4/src/MintwareWeightedDistributor.sol:280",
+      "contracts-v4/src/MintwareWeightedDistributor.sol:322",
+      "contracts-v4/src/MintwareWeightedDistributor.sol:335"
+    ],
+    "summary": "claim and sweep share one pause. The 90-day CLAIM_EXPIRY keeps running while paused, setMaxPauseDuration(0) disables the auto-unpause instantly (no timelock), and sweep is permissionless and sends pot - claimed, including allocated-but-unclaimed leaves, to the funder-of-record (the registrar or owner).",
+    "impact": "Privileged-role abuse beyond the documented kill-switch: the owner (or a compromised owner key) can confiscate an epoch's committed rewards. The trust model describes the pause as protective, not as a path to sweep.",
+    "reproduction": "RwaPayDistributorTest::test_RWAPAY07_pause_cannot_consume_claim_window (claim reverts AlreadySwept).",
+    "fix_direction": "Extend expiry by time spent paused (or block sweep for a grace period after unpause), and timelock setMaxPauseDuration.",
+    "prior_ref": null
+  },
+  {
+    "id": "RWAPAY-08",
+    "title": "Oracle key-role documentation disagrees with the weighted close signer",
+    "severity": "info",
+    "confidence": "confirmed",
+    "files": [
+      "lib/web3/oracleKeys.ts:15",
+      "lib/rewards/vault/weightedEpochOrchestrator.ts:121"
+    ],
+    "summary": "oracleKeys.ts says WeightedDistributor closes are signed by the 'root' role, but buildAndSignWeightedEpoch uses getOracleSigner('weight'). The deployed distributor's oracleSigner must match the 'weight' seat or every close fails.",
+    "impact": "Operator misconfiguration risk and confusion during key-seat separation; no direct exploit.",
+    "reproduction": "Code reading.",
+    "fix_direction": "Pick one role, document it in one place, and assert the distributor's oracleSigner equals the resolved signer before submitting.",
+    "prior_ref": null
+  }
+]

@@ -1,0 +1,239 @@
+[
+  {
+    "id": "CLAIMS-01",
+    "title": "Unconditional exit promises exceed the supported withdrawal behavior",
+    "severity": "info",
+    "confidence": "confirmed",
+    "files": [
+      "app/page.tsx:23",
+      "components/site/HomeVisuals.tsx:157",
+      "docs/product/framing-and-messaging.md:22",
+      ".claude/STATE.md:37",
+      "contracts-v4/src/vaults/MintwareMarketEngineCore.sol:599",
+      "contracts-v4/src/vaults/MintwareMarketEngineCore.sol:660",
+      "contracts-v4/src/vaults/MintwareMarketEngineCore.sol:825",
+      "contracts-v4/src/payments/MintwareYieldVault.sol:170",
+      "components/docs/TrustDocs.tsx:13"
+    ],
+    "summary": "The homepage promises users can always take out and the shared exit panel says 'Paid in part, never stuck'. The canonical messaging document says withdrawals remain available with a stale mark and describes illiquid Earn exits generically as partial payments. MarketEngine still requires readable adapter NAV, fee collection and deliverable tokens; incomplete delivery needs a usable mark and deviation checks. Earn withdraw requires the full requested assets, whereas redeem supports partial delivery.",
+    "impact": "Users can mistake permission to request an exit for guaranteed liquidity, including during source outages. This finding concerns unsupported assurances, not a newly demonstrated contract freeze or theft.",
+    "reproduction": "Confirmed by static comparison of the cited promises with the explicit AdapterNavUnavailable, ExitMarkUnavailable, zero-payout and InsufficientLiquidity branches. No contract runtime failure or exploit was executed.",
+    "fix_direction": "Say exits are not blocked by the engine pause but remain subject to token, pool, adapter and valuation availability. Distinguish full in-kind exits, conditional partial exits, and Earn withdraw versus redeem.",
+    "prior_ref": "2026-09-08-hacken-style-contracts F-02 / D-2 (recurring unconditional-exit claim only; retired exploit not rerun)"
+  },
+  {
+    "id": "CLAIMS-02",
+    "title": "Custody copy omits operator discretion over pooled assets",
+    "severity": "info",
+    "confidence": "confirmed",
+    "files": [
+      "app/legal/page.tsx:44",
+      "app/legal/page.tsx:72",
+      "app/legal/page.tsx:87",
+      "app/issuers/page.tsx:72",
+      "contracts-v4/src/vaults/MintwareMarketEngineCore.sol:340",
+      "contracts-v4/src/vaults/MintwareMarketEngineCore.sol:379",
+      "contracts-v4/src/vaults/MintwareMarketEngineCore.sol:441",
+      "contracts-v4/src/vaults/MintwareMarketLifecycleModule.sol:197",
+      "components/docs/TrustDocs.tsx:35"
+    ],
+    "summary": "The legal page denies discretionary authority and pooled user money; issuer copy says Mintware cannot move what holders put in. Users instead transfer assets into a pooled engine whose owner chooses allocation, recalls, bounded swaps and liquidity deployment. The security reference also says there is no separate keeper role despite the current module's owner-configured, timelocked keeper identity and capital operations.",
+    "impact": "Readers lack an accurate account of who can change portfolio exposure after entry. This is an operational trust disclosure mismatch; it does not establish arbitrary asset seizure, possession of user wallet keys, or a legal custody classification.",
+    "reproduction": "Static call-flow review: deposited tokens enter engine custody; onlyOwnerOrSelf allocation/deployment operates the pooled balance without collecting fresh approvals from each holder. The current lifecycle module exposes keeperConfigure and keeper allocation/deployment. No transactions or role-abuse reproduction were attempted.",
+    "fix_direction": "Separate wallet-key control and ownership of shares from operator control of pooled capital. Document owner and keeper powers, their bounds, and which deployed versions actually include them.",
+    "prior_ref": null
+  },
+  {
+    "id": "CLAIMS-03",
+    "title": "Proof page labels an unknown lending source as trading fees",
+    "severity": "info",
+    "confidence": "confirmed",
+    "files": [
+      "app/proof/page.tsx:15",
+      "components/site/ProofMarkets.tsx:26",
+      "app/api/gateway/markets/route.ts:31",
+      "lib/gateway/lending.ts:18",
+      "lib/gateway/lending.ts:32"
+    ],
+    "summary": "The proof page promises source information read from the network, but its conditional renders 'Trading fees' for both null and 'unknown' lending. The API explicitly distinguishes no lending from an unreadable or unrecognized lending source.",
+    "impact": "A failed dependency read hides uncertainty about lending exposure behind a positive source label. No change in transaction authorization or fund movement is established.",
+    "reproduction": "node docs/developers/audits/2026-12-self-audit/claims-evidence.cjs — the actual ProofMarkets TSX is transpiled and rendered with a mocked useMarkets result containing lending:'unknown'. The expected unknown disclosure fails; actual label is Trading fees. Known Aave rendering passes.",
+    "fix_direction": "Render a separate unknown/unavailable earnings-source state. Preserve the API's distinction between null and unknown through the proof view.",
+    "prior_ref": null
+  },
+  {
+    "id": "CLAIMS-04",
+    "title": "Current risk and yield disclosures still describe all adapters as idle",
+    "severity": "info",
+    "confidence": "confirmed",
+    "files": [
+      ".claude/STATE.md:15",
+      "app/legal/page.tsx:51",
+      "app/risk-disclosures/page.tsx:92",
+      "components/docs/EngineDocs.tsx:45",
+      "components/docs/TrustDocs.tsx:19",
+      "config/deployments.json:473",
+      "config/deployments.json:490",
+      "contracts-v4/src/vaults/AaveV3YieldAdapter.sol:110"
+    ],
+    "summary": "STATE says earnings are fees only and lending is not switched on while naming an exception in the same sentence. Legal bright line 4, risk disclosures and engine/risk docs still describe current adapters as custody-only or external lending as future. The manifest records the WBTC/USDC test market lending spare dollars through Aave and production registry admission on December 17; current Aave adapter code supplies funds to the lending pool.",
+    "impact": "Users are given inconsistent information about the source of test-market returns and current lender liquidity, solvency and availability dependencies. Correct lending language elsewhere does not reconcile the conflicting disclosures.",
+    "reproduction": "Static record/code comparison: config/deployments.json:481 describes the Aave market and :498 its Aave adapter; compare the blanket no-lending statements and the adapter supply implementation. This run did not reverify the recorded chain state.",
+    "fix_direction": "Describe yield per market and adapter, including the one current Aave test market, and state lender risks in present tense for that market. Remove contradictory global idle-only wording.",
+    "prior_ref": null
+  },
+  {
+    "id": "CLAIMS-05",
+    "title": "Current contract reference omits active records and describes the superseded mark",
+    "severity": "info",
+    "confidence": "confirmed",
+    "files": [
+      "components/docs/deployments.ts:9",
+      "components/docs/deployments.ts:22",
+      "components/docs/ContractsDocs.tsx:21",
+      "components/docs/ValuationDocs.tsx:7",
+      "components/docs/Overview.tsx:35",
+      ".claude/rules/lp-gateway.md:23",
+      "config/deployments.json:31",
+      "config/deployments.json:428",
+      "config/deployments.json:473"
+    ],
+    "summary": "The public contract selector accepts only exact status strings live/testnet and its family regex excludes the lending engine and Chainlink mark. Current records use 'testnet, internal-audit-only', so even the current Base Sepolia engine and its adapters disappear. The reference says no Chainlink mark is recorded, valuation/overview copy describes fixed marks, and the LP rule points at a superseded Base engine, despite the December 14 Chainlink replacement record.",
+    "impact": "Integrators cannot discover the current contracts from the purported current reference and can form the wrong oracle/dependency model. This is not evidence that all recorded contracts are admitted to the public market registry.",
+    "reproduction": "node docs/developers/audits/2026-12-self-audit/claims-evidence.cjs — actual deployments.ts selection omits MintwareMarketEngine, MintwareMarketEngine_Lending and ChainlinkUsdRatioMarketMark on Base Sepolia; all three assertions fail. A separate assertion confirms the stale no-entry sentence. Pending deployments remain correctly excluded.",
+    "fix_direction": "Model environment and audit status separately or explicitly normalize combined statuses; admit all current product families. Generate oracle/setup descriptions from the matching deployment record and retain registry-admission distinctions.",
+    "prior_ref": null
+  },
+  {
+    "id": "CLAIMS-06",
+    "title": "Current documentation still advertises retired earning mechanics",
+    "severity": "info",
+    "confidence": "confirmed",
+    "files": [
+      "docs/README.md:26",
+      "docs/README.md:50",
+      "docs/SUMMARY.md:17",
+      "docs/vaults/overview.md:9",
+      "docs/vaults/overview.md:32",
+      "docs/vaults/overview.md:51",
+      ".claude/rules/agents.md:3",
+      ".claude/rules/agents.md:82",
+      ".claude/STATE.md:63",
+      "config/deployments.json:166",
+      "lib/x402/config.ts:1"
+    ],
+    "summary": "The unarchived docs entry point and linked vault overview still present Growth reputation multipliers, lock tiers, automatic idle yield and ULV as today's test product. The routed agents rule says parked USDC earns and spends in place on the Arc/YPN design. STATE retires those mechanics; the current MarketEngine uses proportional shares, AgentParkVault is recorded as idle/no-yield, and active direct x402 pays from the wallet.",
+    "impact": "Readers are promised unsupported earning, weighting and spendability behavior. Testnet disclaimers do not make the retired architecture a current implementation.",
+    "reproduction": "Read the current docs entry point and its SUMMARY-linked vault page, then compare STATE retirement status, the AgentParkVault record and active x402 configuration. No retired source or archived mechanism was tested or reported as an active vulnerability.",
+    "fix_direction": "Rewrite the current overview/routed rules around MarketEngine, current Earn and direct x402. Archive or prominently label the obsolete product descriptions and remove them from current navigation.",
+    "prior_ref": null
+  },
+  {
+    "id": "CLAIMS-07",
+    "title": "Swap docs promise cross-chain execution and fee-neutral best execution",
+    "severity": "info",
+    "confidence": "confirmed",
+    "files": [
+      "docs/README.md:23",
+      "docs/swap/overview.md:3",
+      "docs/swap/overview.md:18",
+      "docs/swap/overview.md:64",
+      "app/api/(web2)/swap/quote/route.ts:14",
+      "app/api/(web2)/swap/quote/route.ts:49",
+      "app/api/(web2)/swap/quote/route.ts:63",
+      "components/docs/ProductDocs.tsx:9"
+    ],
+    "summary": "The docs' live-service descriptions promise cross-chain swaps, an always-present platform fee, and no worse received amount than direct aggregator execution. The current quote API has one chainId and sets fromChain and toChain identically. Its 0.5% fee is conditional on treasury/integrator configuration, and it does not compare against a direct fee-free quote or enforce a price-parity guarantee.",
+    "impact": "Users can misunderstand supported transfer routes and costs on the real-money swap surface. No actual price disadvantage or production fee configuration was measured in this offline review.",
+    "reproduction": "Static comparison of the quote parameter construction and conditional fee branch against the documented promises. No LI.FI requests, paid APIs or live swaps were made.",
+    "fix_direction": "State same-chain routing, the conditional configured platform fee and quote-specific execution limits. Remove unverified best-price/fee-neutral guarantees unless enforced by an explicit comparison.",
+    "prior_ref": null
+  },
+  {
+    "id": "CLAIMS-08",
+    "title": "Agent liveness and scheduler descriptions disagree with configured behavior",
+    "severity": "info",
+    "confidence": "confirmed",
+    "files": [
+      ".claude/STATE.md:50",
+      "docs/agentic/README.md:7",
+      ".claude/rules/deployments.md:45",
+      "vercel.json:26",
+      ".github/workflows/agentic-supervisor.yml:5",
+      "lib/agentic/supervisor/serverless.ts:17",
+      "scripts/agentic/scheduled-runner.ts:21",
+      "app/app/agentic/layout.tsx:10",
+      "app/agents/page.tsx:55",
+      "app/agents/page.tsx:65",
+      "lib/x402/config.ts:23",
+      "app/api/x402/score/route.ts:23"
+    ],
+    "summary": "STATE/agent README say there is no scheduler; the repository commits a daily Vercel cron and a 15-minute GitHub workflow. Deployment prose incorrectly calls Vercel 15-minute. Production pages are feature/session-gated rather than universally 404. Separately, public agent copy unconditionally says scheduled monitoring and the x402 score seller are live, while runner/seller implementations can be disabled or unconfigured and no matching runtime acceptance evidence was established.",
+    "impact": "Operators can expect a nonexistent monitoring cadence or misread default-off as a hard production ban. Users receive an unconditional availability claim for runtime-configured services. This does not prove the actual production services are down or enabled.",
+    "reproduction": "Confirmed static schedule and gate comparison: vercel.json is 45 5 * * *, GitHub is */15 * * * *, serverlessRun returns disabled without opt-in, and score returns 503 without required configuration. Actual hosted enablement, migration application and successful runs were not reproduced because production access is prohibited.",
+    "fix_direction": "Distinguish implemented, scheduled, enabled and recently observed healthy states. Reconcile the two schedules and production gate wording; qualify public live labels with dated operational evidence or readiness-derived status.",
+    "prior_ref": null
+  },
+  {
+    "id": "CLAIMS-09",
+    "title": "Permanent unchangeable agent-record wording exceeds the documented storage guarantee",
+    "severity": "info",
+    "confidence": "likely",
+    "files": [
+      "app/proof/page.tsx:22",
+      "app/agents/page.tsx:55",
+      "app/agents/page.tsx:59",
+      "lib/agentic/ops/store.ts:57",
+      "lib/agentic/ops/supabase-store.ts:35",
+      "supabase/migrations/20261214203006_agentic_ops_journal.sql:23",
+      "supabase/migrations/20261214203006_agentic_ops_journal.sql:35"
+    ],
+    "summary": "Marketing promises a permanent record that cannot be changed. The inspected mechanism is append-only application storage: hosted PostgreSQL privileges/triggers plus an append RPC, or local fsynced JSONL. It establishes useful restrictions on application writers, but no independent immutable anchor or permanent retention guarantee was found in these paths or the reviewed operational records.",
+    "impact": "Readers can infer stronger durability and independence from the operator than the records establish. This is a qualification gap, not a demonstrated bypass of the database protections or evidence of altered records.",
+    "reproduction": "Not reproduced as record tampering: database/file administration, production installation and backups were not inspected or changed. Static review confirms the append-only application mechanisms; the broader permanence claim remains unsupported, so confidence is likely.",
+    "fix_direction": "Describe an append-only operational journal and its administration/retention boundaries. Use absolute permanence language only if an independently verifiable storage and retention commitment supports it.",
+    "prior_ref": null
+  },
+  {
+    "id": "CLAIMS-10",
+    "title": "Attribution documentation overstates independence and resistance to fabricated evidence",
+    "severity": "info",
+    "confidence": "confirmed",
+    "files": [
+      "docs/ai-attribution/overview.md:14",
+      "docs/ai-attribution/overview.md:15",
+      "docs/ai-attribution/overview.md:42",
+      "docs/ai-attribution/overview.md:53",
+      "contracts-ai/src/AIAttribution.sol:187",
+      "contracts-ai/src/AIAttribution.sol:201",
+      "contracts-ai/src/AIAttribution.sol:233",
+      "contracts-ai/src/AIAttribution.sol:245"
+    ],
+    "summary": "The AI overview says scores cannot be fabricated and can be used without trusting Mintware, and says scoring actions are never self-reported. The contract authenticates an oracle's signed input rather than independently validating underlying behavior, permits the oracle to apply risk penalties, and awards interpretability points for registered-agent hash submissions without validating the referenced content. The same doc admits that content is not verified.",
+    "impact": "Consumers can confuse independently readable on-chain state with independently validated reputation evidence. This is a trust-model disclosure issue, not a claim that deployed scores were manipulated.",
+    "reproduction": "Static comparison of documentation with signature verification, oracle penalty authority and content-unverified MWP submission. No fabricated submissions, oracle actions, or mainnet interactions were executed.",
+    "fix_direction": "Describe the oracle trust boundary and permissionless, content-unverified hash signal explicitly. Limit trustless wording to reading/verifying stored attestations, not the truth of the underlying evidence.",
+    "prior_ref": null
+  },
+  {
+    "id": "CLAIMS-11",
+    "title": "RWA installation is described as pending despite an activated deployment record",
+    "severity": "info",
+    "confidence": "confirmed",
+    "files": [
+      ".claude/STATE.md:44",
+      ".claude/rules/rwa-liquidity.md:39",
+      ".claude/rules/rwa-liquidity.md:44",
+      "config/deployments.json:298",
+      "config/deployments.json:302",
+      "lib/rwa/units.ts:11",
+      "lib/rwa/units.ts:18",
+      "config/deployments.json:450"
+    ],
+    "summary": "STATE says the property owned-pool installation is pending and the RWA rule says nothing has been broadcast. The manifest records an October 31 owned engine, activation, seed deposit and liquidity deployment; the active RWA unit references those addresses and says live on testnet. A different, new wrapped market really is pending with null addresses, which must not be conflated with the installed property demo.",
+    "impact": "Operators and reviewers cannot reliably distinguish the existing installed demo from the pending new market. A deployment record still does not establish currently enabled swaps or real-asset support.",
+    "reproduction": "Static comparison of pending/no-broadcast prose with RwaOwnedPool_Engine provenance and the lib/rwa/units.ts address bindings. No transaction receipts or chain health were freshly verified.",
+    "fix_direction": "Name the specific RWA installation in each status statement: installed fictional property demo with swaps disabled, activated test wrapper, and separately pending wrapped market. Derive addresses/status from their distinct records.",
+    "prior_ref": null
+  }
+]
