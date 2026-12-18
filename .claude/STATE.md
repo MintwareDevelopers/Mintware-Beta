@@ -230,6 +230,7 @@ _Source: `config/deployments.json` (the one committed deploy record). **No entry
 | `/app/agentic/review/[assetId]` | `app/app/agentic/review/[assetId]/page.tsx` |
 | `/app/markets` | `app/app/(personal)/markets/page.tsx` |
 | `/app/markets/[pool]` | `app/app/(personal)/markets/[pool]/page.tsx` |
+| `/app/openings/[slug]` | `app/app/(personal)/openings/[slug]/page.tsx` |
 | `/app/org` | `app/app/org/(guarded)/page.tsx` |
 | `/app/org/[slug]` | `app/app/org/[slug]/(guarded)/page.tsx` |
 | `/app/org/[slug]/accept` | `app/app/org/[slug]/accept/page.tsx` |
