@@ -159,7 +159,8 @@ jobs:
       - name: Forge tests (non-fork, full suite)
         env:
           LP_FORK_RPC_URL: ""
-        run: forge test -vv
+        # Self-audit PoCs assert pre-fix behaviour; run them with `pnpm forge:test:self-audit`.
+        run: forge test -vv --no-match-path 'contracts-v4/test/self-audit-*/*'
 
       # Preflight the public RPC so an outage reports as ONE clear line, not 50 opaque fork errors.
       - name: Check Robinhood testnet RPC is reachable
