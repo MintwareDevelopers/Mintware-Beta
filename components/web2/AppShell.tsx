@@ -182,10 +182,10 @@ export function AppContainer({ children }: { children: ReactNode }) {
 }
 
 const EARN_NAV: [string, string, string][] = [
-  ['/app/markets', 'Market', 'M4 14l4-5 4 3 5-7'], ['/app/portfolio', 'Portfolio', 'M3 6h14v10H3zM3 9h14'],
+  ['/app/markets', 'Market', 'M4 14l4-5 4 3 5-7'], ['/app/rwas', 'Real assets', 'M4 17V8l6-4 6 4v9zM8 17v-5h4v5'], ['/app/portfolio', 'Portfolio', 'M3 6h14v10H3zM3 9h14'],
   ['/app/swap', 'Swap', 'M4 7h11l-3-3M16 13H5l3 3'], ['/app/activity', 'Activity', 'M4 5h12M4 10h12M4 15h8'],
 ]
-/** Personal workspace: a top bar on desktop, the same four places as a bottom bar on phones. Open to everyone;
+/** Personal workspace: a top bar on desktop, the same five places as a bottom bar on phones. Open to everyone;
  *  Team keeps the sidebar shell above and stays V2-gated. */
 export function PersonalShell({ children }: { children: ReactNode }) {
   const path = usePathname() ?? ''
@@ -204,7 +204,7 @@ export function PersonalShell({ children }: { children: ReactNode }) {
       </header>
       <main className="flex-1 min-w-0 max-md:pb-[96px]"><V1DisclaimerGate />{children}</main>
       <footer className="max-w-[1240px] w-full mx-auto px-6 max-sm:px-4 py-7 max-md:hidden flex gap-x-7 gap-y-2 flex-wrap text-[14.5px]" style={{ borderTop: '1px solid #E0E6F6', color: 'var(--mw-ink-3)' }}><span>Earning uses test money. Swapping uses real money.</span>{[['/docs', 'Docs'], ['/risk-disclosures', 'Risks'], ['/terms', 'Terms'], ['/privacy', 'Privacy']].map(([h, t]) => <Link key={h} href={h} style={{ color: 'inherit' }}>{t}</Link>)}</footer>
-      <nav aria-label="Main" className="md:hidden fixed inset-x-2.5 bottom-2.5 z-[210] grid grid-cols-4 p-1.5 rounded-[20px] bg-white" style={{ boxShadow: '0 20px 50px -18px rgba(26,47,176,.6),0 0 0 1px #E3E9F8', marginBottom: 'env(safe-area-inset-bottom)' }}>{EARN_NAV.map(([h, t, d]) => <Link key={h} href={h} aria-current={on(h) ? 'page' : undefined} className="grid justify-items-center content-center gap-0.5 min-h-[56px] rounded-[15px] text-[13px] font-medium no-underline" style={on(h) ? { background: 'var(--mw-pale)', color: '#1F3BE0' } : { color: 'var(--mw-ink-2)' }}><svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>{t}</Link>)}</nav>
+      <nav aria-label="Main" className="md:hidden fixed inset-x-2.5 bottom-2.5 z-[210] grid grid-cols-5 p-1.5 rounded-[20px] bg-white" style={{ boxShadow: '0 20px 50px -18px rgba(26,47,176,.6),0 0 0 1px #E3E9F8', marginBottom: 'env(safe-area-inset-bottom)' }}>{EARN_NAV.map(([h, t, d]) => <Link key={h} href={h} aria-current={on(h) ? 'page' : undefined} className="grid justify-items-center content-center gap-0.5 min-h-[56px] rounded-[15px] text-[12.5px] font-medium no-underline whitespace-nowrap" style={on(h) ? { background: 'var(--mw-pale)', color: '#1F3BE0' } : { color: 'var(--mw-ink-2)' }}><svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>{t}</Link>)}</nav>
       <StatusPill />
     </div>
   )

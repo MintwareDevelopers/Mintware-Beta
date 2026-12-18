@@ -13,7 +13,7 @@ const DO: [string, string, string][] = [
   ['See my portfolio', 'What’s working and what’s sitting still', '/app/portfolio'], ['See my activity', 'Everything you did here', '/app/activity'],
   ['Get started', 'Three short steps', '/app/start'], ['Bring an asset', 'For companies with a token', '/issuers'],
 ]
-const PAGES: [string, string][] = [['Market', '/app/markets'], ['Property demo', '/app/rwas'], ['Invite someone', '/app/portfolio?tab=invite'], ['Docs', '/docs'], ['Risks', '/risk-disclosures'], ['Proof on the network', '/proof'], ['Team', '/app/org']]
+const PAGES: [string, string][] = [['Market', '/app/markets'], ['Real-world assets', '/app/rwas'], ['How RWA markets work', '/app/rwas/how'], ['Invite someone', '/app/portfolio?tab=invite'], ['Docs', '/docs'], ['Risks', '/risk-disclosures'], ['Proof on the network', '/proof'], ['Team', '/app/org']]
 const ASK: [string, string][] = [
   ['How do I get my money out?', 'Open what you have, choose Take out, and say how much. You can do it any time. You get some of each token in the market. If it can’t pay all of it at once, you’re paid part and keep the rest.'],
   ['Where do the earnings come from?', 'From the fees people pay when they swap in a market. Each market’s page says what it earns from today, including whether it lends out dollars it isn’t using.'],
