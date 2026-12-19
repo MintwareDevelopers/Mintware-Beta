@@ -100,7 +100,7 @@ export async function runOnce(
           continue
         }
         try {
-          const runOptions = {...options, root: options.root ?? store.root}
+          const runOptions = {...options, root: options.root ?? store.root, journal: store}
           const budget = Math.min(dependencies.servicingBudgetMs ?? skill.budgetMs ?? SERVICING_BUDGET_MS, deadline - now())
           const result = options.runtime === 'serverless'
             ? servicing && !dependencies.runner

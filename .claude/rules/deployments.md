@@ -85,6 +85,20 @@ line (run UUID, open counts by audience/type, per-entry status). No inbox titles
 payloads or raw errors enter public logs or artifacts. It cannot execute transactions. See
 [`agentic.md`](agentic.md#scheduled-supervisor-t47) for status semantics and lock recovery.
 
+## Agent keeper (OS step 2 — testnet only, OFF by default)
+
+The keeper (`lib/platform/keeper*.ts`) can send anyone-callable upkeep — today only an opening's `close()` /
+`abandon()` — from the **Vercel** supervisor route only. The GitHub runner above stays read-only: it has no
+Privy secrets and none should be added. Details and limits: [`agentic.md`](agentic.md).
+
+| Variable | Where | Notes |
+|---|---|---|
+| `AGENTIC_KEEPER_SEND` | Vercel, server-only | `'true'` lets the deadlines check send keeper actions on testnet. Unset ⇒ reminders only. |
+| `KEEPER_PRIVY_WALLET_ID` / `KEEPER_PRIVY_ADDRESS` | Vercel, server-only | A **dedicated** Privy server wallet with only test gas and no contract role; refused if it equals the gateway, root or RWA seat. Unset ⇒ nothing sent. Uses `PRIVY_APP_ID` + `PRIVY_APP_SECRET`. |
+| `KEEPER_PRIVY_AUTH_KEY` | Vercel, server-only | Optional wallet-API authorization key for the keeper wallet. |
+
+No keeper wallet exists yet; creating it and setting these is an owner step.
+
 ## Deployment record
 
 A deployed address belongs in [`config/deployments.json`](../../config/deployments.json). Record full addresses only

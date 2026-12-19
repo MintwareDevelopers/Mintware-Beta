@@ -19,6 +19,8 @@ export type KindAction = {
   who: Authority
   /** For our_seat and their_role: which role holds it. */
   role?: string
+  /** The keeper agent may send this itself. Only for `anyone` actions that take no arguments. */
+  keeper?: true
 }
 
 export type ProductKind = {
@@ -65,8 +67,8 @@ export const PRODUCT_KINDS = {
     skills: ['deadlines'],
     actions: [
       { fn: 'pair', does: 'Pairs USDC alongside the team’s token', who: 'their_role', role: 'backer' },
-      { fn: 'close', does: 'Ends pairing: opens the market, or switches to refunds if the minimum wasn’t reached', who: 'anyone' },
-      { fn: 'abandon', does: 'Switches to refunds if nobody has opened it 14 days after closing', who: 'anyone' },
+      { fn: 'close', does: 'Ends pairing: opens the market, or switches to refunds if the minimum wasn’t reached', who: 'anyone', keeper: true },
+      { fn: 'abandon', does: 'Switches to refunds if nobody has opened it 14 days after closing', who: 'anyone', keeper: true },
       { fn: 'claim', does: 'Collects a backer’s market shares, or their refund', who: 'their_role', role: 'backer' },
       { fn: 'claimTeam', does: 'Collects the team’s shares once the lock ends, or its refund', who: 'their_role', role: 'team' },
     ],
@@ -86,3 +88,9 @@ export const PRODUCT_KINDS = {
 export type KindId = keyof typeof PRODUCT_KINDS
 export const KIND_IDS = Object.keys(PRODUCT_KINDS) as [KindId, ...KindId[]]
 export const productKind = (kind: KindId): ProductKind => PRODUCT_KINDS[kind]
+
+/** An action the keeper may send for this kind, or null. Anything not anyone-callable is never keeper work. */
+export function keeperAction(kind: KindId, fn: string): KindAction | null {
+  const a = (PRODUCT_KINDS[kind].actions as readonly KindAction[]).find((x) => x.fn === fn)
+  return a && a.keeper && a.who === 'anyone' ? a : null
+}

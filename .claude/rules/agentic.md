@@ -29,7 +29,18 @@ instead of their own lists. Adding a product = one description + one config entr
 refuses a contract whose runtime code differs from `config/deployments.json`, and raises: a notice in the last 7
 days of pairing; an escalation once pairing is over (anyone can `close()`), replaced after the 14-day grace by an
 escalation that anyone can `abandon()`; and an issuer notice when the team lock ends. It never signs or sends.
-Step 2 (an agent that calls the `anyone` actions on testnet) is not built.
+**Keeper (OS step 2, 2026-12-19).** [`lib/platform/keeper.ts`](../../lib/platform/keeper.ts) sends only
+actions a description marks `keeper: true` (anyone-callable, no arguments — today the opening's `close()` and
+`abandon()`), only to registry-admitted instances on a testnet (or a local fork for rehearsal). Each send is
+simulated at the latest block, capped (5 sends/day platform-wide, 500k gas, 0.002 test ETH), recorded as a
+`keeper_action` journal row **before** broadcast under a per-instance lock, never repeated while submitted or
+confirmed, and verified later (a hash unseen for 6 h with nothing pending is marked failed and may be retried).
+The deadlines check calls it only from the Vercel runner, when `AGENTIC_KEEPER_SEND=true` and the dedicated keeper Privy wallet
+(`KEEPER_PRIVY_WALLET_ID` / `KEEPER_PRIVY_ADDRESS`, optional `KEEPER_PRIVY_AUTH_KEY`) is configured; it refuses
+the gateway/root/RWA seats. **Off by default; no keeper wallet exists yet.** Rehearsal:
+`keeper.fork.test.ts` (self-skips without `BASE_SEPOLIA_RPC_URL`). The OS feed and records show keeper sends.
+Issuer reminders: appraisal-going-stale and team-unlock reminders are live; redemption-waiting reminders exist
+in code but need a live wrapper and a redemption watch config.
 
 ## Surfaces and gates (all default OFF)
 

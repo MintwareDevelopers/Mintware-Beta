@@ -49,6 +49,10 @@ export type RunOptions = {
   executeLocal?: boolean
   root: string
   localCard?: z.infer<typeof LocalCardSchema>
+  /** The shared supervisor journal; the keeper records sends here so every runner sees them. */
+  journal?: import('../ops/journal').SupervisorStore
+  /** Test seam: the keeper's signer. Production uses the dedicated Privy keeper wallet only. */
+  keeperSigner?: () => Promise<import('@/lib/platform/keeper').KeeperSigner>
 }
 export type Runner = (entry: Entry, skill: Skill, options: RunOptions) => Promise<Result>
 export function condition(
@@ -206,9 +210,25 @@ export const runSkill: Runner = async (entry, skill, options) => {
     const { openingDeadlines } = await import('@/lib/platform/deadlines')
     const client = rpcClient(fork ?? entry.chainId)
     const clock = await openingClock(client, engine, !!fork)
-    const conditions = openingDeadlines(clock, clock.now).map(d =>
+    const findings = openingDeadlines(clock, clock.now)
+    const conditions = findings.map(d =>
       condition(entry, d.key, d.audience, d.type, d.title, [`${agenticChains[entry.chainId].explorerUrl}/block/${clock.block}`]))
-    return {conditions, decisions: 1, automatic: conditions.length ? 0 : 1, actionsTaken: 0, complete: true, evidence: clock}
+    // The keeper sends anyone-callable fixes only when explicitly switched on, never on a fork run through here.
+    const { keeperSendEnabled, privyKeeperSigner } = await import('@/lib/platform/keeper-signer')
+    const keeper: Record<string, unknown>[] = []
+    if (!fork && options.journal && (keeperSendEnabled() || options.keeperSigner)) {
+      const { runKeeperCall, verifyKeeperSends } = await import('@/lib/platform/keeper')
+      await verifyKeeperSends(options.journal, chainId => rpcClient(chainId))
+      for (const f of findings.filter(f => f.action)) {
+        let signer
+        try { signer = await (options.keeperSigner ?? privyKeeperSigner)() } catch { keeper.push({fn: f.action, status: 'skipped', reason: 'signer_unavailable'}); continue }
+        const outcome = await runKeeperCall({entry: entry.id, kind: entry.kind, chainId: entry.chainId, to: engine, fn: f.action!, reason: f.key},
+          {client: rpcClient(entry.chainId), signer, store: options.journal})
+        keeper.push({fn: f.action, ...outcome})
+      }
+    }
+    const sent = keeper.filter(k => k.status === 'sent' || k.status === 'confirmed').length
+    return {conditions, decisions: 1 + findings.filter(f => f.action).length, automatic: sent || (conditions.length ? 0 : 1), actionsTaken: sent, complete: true, evidence: {...clock, keeper}}
   }
   if (skill === 'servicing') {
     const { getMarketReport, servicingResult } = await import('../servicing/service')
