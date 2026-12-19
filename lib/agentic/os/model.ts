@@ -7,7 +7,7 @@ import { agents, eventTime, type Event } from '../console/operations'
 import { MARKET_CHAINS } from '../../chains/marketChains'
 import { OPENING_TITLES } from '@/lib/platform/deadlines'
 import { instance } from '@/lib/platform/map'
-import { PRODUCT_KINDS } from '@/lib/platform/kinds'
+import { PRODUCT_KINDS, type KindAction } from '@/lib/platform/kinds'
 
 /** How often the supervisor is meant to run (GitHub schedule, every 15 minutes). */
 export const RUN_EVERY_MS = 15 * 60_000
@@ -143,6 +143,12 @@ export function buildOs(events: Event[], now = Date.now()): OsData {
     if (e.kind === 'human_action' && e.action === 'signature' && e.status === 'failed') feed.push({ at: e.at, tone: 'problem', title: 'An approved step failed on the network', detail: 'Nothing else was sent', market: alertMarket(String(e.entry ?? '')) })
     if (e.kind === 'inbox' && e.humanAction === 'acknowledgement') feed.push({ at: eventTime(e), tone: 'person', title: 'A person acknowledged a problem', detail: 'It stays open until the agent sees it fixed' })
   }
+  for (const k of keeperSends(events)) {
+    const done = k.status === 'confirmed', failed = k.status === 'failed'
+    feed.push({ at: Number(k.verifiedAt ?? k.at), tone: failed ? 'problem' : 'agent', market: alertMarket(String(k.entry)),
+      title: done ? `The keeper ran ${keeperDoes(k)}` : failed ? 'A keeper call didn’t go through' : `The keeper sent ${keeperDoes(k)}`,
+      detail: done ? 'Confirmed on the network. Anyone could have called it; the keeper made sure it happened.' : failed ? 'Nothing was changed. It is retried only within its daily limit.' : 'Waiting for the network to confirm it' })
+  }
   feed.sort((a, b) => b.at - a.at)
 
   const skills = events.filter((e) => e.kind === 'supervisor_skill')
@@ -172,6 +178,10 @@ export function buildOs(events: Event[], now = Date.now()): OsData {
     else if (e.kind === 'supervisor_run') { const list = Array.isArray(e.runs) ? e.runs : []; records.push({ at: e.finishedAt ?? e.startedAt, kind: 'Agent run', who: 'Agents', what: `${list.length} checks, ${list.filter(unfinished).length} didn’t finish` }) }
     else if (e.kind === 'alert_delivery') records.push({ at: e.at, kind: 'Alert', who: 'Agents', what: e.status === 'delivered' ? 'Sent an alert to the team channel' : 'Tried to send an alert; it did not go through' })
   }
+  for (const k of keeperSends(events))
+    records.push({ at: Number(k.verifiedAt ?? k.at), kind: 'Keeper', who: 'Keeper agent', market: alertMarket(String(k.entry)),
+      what: `${k.status === 'confirmed' ? 'Ran' : k.status === 'failed' ? 'Tried' : 'Sent'} ${keeperDoes(k)}${k.status === 'failed' ? '; it didn’t go through' : ''}`,
+      proof: typeof k.txHash === 'string' ? k.txHash : undefined, proofUrl: txUrl(k.entry, k.txHash) ?? keeperTxUrl(k) })
   records.sort((a, b) => b.at - a.at)
 
   const day = runRows.filter((r) => (r.finishedAt ?? r.startedAt) >= now - DAY)
@@ -191,4 +201,21 @@ function actor(raw: unknown) {
   if (raw.startsWith('claude:')) return 'Claude, on the owner’s instruction'
   if (raw.startsWith('did:privy:')) return 'An operator'
   return 'A person'
+}
+
+/** The latest row per keeper send. */
+function keeperSends(events: Event[]) {
+  const by = new Map<string, Event>()
+  for (const e of events) if (e.kind === 'keeper_action' && typeof e.txHash === 'string') by.set(e.txHash, e)
+  return [...by.values()]
+}
+/** The action in plain words, from the product description; never echoes raw journal text. */
+function keeperDoes(k: Event) {
+  const kind = instance(String(k.entry))?.kind
+  const a = kind ? (PRODUCT_KINDS[kind].actions as readonly KindAction[]).find((x) => x.fn === k.fn) : undefined
+  return a ? `${a.fn}(): ${a.does.charAt(0).toLowerCase()}${a.does.slice(1)}` : 'an upkeep call'
+}
+function keeperTxUrl(k: Event) {
+  const c = MARKET_CHAINS[Number(k.chainId) as keyof typeof MARKET_CHAINS]
+  return c && typeof k.txHash === 'string' && /^0x[0-9a-fA-F]{64}$/.test(k.txHash) ? `${c.explorer}/tx/${k.txHash}` : undefined
 }
