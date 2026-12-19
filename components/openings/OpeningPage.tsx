@@ -13,6 +13,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { liveView, openingNumbers, pairPreview, type Opening, type OpeningView } from '@/lib/openings/openings'
 import { useOpening, type TakeOutQuote } from './useOpening'
+import { openingTeamTodo } from '@/lib/platform/issuer'
 
 const WRAP = 'max-w-[1160px] mx-auto px-8 max-[900px]:px-5 max-[640px]:px-3'
 const INK2 = { color: 'var(--mw-ink-2)' }
@@ -66,7 +67,7 @@ export function OpeningPage({ o }: { o: Opening }) {
         <section className={`${WRAP} pt-10 pb-6 grid gap-8 items-start min-[980px]:grid-cols-[minmax(0,1.45fr)_minmax(340px,1fr)]`}>
           {/* The action comes before the story on phones */}
           <aside className="min-[980px]:order-2 min-[980px]:sticky min-[980px]:top-24">
-            <PairPanel o={o} v={v} s={s} />
+            <PairPanel o={o} v={v} s={s} now={now} />
           </aside>
           <Story o={o} v={v} />
         </section>
@@ -160,7 +161,7 @@ function Story({ o, v }: { o: Opening; v: OpeningView }) {
 }
 
 /** GoFundMe's sticky panel: amount against the goal, the action, then recent supporters. */
-function PairPanel({ o, v, s }: { o: Opening; v: OpeningView; s: State }) {
+function PairPanel({ o, v, s, now }: { o: Opening; v: OpeningView; s: State; now: number }) {
   const n = openingNumbers(v)
   const [input, setInput] = useState('10')
   const p = pairPreview(v, Number(input.replace(/,/g, '')) || 0)
@@ -235,6 +236,8 @@ function PairPanel({ o, v, s }: { o: Opening; v: OpeningView; s: State }) {
         </div>
       )}
 
+      {o.live && <TeamPanel v={v} s={s} now={now} />}
+
       {o.live && acct && BigInt(acct.shares) > 0n && <TakeOut o={o} s={s} />}
 
       {o.live && <Progress o={o} s={s} />}
@@ -254,6 +257,27 @@ function PairPanel({ o, v, s }: { o: Opening; v: OpeningView; s: State }) {
           </ul>
         )}
       </div>
+    </div>
+  )
+}
+
+/** The issuer's team: its to-do for this opening, from the same rules the agents use. Shown only to the team's
+ *  wallet. Closing and taking out have their own panels, so this only adds the team's claim. */
+function TeamPanel({ v, s, now }: { v: OpeningView; s: State; now: number }) {
+  const l = s.live
+  if (!l) return null
+  const todo = openingTeamTodo(v, l, s.address ?? undefined, BigInt(l.account?.shares ?? '0'), now)
+  if (!todo || todo.action === 'close' || todo.action === 'take_out') return null
+  return (
+    <div className="mt-6 border-t pt-5" style={{ borderColor: 'var(--mw-line)' }}>
+      <p className="text-[13.5px] font-semibold" style={INK3}>For the team</p>
+      <h3 className="mt-1 text-[15px] font-semibold">{todo.title}</h3>
+      <p className="mt-1 text-[14px] leading-[1.5]" style={INK2}>{todo.detail}</p>
+      {todo.action === 'claim_team' && (
+        <button type="button" disabled={s.busy} onClick={() => s.claimTeam()} className="ew-btn mt-4 w-full justify-center disabled:opacity-55">
+          {v.phase === 'missed' ? 'Take your tokens back' : 'Claim your share'}
+        </button>
+      )}
     </div>
   )
 }

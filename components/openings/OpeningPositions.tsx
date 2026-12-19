@@ -7,9 +7,10 @@ import { useMintwareIdentity } from '@/lib/web3/useMintwareIdentity'
 import { OPENINGS, liveView } from '@/lib/openings/openings'
 import type { OpeningLive } from '@/lib/openings/read'
 import { openingNext, type NextStep } from '@/lib/platform/next'
+import { openingTeamTodo } from '@/lib/platform/issuer'
 
-type Row = { slug: string; name: string; example: boolean; next: NextStep }
-const ACTION: Record<NonNullable<NextStep['action']>, string> = { claim: 'Claim your share', refund: 'Get your USDC back', close: 'Close it', take_out: 'Take out' }
+type Row = { slug: string; name: string; example: boolean; team: boolean; next: NextStep }
+const ACTION: Record<string, string> = { claim: 'Claim your share', refund: 'Get your USDC back', close: 'Close it', take_out: 'Take out', claim_team: 'Claim for the team' }
 
 export function OpeningPositions() {
   const { address } = useMintwareIdentity()
@@ -23,8 +24,12 @@ export function OpeningPositions() {
         const r = await fetch(`/api/openings/${o.slug}?account=${address}`)
         const body = (await r.json()) as OpeningLive | { ok: false }
         if (!r.ok || !body.ok) return 'failed'
-        const next = openingNext(liveView(body, Math.floor(Date.now() / 1000)), body.account)
-        return next ? { slug: o.slug, name: o.name, example: o.example, next } : null
+        const now = Math.floor(Date.now() / 1000), view = liveView(body, now)
+        // The team sees its own to-do; everyone else sees what happens next for what they paired.
+        const todo = openingTeamTodo(view, body, address, BigInt(body.account?.shares ?? '0'), now)
+        if (todo) return { slug: o.slug, name: o.name, example: o.example, team: true, next: { headline: todo.title, detail: todo.detail, action: todo.action } }
+        const next = openingNext(view, body.account)
+        return next ? { slug: o.slug, name: o.name, example: o.example, team: false, next } : null
       } catch { return 'failed' }
     })).then((all) => {
       if (on) setRead({ wallet: address, rows: all.filter((x): x is Row => !!x && x !== 'failed'), unread: all.includes('failed') })
@@ -41,7 +46,7 @@ export function OpeningPositions() {
         {rows.map((r, i) => (
           <div key={r.slug} className="flex items-start gap-4 py-5 flex-wrap" style={i ? { borderTop: '1px solid #E0E6F6' } : undefined}>
             <span className="flex-1 min-w-[220px]">
-              <b className="font-semibold text-[17px]">{r.name}{r.example ? <small className="ml-2 text-[13px] font-medium" style={{ color: 'var(--mw-ink-3)' }}>Example, test money</small> : null}</b>
+              <b className="font-semibold text-[17px]">{r.name}{r.team ? <small className="ml-2 text-[13px] font-medium" style={{ color: 'var(--mw-ink-3)' }}>You’re the team</small> : null}{r.example ? <small className="ml-2 text-[13px] font-medium" style={{ color: 'var(--mw-ink-3)' }}>Example, test money</small> : null}</b>
               <span className="block mt-1 text-[15px] font-semibold">{r.next.headline}</span>
               <small className="block mt-0.5 text-[14.5px] leading-[1.5]" style={{ color: 'var(--mw-ink-2)' }}>{r.next.detail}</small>
             </span>

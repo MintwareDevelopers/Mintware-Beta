@@ -62,6 +62,7 @@ export function noticeTitle(title: string) {
   if (title.startsWith('Card program uses recorded fixture')) return 'The card program uses test balances only.'
   if (title === OPENING_TITLES.closingSoon) return 'Pairing closes within 7 days.'
   if (title === OPENING_TITLES.teamUnlocked) return 'The team’s lock has ended. The team can claim its shares.'
+  if (title === OPENING_TITLES.teamRefund) return 'The opening didn’t open. The team can take its tokens back.'
   return 'An agent left a note for this market.'
 }
 

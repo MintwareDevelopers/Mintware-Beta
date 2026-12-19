@@ -19,11 +19,16 @@ export const OPENING_ABI = parseAbi([
   'function paid(address) view returns (uint256)',
   'function settled(address) view returns (bool)',
   'function communityShares() view returns (uint256)',
+  'function team() view returns (address)',
+  'function teamShares() view returns (uint256)',
+  'function teamCommitted() view returns (bool)',
+  'function teamSettled() view returns (bool)',
+  'function claimTeam()',
   'function pair(uint256 amount) returns (uint256)',
   'function close()',
   'function claim()',
   'error WalletCapExceeded()', 'error CapReached()', 'error Closed()', 'error WrongPhase()', 'error NotClosable()',
-  'error NothingToClaim()', 'error ZeroAmount()', 'error ExactTransferRequired()',
+  'error NothingToClaim()', 'error ZeroAmount()', 'error ExactTransferRequired()', 'error StillLocked()', 'error NotTeam()',
 ])
 const ERC20 = parseAbi(['function balanceOf(address) view returns (uint256)', 'function allowance(address,address) view returns (uint256)'])
 const PAIRED = parseAbiItem('event Paired(address indexed backer, uint256 amount)')
@@ -45,6 +50,8 @@ export type OpeningLive = {
   minFill: string
   walletCap: string
   teamTokens: string
+  /** The issuer's team: who put up the tokens, and where its settlement stands. */
+  team: { address: Address; committed: boolean; settled: boolean; shares: string }
   sqrtPriceX96: string
   closesAt: number
   unlocksAt: number
@@ -75,6 +82,9 @@ export async function readOpening(client: PublicClient, opening: Address, deploy
     r<bigint>('sqrtPriceX96'), r<bigint>('closesAt'), r<bigint>('unlocksAt'), r<bigint>('lockSeconds'),
     r<Address>('engine'), r<Address>('token'), r<Address>('quote'),
   ])
+  const [teamAddress, teamShares, teamCommitted, teamSettled] = await Promise.all([
+    r<Address>('team'), r<bigint>('teamShares'), r<boolean>('teamCommitted'), r<boolean>('teamSettled'),
+  ])
   const logs = await pairedLogs(client, opening, deployBlock, block)
   const backers = new Set(logs.map((l) => l.who.toLowerCase())).size
   const recent = logs.slice(-5).reverse().map((l) => ({ who: l.who, amount: l.amount.toString() }))
@@ -96,7 +106,9 @@ export async function readOpening(client: PublicClient, opening: Address, deploy
   return {
     ok: true, block: Number(block), phase: PHASES[phase] ?? 'created', opening, engine, token, quote,
     cap: cap.toString(), total: total.toString(), minFill: minFill.toString(), walletCap: walletCap.toString(),
-    teamTokens: teamTokens.toString(), sqrtPriceX96: sqrt.toString(), closesAt: Number(closesAt), unlocksAt: Number(unlocksAt),
+    teamTokens: teamTokens.toString(),
+    team: { address: teamAddress, committed: teamCommitted, settled: teamSettled, shares: teamShares.toString() },
+    sqrtPriceX96: sqrt.toString(), closesAt: Number(closesAt), unlocksAt: Number(unlocksAt),
     lockSeconds: Number(lockSeconds), backers, recent, account: acct,
   }
 }

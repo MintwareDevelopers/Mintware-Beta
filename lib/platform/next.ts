@@ -10,7 +10,7 @@ export type NextStep = {
   /** What it means for this person, with their numbers. */
   detail: string
   /** Something only they can do now, if anything. */
-  action?: 'claim' | 'refund' | 'close' | 'take_out'
+  action?: 'claim' | 'refund' | 'close' | 'take_out' | 'claim_team'
 }
 
 const money = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`
