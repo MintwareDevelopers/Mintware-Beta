@@ -10,7 +10,7 @@ export type NextStep = {
   /** What it means for this person, with their numbers. */
   detail: string
   /** Something only they can do now, if anything. */
-  action?: 'claim' | 'refund' | 'close'
+  action?: 'claim' | 'refund' | 'close' | 'take_out'
 }
 
 const money = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`
@@ -48,7 +48,8 @@ export function openingNext(v: OpeningView, account: OpeningLive['account']): Ne
   }
   if (shares > 0) return {
     headline: 'You hold shares in this market',
-    detail: `${shares.toLocaleString('en-US', { maximumFractionDigits: 4 })} shares, earning trading fees. They’re yours and you can leave any time; taking them out from the app isn’t built yet, so for now it’s done from your wallet.`,
+    detail: `${shares.toLocaleString('en-US', { maximumFractionDigits: 4 })} shares, earning trading fees. Take some or all out whenever you want, in USDC and the token.`,
+    action: 'take_out',
   }
   return null
 }

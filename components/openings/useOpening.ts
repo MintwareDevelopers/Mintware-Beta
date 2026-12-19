@@ -1,7 +1,8 @@
 'use client'
 
 // useOpening — the live read of one market opening (GET /api/openings/[slug], polled) and the three things a
-// person can do with it: pair USDC, close it once it is due, and claim (their share, or a refund). The signer is
+// person can do with it: pair USDC, close it once it is due, claim (their share, or a refund), and take their
+// market shares out (in both tokens, from the engine). The signer is
 // the wallet shown as connected (wagmi's active connector), the same rule as the market page. A slow receipt is
 // "late", never "failed".
 
@@ -10,12 +11,16 @@ import { createPublicClient, createWalletClient, custom, http, maxUint256, parse
 import { useAccount } from 'wagmi'
 import { useMintwareIdentity } from '@/lib/web3/useMintwareIdentity'
 import { useMintwarePrivy } from '@/components/web2/providers'
-import { describeProblem, problemKind, RevertedError, type Problem } from '@/lib/earn/problem'
+import { describeProblem, ENGINE_ERRORS, problemKind, RevertedError, type Problem } from '@/lib/earn/problem'
+import { MARKET_ENGINE_ABI } from '@/lib/web3/artifacts/marketEngine'
+import { takeOutArgs, takeOutQuote, takeOutShares, type TakeOutQuote } from '@/lib/openings/takeout'
 import { OPENING_ABI, type OpeningLive } from '@/lib/openings/read'
 import type { Opening } from '@/lib/openings/openings'
 
 const RPC = 'https://base-sepolia-rpc.publicnode.com'
 const ERC20 = parseAbi(['function approve(address,uint256) returns (bool)'])
+const ENGINE = [...MARKET_ENGINE_ABI, ...ENGINE_ERRORS] as const
+export type { TakeOutQuote }
 export type OpeningStep = 'idle' | 'switch' | 'approve' | 'wallet' | 'sending' | 'done' | 'problem' | 'late'
 
 /** The opening's own refusals, in the same three parts as every other problem. */
@@ -131,6 +136,26 @@ export function useOpening(o: Opening, pollMs = 12_000) {
     })
   }
 
+  /** What a take-out of this share of the wallet's market shares returns, by simulating it. Nothing is sent. */
+  async function quoteTakeOut(fraction: 1 | 0.5): Promise<TakeOutQuote | null> {
+    if (!address || !live?.account) return null
+    const shares = takeOutShares(BigInt(live.account.shares), fraction)
+    if (shares <= 0n) return null
+    const pub = createPublicClient({ transport: http(RPC) })
+    const { result } = await pub.simulateContract({ account: address as Hex, address: live.engine, abi: ENGINE, functionName: 'withdraw', args: [shares, address as Hex, 0n, 0n] })
+    return takeOutQuote(shares, result as readonly [bigint, bigint, bigint], live.quote, live.token)
+  }
+
+  /** Take the previewed shares out, refusing if prices moved more than the tolerance since the preview. */
+  async function takeOut(q: TakeOutQuote) {
+    if (!ready() || !live) return
+    const args = takeOutArgs(q, address as Hex, live.quote, live.token)
+    await send(async ({ signer, pub }) => {
+      await pub.simulateContract({ account: address as Hex, address: live.engine, abi: ENGINE, functionName: 'withdraw', args })
+      return signer.writeContract({ address: live.engine, abi: ENGINE, functionName: 'withdraw', args })
+    })
+  }
+
   const busy = ['switch', 'approve', 'wallet', 'sending'].includes(step)
-  return { live, failed, step, busy, problem, hash, address, isConnected, pair, close, claim, reload: load }
+  return { live, failed, step, busy, problem, hash, address, isConnected, pair, close, claim, quoteTakeOut, takeOut, reload: load }
 }
