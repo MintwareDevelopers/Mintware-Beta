@@ -46,6 +46,18 @@ lists each live opening the wallet paired into, with that line and the one actio
 close). The opening page has a **Take out** (half or all of a holder's market shares, previewed by simulating the
 engine's `withdraw`, sent with a 1% minimum-out guard, same as the market page). Not yet: next-step lines on
 market positions.
+**Governed agents (OS step 4, started 2026-12-19).** [`lib/platform/agents.ts`](../../lib/platform/agents.ts) is the one
+list of agents (the console roster and the OS page read it). Each agent has an owner role (`OWNER_ROLES`: Operations,
+Issuer, Investor, Risk lead; the founder holds every role until someone is hired), a mode (watch / prepare / act),
+its prompt versions, its recorded test-case paths, and numeric gates: ready for more room after 4 weeks and 20
+reviewed runs at ≤5% corrections; pull back above 20% (`gateStatus`, which never changes a mode by itself).
+[`agents.test.ts`](../../lib/platform/agents.test.ts) fails CI if an agent lacks any of these, if a scheduled or
+product skill has no owning agent, or if another module declares its own roster. The console roster shows each
+agent's owner, room and gate verdict, measured per agent over 8 weeks from reviewer decisions that name it
+(`agentMeasures`; fact decisions → intake, onboarding decisions → wrap). Agents with no reviewed runs read "not
+measured" — only intake and wrap have a review step today. Not yet: one shared model gateway, and live AI cost per
+feature (all model calls are recorded results today, so cost is truthfully zero).
+
 **Issuer to-do (OS step 3).** [`lib/platform/issuer.ts`](../../lib/platform/issuer.ts) gives an opening's team its
 to-do from the same state (`team()`, `teamShares`, `teamSettled`, now read by `lib/openings/read.ts`): waiting on
 pairing, close when due, take the tokens back if it missed, the unlock date, then claim (`claimTeam`) and take out.

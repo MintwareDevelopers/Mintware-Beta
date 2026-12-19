@@ -1,6 +1,17 @@
 import { Source } from './source'
 import type { ConsoleData } from '@/lib/agentic/console/model'
 import { weeklyMarkdown } from '@/lib/agentic/supervisor/weekly-markdown'
+
+const ROOM = { watch: 'watches and reports', prepare: 'prepares; a person approves', act: 'acts within hard limits' } as const
+/** The gate's verdict in plain words. It informs the owner; it never changes an agent's room by itself. */
+function gateLine(gate: string, m: { weeks: number; reviewed: number; corrections: number }) {
+  if (gate === 'not_measured') return 'Not measured yet — no recorded reviewer decisions for this agent in the last 8 weeks.'
+  const counts = `${m.corrections} corrections in ${m.reviewed} reviewed runs over ${m.weeks} ${m.weeks === 1 ? 'week' : 'weeks'}`
+  if (gate === 'pull_back') return `Pull back: over 20% corrected (${counts}).`
+  if (gate === 'not_enough_data') return `Not enough data to expand yet: needs 4 weeks and 20 reviewed runs (${counts}).`
+  if (gate === 'ready_to_expand') return `Ready for more room: 5% or fewer corrected (${counts}). The owner decides.`
+  return `Hold: between 5% and 20% corrected (${counts}).`
+}
 const card = 'rounded-2xl border border-[#E4E4F2] bg-white p-6 space-y-3'
 const link = 'text-[#2746FF] underline underline-offset-4'
 const json = (value: unknown) => <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-all text-xs">{JSON.stringify(value, null, 2)}</pre>
@@ -11,6 +22,8 @@ export function OperationsViews({ data, area, runs }: { data: ConsoleData; area:
     {!data.roster?.length && <p className={card}>Agent activity records unavailable.</p>}
     <div className="grid gap-5 lg:grid-cols-2">{data.roster?.map(agent => <article id={`agent-${agent.id}`} className={card} key={agent.id}>
       <h3 className="text-xl font-semibold">{agent.name}</h3><p><strong>Limits:</strong> {agent.limit}</p>
+      <p><strong>Owner:</strong> {agent.owner} · <strong>Room:</strong> {ROOM[agent.mode]}</p>
+      <p><strong>Gate:</strong> {gateLine(agent.gate, agent.measured)}</p>
       <p><strong>Last run:</strong> {agent.runs[0] ? <Source evidence={data.evidence} id={agent.runs[0].source}>{new Date(agent.runs[0].at).toISOString()}</Source> : 'Unavailable — no run recorded in this window.'}</p>
       {!!agent.runs.length && <div className="overflow-x-auto"><table className="w-full text-left text-sm">
         <caption className="text-left">{runs === agent.id ? 'All' : 'Latest 5'} recorded runs · {agent.name}</caption>

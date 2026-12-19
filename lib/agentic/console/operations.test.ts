@@ -22,7 +22,7 @@ it('counts each recorded decision once, including edits and returns, with exact 
 it('excludes old/future runs and keeps agent attribution distinct', () => {
   const rows = [0, -30 * 86400000, -30 * 86400000 - 1, 1].map(delta => ({ skill: 'monitor', finishedAt: at + delta }))
   const result = roster(rows, [], at)
-  expect(result).toHaveLength(8)
+  expect(result).toHaveLength(9)
   expect(result.find(r => r.id === 'monitor')!.runs).toHaveLength(2)
   expect(result.find(r => r.id === 'ops')!.runs).toHaveLength(0)
 })
@@ -43,4 +43,17 @@ it('computes alert age from the last observed state, excluding future clears and
   expect(alertAges(events, at)[0]).toMatchObject({ ageMs: 7200000, source: expect.stringMatching(/^weekly-row-0:/) })
   expect(alertAges(events, at + 1000)).toEqual([])
   expect(alertAges([], at)).toEqual([])
+})
+it('measures each agent only from reviewer decisions that name it, and gates on them', () => {
+  const day = 86400000
+  const review = (agent: string, action: string, i: number, ago = i * day) => ({ kind: 'reviewer_decision', agent, action, id: `${agent}-${i}`, at: at - ago })
+  const reviews = [
+    ...Array.from({ length: 30 }, (_, i) => review('intake', i < 1 ? 'reject' : 'approve', i)),
+    review('wrap', 'return', 0), review('wrap', 'approve', 1), review('wrap', 'return', 0), // duplicate id counts once
+    review('intake', 'reject', 99, 70 * day), // outside 8 weeks
+  ]
+  const result = roster([], [], at, reviews)
+  expect(result.find(r => r.id === 'intake')).toMatchObject({ measured: { reviewed: 30, corrections: 1, weeks: 5 }, gate: 'ready_to_expand' })
+  expect(result.find(r => r.id === 'wrap')).toMatchObject({ measured: { reviewed: 2, corrections: 1 }, gate: 'pull_back' })
+  expect(result.find(r => r.id === 'ops')).toMatchObject({ measured: { reviewed: 0 }, gate: 'not_measured', owner: 'Operations lead', mode: 'prepare' })
 })
