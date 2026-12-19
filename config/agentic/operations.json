@@ -3,6 +3,8 @@
     "id": "base-engine",
     "chainId": 84532,
     "kind": "engine",
+    "name": "Base Sepolia market",
+    "href": "/app/markets",
     "address": "0x582eB19E98E6EfA732C1D8065984dF5a8baF2ff6",
     "skills": [
       {
@@ -45,6 +47,8 @@
     "id": "robinhood-engine",
     "chainId": 46630,
     "kind": "engine",
+    "name": "Robinhood testnet market",
+    "href": "/app/markets",
     "address": "0xC5d44829a719FC4A87bd29A32839c4d92610D8d8",
     "skills": [
       {
@@ -81,6 +85,8 @@
     "id": "rwa-engine",
     "chainId": 84532,
     "kind": "rwa",
+    "name": "Base Sepolia RWA market",
+    "href": "/app/rwas/wcp7",
     "address": "0xf47c43eCb582cD05D5CDCEc7f8949b2fc437198c",
     "skills": [
       {
@@ -114,6 +120,7 @@
     "id": "card-fixture",
     "chainId": 84532,
     "kind": "card_fixture",
+    "name": "Card test fixture",
     "address": "0x1111111111111111111111111111111111111111",
     "skills": [
       {
@@ -129,5 +136,26 @@
       "owner_signer": "owner signer"
     },
     "vault": "0x2222222222222222222222222222222222222222"
+  },
+  {
+    "id": "northfield-opening",
+    "chainId": 84532,
+    "kind": "opening",
+    "name": "Northfield Solar opening (example)",
+    "href": "/app/openings/northfield-solar",
+    "address": "0xF5d7d5bcECD6C0372921466523a91E9A120f444E",
+    "skills": [
+      {
+        "name": "deadlines",
+        "cadenceSecs": 3600
+      }
+    ],
+    "owners": {
+      "operations": "operations",
+      "issuer": "issuer",
+      "org_admin": "org admin",
+      "engineer": "engineer",
+      "owner_signer": "owner signer"
+    }
   }
 ]

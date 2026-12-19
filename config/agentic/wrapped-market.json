@@ -5,6 +5,7 @@
     "id": "wrapped-market",
     "chainId": 84532,
     "kind": "rwa",
+    "name": "Wrapped test asset market",
     "skills": [
       {"name": "monitor", "cadenceSecs": 300},
       {"name": "ops", "cadenceSecs": 900},

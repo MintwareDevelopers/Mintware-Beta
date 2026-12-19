@@ -69,7 +69,7 @@ export async function verify() {
   const rows=await store.entries()
   assert.ok(rows.some(r=>r.kind==='servicing_checkpoint'))
   const skills=rows.filter(r=>r.kind==='supervisor_skill')
-  assert.equal(skills.length,9)
+  assert.equal(skills.length,10)
   assert.ok(skills.every(r=>r.status==='ok'))
   assert.ok(rows.some(r=>r.kind==='inbox' && (r.item as {operatorStep?:unknown}).operatorStep))
 }

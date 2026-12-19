@@ -3,16 +3,22 @@ import { z } from 'zod'
 import config from '@/config/agentic/operations.json'
 import { marketAdmissions } from '../admissions'
 import { ENGINE, HOOK } from '../appraisal/policy'
+import deployments from '@/config/deployments.json'
+import { KIND_IDS, PRODUCT_KINDS } from '@/lib/platform/kinds'
 export const audiences = ['operations', 'issuer', 'org_admin', 'engineer', 'owner_signer'] as const
 export type Audience = (typeof audiences)[number]
-export const skills = ['monitor', 'ops', 'appraisal', 'cardops', 'credit', 'servicing'] as const
+export const skills = ['monitor', 'ops', 'appraisal', 'cardops', 'credit', 'servicing', 'deadlines'] as const
 export type Skill = (typeof skills)[number]
 const address = z.string().regex(/^0x[0-9a-fA-F]{40}$/)
 export const EntrySchema = z
   .object({
     id: z.string().regex(/^[a-z0-9-]+$/),
     chainId: z.union([z.literal(84532), z.literal(46630)]),
-    kind: z.enum(['engine', 'rwa', 'card_fixture']),
+    kind: z.enum(KIND_IDS),
+    /** Plain name shown in the OS and alerts; the platform map reads it. */
+    name: z.string().min(1).max(80).optional(),
+    /** The instance's own page, when it has one. */
+    href: z.string().regex(/^\/[a-z0-9/_-]*$/).optional(),
     address,
     expectations: z.object({quoteAsset: address, owner: address, codeHashes: z.array(z.string().regex(/^0x[0-9a-fA-F]{64}$/)).min(1)}).strict().optional(),
     newMarket: z.discriminatedUnion('status', [
@@ -48,7 +54,7 @@ export const EntrySchema = z
       (e.newMarket.status === 'launched' && e.newMarket.engine.toLowerCase() !== e.address.toLowerCase())))
       ctx.addIssue({code: 'custom', message: 'launch state must bind to the Base engine'})
     const committed = [...config, ...wrappedMarketOperations].find(c => c.id === e.id)?.expectations
-    if (e.kind !== 'card_fixture' && (!e.expectations || !committed ||
+    if ((e.kind === 'engine' || e.kind === 'rwa') && (!e.expectations || !committed ||
       e.expectations.owner.toLowerCase() !== committed.owner.toLowerCase() ||
       e.expectations.quoteAsset.toLowerCase() !== committed.quoteAsset.toLowerCase() ||
       JSON.stringify(e.expectations.codeHashes.map(h => h.toLowerCase())) !== JSON.stringify(committed.codeHashes)))
@@ -60,6 +66,9 @@ export const EntrySchema = z
         ? marketAdmissions[e.chainId]?.some(
             (a) => a.engine.toLowerCase() === e.address.toLowerCase(),
           )
+        : e.kind === 'opening'
+        ? e.chainId === 84532 &&
+          e.address.toLowerCase() === deployments.testnet['base-sepolia'].MarketOpening_Example_Opening.address.toLowerCase()
         : e.kind === 'rwa'
         ? e.chainId === 84532 &&
           e.address.toLowerCase() === ENGINE.toLowerCase() &&
@@ -67,8 +76,8 @@ export const EntrySchema = z
         : e.chainId === 84532 &&
           e.address === '0x1111111111111111111111111111111111111111' &&
           e.vault === '0x2222222222222222222222222222222222222222')
-    const applicable =
-      wrapped ? ['monitor', 'ops', 'appraisal'] : e.kind === 'engine' ? ['ops', 'monitor', 'credit', 'servicing'] : e.kind === 'rwa' ? ['appraisal', 'servicing'] : ['cardops']
+    // Which checks may run comes from the product's description; the wrapped market is a reviewed exception.
+    const applicable: readonly string[] = wrapped ? ['monitor', 'ops', 'appraisal'] : PRODUCT_KINDS[e.kind].skills
     if (
       !allowed ||
       e.skills.some((s) => !applicable.includes(s.name)) ||

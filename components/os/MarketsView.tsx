@@ -38,9 +38,9 @@ export function MarketsView({ watched }: { watched: MarketRow[] }) {
       )}
       {extra.length > 0 && (
         <section className="mt-9">
-          <h2 className="text-[22px]">Watched, but not in the public market list</h2>
-          <p className="text-[14.5px] mt-1" style={{ color: 'var(--mw-ink-3)' }}>The agents check these, but they aren’t listed for people to put money in.</p>
-          <ul className="ew-card px-6 mt-3 list-none">{extra.map((w, i) => <li key={w.scope} className="flex flex-wrap gap-3 justify-between py-3.5" style={i ? { borderTop: '1px solid #E0E6F6' } : undefined}><span><b className="font-semibold">{w.name}</b><small className="block text-[13.5px]" style={{ color: 'var(--mw-ink-3)' }}>{w.engine ? `${w.engine.slice(0, 6)}…${w.engine.slice(-4)}` : 'Engine unknown'}</small></span><span className="text-[14.5px]">{w.lastCheck ? <>Checked <Ago at={w.lastCheck} /></> : 'No monitoring check recorded'}</span></li>)}</ul>
+          <h2 className="text-[22px]">Other products the agents watch</h2>
+          <p className="text-[14.5px] mt-1" style={{ color: 'var(--mw-ink-3)' }}>Openings, test fixtures and markets that aren’t in the public list above.</p>
+          <ul className="ew-card px-6 mt-3 list-none">{extra.map((w, i) => <li key={w.scope} className="flex flex-wrap gap-3 justify-between py-3.5" style={i ? { borderTop: '1px solid #E0E6F6' } : undefined}><span><b className="font-semibold">{w.href ? <Link href={w.href} className="underline underline-offset-2">{w.name}</Link> : w.name}</b><small className="block text-[13.5px]" style={{ color: 'var(--mw-ink-3)' }}>{w.noun ? `${w.noun} · ` : ''}{w.engine ? `${w.engine.slice(0, 6)}…${w.engine.slice(-4)}` : 'Address unknown'}</small></span><span className="text-[14.5px]">{w.lastCheck ? <>Checked <Ago at={w.lastCheck} /></> : 'No check recorded yet'}{w.open ? <small className="block" style={{ color: '#A43C17' }}>{w.open} need{w.open === 1 ? 's' : ''} you</small> : null}</span></li>)}</ul>
         </section>
       )}
     </div>

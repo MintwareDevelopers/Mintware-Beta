@@ -1,4 +1,6 @@
 import { project, type Item } from './inbox'
+import { instanceName } from '@/lib/platform/map'
+import { OPENING_TITLES } from '@/lib/platform/deadlines'
 
 export const ALERT_ATTEMPTS = 3
 export const ALERT_BATCH = 10
@@ -33,10 +35,11 @@ const titles = new Set([
   'Token identity changed — issuer review is required',
   'Documents changed — some facts are being re-reviewed',
   'Test escalation: please verify alert delivery.',
+  ...Object.values(OPENING_TITLES),
 ])
 export function alertTitle(title: string) {
   if (titles.has(title)) return title
-  if (/^(monitor|ops|appraisal|cardops|credit|servicing) stopped:/.test(title))
+  if (/^(monitor|ops|appraisal|cardops|credit|servicing|deadlines) stopped:/.test(title))
     return `${title.split(' ')[0]} stopped; a person needs to review the console.`
   if (title.startsWith('Monitoring read failed:')) return 'Monitoring could not complete a read.'
   if (title.startsWith('Action stopped:')) return 'An agent action stopped before completion.'
@@ -47,12 +50,9 @@ export function alertTitle(title: string) {
   if (title.startsWith('Appraisal grace expired ')) return 'Appraisal grace expired; owner action is required.'
   return 'An agent needs a person to resolve a blocker. Review the console for details.'
 }
-const markets: Record<string, string> = {
-  'base-engine': 'Base Sepolia market', 'robinhood-engine': 'Robinhood testnet market',
-  'rwa-engine': 'Base Sepolia RWA market', 'card-fixture': 'Card test fixture',
-}
+/** Names come from the platform map, so a new product never needs a line here. */
 export function alertMarket(scope: string) {
-  return markets[scope] ?? 'Agent market'
+  return instanceName(scope)
 }
 export function alertText(item: Item, kind: AlertKind, engine: string, more = 0) {
   // engine is supplied by the validated registry, never by inbox recipients or evidence.

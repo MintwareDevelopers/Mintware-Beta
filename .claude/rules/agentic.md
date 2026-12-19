@@ -13,6 +13,24 @@ server, and a go-live preflight/rehearsal (`pnpm agentic:golive`). **Testnet-onl
 internal-audit-only.** Inclusion in source does not establish deployment, enablement or approval to
 handle real value. No paid model calls: evals run on recorded fixtures.
 
+## Platform map and product descriptions (OS step 1, 2026-12-19)
+
+Every product kind is described once in [`lib/platform/kinds.ts`](../../lib/platform/kinds.ts): its states, the
+agent checks allowed on it, and its on-chain actions with who may call each (`anyone` / `our_seat` /
+`their_role`). The agent registry reads its kind list and allowed checks from there; admission rules (which
+reviewed addresses a kind may bind to) stay in `supervisor/registry.ts`. The platform map
+([`lib/platform/map.ts`](../../lib/platform/map.ts)) is read from the same reviewed config
+(`config/agentic/operations.json` + the wrapped market once deployed), so alerts and the OS take names from it
+instead of their own lists. Adding a product = one description + one config entry + its admission rule.
+
+**Openings** were the first kind added this way: `northfield-opening` (Base Sepolia example) runs the read-only
+`deadlines` check ([`lib/platform/deadlines.ts`](../../lib/platform/deadlines.ts) +
+[`opening-clock.ts`](../../lib/platform/opening-clock.ts)). It reads the opening's dates pinned to one block,
+refuses a contract whose runtime code differs from `config/deployments.json`, and raises: a notice in the last 7
+days of pairing; an escalation once pairing is over (anyone can `close()`), replaced after the 14-day grace by an
+escalation that anyone can `abandon()`; and an issuer notice when the team lock ends. It never signs or sends.
+Step 2 (an agent that calls the `anyone` actions on testnet) is not built.
+
 ## Surfaces and gates (all default OFF)
 
 - Pages under `/app/agentic` (capital, console, dossier, inbox, journey/prepare, journey/[taskId],
