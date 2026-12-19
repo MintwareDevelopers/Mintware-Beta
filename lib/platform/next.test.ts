@@ -34,7 +34,7 @@ describe('what happens next for an opening holder', () => {
     const held = openingNext({ ...view, phase: 'opened' }, acct({ settled: true, shares: '2500000000000000000' }))!
     expect(held.headline).toBe('You hold shares in this market')
     expect(held.detail).toContain('2.5 shares')
-    expect(held.action).toBeUndefined()
+    expect(held.action).toBe('take_out')
   })
   it('after it misses: refund, then nothing', () => {
     expect(openingNext({ ...view, phase: 'missed' }, acct())).toMatchObject({ action: 'refund' })

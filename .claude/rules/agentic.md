@@ -43,7 +43,8 @@ the gateway/root/RWA seats. **Off by default; no keeper wallet exists yet.** Reh
 "what happens next" for a holder from the product's on-chain state, using the same rules as the deadlines check.
 Portfolio's "Your openings" section ([`components/openings/OpeningPositions.tsx`](../../components/openings/OpeningPositions.tsx))
 lists each live opening the wallet paired into, with that line and the one action it can take (claim, refund,
-close). Not yet: an in-app take-out for opening shares (holders exit from their wallet), the issuer to-do list,
+close). The opening page has a **Take out** (half or all of a holder's market shares, previewed by simulating the
+engine's `withdraw`, sent with a 1% minimum-out guard, same as the market page). Not yet: the issuer to-do list,
 and next-step lines on market positions.
 Issuer reminders: appraisal-going-stale and team-unlock reminders are live; redemption-waiting reminders exist
 in code but need a live wrapper and a redemption watch config.

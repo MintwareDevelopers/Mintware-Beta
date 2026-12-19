@@ -9,7 +9,7 @@ import type { OpeningLive } from '@/lib/openings/read'
 import { openingNext, type NextStep } from '@/lib/platform/next'
 
 type Row = { slug: string; name: string; example: boolean; next: NextStep }
-const ACTION: Record<NonNullable<NextStep['action']>, string> = { claim: 'Claim your share', refund: 'Get your USDC back', close: 'Close it' }
+const ACTION: Record<NonNullable<NextStep['action']>, string> = { claim: 'Claim your share', refund: 'Get your USDC back', close: 'Close it', take_out: 'Take out' }
 
 export function OpeningPositions() {
   const { address } = useMintwareIdentity()

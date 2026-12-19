@@ -12,7 +12,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { liveView, openingNumbers, pairPreview, type Opening, type OpeningView } from '@/lib/openings/openings'
-import { useOpening } from './useOpening'
+import { useOpening, type TakeOutQuote } from './useOpening'
 
 const WRAP = 'max-w-[1160px] mx-auto px-8 max-[900px]:px-5 max-[640px]:px-3'
 const INK2 = { color: 'var(--mw-ink-2)' }
@@ -235,6 +235,8 @@ function PairPanel({ o, v, s }: { o: Opening; v: OpeningView; s: State }) {
         </div>
       )}
 
+      {o.live && acct && BigInt(acct.shares) > 0n && <TakeOut o={o} s={s} />}
+
       {o.live && <Progress o={o} s={s} />}
 
       <div className="mt-6 border-t pt-5" style={{ borderColor: 'var(--mw-line)' }}>
@@ -257,6 +259,43 @@ function PairPanel({ o, v, s }: { o: Opening; v: OpeningView; s: State }) {
 }
 
 /** Where a move is, and where the money is if it stopped. */
+/** Holders leave any time: a pro-rata share of the market, paid in both tokens. Previewed by simulation first. */
+function TakeOut({ o, s }: { o: Opening; s: State }) {
+  const held = Number(BigInt(s.live?.account?.shares ?? '0')) / 1e18
+  const [quote, setQuote] = useState<{ fraction: 1 | 0.5; q: TakeOutQuote } | null>(null)
+  const [reading, setReading] = useState(false)
+  const [unreadable, setUnreadable] = useState(false)
+  async function preview(fraction: 1 | 0.5) {
+    setReading(true); setUnreadable(false)
+    try { const q = await s.quoteTakeOut(fraction); setQuote(q ? { fraction, q } : null) }
+    catch { setQuote(null); setUnreadable(true) }
+    finally { setReading(false) }
+  }
+  return (
+    <div className="mt-6 border-t pt-5" style={{ borderColor: 'var(--mw-line)' }}>
+      <h3 className="text-[15px] font-semibold">Your market shares</h3>
+      <p className="mt-1 text-[14px] leading-[1.5]" style={INK2}>{held.toLocaleString('en-US', { maximumFractionDigits: 4 })} shares, earning trading fees. Take some or all out whenever you want; you get your part of the market in USDC and {o.symbol}.</p>
+      <div className="mt-3 flex gap-2">
+        {([0.5, 1] as const).map((f) => (
+          <button key={f} type="button" disabled={s.busy || reading} onClick={() => void preview(f)} aria-pressed={quote?.fraction === f}
+            className="ew-btn-2 flex-1 justify-center disabled:opacity-55">{f === 1 ? 'All' : 'Half'}</button>
+        ))}
+      </div>
+      {unreadable && <p role="alert" className="mt-3 text-[13.5px]" style={{ color: 'var(--mw-coral-ink)' }}>We couldn’t work out what you’d get right now. Nothing was sent. Try again in a moment.</p>}
+      {quote && (
+        <div className="mt-3 grid gap-1.5 text-[14.5px]">
+          <div className="flex justify-between"><span style={INK3}>You get about</span><span className="tabular-nums">{usd(Number(quote.q.usdc) / 1e6, 2)} USDC</span></div>
+          <div className="flex justify-between"><span style={INK3}>and</span><span className="tabular-nums">{(Number(quote.q.token) / 1e18).toLocaleString('en-US', { maximumFractionDigits: 4 })} {o.symbol}</span></div>
+          <p className="text-[13px]" style={INK3}>If prices move more than 1% before it goes through, nothing happens and you keep your shares.</p>
+          <button type="button" disabled={s.busy} onClick={() => void s.takeOut(quote.q).then(() => setQuote(null))} className="ew-btn mt-2 w-full justify-center disabled:opacity-55">
+            Take out {quote.fraction === 1 ? 'all' : 'half'}
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
 function Progress({ o, s }: { o: Opening; s: State }) {
   const label: Partial<Record<State['step'], string>> = {
     switch: 'Switching your wallet to Base Sepolia…', approve: 'Approve test USDC in your wallet…',
