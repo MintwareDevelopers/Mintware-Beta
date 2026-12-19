@@ -3,12 +3,14 @@
 import type { OsData } from '@/lib/agentic/os/model'
 import { Ago, H1, Lead, Pill } from './ui'
 
+const ROOM = { watch: 'Watches and reports', prepare: 'Prepares; a person approves', act: 'Acts within hard limits' } as const
+
 export function AgentsView({ data }: { data: OsData }) {
   const s = data.schedule, behind = s.runs24h < s.expected24h / 2
   return (
     <div>
       <H1>Agents</H1>
-      <Lead>They read the markets and prepare steps. They can’t move money: every money move needs a person.</Lead>
+      <Lead>They read the markets and prepare steps. Moving money needs a person; the keeper only takes steps anyone is allowed to take. Each agent has an owner and a set amount of room.</Lead>
       <section className="ew-card p-6 mt-6 flex flex-wrap gap-6 items-center justify-between">
         <div><small className="text-[13.5px]" style={{ color: 'var(--mw-ink-3)' }}>Schedule</small><p className="font-display text-[26px] leading-[1.2]">{s.runs24h} of {s.expected24h} runs in the last 24 hours</p><p className="text-[15px] mt-1 max-w-[62ch]" style={{ color: 'var(--mw-ink-2)' }}>Meant to run every 15 minutes. Last run <Ago at={s.lastRun} />.{behind ? ' The schedule that starts them often skips runs; making it reliable is the next piece of work.' : ''}</p></div>
         {behind ? <Pill warn>Behind schedule</Pill> : <Pill>On schedule</Pill>}
@@ -21,6 +23,8 @@ export function AgentsView({ data }: { data: OsData }) {
             <dl className="grid grid-cols-2 gap-3 mt-4 text-[14.5px]">
               <div><dt style={{ color: 'var(--mw-ink-3)' }}>Last ran</dt><dd className="m-0 font-semibold"><Ago at={a.lastRun} /></dd></div>
               <div><dt style={{ color: 'var(--mw-ink-3)' }}>Runs, last 24 hours</dt><dd className="m-0 font-semibold">{a.runs24h}</dd></div>
+              <div><dt style={{ color: 'var(--mw-ink-3)' }}>Owner</dt><dd className="m-0 font-semibold">{a.owner}</dd></div>
+              <div><dt style={{ color: 'var(--mw-ink-3)' }}>Room</dt><dd className="m-0 font-semibold">{ROOM[a.mode]}</dd></div>
             </dl>
           </section>
         ))}

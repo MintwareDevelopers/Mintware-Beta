@@ -3,23 +3,31 @@ import { project } from '../supervisor/inbox'
 import { digest } from '../ops/store'
 import type { Candidate } from './corrections'
 export type Event = Record<string, any>
-export const agents = [
-  { id: 'intake', name: 'Intake', skills: ['intake', 'facts', 'onboarding'], limit: 'Cited source facts only; conflicting identity blocks review. No publication authority.' },
-  { id: 'wrap', name: 'Wrap screen', skills: ['wrap', 'onboarding'], limit: 'Verified holding, custody and redemption terms; package preparation only. Human sign-off required.' },
-  { id: 'ops', name: 'Engine operations', skills: ['ops', 'appraisal'], limit: 'Engine-specific policy and simulation required; console cannot execute or sign.' },
-  { id: 'monitor', name: 'Monitoring', skills: ['monitor'], limit: 'Read and route findings only; acknowledgement never clears a blocker.' },
-  { id: 'journey', name: 'Investor journey', skills: ['journey'], limit: 'Exact amount and slippage plan; investor signs. Blocking monitor findings stop preparation.' },
-  { id: 'servicing', name: 'Servicing', skills: ['servicing'], limit: 'Answers from stored evidence; unresolved questions route to a person.' },
-  { id: 'credit', name: 'Credit health', skills: ['credit'], limit: 'Read-only monitoring and escalation; no credit or underwriting authority.' },
-  { id: 'deadlines', name: 'Deadlines', skills: ['deadlines'], limit: 'Reads product dates from the contract and routes who must act; read-only, no signing.' },
-] as const
+// The roster is the one agent list in lib/platform/agents.ts.
+import { AGENTS as agents, gateStatus } from '@/lib/platform/agents'
+export { agents }
 export function eventTime(e: Event): number {
   const raw = e.finishedAt ?? e.at ?? e.createdAt ?? e.item?.updatedAt
   return typeof raw === 'number' ? raw : Date.parse(raw)
 }
-export function roster(events: Event[], candidates: Candidate[], now: number) {
+/** Reviewed runs and corrections per agent over the last `weeks` weeks, from recorded reviewer decisions that name
+ *  their agent. An agent with none is unmeasured, never a zero rate. Duplicate decision IDs count once. */
+export function agentMeasures(reviews: Event[], agentId: string, now: number, weeks = 8) {
+  const from = now - weeks * 7 * 86400000, seen = new Set<string>(), inWeeks = new Set<string>()
+  let reviewed = 0, corrections = 0
+  for (const e of reviews) {
+    const at = eventTime(e), id = e.id ?? digest(e)
+    if (e.kind !== 'reviewer_decision' || e.agent !== agentId || !Number.isFinite(at) || at < from || at > now || seen.has(id)) continue
+    seen.add(id); inWeeks.add(isoWeek(at)); reviewed++
+    if (['reject', 'edit', 'return'].includes(e.action)) corrections++
+  }
+  return { weeks: inWeeks.size, reviewed, corrections }
+}
+export function roster(events: Event[], candidates: Candidate[], now: number, reviews: Event[] = []) {
   const within = (at: number) => at >= now - 30 * 86400000 && at <= now
   return agents.map(agent => ({ ...agent,
+    measured: agentMeasures(reviews, agent.id, now),
+    gate: gateStatus(agent, agentMeasures(reviews, agent.id, now)),
     runs: events.map((event, index) => ({ event, source: `activity-${index}`, at: eventTime(event),
       actions: Number.isSafeInteger(event.actionsTaken) && event.actionsTaken >= 0 ? event.actionsTaken as number : null,
       escalations: Array.isArray(event.conditions) ? event.conditions.filter(c => c?.type === 'escalation').length

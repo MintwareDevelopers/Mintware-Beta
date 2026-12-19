@@ -12,17 +12,6 @@ import { PRODUCT_KINDS, type KindAction } from '@/lib/platform/kinds'
 /** How often the supervisor is meant to run (GitHub schedule, every 15 minutes). */
 export const RUN_EVERY_MS = 15 * 60_000
 const DAY = 86_400_000
-/** What each agent may do, in plain words. Limits come from the console's roster; this is only how they read. */
-const PLAIN: Record<string, string> = {
-  intake: 'Reads an issuer’s documents and fills in facts it can cite. A person reviews them.',
-  wrap: 'Checks a wrapped asset’s holding and exit terms, and prepares a package for sign-off.',
-  ops: 'Watches each market’s idle money and prices, and prepares steps. A person approves before anything is sent.',
-  monitor: 'Checks prices and pool depth. It flags problems; it can’t fix them or move money.',
-  journey: 'Prepares exact amounts for someone putting money in. They sign it themselves.',
-  servicing: 'Answers questions from stored records. Anything it can’t answer goes to a person.',
-  credit: 'Watches credit health and raises problems. It can’t lend or decide credit.',
-  deadlines: 'Watches each product’s dates and says who has to act and when. It reads only; it can’t send anything.',
-}
 
 export type NeedsYou = {
   id: string; kind: 'problem' | 'step' | 'question'; title: string; detail: string; market: string; scope: string
@@ -33,7 +22,7 @@ export type NeedsYou = {
   facts: [string, string][]
 }
 export type FeedItem = { at: number; tone: 'agent' | 'person' | 'problem' | 'cleared' | 'step'; title: string; detail: string; market?: string }
-export type AgentRow = { id: string; name: string; limit: string; lastRun: number | null; runs24h: number; problems24h: number; lastStatus: string | null }
+export type AgentRow = { id: string; name: string; limit: string; owner: string; mode: 'watch' | 'prepare' | 'act'; lastRun: number | null; runs24h: number; problems24h: number; lastStatus: string | null }
 export type MarketRow = { scope: string; name: string; engine: string | null; chainId: number | null; lastCheck: number | null; open: number; lastStatus: string | null
   /** What kind of product it is, and its own page, from the platform map. */
   noun?: string; href?: string }
@@ -156,7 +145,7 @@ export function buildOs(events: Event[], now = Date.now()): OsData {
   const agentRows: AgentRow[] = agents.filter((a) => skills.some((s) => (a.skills as readonly string[]).includes(s.skill))).map((a) => {
     const mine = skills.filter((s) => (a.skills as readonly string[]).includes(s.skill)).sort((x, y) => eventTime(y) - eventTime(x))
     const day = mine.filter((s) => eventTime(s) >= now - DAY)
-    return { id: a.id, name: a.name, limit: PLAIN[a.id] ?? a.limit, lastRun: mine[0] ? eventTime(mine[0]) : null, runs24h: day.length, problems24h: day.filter(unfinished).length, lastStatus: mine[0]?.status ?? null }
+    return { id: a.id, name: a.name, limit: a.plain, owner: a.owner, mode: a.mode, lastRun: mine[0] ? eventTime(mine[0]) : null, runs24h: day.length, problems24h: day.filter(unfinished).length, lastStatus: mine[0]?.status ?? null }
   })
 
   const scopes = [...new Set(skills.map((s) => s.entry).filter((x): x is string => typeof x === 'string' && x !== 'card-fixture'))]

@@ -69,7 +69,7 @@ export async function loadConsole(host: string): Promise<ConsoleData> {
       const savedEvents = saved ? (await new OpsStore('tmp/agentic-onboarding').entries()).filter(e => e.assetId === asset) : undefined
       for (const event of savedEvents ?? []) {
         if (event.kind === 'onboarding_package') activity.push({ ...event, skill: 'onboarding' })
-        if (event.kind === 'onboarding_decision') reviews.push({ ...event, kind: 'reviewer_decision' })
+        if (event.kind === 'onboarding_decision') reviews.push({ ...event, kind: 'reviewer_decision', agent: 'wrap' })
       }
       data.decisions.push(...rows.decisions); data.pipeline.push(...rows.pipeline)
       evidence(`package-${asset}`, 'Saved offline onboarding fixture · internal record', { intake, sources: saved ? undefined : record.sources, package: p, savedEvents })
@@ -80,7 +80,7 @@ export async function loadConsole(host: string): Promise<ConsoleData> {
     data.decisions.push(...factDecisions(queue))
     data.pipeline = data.pipeline.filter(p => p.id !== localScope.assetId)
     data.pipeline.push({ id: localScope.assetId, stage: 'Review', waiting: queue.documentsStale ? 'Documents changed; publish a new source version.' : queue.identityBlocked ? 'Resolve blocked identity.' : 'Review remaining facts in the local session; token identity is unverified.', time: 'Unavailable — review-stage entry timestamp was not recorded.', source: 'facts' })
-    for (const decision of queue.history) reviews.push({ ...decision, kind: 'reviewer_decision', action: decision.decision })
+    for (const decision of queue.history) reviews.push({ ...decision, kind: 'reviewer_decision', action: decision.decision, agent: 'intake' })
     evidence('facts', 'Local session · existing scoped fact repository', queue)
   } catch { data.notices.push('Local fact queue unavailable. Start the local review launcher and retain its reviewer grant. No approval controls are available.') }
   // Read the newest saved T10 report, never start its fork/database or follow its RPC URL.
@@ -119,7 +119,7 @@ export async function loadConsole(host: string): Promise<ConsoleData> {
   } catch { data.notices.push('Saved T10 execution report unavailable; no live stage inferred.') }
   for (const m of data.markets.filter(m => m.source !== 'demo-report')) if (!data.evidence.some(e => e.id === `log-${m.id}`)) evidence(`log-${m.id}`, `${m.id} decision log unavailable`, { missing: 'Supervisor recording missing or invalid.' })
   try { data.corrections = await readCandidates() } catch { data.notices.push('Correction review list invalid; inspect its local journal.') }
-  data.roster = roster(activity, data.corrections ?? [], Date.now())
+  data.roster = roster(activity, data.corrections ?? [], Date.now(), reviews)
   activity.forEach((event, index) => evidence(`activity-${index}`, `Recorded activity row ${index}`, event))
   reviews.forEach((event, index) => evidence(`review-${index}`, `Committed reviewer decision ${index}`, event))
   for (const candidate of data.corrections ?? []) evidence(`candidate-${candidate.id}`, 'Reviewer correction candidate · pending explicit eval acceptance', candidate)
