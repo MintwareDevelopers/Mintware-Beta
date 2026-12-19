@@ -23,6 +23,7 @@ function live(over: Partial<OpeningLive> = {}): OpeningLive {
   return {
     ok: true, block: 1, phase: 'pairing', opening: o.live!.opening, engine: '0x00000000000000000000000000000000000000e1', token: TOKEN, quote: USDC,
     cap: '100110341', total: '50000000', minFill: '20000000', walletCap: '50000000', teamTokens: (1000n * 10n ** 18n).toString(),
+    team: { address: '0x00000000000000000000000000000000000000aa', committed: true, settled: false, shares: '0' },
     sqrtPriceX96: SQRT, closesAt: 2_000_000_000, unlocksAt: 0, lockSeconds: 90 * 86400, backers: 3,
     recent: [{ who: '0x1111111111111111111111111111111111111111', amount: '30000000' }],
     account: null, ...over,
@@ -144,6 +145,7 @@ describe('reading the contract', () => {
     const values: Record<string, unknown> = {
       phase: 3, cap: 100n, total: 60n, minFill: 20n, walletCap: 50n, teamTokens: 1000n, sqrtPriceX96: 1n, closesAt: 5n, unlocksAt: 9n, lockSeconds: 7776000n,
       engine: '0x00000000000000000000000000000000000000e1', token: TOKEN, quote: USDC, paid: 30n, settled: false, communityShares: 1000n,
+      team: '0x00000000000000000000000000000000000000aa', teamShares: 400n, teamCommitted: true, teamSettled: false,
     }
     const client = {
       getBlockNumber: async () => 100n,

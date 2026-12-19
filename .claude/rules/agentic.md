@@ -44,10 +44,16 @@ the gateway/root/RWA seats. **Off by default; no keeper wallet exists yet.** Reh
 Portfolio's "Your openings" section ([`components/openings/OpeningPositions.tsx`](../../components/openings/OpeningPositions.tsx))
 lists each live opening the wallet paired into, with that line and the one action it can take (claim, refund,
 close). The opening page has a **Take out** (half or all of a holder's market shares, previewed by simulating the
-engine's `withdraw`, sent with a 1% minimum-out guard, same as the market page). Not yet: the issuer to-do list,
-and next-step lines on market positions.
-Issuer reminders: appraisal-going-stale and team-unlock reminders are live; redemption-waiting reminders exist
-in code but need a live wrapper and a redemption watch config.
+engine's `withdraw`, sent with a 1% minimum-out guard, same as the market page). Not yet: next-step lines on
+market positions.
+**Issuer to-do (OS step 3).** [`lib/platform/issuer.ts`](../../lib/platform/issuer.ts) gives an opening's team its
+to-do from the same state (`team()`, `teamShares`, `teamSettled`, now read by `lib/openings/read.ts`): waiting on
+pairing, close when due, take the tokens back if it missed, the unlock date, then claim (`claimTeam`) and take out.
+It shows only to the team's own wallet, on the opening page ("For the team") and in Portfolio. The deadlines check
+also tells the issuer when an opening missed and the team hasn't taken its tokens back (`teamRefund`).
+Issuer reminders: appraisal-going-stale and team-unlock/refund reminders are live; redemption-waiting reminders exist
+in code but need a live wrapper and a redemption watch config. The Northfield example's team is the RWA Privy seat,
+so its "For the team" panel isn't reachable from a browser wallet.
 
 ## Surfaces and gates (all default OFF)
 

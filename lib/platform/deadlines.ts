@@ -30,6 +30,7 @@ export const OPENING_TITLES = {
   closeDue: 'Opening pairing is over — anyone can close it now',
   refundDue: 'Opening was never closed — anyone can switch it to refunds',
   teamUnlocked: 'Opening team lock has ended — the team can claim its shares',
+  teamRefund: 'Opening did not open — the team can take its tokens back',
 } as const
 
 /** Times are unix seconds. */
@@ -46,5 +47,7 @@ export function openingDeadlines(c: OpeningClock, now: number): DeadlineFinding[
   }
   if (c.phase === 'opened' && !c.teamSettled && c.unlocksAt > 0 && now >= c.unlocksAt)
     out.push({ key: 'opening-team-unlocked', audience: 'issuer', type: 'notice', title: OPENING_TITLES.teamUnlocked, at: c.unlocksAt })
+  if (c.phase === 'missed' && !c.teamSettled)
+    out.push({ key: 'opening-team-refund', audience: 'issuer', type: 'notice', title: OPENING_TITLES.teamRefund, at: c.closesAt })
   return out
 }

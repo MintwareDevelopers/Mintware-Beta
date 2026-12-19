@@ -69,8 +69,9 @@ describe('opening deadlines', () => {
     expect(openingDeadlines(opened, 2_000 * DAY)).toEqual([expect.objectContaining({ audience: 'issuer', title: OPENING_TITLES.teamUnlocked })])
     expect(openingDeadlines({ ...opened, teamSettled: true }, 2_000 * DAY)).toEqual([])
   })
-  it('says nothing once an opening missed', () => {
-    expect(openingDeadlines({ ...base, phase: 'missed' }, base.closesAt + 30 * DAY)).toEqual([])
+  it('once an opening missed, only tells the team until it takes its tokens back', () => {
+    expect(openingDeadlines({ ...base, phase: 'missed' }, base.closesAt + 30 * DAY)).toEqual([expect.objectContaining({ audience: 'issuer', title: OPENING_TITLES.teamRefund })])
+    expect(openingDeadlines({ ...base, phase: 'missed', teamSettled: true }, base.closesAt + 30 * DAY)).toEqual([])
   })
 })
 

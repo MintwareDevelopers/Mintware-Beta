@@ -32,6 +32,8 @@ export function describeOpeningProblem(e: unknown): Problem {
     if (/WalletCapExceeded/.test(text)) return { kind: 'full', title: 'That’s over your limit', money: still, note: none, body: 'Each wallet can pair a set amount. Try a smaller amount.' }
     if (/CapReached/.test(text)) return { kind: 'full', title: 'It’s full', money: still, note: none, body: 'The opening has reached its cap. The market can open now.' }
     if (/Closed|WrongPhase/.test(text)) return { kind: 'unknown', title: 'Pairing has closed', money: still, note: none, body: 'This opening isn’t taking USDC any more.' }
+    if (/StillLocked/.test(text)) return { kind: 'unknown', title: 'Still locked', money: still, note: none, body: 'The team’s share stays locked until its unlock date. Nobody can release it early.' }
+    if (/NotTeam/.test(text)) return { kind: 'unknown', title: 'Only the team can do this', money: still, note: none, body: 'Connect the wallet that put up the tokens for this opening.' }
     if (/NothingToClaim/.test(text)) return { kind: 'unknown', title: 'Nothing to claim', money: still, note: none, body: 'This wallet has nothing waiting here, or it has already claimed.' }
     if (/NotClosable/.test(text)) return { kind: 'unknown', title: 'Not due yet', money: still, note: none, body: 'It can close at the deadline, or sooner once it is full.' }
   }
@@ -136,6 +138,15 @@ export function useOpening(o: Opening, pollMs = 12_000) {
     })
   }
 
+  /** The team's settlement: its tokens back if it didn't open, or its locked shares once the lock ends. */
+  async function claimTeam() {
+    if (!ready() || !o.live) return
+    await send(async ({ signer, pub }) => {
+      await pub.simulateContract({ account: address as Hex, address: o.live!.opening, abi: OPENING_ABI, functionName: 'claimTeam' })
+      return signer.writeContract({ address: o.live!.opening, abi: OPENING_ABI, functionName: 'claimTeam' })
+    })
+  }
+
   /** What a take-out of this share of the wallet's market shares returns, by simulating it. Nothing is sent. */
   async function quoteTakeOut(fraction: 1 | 0.5): Promise<TakeOutQuote | null> {
     if (!address || !live?.account) return null
@@ -157,5 +168,5 @@ export function useOpening(o: Opening, pollMs = 12_000) {
   }
 
   const busy = ['switch', 'approve', 'wallet', 'sending'].includes(step)
-  return { live, failed, step, busy, problem, hash, address, isConnected, pair, close, claim, quoteTakeOut, takeOut, reload: load }
+  return { live, failed, step, busy, problem, hash, address, isConnected, pair, close, claim, claimTeam, quoteTakeOut, takeOut, reload: load }
 }
