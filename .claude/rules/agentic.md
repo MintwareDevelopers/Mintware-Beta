@@ -39,6 +39,12 @@ The deadlines check calls it only from the Vercel runner, when `AGENTIC_KEEPER_S
 (`KEEPER_PRIVY_WALLET_ID` / `KEEPER_PRIVY_ADDRESS`, optional `KEEPER_PRIVY_AUTH_KEY`) is configured; it refuses
 the gateway/root/RWA seats. **Off by default; no keeper wallet exists yet.** Rehearsal:
 `keeper.fork.test.ts` (self-skips without `BASE_SEPOLIA_RPC_URL`). The OS feed and records show keeper sends.
+**Holder view (OS step 3, started 2026-12-19).** [`lib/platform/next.ts`](../../lib/platform/next.ts) works out
+"what happens next" for a holder from the product's on-chain state, using the same rules as the deadlines check.
+Portfolio's "Your openings" section ([`components/openings/OpeningPositions.tsx`](../../components/openings/OpeningPositions.tsx))
+lists each live opening the wallet paired into, with that line and the one action it can take (claim, refund,
+close). Not yet: an in-app take-out for opening shares (holders exit from their wallet), the issuer to-do list,
+and next-step lines on market positions.
 Issuer reminders: appraisal-going-stale and team-unlock reminders are live; redemption-waiting reminders exist
 in code but need a live wrapper and a redemption watch config.
 

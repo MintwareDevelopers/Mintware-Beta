@@ -14,6 +14,7 @@ import { Copy, Check } from 'lucide-react'
 import { AppContainer } from '@/components/web2/AppShell'
 import { YourOrgs } from '@/components/web2/YourOrgs'
 import { EarnPortfolio } from '@/components/earn/EarnPortfolio'
+import { OpeningPositions } from '@/components/openings/OpeningPositions'
 import { IconDepth, IconHolders } from '@/components/ui2/MineralIcons'
 import { WalletDisplay } from '@/components/web3/WalletDisplay'
 import { scoreApiUrl } from '@/lib/web2/api'
@@ -73,6 +74,9 @@ function PortfolioContent() {
 
         {/* ── Market positions, read from chain ── */}
         <EarnPortfolio />
+
+        {/* ── Openings this wallet paired into, with what happens next (renders nothing if none) ── */}
+        <OpeningPositions />
 
         {/* ── Who you are (only once a wallet is connected; the positions block carries the connect prompt) ── */}
         {wallet && (
