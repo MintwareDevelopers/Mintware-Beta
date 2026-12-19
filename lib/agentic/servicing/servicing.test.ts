@@ -76,7 +76,7 @@ it('routes actual questions once without clearing other questions; confirms pers
 })
 it('weekly supervisor produces one issuer report per engine and skips before cadence', async () => {
   const root = await mkdtemp(join(tmpdir(),'servicing-')), store = new OpsStore(root)
-  const entries = registry.filter(e=>e.kind !== 'card_fixture').map(e=>({...e,skills:e.skills.filter(s=>s.name==='servicing')}))
+  const entries = registry.filter(e=>e.skills.some(s=>s.name==='servicing')).map(e=>({...e,skills:e.skills.filter(s=>s.name==='servicing')}))
   try {
     let calls = 0
     const runner = async (e:typeof entry) => { calls++; return servicingResult(e,{...fixture(),entry:e.id,engine:e.address,chainId:e.chainId}) }

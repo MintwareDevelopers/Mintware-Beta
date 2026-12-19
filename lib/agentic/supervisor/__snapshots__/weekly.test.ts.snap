@@ -19,6 +19,7 @@ Compared with 2026-W49. No data means unobserved or unknown. Changes in share ar
 | appraisal | No data | No data | No data | No data | No data | No data |
 | cardops | No data | No data | No data | No data | No data | No data |
 | credit | No data | No data | No data | No data | No data | No data |
+| deadlines | No data | No data | No data | No data | No data | No data |
 | monitor | No data | No data | No data | No data | No data | No data |
 | ops | 2 | 1 | 2 | 5 | 40.0% | +6.7 pp |
 | servicing | No data | No data | No data | No data | No data | No data |
@@ -29,6 +30,7 @@ Compared with 2026-W49. No data means unobserved or unknown. Changes in share ar
 | --- | --- | --- | --- | --- | --- | --- |
 | base-engine | 2 | 1 | 2 | 5 | 40.0% | +6.7 pp |
 | card-fixture | No data | No data | No data | No data | No data | No data |
+| northfield-opening | No data | No data | No data | No data | No data | No data |
 | robinhood-engine | No data | No data | No data | No data | No data | No data |
 | rwa-engine | No data | No data | No data | No data | No data | No data |
 
@@ -51,6 +53,7 @@ Skills/engines cover both compared weeks. New means absent in the previous obser
 | appraisal | No data | No data | No data | No data |
 | cardops | No data | No data | No data | No data |
 | credit | No data | No data | No data | No data |
+| deadlines | No data | No data | No data | No data |
 | monitor | No data | No data | No data | No data |
 | ops | 4.0 s | 4.0 s | No data | No data |
 | servicing | No data | No data | No data | No data |
@@ -63,6 +66,7 @@ Skills/engines cover both compared weeks. New means absent in the previous obser
 | --- | --- | --- | --- | --- |
 | base-engine | 60.0% | 20.0% | 40.0% | -40.0 pp |
 | card-fixture | No data | No data | No data | No data |
+| northfield-opening | No data | No data | No data | No data |
 | robinhood-engine | No data | No data | No data | No data |
 | rwa-engine | No data | No data | No data | No data |
 
@@ -73,6 +77,7 @@ Skills/engines cover both compared weeks. New means absent in the previous obser
 | all | 1 | No data | 2 | No data |
 | base-engine | 1 | No data | 2 | No data |
 | card-fixture | No data | No data | No data | No data |
+| northfield-opening | No data | No data | No data | No data |
 | robinhood-engine | No data | No data | No data | No data |
 | rwa-engine | No data | No data | No data | No data |
 
@@ -90,11 +95,13 @@ Estimated minutes per action (not measured time):
 | Skill: appraisal | No data | No data | No data |
 | Skill: cardops | No data | No data | No data |
 | Skill: credit | No data | No data | No data |
+| Skill: deadlines | No data | No data | No data |
 | Skill: monitor | No data | No data | No data |
 | Skill: ops | $0.00 / 0 calls | $0.00 | $0.00 |
 | Skill: servicing | No data | No data | No data |
 | Engine: base-engine | $0.00 / 0 calls | $0.00 | $0.00 |
 | Engine: card-fixture | No data | No data | No data |
+| Engine: northfield-opening | No data | No data | No data |
 | Engine: robinhood-engine | No data | No data | No data |
 | Engine: rwa-engine | No data | No data | No data |
 
@@ -105,6 +112,7 @@ Estimated minutes per action (not measured time):
 | all | 1 | 2 | 3 | 33.3% | -66.7 pp |
 | base-engine | 1 | 2 | 3 | 33.3% | -66.7 pp |
 | card-fixture | No data | No data | No data | No data | No data |
+| northfield-opening | No data | No data | No data | No data | No data |
 | robinhood-engine | No data | No data | No data | No data | No data |
 | rwa-engine | No data | No data | No data | No data | No data |
 
@@ -144,6 +152,8 @@ Automatic skill: cardops: No data
 
 Automatic skill: credit: No data
 
+Automatic skill: deadlines: No data
+
 Automatic skill: monitor: No data
 
 Automatic skill: ops: ef81f82c9f [2], 94bf888008 [3], 52327338d7 [0]
@@ -153,6 +163,8 @@ Automatic skill: servicing: No data
 Automatic engine: base-engine: ef81f82c9f [2], 94bf888008 [3], 52327338d7 [0]
 
 Automatic engine: card-fixture: No data
+
+Automatic engine: northfield-opening: No data
 
 Automatic engine: robinhood-engine: No data
 
@@ -168,6 +180,8 @@ Response: cardops: No data
 
 Response: credit: No data
 
+Response: deadlines: No data
+
 Response: monitor: No data
 
 Response: ops: 584339457b [9]
@@ -182,6 +196,8 @@ Idle: base-engine: ef81f82c9f [2], 52327338d7 [0], 94bf888008 [3]
 
 Idle: card-fixture: No data
 
+Idle: northfield-opening: No data
+
 Idle: robinhood-engine: No data
 
 Idle: rwa-engine: No data
@@ -191,6 +207,8 @@ Human actions: all: 4cec97ab1e [8]
 Human actions: engine.base-engine: 4cec97ab1e [8]
 
 Human actions: engine.card-fixture: No data
+
+Human actions: engine.northfield-opening: No data
 
 Human actions: engine.robinhood-engine: No data
 
@@ -204,6 +222,8 @@ Cost: skill.cardops: No data
 
 Cost: skill.credit: No data
 
+Cost: skill.deadlines: No data
+
 Cost: skill.monitor: No data
 
 Cost: skill.ops: ef81f82c9f [2], 94bf888008 [3], 52327338d7 [0]
@@ -214,6 +234,8 @@ Cost: engine.base-engine: ef81f82c9f [2], 94bf888008 [3], 52327338d7 [0]
 
 Cost: engine.card-fixture: No data
 
+Cost: engine.northfield-opening: No data
+
 Cost: engine.robinhood-engine: No data
 
 Cost: engine.rwa-engine: No data
@@ -223,6 +245,8 @@ Questions: all: 7d917e0d85 [4], 312551accc [5], 421f2a84c9 [6], 3516e69591 [1]
 Questions: engine.base-engine: 7d917e0d85 [4], 312551accc [5], 421f2a84c9 [6], 3516e69591 [1]
 
 Questions: engine.card-fixture: No data
+
+Questions: engine.northfield-opening: No data
 
 Questions: engine.robinhood-engine: No data
 

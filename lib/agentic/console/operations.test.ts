@@ -22,7 +22,7 @@ it('counts each recorded decision once, including edits and returns, with exact 
 it('excludes old/future runs and keeps agent attribution distinct', () => {
   const rows = [0, -30 * 86400000, -30 * 86400000 - 1, 1].map(delta => ({ skill: 'monitor', finishedAt: at + delta }))
   const result = roster(rows, [], at)
-  expect(result).toHaveLength(7)
+  expect(result).toHaveLength(8)
   expect(result.find(r => r.id === 'monitor')!.runs).toHaveLength(2)
   expect(result.find(r => r.id === 'ops')!.runs).toHaveLength(0)
 })

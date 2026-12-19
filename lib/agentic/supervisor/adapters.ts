@@ -198,6 +198,18 @@ export const runSkill: Runner = async (entry, skill, options) => {
     // Owned-pool actions remain owner-reviewed; the hookless swap planner is inapplicable.
     return {conditions,decisions:conditions.length,automatic:0,actionsTaken:0,complete:evidence.status === 'observed',evidence}
   }
+  if (skill === 'deadlines') {
+    // Read-only: the product's own dates, read from its contract and checked against its recorded code.
+    if (options.executeLocal) throw Error('deadlines_read_only')
+    if (entry.kind !== 'opening') throw Error('deadlines_kind_unsupported')
+    const { openingClock } = await import('@/lib/platform/opening-clock')
+    const { openingDeadlines } = await import('@/lib/platform/deadlines')
+    const client = rpcClient(fork ?? entry.chainId)
+    const clock = await openingClock(client, engine, !!fork)
+    const conditions = openingDeadlines(clock, clock.now).map(d =>
+      condition(entry, d.key, d.audience, d.type, d.title, [`${agenticChains[entry.chainId].explorerUrl}/block/${clock.block}`]))
+    return {conditions, decisions: 1, automatic: conditions.length ? 0 : 1, actionsTaken: 0, complete: true, evidence: clock}
+  }
   if (skill === 'servicing') {
     const { getMarketReport, servicingResult } = await import('../servicing/service')
     return servicingResult(entry, await getMarketReport(entry.id, {fork,root:options.root,redemptionWatches:options.redemptionWatches}))

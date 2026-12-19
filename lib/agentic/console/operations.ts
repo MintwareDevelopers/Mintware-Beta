@@ -11,6 +11,7 @@ export const agents = [
   { id: 'journey', name: 'Investor journey', skills: ['journey'], limit: 'Exact amount and slippage plan; investor signs. Blocking monitor findings stop preparation.' },
   { id: 'servicing', name: 'Servicing', skills: ['servicing'], limit: 'Answers from stored evidence; unresolved questions route to a person.' },
   { id: 'credit', name: 'Credit health', skills: ['credit'], limit: 'Read-only monitoring and escalation; no credit or underwriting authority.' },
+  { id: 'deadlines', name: 'Deadlines', skills: ['deadlines'], limit: 'Reads product dates from the contract and routes who must act; read-only, no signing.' },
 ] as const
 export function eventTime(e: Event): number {
   const raw = e.finishedAt ?? e.at ?? e.createdAt ?? e.item?.updatedAt

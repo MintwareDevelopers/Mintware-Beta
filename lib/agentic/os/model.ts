@@ -5,6 +5,9 @@ import { alertMarket, alertTitle } from '../supervisor/alert-model'
 import { digest } from '../ops/store'
 import { agents, eventTime, type Event } from '../console/operations'
 import { MARKET_CHAINS } from '../../chains/marketChains'
+import { OPENING_TITLES } from '@/lib/platform/deadlines'
+import { instance } from '@/lib/platform/map'
+import { PRODUCT_KINDS } from '@/lib/platform/kinds'
 
 /** How often the supervisor is meant to run (GitHub schedule, every 15 minutes). */
 export const RUN_EVERY_MS = 15 * 60_000
@@ -18,6 +21,7 @@ const PLAIN: Record<string, string> = {
   journey: 'Prepares exact amounts for someone putting money in. They sign it themselves.',
   servicing: 'Answers questions from stored records. Anything it can’t answer goes to a person.',
   credit: 'Watches credit health and raises problems. It can’t lend or decide credit.',
+  deadlines: 'Watches each product’s dates and says who has to act and when. It reads only; it can’t send anything.',
 }
 
 export type NeedsYou = {
@@ -30,14 +34,16 @@ export type NeedsYou = {
 }
 export type FeedItem = { at: number; tone: 'agent' | 'person' | 'problem' | 'cleared' | 'step'; title: string; detail: string; market?: string }
 export type AgentRow = { id: string; name: string; limit: string; lastRun: number | null; runs24h: number; problems24h: number; lastStatus: string | null }
-export type MarketRow = { scope: string; name: string; engine: string | null; chainId: number | null; lastCheck: number | null; open: number; lastStatus: string | null }
+export type MarketRow = { scope: string; name: string; engine: string | null; chainId: number | null; lastCheck: number | null; open: number; lastStatus: string | null
+  /** What kind of product it is, and its own page, from the platform map. */
+  noun?: string; href?: string }
 export type RecordRow = { at: number; kind: string; who: string; what: string; market?: string; proof?: string; proofUrl?: string }
 export type Schedule = { lastRun: number | null; runs24h: number; expected24h: number; onTime: boolean; recent: { at: number; unfinished: number }[] }
 export type OsData = { now: number; needsYou: NeedsYou[]; notices: NeedsYou[]; feed: FeedItem[]; agents: AgentRow[]; markets: MarketRow[]; records: RecordRow[]; schedule: Schedule; windowStart: number | null }
 
 const WHO: Record<string, string> = { operations: 'Operations', engineer: 'An engineer', owner_signer: 'The owner', org_admin: 'The organisation admin', issuer: 'The issuer' }
 const who = (audience: string) => WHO[audience] ?? 'A person'
-const SKILL: Record<string, string> = { monitor: 'Monitoring', ops: 'Engine operations', appraisal: 'Appraisal', cardops: 'Card operations', servicing: 'Servicing', credit: 'Credit health' }
+const SKILL: Record<string, string> = { monitor: 'Monitoring', ops: 'Engine operations', appraisal: 'Appraisal', cardops: 'Card operations', servicing: 'Servicing', credit: 'Credit health', deadlines: 'Deadlines' }
 const skillName = (s: unknown) => (typeof s === 'string' && SKILL[s]) || 'An agent'
 const STEP: Record<string, string> = {
   idle_above_exit_target: 'Put idle money to work: more is sitting idle than the market needs for exits',
@@ -54,6 +60,8 @@ export function noticeTitle(title: string) {
   if (title.startsWith('No reserve configured')) return 'No reserve is set for this market. Nothing to do.'
   if (title.startsWith('Servicing scan pending')) return 'Servicing is still catching up on this market’s history.'
   if (title.startsWith('Card program uses recorded fixture')) return 'The card program uses test balances only.'
+  if (title === OPENING_TITLES.closingSoon) return 'Pairing closes within 7 days.'
+  if (title === OPENING_TITLES.teamUnlocked) return 'The team’s lock has ended. The team can claim its shares.'
   return 'An agent left a note for this market.'
 }
 
@@ -69,7 +77,9 @@ export function explainProblem(raw: string): { detail: string; facts: [string, s
   if (raw === 'Price feed is stale — trading may be paused') return { detail: 'The price source hasn’t updated recently. Trading may pause until it does.', facts: [] }
   m = raw.match(/^Appraisal grace expired at (\d{4}-\d{2}-\d{2})T/)
   if (m) return { detail: 'The asset’s valuation is out of date, so new risk is blocked until a fresh valuation is signed.', facts: [['Valuation went stale', m[1]]] }
-  if (/^(monitor|ops|appraisal|cardops|credit|servicing) stopped:/.test(raw) || raw.startsWith('Action stopped:') || raw.startsWith('Monitoring read failed:'))
+  if (raw === OPENING_TITLES.closeDue) return { detail: 'Pairing has ended but nobody has closed it. Anyone can close it: the market opens if it reached its minimum, otherwise everyone gets their money back.', facts: [['Who can act', 'Anyone'], ['What to call', 'close()']] }
+  if (raw === OPENING_TITLES.refundDue) return { detail: 'It’s been 14 days since pairing closed and nobody opened it. Anyone can now switch it to refunds so people get their money back.', facts: [['Who can act', 'Anyone'], ['What to call', 'abandon()']] }
+  if (/^(monitor|ops|appraisal|cardops|credit|servicing|deadlines) stopped:/.test(raw) || raw.startsWith('Action stopped:') || raw.startsWith('Monitoring read failed:'))
     return { detail: 'An agent stopped partway through. It tries again on its next run.', facts: [] }
   return { detail: 'An agent flagged this for a person. It clears by itself when the agent sees it fixed.', facts: [] }
 }
@@ -145,8 +155,11 @@ export function buildOs(events: Event[], now = Date.now()): OsData {
   const scopes = [...new Set(skills.map((s) => s.entry).filter((x): x is string => typeof x === 'string' && x !== 'card-fixture'))]
   const marketRows: MarketRow[] = scopes.map((scope) => {
     const mine = skills.filter((s) => s.entry === scope).sort((x, y) => eventTime(y) - eventTime(x))
-    const monitor = mine.find((s) => s.skill === 'monitor')
-    return { scope, name: alertMarket(scope), engine: typeof mine[0]?.engine === 'string' ? mine[0].engine : null, chainId: Number.isFinite(mine[0]?.chainId) ? mine[0].chainId : null,
+    // Markets are checked by monitoring; other products by whichever check their description gives them.
+    const known = instance(scope)
+    const watchedByMonitor = !known || (PRODUCT_KINDS[known.kind].skills as readonly string[]).includes('monitor')
+    const monitor = watchedByMonitor ? mine.find((s) => s.skill === 'monitor') : mine[0]
+    return { scope, name: alertMarket(scope), noun: known ? PRODUCT_KINDS[known.kind].noun : undefined, href: known?.href, engine: typeof mine[0]?.engine === 'string' ? mine[0].engine : null, chainId: Number.isFinite(mine[0]?.chainId) ? mine[0].chainId : null,
       lastCheck: monitor ? eventTime(monitor) : null, open: needsYou.filter((n) => n.scope === scope).length, lastStatus: monitor?.status ?? null }
   })
 
