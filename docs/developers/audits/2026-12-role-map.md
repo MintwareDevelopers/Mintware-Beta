@@ -30,6 +30,27 @@ never leave a production governance seat on the deployer EOA.
 | Fee recipient / wrapper fee sink / reserve seat | Explicit test treasury or reserve wallet | Treasury/reserve **Safe multisig recommended**; beneficiary status alone grants no configuration power |
 | User/controller/operator | Test user's own wallet or explicitly delegated account | User-controlled wallet/contract; delegate only the intended allowances/operator rights |
 
+## Testnet holders: Privy server wallets (owner decision, 2026-12-21)
+
+On Base Sepolia and Robinhood testnet, the seats above are held by the project's Privy server wallets
+(the same addresses on both chains). Scripts select a seat with `LAUNCH_SEAT` and read
+`<SEAT>_PRIVY_{ADDRESS,WALLET_ID}`; no raw private key is used. This applies to the **next current-source
+installs**; existing test engines keep their recorded owners until redeployed. Mainnet still requires the
+Safes in the table above.
+
+| Seat | Privy seat (env prefix) | Address |
+|---|---|---|
+| Protocol governance (generic engine, policy, adapters, Earn owner, gateway admin) and fee recipient / reserve | `GATEWAY_ORACLE` | `0xC468aaAe817b3dB66e4E7D2B6274FD7Ab2f25Ec8` |
+| Market/issuer governance (owned engine, appraisal/liquid hook, wrapper issuer), opening admin, test team | `RWA_ORACLE` | `0xAF8ED12857DFceEEec769c2e0035f7afbDF9d5ca` |
+| Engine keeper, gateway relayer | `ROOT_ORACLE` | `0x18AE027cF105393BF9Fe6a9F0d06A761D2a0663c` |
+| Guardian / pauser, appraiser (valuation signer) | `RWA_TRADER` | `0x65398D823cB346aa4CCd4774223F96E303360bAC` |
+| Appraisal relay | any account | — |
+
+The keeper and relayer seat is kept off every owner seat, and the guardian is separate from both owners.
+On testnet the guardian and appraiser share one wallet; mainnet keeps them independent. Prerequisite:
+Privy refused to sign for `ROOT_ORACLE` on 2026-12-21 (HTTP 401) because `.env.robinhood.local` has no
+`ROOT_ORACLE_PRIVY_AUTH_KEY`. Add that key before granting it the keeper or relayer role.
+
 ## Rules shared by the source contracts
 
 All `Ownable` contracts under `contracts-v4/src` inherit `Ownable2Step` and disable renunciation.
