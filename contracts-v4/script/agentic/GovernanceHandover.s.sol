@@ -87,7 +87,6 @@ contract GovernanceHandover is Script {
         handover(0xEa2d7a3a52304558306480B2746D5D4624219b09, governanceSafe, false);
         handover(0x09Cda8519737a60FD16D263f94fb56237CDb7E42, governanceSafe, false);
         address pauseKey = vm.addr(2905);
-        address operator = vm.addr(2904);
         address hook = 0x21094805d6176cC47E76C94d266D274E5439EAC0;
         address[3] memory guarded = [0x582eB19E98E6EfA732C1D8065984dF5a8baF2ff6, 0xf47c43eCb582cD05D5CDCEc7f8949b2fc437198c, hook];
         for (uint256 i; i < guarded.length; ++i) {
@@ -95,13 +94,7 @@ contract GovernanceHandover is Script {
             (bool ok, bytes memory result) = guarded[i].staticcall(abi.encodeWithSignature("guardian()"));
             require(ok && abi.decode(result,(address)) == pauseKey, "guardian postcondition");
         }
-        safeCall(governanceSafe, hook, abi.encodeWithSignature("proposeKeeper(address)", operator));
-        (bool pendingOk, bytes memory pending) = hook.staticcall(abi.encodeWithSignature("pendingKeeper()"));
-        require(pendingOk && abi.decode(pending,(address)) == operator, "hook keeper proposal");
-        vm.warp(block.timestamp + 48 hours);
-        safeCall(governanceSafe, hook, abi.encodeWithSignature("confirmKeeper()"));
-        (bool keeperOk, bytes memory current) = hook.staticcall(abi.encodeWithSignature("keeper()"));
-        require(keeperOk && abi.decode(current,(address)) == operator, "hook keeper confirmation");
+        // Current-source appraisals use authenticated permissionless relay; no hook keeper handover.
         console2.log("SIMULATED governance Safe", governanceSafe);
         console2.log("SIMULATED treasury Safe", treasurySafe);
         console2.log("Guardian timelock unsupported; planned contracts and new keeper policy are covered by fork fixtures.");

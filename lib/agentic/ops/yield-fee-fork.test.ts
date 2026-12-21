@@ -10,9 +10,9 @@ import { rpcClient, abi as keeperAbi } from './state'
 import { writeEvidence } from '../evidence'
 import { readFeePolicy } from './fee-policy'
 
-it('T31.1 local Base Sepolia: Aave yield fee, claim, fair exits in both orders and gateway refill', async context => {
+it.skipIf(!process.env.BASE_SEPOLIA_RPC_URL || !process.env.BASE_SEPOLIA_AAVE_WETH_ERC4626_VAULT)('T31.1 local Base Sepolia: Aave ERC4626 yield fee, claim, fair exits in both orders and gateway refill', async context => {
   let fork: Awaited<ReturnType<typeof startFork>> | undefined
-  const rpc = process.env.BASE_SEPOLIA_RPC_URL ?? 'https://base-sepolia-rpc.publicnode.com'
+  const rpc = process.env.BASE_SEPOLIA_RPC_URL!
   try {
     let block: bigint
     try { block = await rpcClient(rpc).getBlockNumber() }
@@ -23,7 +23,7 @@ it('T31.1 local Base Sepolia: Aave yield fee, claim, fair exits in both orders a
     expect(new URL(url).hostname).toBe('127.0.0.1')
     expect(await client.getChainId()).toBe(31337)
     expect(String(await client.request({method: 'web3_clientVersion'}))).toMatch(/anvil/i)
-    await promisify(execFile)('bash', ['-c', '"$1" build --offline contracts-v4/src/vaults/MintwareMarketEngine.sol contracts-v4/test/market-engine/MarketEngineTestMocks.sol contracts-v4/src/vaults/MintwareMultiVenueYieldAdapter.sol contracts-v4/src/vaults/AaveV3YieldAdapter.sol contracts-v4/src/vaults/MintwareERC4626YieldAdapter.sol contracts-v4/test/mocks/MultiVenueFrozen4626.sol contracts-v4/src/payments/MintwareYieldVault.sol contracts-v4/src/payments/MintwarePaymentGateway.sol', 'forge', forge], {timeout: 300000, maxBuffer: 8 * 1024 * 1024})
+    await promisify(execFile)('bash', ['-c', '"$1" build --offline contracts-v4/src/vaults/MintwareMarketEngine.sol contracts-v4/test/market-engine/MarketEngineTestMocks.sol contracts-v4/src/vaults/MintwareMultiVenueYieldAdapter.sol contracts-v4/src/vaults/MintwareERC4626YieldAdapter.sol contracts-v4/test/mocks/MultiVenueFrozen4626.sol contracts-v4/src/payments/MintwareYieldVault.sol contracts-v4/src/payments/MintwarePaymentGateway.sol', 'forge', forge], {timeout: 300000, maxBuffer: 8 * 1024 * 1024})
     const request = (method: string, params: unknown[]) => client.request({method: method as never, params: params as never})
     const owner = privateKeyToAccount(`0x${'2'.repeat(64)}`)
     const user = privateKeyToAccount(`0x${'3'.repeat(64)}`)
@@ -57,7 +57,8 @@ it('T31.1 local Base Sepolia: Aave yield fee, claim, fair exits in both orders a
     const provider = '0xE4C23309117Aa30342BFaae6c95c6478e0A4Ad00' as Address
     const pool = '0x8bAB6d1b75f19e9eD9fCe8b9BD338844fF79aE27' as Address
     const aToken = '0x73a5bB60b0B0fc35710DDc0ea9c407031E31Bdbb' as Address
-    const stata = '0xde7820fFb73059608928cb9e29F6EB1369Ad1342' as Address
+    // Operator-supplied static-aToken ERC-4626 wrapper; no unverified address default.
+    const stata = process.env.BASE_SEPOLIA_AAVE_WETH_ERC4626_VAULT as Address
     const verificationAbi = parseAbi(['function getPool() view returns(address)','function UNDERLYING_ASSET_ADDRESS() view returns(address)','function POOL() view returns(address)','function asset() view returns(address)'])
     for (const address of [weth,provider,pool,aToken,stata]) expect((await client.getCode({address}))?.length).toBeGreaterThan(2)
     expect(await client.readContract({address:provider,abi:verificationAbi,functionName:'getPool'})).toBe(pool)
@@ -88,7 +89,7 @@ it('T31.1 local Base Sepolia: Aave yield fee, claim, fair exits in both orders a
       await write(policyAddress,policyAbi,'configure',[engine,param,value,0])
     const router = await deploy('MintwareMultiVenueYieldAdapter',[weth,engine,owner.address])
     const routerAbi=(await artifact('MintwareMultiVenueYieldAdapter')).abi
-    const aave = await deploy('AaveV3YieldAdapter',[provider,weth,aToken,router,owner.address])
+    const aave = await deploy('MintwareERC4626YieldAdapter',[weth,stata,router,owner.address])
     const source = await deploy('MultiVenueFrozen4626',[weth])
     const child4626 = await deploy('MintwareERC4626YieldAdapter',[weth,source,router,owner.address])
     const children=[aave,child4626]
@@ -151,10 +152,10 @@ it('T31.1 local Base Sepolia: Aave yield fee, claim, fair exits in both orders a
       expect(await request('evm_revert',[snapshot])).toBe(true)
     }
 
-    const earnAdapter=await deploy('AaveV3YieldAdapter',[provider,weth,aToken,zeroAddress,owner.address])
+    const earnAdapter=await deploy('MintwareERC4626YieldAdapter',[weth,stata,zeroAddress,owner.address])
     const vault=await deploy('MintwareYieldVault',[weth,earnAdapter,owner.address])
     const vaultAbi=(await artifact('MintwareYieldVault')).abi
-    await write(earnAdapter,(await artifact('AaveV3YieldAdapter')).abi,'setVault',[vault])
+    await write(earnAdapter,(await artifact('MintwareERC4626YieldAdapter')).abi,'setVault',[vault])
     await write(vault,vaultAbi,'setFeePolicy',[policyAddress])
     const gateway=await deploy('MintwarePaymentGateway',[vault,owner.address])
     const gatewayAbi=(await artifact('MintwarePaymentGateway')).abi
@@ -181,7 +182,7 @@ it('T31.1 local Base Sepolia: Aave yield fee, claim, fair exits in both orders a
     const after=await client.readContract({address:weth,abi:erc20Abi,functionName:'balanceOf',args:[user.address]})
     expect(after).toBeGreaterThan(before)
     await writeEvidence('evals/agentic/ops/t311-yield-fee-fork-proof.json',json({block,engine,vault,gateway,gain,owed,earnGain,feeShares,feeValue,refill:after-before,transactions,publicSends:0,
-      fixture:'Real Aave WETH and PoolManager; synthetic paired token, mark and second ERC4626 venue. Generic T18 gateway path with WETH, not production card rails.'})+'\n')
+      fixture:'Aave WETH static-aToken ERC4626 and real PoolManager; synthetic paired token, mark and second ERC4626 venue. Generic T18 gateway path with WETH, not production card rails.'})+'\n')
   } catch(error) {
     if (error instanceof ForkUnavailable) { console.warn(`not run in sandbox: ${error.message}`); context.skip('not run in sandbox'); return }
     throw error

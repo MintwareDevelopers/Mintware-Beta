@@ -9,6 +9,14 @@ import { decide } from './decide'
 import { intake, priceWad, valueToTick } from './report'
 import { cycle, monitorRun } from './cycle'
 import { OpsStore } from '../ops/store'
+// Transport fixture only; contract tests verify EOA/ERC-1271 authentication.
+function envelope(s: ReturnType<typeof snapshot>, r: ReturnType<typeof signedReport>) {
+  const tick = valueToTick(r.report.valuePerUnit, s.assetDecimals, s.quoteDecimals, s.quoteIsCurrency0)
+  return { hook: s.hook, chainId: s.chainId, appraiser: s.owner, tick,
+    priceWad: String(priceWad(tick, s.assetDecimals, s.quoteDecimals, s.quoteIsCurrency0)),
+    timestamp: String(r.report.valuationDate), validUntil: String(s.timestamp + 3600),
+    nonce: '0', sourceEpoch: '1', reportHash: r.report.sha256, signature: '0x1234' }
+}
 const r = signedReport()
 it('fresh in-cap report prepares', () =>
   expect(decide(snapshot(), policy, r.report).mode).toBe('prepare'))
@@ -68,14 +76,6 @@ for (const [name, patch] of Object.entries({
     expect(decide(snapshot(), policy, { ...r.report, ...patch } as typeof r.report).reason).toBe(
       'invalid_report',
     ))
-it('keeper mismatch refuses', () =>
-  expect(decide({ ...snapshot(), keeper: `0x${'1'.repeat(40)}` }, policy, r.report).reason).toBe(
-    'keeper_mismatch',
-  ))
-it('pending keeper refuses', () =>
-  expect(decide({ ...snapshot(), pendingKeeperEta: 10 }, policy, r.report).reason).toBe(
-    'pending_timelock',
-  ))
 it('pending config refuses', () =>
   expect(decide({ ...snapshot(), pendingConfigEta: 10 }, policy, r.report).reason).toBe(
     'pending_timelock',
@@ -129,6 +129,24 @@ it('monitor uses observation date and grace boundary', () => {
   s.timestamp++
   expect(monitorRun(s).findings[0].reason).toBe('grace_expired')
 })
+it('prepares permissionless relay from the configured account without a hook keeper role', async () => {
+  const s = snapshot()
+  s.timestamp = Math.floor(Date.now() / 1000)
+  const report = signedReport('100000000', s.timestamp)
+  const relay = `0x${'1'.repeat(40)}` as const
+  const store = new OpsStore(await mkdtemp(join(tmpdir(), 't12-relay-')))
+  const client = {
+    getBlock: async () => ({ hash: s.blockHash }),
+    call: async ({ account }: { account: string }) => {
+      expect(account).toBe(relay)
+      return { data: '0x' }
+    },
+  } as unknown as PublicClient
+  const entry = await cycle({ chainId: 84532, engine: s.engine, store, signedAppraisal: envelope(s, report) },
+    { policy: { ...fixturePolicy, expectedKeeper: relay }, snapshot: s, client, report })
+  expect(entry.taskIds).toHaveLength(1)
+  expect((await store.tasks())[0].transaction.from).toBe(relay)
+})
 it('simulation, task storage, replay and invalidation use actual cycle APIs', async () => {
   const s = snapshot()
   s.timestamp = Math.floor(Date.now() / 1000)
@@ -143,7 +161,7 @@ it('simulation, task storage, replay and invalidation use actual cycle APIs', as
     },
   } as unknown as PublicClient
   const run = () =>
-    cycle({ chainId: 84532, engine: s.engine, store }, { policy: fixturePolicy, snapshot: s, client, report })
+    cycle({ chainId: 84532, engine: s.engine, store, signedAppraisal: envelope(s, report) }, { policy: fixturePolicy, snapshot: s, client, report })
   expect((await run()).taskIds).toHaveLength(1)
   expect((await run()).duplicate).toBe(true)
   expect(calls).toBe(1)
@@ -152,25 +170,33 @@ it('simulation, task storage, replay and invalidation use actual cycle APIs', as
   expect((await run()).taskIds).toHaveLength(0)
   expect((await store.tasks())[0].task.state).toBe('canceled')
 })
-it('failed simulation never prepares', async () => {
+it('failed simulation never prepares even with a complete signed envelope', async () => {
   const s = snapshot()
   s.timestamp = Math.floor(Date.now() / 1000)
+  const report = signedReport('100000000', s.timestamp)
+  let calls = 0
   const client = {
     getBlock: async () => ({ hash: s.blockHash }),
-    call: async () => {
-      throw Error('revert')
-    },
+    call: async () => { calls++; throw Error('revert') },
   } as unknown as PublicClient
   const entry = await cycle(
-    {
-      chainId: 84532,
-      engine: s.engine,
-      store: new OpsStore(await mkdtemp(join(tmpdir(), 't16-'))),
-    },
-    { policy: fixturePolicy, snapshot: s, client, report: signedReport('100000000', s.timestamp) },
+    { chainId: 84532, engine: s.engine, signedAppraisal: envelope(s, report),
+      store: new OpsStore(await mkdtemp(join(tmpdir(), 't16-'))) },
+    { policy: fixturePolicy, snapshot: s, client, report },
   )
+  expect(calls).toBe(1)
   expect(entry.taskIds).toHaveLength(0)
   expect(entry.decisions[0].reason).toBe('simulation_failed')
+})
+it('a document signature alone cannot prepare an unsigned on-chain update', async () => {
+  const s = snapshot(); s.timestamp = Math.floor(Date.now() / 1000)
+  const report = signedReport('100000000', s.timestamp)
+  const client = { call: async () => { throw Error('must not simulate') } } as unknown as PublicClient
+  const store = new OpsStore(await mkdtemp(join(tmpdir(), 't6-unsigned-')))
+  const entry = await cycle({ chainId: 84532, engine: s.engine, store },
+    { policy: fixturePolicy, snapshot: s, client, report })
+  expect(entry.taskIds).toEqual([])
+  expect(await store.tasks()).toEqual([])
 })
 
 // T43.1 development cases: exercise the live cycle, with only I/O replaced.
@@ -228,7 +254,7 @@ it('file intake refuses an unconfigured signer and accepts an explicitly configu
   try {
     const s = snapshot(); s.timestamp = Math.floor(Date.now() / 1000)
     const report = signedReport('100000000', s.timestamp)
-    await writeFile(join(root, 'report.json'), JSON.stringify(report.input))
+    await writeFile(join(root, 'report.json'), JSON.stringify({ ...report.input, onchain: envelope(s, report) }))
     await writeFile(join(root, report.input.documentRef), report.file)
     const client = { getBlock: async () => ({ hash: s.blockHash }), call: async () => ({}) } as unknown as PublicClient
     const options = { chainId: 84532, engine: s.engine, reportFile: join(root, 'report.json'), store: new OpsStore(join(root, 'store')) }

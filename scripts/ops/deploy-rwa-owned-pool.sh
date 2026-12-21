@@ -12,6 +12,16 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 export PATH="$HOME/.foundry/bin:$PATH"
 RPC="${RPC:?set RPC}"; MODE="${1:-}"
+# Public signature material must be produced by the appraiser (sign-rwa-appraisal.ts / Privy).
+# Fail before deploying anything if the current-source initialization envelope is absent.
+if [ "${RWA_PRICE_ORACLE:-0x0000000000000000000000000000000000000000}" = "0x0000000000000000000000000000000000000000" ]; then
+  : "${RWA_APPRAISER:?registered appraiser required}"
+  : "${RWA_APPRAISAL_SIGNATURE:?Privy-signed initialization envelope required}"
+  : "${RWA_APPRAISAL_VALID_UNTIL:?signed expiry required}"
+  : "${RWA_APPRAISAL_NONCE:?signed nonce required}"
+  : "${RWA_OBSERVED_AT:?signed observation required}"
+  : "${RWA_REPORT_HASH:?signed report hash required}"
+fi
 D=0x9c646C48a302f4725450669f1218d3FDb3e933AD
 PM=0x05E73354cFDd6745C338b50BcFDfA3Aa6fA03408
 USDC=0x036CbD53842c5426634e7929541eC2318f3dCF7e
@@ -48,10 +58,9 @@ echo "    $(send $PROPERTY 'mint(address,uint256)' $D 1000000000000000000000000)
 echo "    $(send $CHECKER 'set(address,address,bytes2)' $D $PROPERTY 0xffff)"
 
 echo "5/9 canonical installer"
-NOW=$(cast block latest --field timestamp --rpc-url "$RPC")
-out=$(RWA_APPRAISAL_TICK=$TICK RWA_OBSERVED_AT=$((NOW-60)) RWA_OWNER=$D RWA_KEEPER=$D RWA_GUARDIAN=$D \
+out=$(RWA_APPRAISAL_TICK=$TICK RWA_OBSERVED_AT=${RWA_OBSERVED_AT:-0} RWA_OWNER=$D RWA_GUARDIAN=$D \
   RWA_PROPERTY=$PROPERTY RWA_CHECKER=$CHECKER RWA_FACTORY=$FACTORY MARKET_LIFECYCLE_MODULE=$MODULE \
-  RWA_REPORT_HASH=$(cast keccak "testnet fictional appraisal 2026-10-31") \
+  RWA_REPORT_HASH=${RWA_REPORT_HASH:-0x0000000000000000000000000000000000000000000000000000000000000000} \
   forge script contracts-v4/script/DeployRwaOwnedPool.s.sol --tc DeployRwaOwnedPool --rpc-url "$RPC" \
   --private-key "$DEPLOYER_PRIVATE_KEY" --broadcast 2>&1) || { echo "$out" | tail -20; exit 1; }
 ENGINE=$(echo "$out" | awk '/engine \(inactive\) 0x/{print $3}'); HOOK=$(echo "$out" | awk '/^ *hook 0x/{print $2}')

@@ -134,6 +134,7 @@ export async function story(
         chain: null,
         to: tx.to,
         data: tx.data,
+        gas: tx.gas ? BigInt(tx.gas) : undefined,
         value: 0n,
       })
       await evm.receipt(hash)

@@ -2,7 +2,7 @@
 pragma solidity ^0.8.26;
 import {Vm} from "forge-std/Vm.sol";
 import {Test} from "forge-std/Test.sol";
-import {MintwareRwaAppraisalHook as Hook} from "../../src/rwa/MintwareRwaAppraisalHook.sol";
+import {MintwareLiquidHook as Hook} from "../../src/rwa/MintwareLiquidHook.sol";
 import {IMarketAssetMark} from "../../src/vaults/IMarketAssetMark.sol";
 import {ChainlinkUsdRatioMarketMark} from "../../src/vaults/ChainlinkUsdRatioMarketMark.sol";
 import {MintwareMarketEngine} from "../../src/vaults/MintwareMarketEngine.sol";
@@ -73,9 +73,8 @@ abstract contract LiquidForkProof is Test {
         }
         assertGt(address(manager).code.length,0);assertEq(IERC20Metadata(quote).decimals(),6);assertEq(IERC20Metadata(asset).decimals(),18);
         mark=new ChainlinkUsdRatioMarketMark(asset,quote,aFeed,qFeed,seq,3600);
-        Hook.Config memory cfg=Hook.Config(500,1500,1000,3600,30 days,3000,10000,2000,7 days);
-        bytes memory code=vm.getCode("MintwareRwaAppraisalHook.sol:MintwareRwaAppraisalHook");
-        bytes memory args=abi.encode(manager,address(this),address(this),address(this),cfg,Hook.Mode.Liquid,mark);
+        bytes memory code=vm.getCode("MintwareLiquidHook.sol:MintwareLiquidHook");
+        bytes memory args=abi.encode(manager,address(this),address(this),mark);
         hook=Hook(LiquidHookDeployment.deploy(code,args));
         (bool fresh,int24 t)=hook.liquidReference();assertTrue(fresh);
         key=PoolKey(Currency.wrap(asset<quote?asset:quote),Currency.wrap(asset<quote?quote:asset),0x800000,60,IHooks(address(hook)));

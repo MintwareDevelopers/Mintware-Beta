@@ -27,7 +27,7 @@ contract MarketEngineT4RehearsalTest is Test {
     address constant PM = 0x05E73354cFDd6745C338b50BcFDfA3Aa6fA03408;
     address constant USDC = 0x036CbD53842c5426634e7929541eC2318f3dCF7e;
     address constant WETH = 0x4200000000000000000000000000000000000006;
-    address constant MODULE = 0x00006A0e0564b5b4300a46a7EB7c936b44653BAD;
+    address constant MODULE = 0xE7A2fB7C41Ce37bb9c178af43207468f6780B758;
     address constant EXISTING_MARK = 0x693aA5Bb6E113eAf5C49580Cd2584A5584eCDB55;
     bytes32 constant MODULE_HASH = 0x28815e2fe14cdfdbb34859daa3d34dcb34f1e09ab48c8ab6f9449c5c10e42172;
     uint256 constant Q96 = 1 << 96;
@@ -41,6 +41,8 @@ contract MarketEngineT4RehearsalTest is Test {
         vm.createSelectFork(rpc);
         assertEq(block.chainid, FORK_CHAIN_ID);
         assertEq(MODULE.codehash, MODULE_HASH, "lifecycle module hash mismatch");
+        // Rehearse the current engine with its current module; keep the historical deployment check above.
+        address currentModule = address(new MintwareMarketLifecycleModule());
         // Existing Chainlink ratio mark is stale on this pinned fork (its quote feed is over ten
         // hours old). Keep its observed testnet price, but replace it with a timestamped mechanics
         // mark so this valueless rehearsal can exercise the engine. Production must use live feeds.
@@ -51,8 +53,9 @@ contract MarketEngineT4RehearsalTest is Test {
         freshTestMark.set(markWad, uint64(block.timestamp));
         address markAddress = address(freshTestMark);
 
-        // Use a separate fee tier from the pre-existing mispriced test pool.
-        PoolKey memory key = PoolKey(Currency.wrap(USDC), Currency.wrap(WETH), 2500, 50, IHooks(address(0)));
+        // Use an unused fee tier: the 2500/50 testnet pool now hosts a live test engine and trades away from
+        // the stored mark. Fee 2600 was verified uninitialized on Base Sepolia on 2026-12-21.
+        PoolKey memory key = PoolKey(Currency.wrap(USDC), Currency.wrap(WETH), 2600, 50, IHooks(address(0)));
         uint160 markSqrtPrice = _sqrtPriceAtMark(markWad);
         IPoolManager pm = IPoolManager(PM);
         (uint160 spot,,,) = pm.getSlot0(key.toId());
@@ -70,7 +73,7 @@ contract MarketEngineT4RehearsalTest is Test {
         c.poolKey = key;
         c.quoteAsset = USDC;
         c.nonQuoteMark = markAddress;
-        c.lifecycleModule = MODULE; c.policy = address(new MintwareMarketPolicy(address(this)));
+        c.lifecycleModule = currentModule; c.policy = address(new MintwareMarketPolicy(address(this)));
         c.initialOwner = address(this);
         c.tickLower = lower;
         c.tickUpper = upper;
@@ -122,7 +125,7 @@ contract MarketEngineT4RehearsalTest is Test {
         assertEq(address(engine.token1()), WETH);
         assertEq(address(engine.quoteAsset()), USDC);
         assertEq(address(engine.nonQuoteMark()), markAddress);
-        assertEq(address(engine.lifecycleModule()), MODULE);
+        assertEq(address(engine.lifecycleModule()), currentModule);
         assertEq(address(engine.adapter0()), address(adapter0));
         assertEq(address(engine.adapter1()), address(adapter1));
         assertEq(c.principalCap, 4e6);
@@ -131,7 +134,7 @@ contract MarketEngineT4RehearsalTest is Test {
         console2.log("PASS engine source runtime hash", vm.toString(address(engine).codehash));
         console2.log("PASS pool config: poolId"); console2.logBytes32(PoolId.unwrap(key.toId()));
         console2.log("PASS token0 USDC", USDC); console2.log("PASS token1 WETH", WETH);
-        console2.log("PASS lifecycle module", MODULE); console2.log("PASS module code hash"); console2.logBytes32(MODULE_HASH);
+        console2.log("PASS lifecycle module", currentModule); console2.log("PASS module code hash"); console2.logBytes32(currentModule.codehash);
         console2.log("PASS fresh replacement test mark", markAddress);
         console2.log("PASS adapter0", address(adapter0)); console2.log("PASS adapter1", address(adapter1));
         console2.log("PASS principal cap raw USDC", c.principalCap);

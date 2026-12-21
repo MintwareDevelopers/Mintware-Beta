@@ -44,7 +44,7 @@ it('local Anvil: impersonated keeper sends reviewed calldata; next supervisor pa
     await rpc('anvil_setBalance', [keeper, toHex(10n ** 18n)])
     const block = await client.getBlock(), store = new OpsStore(root)
     const p = { chainId: 31337, to: target, from: keeper, value: 0 as const,
-      data: encodeFunctionData({ abi: PREPARED_ACTION_ABI, functionName: 'postAppraisal', args: [42, block.timestamp, `0x${'ab'.repeat(32)}` as Hex] }),
+      data: encodeFunctionData({ abi: PREPARED_ACTION_ABI, functionName: 'postAppraisal', args: [42, block.timestamp, `0x${'ab'.repeat(32)}` as Hex, block.timestamp + 3600n, 0n, '0x1234'] }),
       reason: 'Update the keeper appraisal to tick 42', simulation: { ok: true, block: String(block.number) }, snapshotBlock: String(block.number), expiresAt: new Date(Date.now() + 900000).toISOString() }
     await client.call({ account: keeper, to: target, data: p.data })
     await expect(client.call({ account: target, to: target, data: p.data })).rejects.toThrow()

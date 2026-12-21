@@ -2,6 +2,7 @@
 pragma solidity ^0.8.26;
 
 import {MarketEngineFixture} from "../market-engine/MarketEngineCore.t.sol";
+import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {MintwareMarketEngineCore} from "../../src/vaults/MintwareMarketEngineCore.sol";
 
@@ -30,17 +31,20 @@ contract PartialExitRegression is MarketEngineFixture {
         uint256 nav = engine.totalNav();
         uint256 bobBefore = nav * shares / supply;
         uint256 aliceBefore = nav * engine.balanceOf(alice) / supply;
+        // Conservative entry no longer gives equal deposits exactly half the outstanding shares.
+        uint256 owed0 = Math.mulDiv(2 * a, shares, supply);
+        uint256 owed1 = Math.mulDiv(2 * b, shares, supply);
         if (precheck) {
             (failSecond ? token1 : token0).freezeRecipient(bob);
         } else {
             // Zero-transfer probe succeeds; only the real positive transfer fails.
             vm.mockCallRevert(address(failSecond ? token1 : token0),
-                abi.encodeCall(IERC20.transfer, (bob, failSecond ? b : a)), "blocked");
+                abi.encodeCall(IERC20.transfer, (bob, failSecond ? owed1 : owed0)), "blocked");
         }
         vm.prank(bob);
         (uint256 burned, uint256 out0, uint256 out1) = engine.withdraw(shares, bob, 0, 0);
-        assertEq(out0, failSecond ? a : 0);
-        assertEq(out1, failSecond ? 0 : b);
+        assertEq(out0, failSecond ? owed0 : 0);
+        assertEq(out1, failSecond ? 0 : owed1);
         assertGt(burned, 0);
         assertLt(burned, shares);
         uint256 bobAfter = engine.totalNav() * engine.balanceOf(bob) / engine.totalSupply();
@@ -67,14 +71,29 @@ contract PartialExitRegression is MarketEngineFixture {
         _deposit(alice, 100e18, 100e18);
         _deposit(bob, 100e18, 100e18);
         adapter0.setWithdrawableCap(10e18);
-        token1.freezeRecipient(bob);
         uint256 shares = engine.balanceOf(bob);
+        uint256 supply = engine.totalSupply();
+        uint256 nav = engine.totalNav();
+        uint256 claimBefore = Math.mulDiv(nav, shares, supply);
+        // A healthy-recipient control fixes the liquidity-limited payout independently of share rounding.
+        token1.freezeRecipient(address(0));
+        uint256 snap = vm.snapshotState();
+        vm.prank(bob);
+        (, uint256 control0,) = engine.withdraw(shares, bob, 0, 0);
+        assertTrue(vm.revertToState(snap));
+        token1.freezeRecipient(bob);
         vm.prank(bob);
         (uint256 burned, uint256 out0, uint256 out1) = engine.withdraw(shares, bob, 0, 0);
-        assertEq(out0, 10e18);
+        assertEq(out0, control0);
+        assertLe(out0, 10e18);
         assertEq(out1, 0);
-        assertEq(burned, 10e18);
-        assertEq(engine.totalNav() * engine.balanceOf(bob) / engine.totalSupply(), 190e18);
+        assertEq(burned, Math.mulDiv(out0, supply, nav, Math.Rounding.Ceil));
+        uint256 retained = Math.mulDiv(engine.totalNav(), engine.balanceOf(bob), engine.totalSupply());
+        assertLe(out0 + retained, claimBefore);
+        assertEq(engine.totalNav(), nav - out0);
+        assertEq(engine.balanceOf(bob), shares - burned);
+        assertEq(engine.totalSupply(), supply - burned);
+        assertEq(retained, Math.mulDiv(nav - out0, shares - burned, supply - burned));
     }
     function test_MW01_deployedLiquidityPreservesUndeliveredValue() public {
         _deposit(alice, 100e18, 100e18);

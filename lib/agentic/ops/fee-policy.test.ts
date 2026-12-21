@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs'
 import { describe, it, expect } from 'vitest'
-import type { PublicClient } from 'viem'
+import { keccak256, type Hex, type PublicClient } from 'viem'
 import { readFeePolicy } from './fee-policy'
 import { normalize } from '../supervisor/adapters'
 import { registry } from '../supervisor/registry'
@@ -78,7 +78,7 @@ it('capital includes net adapter yield and discloses it only for known modules',
   expect(capitalFacts(snapshot).some(f => f.text.includes('Mintware takes 10% of what idle funds earn'))).toBe(true)
 })
 
-it('recognizes only the current compiled lifecycle module at the snapshot block', async context => {
+it('recognizes the current compiled lifecycle module and rejects unknown runtime at the snapshot block', async context => {
   const path = 'contracts-v4/out/MintwareMarketLifecycleModule.sol/MintwareMarketLifecycleModule.json'
   if (!existsSync(path)) {
     const reason = `SKIP: compiled artifact absent: ${path}; lifecycle bytecode guard not run`
@@ -88,7 +88,15 @@ it('recognizes only the current compiled lifecycle module at the snapshot block'
   }
   const { readFile } = await import('node:fs/promises')
   const artifact = JSON.parse(await readFile(path,'utf8'))
-  let code = artifact.deployedBytecode.object
+  let code = artifact.deployedBytecode.object as Hex
+  // This is a local runtime fixture, not code fetched from a deployed snapshot. Require the
+  // artifact, constructor pin and installer payload to agree before testing recognition.
+  const engineSource = await readFile('contracts-v4/src/vaults/MintwareMarketEngine.sol', 'utf8')
+  const pin = engineSource.match(/EXPECTED_LIFECYCLE_MODULE_CODEHASH\s*=\s*(0x[0-9a-f]{64})/)?.[1]
+  expect(pin, 'current constructor pin').toBeDefined()
+  expect(keccak256(code), 'rebuild stale lifecycle artifacts').toBe(pin)
+  expect((await readFile('contracts-v4/script/data/MintwareMarketLifecycleModuleV2.creation.hex', 'utf8')).trim())
+    .toBe(artifact.bytecode.object)
   const client = {
     readContract: async ({functionName, blockNumber}: {functionName: string; blockNumber: bigint}) => {
       expect(blockNumber).toBe(42n)

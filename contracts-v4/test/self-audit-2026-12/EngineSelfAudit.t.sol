@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.26;
 
-// 2026-12 self-audit (area: contracts-engine) proof-of-concept tests. Testnet-only research; no broadcasts.
+// 2026-12 self-audit (area: contracts-engine) regressions for the corrected behaviour.
 // Run: forge test --match-path 'contracts-v4/test/self-audit-2026-12/Engine*' -vv
 
 import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
@@ -21,7 +21,7 @@ import {MintwareMarketEngineCore} from "../../src/vaults/MintwareMarketEngineCor
 import {MintwareMarketLifecycleModule} from "../../src/vaults/MintwareMarketLifecycleModule.sol";
 import {MintwareMarketPolicy} from "../../src/vaults/MintwareMarketPolicy.sol";
 
-contract EngineMarkBandArbitragePoC is MarketEngineFixture {
+contract EngineMarkBandRegression is MarketEngineFixture {
     address mallory = makeAddr("mallory");
 
     function _spotValue(uint256 a0, uint256 a1) internal pure returns (uint256) {
@@ -30,7 +30,7 @@ contract EngineMarkBandArbitragePoC is MarketEngineFixture {
     }
 
     /// ENGINE-01: one deposit→withdraw round trip, mark 4% above an untouched 1:1 pool spot (inside the 5% band).
-    function test_ENGINE01_singleRoundTripProfitsAtHoldersExpense() public {
+    function test_ENGINE01_singleRoundTripProtectsHolders() public {
         _deposit(alice, 100e18, 100e18);
         _deployBand();
         mark.set(1.04e18, uint64(block.timestamp)); // accepted: |1.00 - 1.04| <= 5% of 1.04
@@ -45,18 +45,18 @@ contract EngineMarkBandArbitragePoC is MarketEngineFixture {
         uint256 outValue = _spotValue(out0, out1);
         emit log_named_decimal_uint("mallory in  (spot value)", 100e18, 18);
         emit log_named_decimal_uint("mallory out (spot value)", outValue, 18);
-        assertGt(outValue, 101e18, "round trip returns > 1% more spot value than was put in");
+        assertLe(outValue, 100e18, "round trip cannot profit at spot");
 
-        // Alice exits: her claim is now worth less than the 200 units of spot value she supplied.
+        // Existing capital retains its spot value (allow only integer rounding dust).
         uint256 aliceShares = engine.balanceOf(alice);
         vm.prank(alice);
         (, uint256 a0, uint256 a1) = engine.withdraw(aliceShares, alice, 0, 0);
         emit log_named_decimal_uint("alice out (spot value)", _spotValue(a0, a1), 18);
-        assertLt(_spotValue(a0, a1), 199e18, "existing holder lost > 0.5% of spot value");
+        assertGe(_spotValue(a0, a1) + 10, 200e18, "existing holder protected");
     }
 
-    /// ENGINE-01: repeated atomically (e.g. inside one flash-loan transaction) the drain compounds.
-    function test_ENGINE01_repeatedRoundTripsDrainHolders() public {
+    /// ENGINE-01: repeated round trips must also preserve existing holder value.
+    function test_ENGINE01_repeatedRoundTripsProtectHolders() public {
         _deposit(alice, 100e18, 100e18);
         _deployBand();
         mark.set(1.049e18, uint64(block.timestamp));
@@ -71,21 +71,21 @@ contract EngineMarkBandArbitragePoC is MarketEngineFixture {
             // Mallory's quote leg could be swapped back to token1 in any venue; keep both legs and value at spot.
         }
         vm.stopPrank();
-        uint256 profit = _spotValue(token0.balanceOf(mallory), token1.balanceOf(mallory)) - 100e18;
-        emit log_named_decimal_uint("mallory profit after 20 loops (spot value)", profit, 18);
+        uint256 finalValue = _spotValue(token0.balanceOf(mallory), token1.balanceOf(mallory));
+        emit log_named_decimal_uint("round-trip final spot value", finalValue, 18);
 
         uint256 aliceShares = engine.balanceOf(alice);
         vm.prank(alice);
         (, uint256 a0, uint256 a1) = engine.withdraw(aliceShares, alice, 0, 0);
         emit log_named_decimal_uint("alice exit (spot value, supplied 200)", _spotValue(a0, a1), 18);
-        assertGt(profit, 3e18, "attacker extracts > 1.5% of the pool's spot value");
-        assertLt(_spotValue(a0, a1), 197e18, "holder loss > 1.5%");
+        assertLe(finalValue, 100e18, "repeated round trips cannot profit");
+        assertGe(_spotValue(a0, a1) + 100, 200e18, "existing holder protected");
     }
 }
 
-contract EngineRecallIdlePoC is MarketEngineFixture {
-    /// ENGINE-02: any address can pull every adapter balance back into idle cash, even while paused.
-    function test_ENGINE02_strangerCanRecallAllAdapterCapital() public {
+contract EngineRecallIdleRegression is MarketEngineFixture {
+    /// ENGINE-02: a stranger cannot recall adapter capital, including while paused.
+    function test_ENGINE02_strangerCannotRecallAdapterCapital() public {
         _deposit(alice, 100e18, 100e18);
         assertEq(adapter0.totalAssets(), 100e18);
         assertEq(adapter1.totalAssets(), 100e18);
@@ -93,11 +93,12 @@ contract EngineRecallIdlePoC is MarketEngineFixture {
         engine.pause();
         address stranger = makeAddr("stranger");
         vm.prank(stranger);
+        vm.expectRevert(abi.encodeWithSignature("OwnableUnauthorizedAccount(address)", stranger));
         engine.recallIdle(type(uint256).max, type(uint256).max);
 
-        assertEq(adapter0.totalAssets(), 0, "lending/yield position emptied by a non-owner");
-        assertEq(adapter1.totalAssets(), 0);
-        assertEq(token0.balanceOf(address(engine)), 100e18);
+        assertEq(adapter0.totalAssets(), 100e18);
+        assertEq(adapter1.totalAssets(), 100e18);
+        assertEq(token0.balanceOf(address(engine)), 0);
     }
 }
 
@@ -111,7 +112,7 @@ contract NoZeroTransferToken is ERC20 {
     }
 }
 
-contract EngineZeroTransferTokenPoC is Test {
+contract EngineZeroTransferTokenRegression is Test {
     PoolManager pm;
     MintwareMarketPolicy marketPolicy;
     EngineTestToken quote;
@@ -150,8 +151,8 @@ contract EngineZeroTransferTokenPoC is Test {
         vm.stopPrank();
     }
 
-    /// ENGINE-03: the zero-value recipient probe always fails for such a token, so no exit ever delivers it.
-    function test_ENGINE03_zeroTransferRevertingLegIsNeverDelivered() public {
+    /// ENGINE-03: rejecting zero transfers must not prevent delivery of a nonzero exit.
+    function test_ENGINE03_zeroTransferRevertingLegIsDelivered() public {
         bool quoteIs0 = address(quote) < address(quirky);
         vm.prank(alice);
         engine.deposit(quoteIs0 ? 100e18 : 0, quoteIs0 ? 0 : 100e18, 1); // quote leg
@@ -162,16 +163,10 @@ contract EngineZeroTransferTokenPoC is Test {
         uint256 quirkyBefore = quirky.balanceOf(alice);
         vm.prank(alice);
         (uint256 burned,,) = engine.withdraw(shares, alice, 0, 0);
-        assertEq(quirky.balanceOf(alice), quirkyBefore, "quirky leg was not delivered");
-        assertLt(burned, shares, "shares retained for the undelivered leg");
-
-        // Every later attempt fails: nothing deliverable remains in the quote leg, quirky leg always probes as frozen.
-        uint256 rest = engine.balanceOf(alice);
-        assertGt(rest, 0);
-        vm.prank(alice);
-        vm.expectRevert(MintwareMarketEngineCore.ZeroAmount.selector);
-        engine.withdraw(rest, alice, 0, 0);
-        emit log_named_decimal_uint("quirky tokens stuck in engine", quirky.balanceOf(address(engine)) + adapterBal(), 18);
+        assertEq(quirky.balanceOf(alice), quirkyBefore + 100e18, "quirky leg delivered");
+        assertEq(burned, shares);
+        assertEq(engine.balanceOf(alice), 0);
+        assertEq(adapterBal(), 0);
     }
 
     function adapterBal() internal view returns (uint256) {

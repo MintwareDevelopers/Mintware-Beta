@@ -1,5 +1,4 @@
 import { expect, it } from 'vitest'
-import { createWalletClient, toHex } from 'viem'
 import { startFork, ForkUnavailable } from '../demo/runtime'
 import { readSnapshot } from '../appraisal/state'
 import { ENGINE, policy } from '../appraisal/policy'
@@ -12,7 +11,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 
-it.skipIf(!process.env.BASE_SEPOLIA_RPC_URL)('local fork: approved NAV prepares exact hook update for a human; fixture backing is explicit', async context => {
+it.skipIf(!process.env.BASE_SEPOLIA_RPC_URL)('local fork: pre-T6 NAV evidence cannot prepare an unsigned appraisal', async context => {
   let fork: Awaited<ReturnType<typeof startFork>> | undefined
   const root = await mkdtemp(join(tmpdir(), 'nav-fork-'))
   try {
@@ -33,15 +32,11 @@ it.skipIf(!process.env.BASE_SEPOLIA_RPC_URL)('local fork: approved NAV prepares 
     const f = await navFixture({ asOf: s.timestamp, navPerUnit: String(value), totalNav: String(value * 10n) })
     f.submission.approval.approvedAt = s.timestamp
     const backing = { ...f.backing, block: s.block, blockHash: s.blockHash }
-    const result = await prepareNav(f.submission, s, fixturePolicy, fork.client, new OpsStore(root), backing)
-    expect(result.status, JSON.stringify(result)).toBe('accepted')
-    if (result.status !== 'accepted') return
-    await fork.client.request({ method: 'anvil_setBalance' as never, params: [s.keeper, toHex(10n ** 20n)] as never })
-    await fork.client.request({ method: 'anvil_impersonateAccount' as never, params: [s.keeper] as never })
-    // Test-only human keeper stand-in; this is the only sending path in this ticket.
-    const wallet = createWalletClient({ account: s.keeper, transport: fork.transport })
-    const hash = await wallet.sendTransaction({ chain: null, to: result.prepared.to, data: result.prepared.data, value: 0n, gas: 1000000n })
-    expect((await fork.client.waitForTransactionReceipt({ hash })).status).toBe('success')
-    expect((await readSnapshot(84532, ENGINE, { fork: fork.url })).appraisalTick).toBe(result.tick)
+    const store = new OpsStore(root)
+    const result = await prepareNav(f.submission, s, fixturePolicy, fork.client, store, backing)
+    expect(result.status, JSON.stringify(result)).toBe('escalate')
+    expect(await store.tasks()).toEqual([])
+    expect((await readSnapshot(84532, ENGINE, { fork: fork.url })).appraisalTick).toBe(s.appraisalTick)
+
   } finally { await fork?.close(); await rm(root, { recursive: true, force: true }) }
 }, 180000)

@@ -1,5 +1,7 @@
 # Oracle audit & industry-leading hardening plan
 
+> Historical document: the weighted distributor and its exclusive app path were archived in T1 (2026-12-19). Deployment, cron and signer setup instructions for that path no longer apply. See [the current pre-audit plan](contracts-pre-audit-plan.md).
+
 **Status: audit complete; hardening plan proposed, awaiting approval.**
 **Date: 2026-08-07. Scope: the full signed-attestation oracle surface — every place a
 Mintware "oracle" signs a weight, root, score, or range, and every place a contract trusts it.**

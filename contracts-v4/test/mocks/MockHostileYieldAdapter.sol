@@ -26,6 +26,12 @@ contract MockHostileYieldAdapter is IYieldAdapter {
     function setWithdrawShortfall(uint256 v) external { withdrawShortfall = v; }
     function setReportedExtra(uint256 v) external { reportedExtra = v; }
 
+    // Quantity-exit interface support; existing value-withdrawal scenarios are unchanged.
+    function withdrawFraction(uint256 fWad, address to) external returns (uint256, uint256, bool) {
+        uint256 amount = underlying.balanceOf(address(this)) * (fWad > 1e18 ? 1e18 : fWad) / 1e18;
+        if (amount != 0) require(underlying.transfer(to, amount));
+        return (amount, 0, true);
+    }
     function deposit(uint256 amount) external override {
         uint256 pull = amount > depositShortfall ? amount - depositShortfall : 0;
         if (pull > 0) underlying.safeTransferFrom(msg.sender, address(this), pull);

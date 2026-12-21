@@ -15,6 +15,10 @@ contract EarnInvariantAdapter is IYieldAdapter {
     constructor(MockERC20 t) { token = t; }
     function asset() external view returns (address) { return address(token); }
     function setLiquidity(uint256 n) external { liquidity = n; }
+    // Earn does not invoke the market engine's quantity-exit path.
+    function withdrawFraction(uint256, address) external pure returns (uint256, uint256, bool) {
+        return (0, 0, false);
+    }
     function deposit(uint256 n) external { token.safeTransferFrom(msg.sender, address(this), n); }
     function withdraw(uint256 n) external returns (uint256 got) {
         got = n < liquidity ? n : liquidity;

@@ -1,53 +1,50 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.26;
 
-import {Ownable}  from "@openzeppelin/contracts/access/Ownable.sol";
+import {Ownable, Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
+import {MWPauseDuration} from "./MWPauseDuration.sol";
+
+interface IPauseDurationModule {
+    function configurePauseDuration(uint256 storageSlot, uint256 seconds_, uint8 op) external;
+}
 
 /// @title  MWGuardianPausable
-/// @notice Shared emergency kill-switch for Mintware V4 contracts (hooks + vaults).
-///         Implements the Stage-1.4 "fast pause, deliberate unpause" pattern:
-///           - a `guardian` (the real-time monitoring multisig/EOA) can pause instantly
-///             the moment an invariant alert fires — no owner-multisig round-trip;
-///           - only the `owner` can unpause, so resumption is always a deliberate decision.
-///
-///         Benchmark (Stage-1.4): Bunni paused ~2h after its alert. Target here is
-///         detection-to-pause under 15 minutes, which requires the pause path to be a
-///         single guardian call — hence the split roles.
-///
-/// @dev    Inherit alongside the contract's logic and gate value-moving entry points
-///         with `whenNotPaused`. IMPORTANT: in a V4 hook, do NOT gate the swap callbacks
-///         (`beforeSwap`/`afterSwap`) with `whenNotPaused` — a hook that reverts in
-///         `beforeSwap` bricks the entire pool. Pausing targets *mutations* (LP position
-///         changes, deposits, rebalances, rehypothecation), never trading itself.
-///
-///         Uses OpenZeppelin `Pausable`, so `pause()`/`unpause()` emit the standard
-///         `Paused(account)` / `Unpaused(account)` events (do not redeclare them).
-abstract contract MWGuardianPausable is Ownable, Pausable {
+/// @notice Shared engine emergency controls: guardian/owner pause, owner resume, timed public resume.
+/// @dev Consumers gate new risk with `whenNotPaused`, never withdrawals, harvest or fee claims.
+/// Ownership requires acceptance and cannot be renounced. Weakening auto-heal waits 48 hours.
+abstract contract MWGuardianPausable is Ownable2Step, Pausable {
     /// @notice Address permitted to fast-pause (monitoring bot / guardian multisig).
     address public guardian;
 
     /// @notice AUDIT M5: timestamp of the current pause (0 when unpaused). Used by the auto-heal below.
     uint256 public pausedAt;
 
-    /// @notice AUDIT M5: after a pause has stood for this long, ANYONE may unpause (`unpauseAfterTimeout`).
-    ///         This bounds a lower-trust guardian's power: a fast-pause is a temporary emergency brake, not
-    ///         an indefinite freeze of user withdrawals/redemptions. The owner can always re-pause (resetting
-    ///         the clock) if the incident is ongoing, and can unpause immediately. Default 30 days — long
-    ///         enough for real incident response, finite so a single key can never trap user funds forever.
-    uint256 public maxPauseDuration = 30 days;
+    /// @notice Anyone may resume after this timeout; default 30 days. Zero disables auto-heal.
+    /// Pausing never blocks exits. The timeout bounds interruptions of new risk, not withdrawals.
+    MWPauseDuration.State private _pauseDuration;
+
+    function maxPauseDuration() public view returns (uint256) { return _pauseDuration.current; }
+    function pendingMaxPauseDuration() external view returns (uint256 seconds_, uint256 eta) {
+        return (_pauseDuration.pending, _pauseDuration.eta);
+    }
 
     event GuardianSet(address indexed guardian);
     event MaxPauseDurationSet(uint256 seconds_);
+    event MaxPauseDurationProposed(uint256 seconds_, uint256 eta);
+    event MaxPauseDurationCancelled();
     event AutoUnpaused(uint256 pausedAt, uint256 at);
 
     error NotGuardianOrOwner();
     error PauseTimeoutNotReached();
     error AutoHealDisabled();
+    error RenounceDisabled();
 
-    constructor(address initialOwner) Ownable(initialOwner) {}
+    constructor(address initialOwner) Ownable(initialOwner) { _pauseDuration.current = 30 days; }
 
-    /// @dev Guardian *or* owner may pause; only owner may unpause.
+    function renounceOwnership() public pure override { revert RenounceDisabled(); }
+
+    /// @dev Guardian or owner may pause; only owner may manually unpause before the timeout.
     modifier onlyGuardianOrOwner() {
         if (msg.sender != guardian && msg.sender != owner()) revert NotGuardianOrOwner();
         _;
@@ -59,10 +56,31 @@ abstract contract MWGuardianPausable is Ownable, Pausable {
         emit GuardianSet(_guardian);
     }
 
-    /// @notice AUDIT M5: tune the auto-heal window (0 disables it — owner-only indefinite pause). Owner only.
+    /// @notice Tightening is instant; disabling auto-heal (0) or lengthening it proposes a 48h delay.
+    /// Any new setting supersedes the previous proposal. Enabling a finite timeout from 0 is instant.
     function setMaxPauseDuration(uint256 seconds_) external onlyOwner {
-        maxPauseDuration = seconds_;
-        emit MaxPauseDurationSet(seconds_);
+        _configureMaxPauseDuration(seconds_, 0);
+    }
+
+    function applyMaxPauseDuration() external onlyOwner {
+        _configureMaxPauseDuration(0, 1);
+    }
+
+    function cancelMaxPauseDuration() external onlyOwner {
+        _configureMaxPauseDuration(0, 2);
+    }
+
+    /// @dev Only the codehash-pinned lifecycle module is supplied by the engine implementation.
+    function _pauseDurationModule() internal view virtual returns (address);
+
+    function _configureMaxPauseDuration(uint256 seconds_, uint8 op) private {
+        MWPauseDuration.State storage s = _pauseDuration;
+        uint256 storageSlot;
+        assembly ("memory-safe") { storageSlot := s.slot }
+        (bool success, bytes memory output) = _pauseDurationModule().delegatecall(
+            abi.encodeCall(IPauseDurationModule.configurePauseDuration, (storageSlot, seconds_, op))
+        );
+        if (!success) assembly ("memory-safe") { revert(add(output, 0x20), mload(output)) }
     }
 
     /// @notice Emergency pause — callable by the guardian (fast) or the owner. Stamps `pausedAt` so the
@@ -78,13 +96,11 @@ abstract contract MWGuardianPausable is Ownable, Pausable {
         _unpause();
     }
 
-    /// @notice AUDIT M5: permissionless auto-heal. Once a pause has stood for `maxPauseDuration`, ANYONE may
-    ///         lift it — so a compromised/rogue guardian cannot freeze user exits indefinitely (only the
-    ///         owner can, by actively re-pausing). Disabled when `maxPauseDuration == 0`.
+    /// @notice Permissionless resume after the effective timeout. Disabled when the timeout is zero.
     function unpauseAfterTimeout() external {
-        if (maxPauseDuration == 0) revert AutoHealDisabled();
+        if (maxPauseDuration() == 0) revert AutoHealDisabled();
         _requirePaused();
-        if (block.timestamp < pausedAt + maxPauseDuration) revert PauseTimeoutNotReached();
+        if (block.timestamp < pausedAt + maxPauseDuration()) revert PauseTimeoutNotReached();
         emit AutoUnpaused(pausedAt, block.timestamp);
         pausedAt = 0;
         _unpause();

@@ -15,9 +15,12 @@
 //   ROOT_ORACLE_PRIVY_ADDRESS=<address>
 // and, to collect x402 fees in this same wallet:
 //   X402_PAY_TO=<address>
-// Finally grant the on-chain role so it can settle:
+// Propose the on-chain role (new relayers wait 48 hours before they can refill):
 //   cast send <GATEWAY> "grantRole(bytes32,address)" $(cast keccak "RELAYER_ROLE") <address> \
 //     --rpc-url <RPC> --private-key <GATEWAY_ADMIN_KEY>
+
+// At/after roleGrantEta(RELAYER_ROLE, address), the gateway admin must call
+// applyRoleGrant(RELAYER_ROLE, address); elapsed time alone does not activate the role.
 
 const appId = process.env.PRIVY_APP_ID
 const appSecret = process.env.PRIVY_APP_SECRET
@@ -60,7 +63,7 @@ try {
   console.log('\nNext:')
   console.log('  1. Set the two vars above + ORACLE_SIGNER_PROVIDER=privy in Vercel (+ .env.local).')
   console.log('  2. To collect x402 fees here too:  X402_PAY_TO =', address)
-  console.log('  3. Grant RELAYER_ROLE to', address, 'on the gateway (see this file’s header).')
+  console.log('  3. Grant RELAYER_ROLE to', address, 'on the gateway, wait 48h, then applyRoleGrant (see this file’s header).')
   console.log('  4. Fund it with a little gas on the settle chain.\n')
 } catch (e) {
   console.error('✗ Wallet creation failed:', e instanceof Error ? e.message : e)

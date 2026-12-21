@@ -37,6 +37,8 @@ contract MintwareYieldVaultBaseForkTest is Test {
         MintwarePaymentGateway gateway = new MintwarePaymentGateway(address(vault), address(this));
         vault.setGateway(address(gateway));
         gateway.grantRole(gateway.RELAYER_ROLE(), relayer);
+        vm.warp(vm.getBlockTimestamp() + 48 hours);
+        gateway.applyRoleGrant(gateway.RELAYER_ROLE(), relayer);
         gateway.setUserCap(member, REFILL_CAP);
         gateway.setGlobalCap(REFILL_CAP);
 
@@ -50,7 +52,7 @@ contract MintwareYieldVaultBaseForkTest is Test {
         gateway.proposeBuffer(buffer);
         vm.expectRevert(MintwarePaymentGateway.DestinationDelayNotElapsed.selector);
         gateway.acceptBuffer();
-        vm.warp(block.timestamp + 48 hours);
+        vm.warp(vm.getBlockTimestamp() + 48 hours);
         gateway.acceptBuffer();
         vm.stopPrank();
         assertEq(gateway.bufferOf(member), buffer, "buffer not accepted");

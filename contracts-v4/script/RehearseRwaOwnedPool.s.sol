@@ -4,6 +4,8 @@ import {DeployRwaOwnedPool} from "./DeployRwaOwnedPool.s.sol";
 import {OwnedIssuerToken, IssuerAllowlist} from "../test/rwa/OwnedPoolFixtures.sol";
 /// @dev Offline simulation harness only: fixture state at Base Sepolia addresses; no RPC or keys.
 contract RehearseRwaOwnedPool is DeployRwaOwnedPool {
+    // Offline-only ERC-1271 fixture; production installations supply an actual appraiser signature.
+    function isValidSignature(bytes32,bytes memory) external pure returns(bytes4) { return 0x1626ba7e; }
     function run() external override {
         vm.chainId(84532); vm.warp(10 days);
         _deployAt("PoolManager.sol:PoolManager",abi.encode(address(0x1234)),MANAGER);
@@ -14,7 +16,12 @@ contract RehearseRwaOwnedPool is DeployRwaOwnedPool {
         address module = _deploy("MintwareMarketLifecycleModule.sol:MintwareMarketLifecycleModule","");
         address factory = _deploy("PermissionsAdapterFactory.sol:PermissionsAdapterFactory",abi.encode(MANAGER));
         int24 tick = vm.computeCreateAddress(factory,1) < USDC ? int24(-230280) : int24(230280);
-        install(Install(owner,owner,owner,address(property),address(checker),factory,address(0),module,tick,uint64(block.timestamp),keccak256("rehearsal report")));
+        vm.setEnv("RWA_APPRAISER",vm.toString(address(this)));
+        vm.setEnv("RWA_PRICE_ORACLE",vm.toString(address(0)));
+        vm.setEnv("RWA_APPRAISAL_VALID_UNTIL",vm.toString(block.timestamp+30 days));
+        vm.setEnv("RWA_APPRAISAL_NONCE","0");
+        vm.setEnv("RWA_APPRAISAL_SIGNATURE","0x");
+        install(Install(owner,owner,address(property),address(checker),factory,address(0),module,tick,uint64(block.timestamp),keccak256("rehearsal report")));
     }
     function _deploy(string memory artifact,bytes memory args) private returns (address deployed) {
         bytes memory code=abi.encodePacked(vm.getCode(artifact),args);

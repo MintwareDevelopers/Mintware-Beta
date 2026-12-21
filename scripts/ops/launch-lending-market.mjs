@@ -6,6 +6,7 @@
 //   node --env-file=<Privy env file> scripts/ops/launch-lending-market.mjs --broadcast  open it on the TEST network
 //   LAUNCH_REHEARSAL_RPC=http://127.0.0.1:<port> ... --broadcast                        same, on a private copy
 //
+// Requires LAUNCH_AAVE_ERC4626_VAULT: verified Base Sepolia static-aToken ERC-4626 wrapper over test USDC.
 // Needs PRIVY_APP_ID, PRIVY_APP_SECRET and <SEAT>_ORACLE_PRIVY_{ADDRESS,WALLET_ID} (LAUNCH_SEAT, default RWA: the
 // seat that holds Base test ETH). forge simulates the whole launch against the live chain and writes its steps;
 // each is then checked, signed and confirmed in order. The first problem stops everything.
@@ -20,6 +21,8 @@ if (local && !/^http:\/\/127\.0\.0\.1:\d+$/.test(local)) die('LAUNCH_REHEARSAL_R
 const RPC = local ?? 'https://base-sepolia-rpc.publicnode.com'
 const ROOT = new URL('../..', import.meta.url).pathname
 const SCRIPT = 'LaunchLendingMarket.s.sol'
+const yieldVault = process.env.LAUNCH_AAVE_ERC4626_VAULT?.trim()
+if (!/^0x[0-9a-fA-F]{40}$/.test(yieldVault ?? '') || /^0x0{40}$/.test(yieldVault)) die('LAUNCH_AAVE_ERC4626_VAULT must name a verified static-aToken ERC-4626 wrapper over test USDC')
 const seat = process.env.LAUNCH_SEAT ?? 'RWA'
 const owner = process.env[`${seat}_ORACLE_PRIVY_ADDRESS`]?.trim()
 const walletId = process.env[`${seat}_ORACLE_PRIVY_WALLET_ID`]?.trim()
@@ -31,7 +34,7 @@ if (await pub.getChainId() !== 84532) die('not the Base test network')
 console.log(`· ${local ? 'PRIVATE COPY' : 'Base test network'}, signing as ${owner} (Privy ${seat} seat)`)
 
 // 1. Simulate everything against the current chain. forge is never given a key and never broadcasts.
-const env = { PATH: `${process.env.HOME}/.foundry/bin:${process.env.PATH}`, HOME: process.env.HOME, LAUNCH_OWNER: owner }
+const env = { PATH: `${process.env.HOME}/.foundry/bin:${process.env.PATH}`, HOME: process.env.HOME, LAUNCH_OWNER: owner, LAUNCH_AAVE_ERC4626_VAULT: yieldVault }
 const sim = spawnSync('forge', ['script', `contracts-v4/script/${SCRIPT}:LaunchLendingMarket`, '--rpc-url', RPC, '--sender', owner], { cwd: ROOT, env, encoding: 'utf8', maxBuffer: 64e6 })
 const out = `${sim.stdout}${sim.stderr}`
 if (sim.status !== 0 || !out.includes('LAUNCH_OK')) die(`the check failed, nothing was sent\n${out.split('\n').slice(-12).join('\n')}`)

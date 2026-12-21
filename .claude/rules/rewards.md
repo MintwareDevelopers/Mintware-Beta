@@ -5,7 +5,7 @@
 > the claim flow, and the campaign crons — was **removed from the platform** (archived to
 > `docs/archive/campaigns/` + branch `archive/campaigns-surface`; Supabase tables retained but
 > unwritten). **Treat every "Campaign" section below as historical.** The still-live rewards path
-> is the **universal pipeline** (`lib/rewards/universal/*` + the vault-weighted epoch rails) —
+> is the **universal pipeline** (`lib/rewards/universal/*`) —
 > see the final section and `.claude/STATE.md`. Live crons: [`deployments.md`](deployments.md).
 
 ## Two Campaign Types
@@ -89,3 +89,7 @@ New `action_type`s `subscribe`/`hold`/`referral_subscribe`. `hold` credit runs o
 opt-in via `actions.hold`. Permissionless — NO KYC gate; eligibility lives in the wrapped token.
 
 Universal reward settlement now has its own pipeline: `trade_signals` ingestion, epoch close, and distribution bridge. Keep the hot path thin, do the allocation math off-chain, and make cron route responses JSON-safe because `BigInt` values from sync ranges will otherwise 500 under `NextResponse.json`.
+
+## Archived weighted vault rewards
+
+The weighted distributor, signer base, epoch-close cron, weighted-claim route and their exclusive app helpers were removed in T1 (2026-12-19, owner decision 5). Git history retains the implementation; historical database migrations remain. The standalone attribution-snapshot route and its shared helper remain. Engine LP fees accrue in share NAV; they do not fund a separate weighted distributor.

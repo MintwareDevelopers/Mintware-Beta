@@ -15,9 +15,10 @@ import {PoolKey} from "@uniswap/v4-core/src/types/PoolKey.sol";
 import {PoolIdLibrary} from "@uniswap/v4-core/src/types/PoolId.sol";
 import {Currency} from "@uniswap/v4-core/src/types/Currency.sol";
 import {MintwareMarketPolicy} from "./MintwareMarketPolicy.sol";
-import {MintwareMarketLifecycleModule} from "./MintwareMarketLifecycleModule.sol";
+import {MintwareMarketLifecycleModule, IMarketLifecycleHost} from "./MintwareMarketLifecycleModule.sol";
 
 import {MintwareV4PoolVault} from "./MintwareV4PoolVault.sol";
+import {IYieldAdapter} from "./IYieldAdapter.sol";
 import {IMarketAdapterBinding} from "./IMarketAdapterBinding.sol";
 import {IMarketAssetMark} from "./IMarketAssetMark.sol";
 import {MWMarketShareMath} from "../lib/MWMarketShareMath.sol";
@@ -28,12 +29,7 @@ import {MWExactTransfer} from "../lib/MWExactTransfer.sol";
 
 /// @title MintwareMarketEngineCore
 /// @notice Shared implementation for versioned, one-pool quote-valued market claims.
-/// @dev New issuance only. Existing Gateway, PairVault, Matched, Treasury, and JIT claim owners keep their
-///      deployed addresses and exit paths. This draft supports exact-transfer ERC-20 pair assets, measured
-///      single/dual-sided deposits, dual-sided liquidity deployment, independent marking of the non-quote
-///      asset, guarded range recentering, and pro-rata in-kind exits. Single-sided balances require an
-///      owner/keeper swap with explicit price-limit and minimum-output parameters before paired LP
-///      deployment; automated zapping and JIT accounting are not implemented.
+/// @dev Measures deposits, manages marked liquidity and adapters, and supports pro-rata in-kind exits.
 abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnlockCallback {
     using SafeERC20 for IERC20;
     using StateLibrary for IPoolManager;
@@ -203,7 +199,6 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
         TickMath.getSqrtPriceAtTick(config.tickUpper);
 
         poolKey = config.poolKey;
-        poolInitialized = true;
         tickLower = config.tickLower;
         tickUpper = config.tickUpper;
         token0 = IERC20(currency0);
@@ -247,7 +242,7 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
         return true;
     }
 
-    function _checkReserve(address to) private view {
+    function _checkReserve(address to) internal view virtual {
         // Burns (including reserve exits) never consult reserve terms. Check the actual post-move
         // balance, including existing/transferred shares; transferFrom uses this hook too.
         if (to != address(0) && to == reserveAddress) policy.checkReserve(address(this));
@@ -257,6 +252,19 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
     /// executeCallback MUST NOT be reachable here with caller-chosen PoolManager/token arguments.
     fallback() external {
         bytes4 sig = msg.sig;
+        // Only the pinned module, executing as this engine, may use these internal bridges.
+        // Keep virtual price checks and fee collection here without adding public ABI methods.
+        if (sig == IMarketLifecycleHost.lifecycleCheckSpot.selector
+            || sig == IMarketLifecycleHost.lifecycleCollectFees.selector) {
+            if (msg.sender != address(this)) revert InvalidConfiguration();
+            if (sig == IMarketLifecycleHost.lifecycleCollectFees.selector) _collectFees();
+            else {
+                (uint256 price0, uint256 price1) = _readPrices();
+                (uint160 sqrtPriceX96,,,) = poolManager.getSlot0(poolKey.toId());
+                _assertPoolSpotNearMark(price0, price1, sqrtPriceX96);
+            }
+            return;
+        }
         if (sig != MintwareMarketLifecycleModule.keeper.selector
             && sig != MintwareMarketLifecycleModule.keeperState.selector
             && sig != MintwareMarketLifecycleModule.keeperConfigure.selector
@@ -283,34 +291,22 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
 
     /// @notice Bind the two dedicated token adapters once, before the engine opens for deposits.
     function configureAdapters(address adapter0_, address adapter1_) external onlyOwner {
-        if (activated || address(adapter0) != address(0) || address(adapter1) != address(0)) revert AlreadyActivated();
-        if (adapter0_ == address(0) || adapter1_ == address(0) || adapter0_ == adapter1_) revert InvalidAdapter();
-
-        IMarketAdapterBinding candidate0 = IMarketAdapterBinding(adapter0_);
-        IMarketAdapterBinding candidate1 = IMarketAdapterBinding(adapter1_);
-        if (
-            adapter0_.code.length == 0 || adapter1_.code.length == 0
-                || address(candidate0.asset()) != address(token0) || address(candidate1.asset()) != address(token1)
-                || candidate0.vault() != address(this) || candidate1.vault() != address(this)
-        ) revert InvalidAdapter();
-
-        adapter0 = candidate0;
-        adapter1 = candidate1;
+        _delegateLifecycle(abi.encodeCall(MintwareMarketLifecycleModule.configureAdapters, (adapter0_, adapter1_)));
+        adapter0 = IMarketAdapterBinding(adapter0_);
+        adapter1 = IMarketAdapterBinding(adapter1_);
     }
 
     /// @notice Open deposits after the pool, adapters, and independent non-quote mark are verified.
     function activate() external onlyOwner {
-        if (activated) revert AlreadyActivated();
-        if (address(adapter0) == address(0) || address(adapter1) == address(0)) revert InvalidAdapter();
-        (uint256 price0, uint256 price1) = _readPrices();
-        (uint160 sqrtPriceX96,,,) = poolManager.getSlot0(poolKey.toId());
-        _assertPoolSpotNearMark(price0, price1, sqrtPriceX96);
-        // Prove that both adapter NAV reads are available before the first shares can be issued.
-        // Continued source availability remains an installation/operations requirement.
-        _adapterAssets(adapter0);
-        _adapterAssets(adapter1);
+        _delegateLifecycle(abi.encodeCall(MintwareMarketLifecycleModule.activate, ()));
         activated = true;
         emit EngineActivated(address(adapter0), address(adapter1), address(nonQuoteMark));
+    }
+
+    function _delegateLifecycle(bytes memory data) private returns (bytes memory) {
+        (bool success, bytes memory output) = address(lifecycleModule).delegatecall(data);
+        if (!success) assembly ("memory-safe") { revert(add(output, 0x20), mload(output)) }
+        return output;
     }
 
     /// @notice Current marked NAV in quote-token raw units. Pending fees are excluded until `harvest` collects them.
@@ -372,13 +368,28 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
             // Holder-favourable entry (self-audit ENGINE-01): exits are pro-rata in kind, so pricing an
             // entry at the mark alone lets a deposit→withdraw round trip take the mark–spot gap from
             // existing holders. Value the contribution at min(mark, spot) and existing NAV at
-            // max(mark, spot); both are linear in price, so no price between the two can favour entry.
+            // max(mark, spot). Round the non-quote spot price up ONLY for existing holdings:
+            // its WAD floor otherwise understates backing and over-issues shares even at mark == spot.
             (uint256 spot0, uint256 spot1) = _spotPrices(currentSqrtPriceX96);
             uint256 navBeforeSpot = _navFrom(
                 assets0Before, assets1Before, liquidityBefore, spot0, spot1, currentSqrtPriceX96
             );
+            uint256 contributionSpot = _navAt(spot0, spot1, currentSqrtPriceX96) - navBeforeSpot;
+            // A difference of floored NAVs can credit old rounding dust. Never recognize more
+            // than the incoming tokens themselves are worth at the floored spot price.
+            contributionSpot = Math.min(contributionSpot, _value0(received0, spot0) + _value1(received1, spot1));
+            // quoteValue floors twice. The first error is magnified by the second sqrt ratio:
+            // total error < ratio + 1, hence floor(ratio) + 2 is a strict upper bound.
+            // The probe is <= 1e36 and the price ratio < 2**128, so this cannot overflow.
+            unchecked {
+                if (quoteIsToken0) spot1 += (uint256(1) << 96) / currentSqrtPriceX96 + 2;
+                else spot0 += currentSqrtPriceX96 / (uint256(1) << 96) + 2;
+            }
+            navBeforeSpot = _navFrom(
+                assets0Before, assets1Before, liquidityBefore, spot0, spot1, currentSqrtPriceX96
+            );
             sharesMinted = MWMarketShareMath.sharesForDeposit(
-                Math.min(contribution, _navAt(spot0, spot1, currentSqrtPriceX96) - navBeforeSpot),
+                Math.min(contribution, contributionSpot),
                 Math.max(navBefore, navBeforeSpot),
                 supplyBefore
             );
@@ -553,51 +564,19 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
     function recenter(uint128 minLiquidity) external virtual nonReentrant whenNotPaused {
         _requireActivated();
         _beforePositionChange();
-        if (positionLiquidity == 0 || minLiquidity == 0) revert InsufficientLiquidity();
-        if (block.timestamp < uint256(lastRecenterAt) + recenterCooldown) revert RecenterNotDue();
-
-        (uint256 price0, uint256 price1) = _readPrices();
-        (uint160 sqrtPriceX96, int24 currentTick,,) = poolManager.getSlot0(poolKey.toId());
-        _assertPoolSpotNearMark(price0, price1, sqrtPriceX96);
-        int24 oldLower = tickLower;
-        int24 oldUpper = tickUpper;
-        _recenterBounds(currentTick, oldLower, oldUpper);
-        _collectFees();
-
-        // Fee settlement calls the token contracts. Re-read spot afterwards so a callback cannot
-        // make the range calculation stale between the guard and the position mutation.
-        (uint256 postCollectPrice0, uint256 postCollectPrice1) = _readPrices();
-        (uint160 postCollectSqrtPriceX96, int24 postCollectTick,,) = poolManager.getSlot0(poolKey.toId());
-        _assertPoolSpotNearMark(postCollectPrice0, postCollectPrice1, postCollectSqrtPriceX96);
-        (int24 newLower, int24 newUpper) = _recenterBounds(postCollectTick, oldLower, oldUpper);
-
-        bytes memory result = _executeUnlock(
-            abi.encode(UnlockAction.Recenter, newLower, newUpper, minLiquidity)
-        );
-        (int24 actualLower, int24 actualUpper,,) = abi.decode(result, (int24, int24, uint256, uint256));
-        if (actualLower != newLower || actualUpper != newUpper) revert InvalidConfiguration();
-        tickLower = newLower;
-        tickUpper = newUpper;
-        lastRecenterAt = block.timestamp;
-
-        (uint256 finalPrice0, uint256 finalPrice1) = _readPrices();
-        (uint160 postSqrtPriceX96,,,) = poolManager.getSlot0(poolKey.toId());
-        _assertPoolSpotNearMark(finalPrice0, finalPrice1, postSqrtPriceX96);
-        emit PositionRecentered(oldLower, oldUpper, newLower, newUpper, positionLiquidity);
-    }
-
-    function _recenterBounds(int24 currentTick, int24 oldLower, int24 oldUpper)
-        private
-        view
-        returns (int24 newLower, int24 newUpper)
-    {
-        return lifecycleModule.recenterBounds(currentTick, oldLower, oldUpper,
-            recenterEdgeTicks, maxRecenterTickMove, poolKey.tickSpacing);
+        uint256 unlockSlot;
+        uint256 recenterSlot;
+        assembly ("memory-safe") {
+            unlockSlot := _activeUnlockHash.slot
+            recenterSlot := lastRecenterAt.slot
+        }
+        _delegateLifecycle(abi.encodeCall(MintwareMarketLifecycleModule.recenter, (minLiquidity, unlockSlot, recenterSlot)));
     }
 
     /// @notice Redeem a pro-rata portion of the portfolio in kind, retaining shares for any undelivered value.
-    /// @dev Recall shortfalls use the least deliverable fraction; failed recipient legs burn only lost NAV.
-    ///      Flooring to raw-token and liquidity units may leave sub-unit residual backing for remaining shares.
+    /// @dev Readable recall shortfalls retain shares for unpaid value. Unreadable adapters select
+    ///      complete quantity delivery (including source shares), burning the request without a price.
+    ///      Floors favour remaining holders; incomplete quantity delivery rolls back the whole exit.
     function withdraw(uint256 shares, address recipient, uint256 minAmount0, uint256 minAmount1)
         external
         nonReentrant
@@ -608,6 +587,22 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
         if (recipient == address(0)) revert InvalidRecipient();
         uint256 supplyBefore = totalSupply();
         if (shares == 0 || shares > balanceOf(msg.sender) || shares > supplyBefore) revert ZeroShares();
+        _collectFees();
+        bool recovery;
+        (recovery, amount0Out, amount1Out) = abi.decode(
+            _delegateLifecycle(abi.encodeCall(MintwareMarketLifecycleModule.quantityExit, (shares, supplyBefore, recipient))),
+            (bool, uint256, uint256)
+        );
+        if (recovery) burned = shares;
+        else (burned, amount0Out, amount1Out) = _withdrawPriced(shares, supplyBefore, recipient);
+        if (amount0Out < minAmount0 || amount1Out < minAmount1) revert ExitMinimumNotMet();
+        _burn(msg.sender, burned);
+        emit Withdrawn(msg.sender, recipient, burned, amount0Out, amount1Out);
+    }
+
+    function _withdrawPriced(uint256 shares, uint256 supplyBefore, address recipient)
+        private returns (uint256 burned, uint256 amount0Out, uint256 amount1Out)
+    {
         uint256 price0;
         uint256 price1;
         bool markAvailable;
@@ -618,7 +613,6 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
         } catch {
             // Complete pro-rata delivery does not need a mark; incomplete delivery does.
         }
-        _collectFees();
         (uint160 sqrtPriceX96,,,) = poolManager.getSlot0(poolKey.toId());
         uint256 idle0 = _cash(token0);
         uint256 idle1 = _cash(token1);
@@ -698,7 +692,6 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
         (amount1Out, bucketComplete) = _payExitBucket(token1, recipient, payout1);
         if (!bucketComplete) recipientIncomplete = true;
 
-        if (amount0Out < minAmount0 || amount1Out < minAmount1) revert ExitMinimumNotMet();
         if (amount0Out == 0 && amount1Out == 0) revert ZeroAmount();
         burned = shares;
         if (recipientIncomplete) {
@@ -716,8 +709,6 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
             burned = Math.mulDiv(shares, fraction, 1e18, Math.Rounding.Ceil);
             if (burned == 0 || burned >= shares) revert MWMarketShareMath.IncompleteExitConsumesRequest();
         }
-        _burn(msg.sender, burned);
-        emit Withdrawn(msg.sender, recipient, burned, amount0Out, amount1Out);
     }
 
     /// @notice Isolate LP removal so a failed token/PoolManager delivery does not cancel healthy exit buckets.
@@ -757,12 +748,20 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
         returns (uint256 received, bool complete)
     {
         if (requested == 0) return (0, true);
-        try this.recallForExit(adapter, token, requested) returns (uint256 actualReceived) {
-            received = actualReceived;
-            complete = actualReceived >= requested;
-        } catch {
-            complete = false;
+        bytes4 selector = this.recallForExit.selector;
+        bool ok;
+        assembly ("memory-safe") {
+            let input := mload(0x40)
+            mstore(input, selector)
+            mstore(add(input, 4), adapter)
+            mstore(add(input, 36), token)
+            mstore(add(input, 68), requested)
+            ok := call(gas(), address(), 0, input, 100, input, 32)
+            ok := and(ok, eq(returndatasize(), 32))
+            received := mload(input)
         }
+        if (!ok) return (0, false);
+        complete = received >= requested;
     }
 
     /// @dev Keep recipient transfer failure isolated to its token bucket.
@@ -771,11 +770,20 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
         returns (uint256 delivered, bool complete)
     {
         if (amount == 0) return (0, true);
-        try this.payExact(token, recipient, amount) {
-            return (amount, true);
-        } catch {
-            return (0, false);
+        bytes4 selector = this.payExact.selector;
+        assembly ("memory-safe") {
+            let input := mload(0x40)
+            mstore(input, selector)
+            mstore(add(input, 4), token)
+            mstore(add(input, 36), recipient)
+            mstore(add(input, 68), amount)
+            complete := call(gas(), address(), 0, input, 100, 0, 0)
         }
+        return (complete ? amount : 0, complete);
+    }
+
+    function _pauseDurationModule() internal view override returns (address) {
+        return address(lifecycleModule);
     }
 
     /// @notice PoolManager callback for this engine's typed add/remove/fee-collection actions.
@@ -787,13 +795,12 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
         _onlyPoolManager();
         if (_activeUnlockHash == bytes32(0) || keccak256(data) != _activeUnlockHash) revert UnexpectedUnlock();
         UnlockAction action = abi.decode(data, (UnlockAction));
-        (bool success, bytes memory output) = address(lifecycleModule).delegatecall(
+        bytes memory output = _delegateLifecycle(
             abi.encodeCall(
                 MintwareMarketLifecycleModule.executeCallback,
                 (poolManager, poolKey, tickLower, tickUpper, token0, token1, uint8(action), data, positionLiquidity)
             )
         );
-        if (!success) assembly ("memory-safe") { revert(add(output, 0x20), mload(output)) }
         (positionLiquidity, result) = abi.decode(output, (uint128, bytes));
         if (action == UnlockAction.Recenter) {
             (tickLower, tickUpper,,) = abi.decode(result, (int24, int24, uint256, uint256));
@@ -808,10 +815,9 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
     function _adapterMove(IMarketAdapterBinding adapter, IERC20 token, uint256 amount, bool supply)
         private returns (uint256 received)
     {
-        (bool success, bytes memory output) = address(lifecycleModule).delegatecall(
+        bytes memory output = _delegateLifecycle(
             abi.encodeCall(MintwareMarketLifecycleModule.adapterMove, (adapter, token, amount, supply))
         );
-        if (!success) assembly ("memory-safe") { revert(add(output, 0x20), mload(output)) }
         uint256 fee;
         (received, fee) = abi.decode(output, (uint256, uint256));
         if (token == token0) feesOwed0 += fee;
@@ -832,19 +838,41 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
         return _adapterMove(adapter, token, amount, false);
     }
 
-    /// @dev NAV failure is intentionally fail-closed: exits cannot fairly size an adapter bucket or
-    ///      value residual shares without its current claim amount. Keep this distinct from a failed recall.
+    /// @dev Ordinary valuation stays strict; the quantity exit checks readability before this path.
     function _adapterAssets(IMarketAdapterBinding adapter) internal view returns (uint256 assets) {
-        try adapter.totalAssets() returns (uint256 reportedAssets) {
-            return reportedAssets;
-        } catch {
-            revert AdapterNavUnavailable(address(adapter));
+        bytes4 selector = IYieldAdapter.totalAssets.selector;
+        bool ok;
+        assembly ("memory-safe") {
+            let input := mload(0x40)
+            mstore(input, selector)
+            ok := staticcall(gas(), adapter, input, 4, input, 32)
+            ok := and(ok, eq(returndatasize(), 32))
+            assets := mload(input)
+        }
+        if (!ok) revert AdapterNavUnavailable(address(adapter));
+    }
+
+    // Expand the per-leg harvest budget only while retaining 3M for the outer operation.
+    // Lower-gas calls retain the original 700k allowance; failed harvests roll back per leg.
+    function _harvestAdapter(IMarketAdapterBinding adapter, IERC20 token) private {
+        bytes4 selector = this.recallForExit.selector;
+        assembly ("memory-safe") {
+            let input := mload(0x40)
+            mstore(input, selector)
+            mstore(add(input, 4), adapter)
+            mstore(add(input, 36), token)
+            mstore(add(input, 68), 0)
+            let budget := 700000
+            if gt(gas(), 3700000) { budget := sub(gas(), 3000000) }
+            if gt(budget, 5000000) { budget := 5000000 }
+            pop(call(budget, address(), 0, input, 100, 0, 0))
         }
     }
 
     function _collectFees() internal returns (uint256 amount0, uint256 amount1) {
-        _adapterMove(adapter0, token0, 0, false);
-        _adapterMove(adapter1, token1, 0, false);
+        // Isolate the complete harvest (including its post-withdraw NAV read) for each adapter.
+        _harvestAdapter(adapter0, token0);
+        _harvestAdapter(adapter1, token1);
         if (positionLiquidity == 0) return (0, 0);
         bytes memory result = _executeUnlock(abi.encode(UnlockAction.Collect));
         (amount0, amount1) = abi.decode(result, (uint256, uint256));
@@ -893,7 +921,7 @@ abstract contract MintwareMarketEngineCore is MintwareV4PoolVault, ERC20, IUnloc
 
     /// @dev WAD prices (same shape as `_readPrices`) implied by the pool spot. One whole non-quote
     ///      token priced at spot: quoteValueRaw(10**d, d, q, p) = p / 10**(18-q), so valuing
-    ///      `spotPriceProbe` = 10**(d+18-q) raw units at spot yields p directly with a single floor.
+    ///      `spotPriceProbe` = 10**(d+18-q) raw units yields a WAD estimate with two staged floors.
     function _spotPrices(uint160 sqrtPriceX96) internal view returns (uint256 price0, uint256 price1) {
         uint256 spot = MWV4PositionMath.quoteValue(spotPriceProbe, sqrtPriceX96, quoteIsToken0);
         return quoteIsToken0 ? (uint256(1e18), spot) : (spot, uint256(1e18));

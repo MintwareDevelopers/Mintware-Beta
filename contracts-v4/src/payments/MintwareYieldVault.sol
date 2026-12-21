@@ -5,7 +5,7 @@ import {ERC4626} from "@openzeppelin/contracts/token/ERC20/extensions/ERC4626.so
 import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
-import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
+import {Ownable, Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
@@ -16,9 +16,11 @@ interface IRegisteredMemberDestination { function bufferOf(address member) exter
 
 /// @notice Single-asset Earn vault. Illiquid redemptions pay available assets and burn only
 ///         shares backing the amount actually received; the unpaid shares remain with the holder.
-contract MintwareYieldVault is ERC4626, Ownable, Pausable, ReentrancyGuard {
+contract MintwareYieldVault is ERC4626, Ownable2Step, Pausable, ReentrancyGuard {
     using SafeERC20 for IERC20;
     uint256 public constant VIRTUAL = 1_000;
+    error RenounceDisabled();
+    function renounceOwnership() public pure override { revert RenounceDisabled(); }
 
     IYieldAdapter public immutable adapter;
     address public gateway;
@@ -82,7 +84,10 @@ contract MintwareYieldVault is ERC4626, Ownable, Pausable, ReentrancyGuard {
     function _accrue() private {
         uint256 assets_ = totalAssets();
         uint256 supply_ = totalSupply();
-        if (supply_ == 0) { highWaterMark = PRICE_SCALE / VIRTUAL; return; }
+        if (supply_ == 0) {
+            highWaterMark = Math.mulDiv(assets_ + 1, PRICE_SCALE, VIRTUAL, Math.Rounding.Ceil);
+            return;
+        }
         (uint256 assetsFee, uint256 sharesFee, address recipient) = _fee(assets_, supply_);
         if (sharesFee != 0) {
             _mint(recipient, sharesFee);
@@ -262,8 +267,13 @@ contract MintwareYieldVault is ERC4626, Ownable, Pausable, ReentrancyGuard {
     function _deposit(address caller, address receiver, uint256 assets_, uint256 shares_)
         internal override whenNotPaused
     {
+        bool firstDeposit = totalSupply() == 0;
         // Source-side deposit fees become a NAV loss shared across holders, bounded by the source fee.
         super._deposit(caller, receiver, assets_, shares_);
+        if (firstDeposit) {
+            // Include pre-existing assets and entry rounding in the basis, before any source gain/loss.
+            highWaterMark = Math.mulDiv(totalAssets() + 1, PRICE_SCALE, totalSupply() + VIRTUAL, Math.Rounding.Ceil);
+        }
         IERC20 token = IERC20(asset());
         uint256 supplyable;
         try adapter.maxSuppliable() returns (uint256 max) { supplyable = max; } catch { return; }

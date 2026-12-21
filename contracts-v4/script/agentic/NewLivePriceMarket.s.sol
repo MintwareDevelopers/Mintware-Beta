@@ -217,7 +217,7 @@ contract NewLivePriceMarket is Script {
         MintwareMarketLifecycleModule module = new MintwareMarketLifecycleModule();
         require(
             address(module).codehash
-                == 0x28815e2fe14cdfdbb34859daa3d34dcb34f1e09ab48c8ab6f9449c5c10e42172,
+                == 0x73f9526227553d3c05e051c3d7cfe7cfe889bb295c0e068b640037b272e19be1,
             "module pin"
         );
         ChainlinkUsdRatioMarketMark mark =

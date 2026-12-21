@@ -1,5 +1,7 @@
 # World A → World B Cutover Plan
 
+> Historical document: the weighted distributor and its exclusive app path were archived in T1 (2026-12-19). Deployment, cron and signer setup instructions for that path no longer apply. See [the current pre-audit plan](contracts-pre-audit-plan.md).
+
 _Authored 2026-08-10. Grounded in firsthand code reads + a live `forge test` run, not doc claims.
 The goal: collapse two disconnected vault codebases into one live, audited stack so that every
 contract improvement (solvency fix, MEV recapture, reputation-weighted rewards) stops being inert._

@@ -2,34 +2,7 @@
 pragma solidity ^0.8.26;
 
 /// @title  MWTimelockedRiskParams
-/// @notice Reusable 48h-timelocked, bounded, publicly-disclosed change process for RISK PARAMETERS —
-///         the governance rail legal asked for on the ETH-senior vault stack. Sits alongside its sibling
-///         `MWTimelockedOracleSigner` (same shape: `propose → wait 48h → confirm`, with `cancel`), and is
-///         shared by the kept payment gateway and other protocol governance surfaces.
-///
-/// @dev    THE GOVERNANCE MODEL (why each rule exists):
-///           • BOUNDED       — every proposal is range-checked at PROPOSE time (`_validateRiskParam`), so a
-///                             fat-finger / compromised owner can never even *schedule* an out-of-range value.
-///           • TIMELOCKED    — a RISK-INCREASING change (loosening a cap, lowering a coverage floor, widening
-///                             a slippage band, disabling a fail-closed guard) is delayed 48h so the change is
-///                             public and cancellable before it takes effect. A RISK-DECREASING change
-///                             (tightening for safety) applies INSTANTLY — safety must never wait. The
-///                             direction is decided per-param by the inheritor's `_riskParamInstant` hook.
-///           • FIRST-SET     — before the surface is "live" (`_riskParamsLive()` false — e.g. pre-activation /
-///                             pre-arming, during deploy + test setUp) EVERY change is instant, mirroring
-///                             `MWTimelockedOracleSigner`'s one-time initializer. Once live, the rules above bind.
-///           • DISCLOSED     — `RiskParamProposed` / `RiskParamConfirmed` / `RiskParamCancelled` make every
-///                             pending and applied change observable on-chain.
-///
-/// @dev    EMERGENCY SAFETY IS NEVER TIMELOCKED. The guardian pause (`MWGuardianPausable`) and the automatic
-///         JIT loss-breaker are deliberately NOT routed through this contract — they must fire instantly.
-///         This rail governs only the deliberate *tuning* of risk parameters, never the kill-switches.
-///
-/// @dev    Access control is intentionally NOT baked in (same posture as `MWTimelockedOracleSigner`). The
-///         `_changeRiskParam / _confirmRiskParam / _cancelRiskParam` internals carry the bounds + timelock +
-///         disclosure; each inheriting contract exposes thin `onlyOwner` wrappers around them and implements
-///         four hooks that describe its own params. Values are carried as `uint256` (a bool is 0/1, an
-///         `int24`/`uint16` is widened); two-slot params (e.g. a cap + its window) use the `value2` field.
+/// @notice Bounds risk-parameter changes, delaying live loosening by 48 hours while allowing immediate tightening.
 abstract contract MWTimelockedRiskParams {
     /// @notice Delay between propose and confirm for a risk-INCREASING change. 48h to detect + cancel.
     uint256 public constant RISK_PARAM_DELAY = 48 hours;

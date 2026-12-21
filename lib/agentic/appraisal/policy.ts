@@ -23,6 +23,7 @@ export const PolicySchema = z
     hook: z.literal(HOOK),
     assetId: z.literal('wcp7-fixture'),
     currency: z.literal('USDC'),
+    // Legacy config field name: the off-chain relay account, not an on-chain hook role.
     expectedKeeper: z.string().regex(/^0x[0-9a-fA-F]{40}$/),
     warnWindowSecs: z.number().int().positive().max(2592000),
     maxPathSecs: z.number().int().positive().max(2592000),

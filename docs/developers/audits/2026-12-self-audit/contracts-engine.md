@@ -129,6 +129,11 @@ deployed instances.
 
 ### ENGINE-05 — Engine owner is single-step `Ownable` with renounce enabled
 
+**T3 source remediation (2026-12-19):** engine ownership now comes from `Ownable2Step` in
+`MWGuardianPausable`, with renounce disabled. Auto-heal weakening waits 48 h. Current governance
+semantics and exceptions are recorded in [the roles table](../../../../.claude/rules/smart-contracts.md#roles-and-governance-t3-2026-12-19).
+The evidence below describes the pre-ticket source; existing deployments have not changed.
+
 - **Severity:** info
 - **Confidence:** confirmed (inspection)
 - **Evidence:** `MWGuardianPausable.sol:26` (`Ownable, Pausable`), inherited by `MintwareV4PoolVault.sol:14`; no

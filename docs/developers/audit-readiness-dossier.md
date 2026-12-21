@@ -1,5 +1,7 @@
 # Mintware — Smart-Contract Audit-Readiness Dossier
 
+> Historical document: the weighted distributor and its exclusive app path were archived in T1 (2026-12-19). Deployment, cron and signer setup instructions for that path no longer apply. See [the current pre-audit plan](contracts-pre-audit-plan.md).
+
 > **Purpose.** The single hand-off document for an external smart-contract audit of the Mintware
 > vault / YPN / V4-hook stack. It states the scope, the architecture and money-path, the trust model,
 > the invariants we already assert, the known-issues, and how to build and reproduce everything — so

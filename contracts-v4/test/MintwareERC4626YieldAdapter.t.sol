@@ -75,6 +75,9 @@ contract MintwareERC4626YieldAdapterTest is Test {
         _deposit(100_000e6);
         vm.prank(owner);
         adapter.setPerBlockWithdrawCap(25_000e6);
+        vm.warp(vm.getBlockTimestamp() + 48 hours);
+        vm.prank(owner);
+        adapter.applyPerBlockWithdrawCap();
         assertEq(adapter.maxWithdrawable(), 25_000e6, "capped");
         uint256 got = adapter.withdraw(100_000e6);
         assertEq(got, 25_000e6, "clamped to the per-block cap");
@@ -127,7 +130,11 @@ contract MintwareERC4626YieldAdapterTest is Test {
         adapter.setPerBlockWithdrawCap(1); // pending owner has no powers yet
 
         vm.prank(owner);
-        adapter.setPerBlockWithdrawCap(5); // current owner still does
+        adapter.setPerBlockWithdrawCap(5); // current owner can propose
+        assertEq(adapter.perBlockWithdrawCap(), 0);
+        vm.warp(vm.getBlockTimestamp() + 48 hours);
+        vm.prank(owner);
+        adapter.applyPerBlockWithdrawCap();
         assertEq(adapter.perBlockWithdrawCap(), 5);
 
         vm.prank(next);
@@ -243,6 +250,9 @@ contract MintwareERC4626YieldAdapterFeeTest is Test {
         adapter.deposit(100_000e6);
         vm.prank(owner);
         adapter.setPerBlockWithdrawCap(25_000e6);
+        vm.warp(vm.getBlockTimestamp() + 48 hours);
+        vm.prank(owner);
+        adapter.applyPerBlockWithdrawCap();
         assertEq(adapter.maxWithdrawable(), 25_000e6, "capped");
         assertApproxEqAbs(adapter.withdraw(100_000e6), 25_000e6, 2, "clamped to per-block cap");
     }

@@ -50,7 +50,7 @@ contract AgenticLiveMarkProposal is Script {
         console2.log("retained lifecycle module", config.lifecycleModule);
         console2.log("retained tickLower", int256(config.tickLower));
         console2.log("retained tickUpper", int256(config.tickUpper));
-        if (config.lifecycleModule.codehash != 0x28815e2fe14cdfdbb34859daa3d34dcb34f1e09ab48c8ab6f9449c5c10e42172) {
+        if (config.lifecycleModule.codehash != 0x73f9526227553d3c05e051c3d7cfe7cfe889bb295c0e068b640037b272e19be1) {
             console2.log("BLOCKED: retained lifecycle module hash differs from current constructor pin");
             console2.logBytes32(config.lifecycleModule.codehash);
             console2.log("Owner must review deploying the current MintwareMarketLifecycleModule before migration.");

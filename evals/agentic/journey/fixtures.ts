@@ -30,6 +30,7 @@ export function fixture(chainId:number=chainIds.baseSepolia) {
    if(args.functionName==='isAllowed')return state.allowlisted
    throw Error('unexpected read')
   },
+  estimateContractGas:async(args:Record<string,unknown>)=>{reads.push(args);return 510000n},
   simulateContract:async(args:Record<string,unknown>)=>{reads.push(args);if(state.simulationFails)throw Error('revert');return {result:args.functionName==='deposit'?100000000n:[100n,200n,300n]}},
  } as unknown as JourneyClient
  const market={chainId,address:engine.toLowerCase(),currency0:token,currency1:other,paused:false,observedBlockNumber:'100',engineVersion:1}

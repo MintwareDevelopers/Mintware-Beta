@@ -232,3 +232,19 @@ it('reports missing receipt separately', async () => {
   }
   expect(await confirm(r.plan, hash, c)).toMatchObject({ ok: false, reason: 'receipt_unavailable' })
 })
+
+it.each([[510_000n, '1400000'], [6_000_000n, '6000000']] as const)('includes an estimated withdrawal gas limit with the exit floor (%s)', async (estimate, expected) => {
+  const f = fixture()
+  f.input.intent = { kind: 'withdraw', shares: '100', recipient: wallet, slippageBps: 100 }
+  f.client.estimateContractGas = vi.fn(async () => estimate) as typeof f.client.estimateContractGas
+  const r = await prepare(f.input, provider(), f.options)
+  if (!r.ok) throw Error('expected withdrawal plan')
+  expect(r.plan.transactions[0].gas).toBe(expected)
+})
+
+it('does not produce a withdrawal plan when gas estimation fails', async () => {
+  const f = fixture()
+  f.input.intent = { kind: 'withdraw', shares: '100', recipient: wallet, slippageBps: 100 }
+  f.client.estimateContractGas = vi.fn(async () => { throw Error('estimate failed') })
+  expect(await prepare(f.input, provider(), f.options)).toMatchObject({ ok: false, transactions: [] })
+})

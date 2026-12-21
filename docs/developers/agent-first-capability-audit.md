@@ -55,7 +55,7 @@ lives in the browser (LI.FI `executeRoute`). No server/agent execute path exists
 | Vault list / detail | `vault`, `vaults` | ❌ | none | **⚠️ read, no tool** |
 | Vault create / matched | `vaults/create`, `vaults/matched` | ❌ | signed-msg | **⚠️ no tool** |
 | Vault deposit / withdraw | `vault/deposit`, `vault/withdraw` | ❌ | signed-msg | **⚠️ no tool** (+ audit-gated) |
-| Weighted-epoch claim | `vault/weighted-claim` | ❌ | signed-msg | **⚠️ no tool** |
+| Weighted-epoch claim | Archived in T1 (2026-12-19) | — | — | Route removed with the weighted distributor |
 | Attribution snapshot | `vault/attribution-snapshot` | ❌ | signed-msg | ⚙️ internal-ish |
 
 **Good news buried here:** deposit / withdraw / create / claim already use **agent-native signed-message

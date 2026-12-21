@@ -80,11 +80,11 @@ async function verifyConfiguredEngine(opts: { client: ReadClient; address: Addre
         const h = opts.liquidHook.address
         const hookCode = await client.getCode({ address: h })
         if (normalized.hooks !== h.toLowerCase() || normalized.fee !== 0x800000 || !hookCode || keccak256(hookCode) !== opts.liquidHook.codeHash) return { ok: false, error: 'liquid_hook_not_allowlisted' }
-        const [mode, manager, pool, mark, engineManager, engineMark] = await Promise.all([
-          ...['mode','poolManager','poolId','liquidMark'].map(functionName => client.readContract({ address: h, abi: liquidHookAbi, functionName })),
+        const [manager, pool, mark, engineManager, engineMark] = await Promise.all([
+          ...['poolManager','poolId','liquidMark'].map(functionName => client.readContract({ address: h, abi: liquidHookAbi, functionName })),
           ...['poolManager','nonQuoteMark'].map(functionName => client.readContract({ address, abi: MARKET_ENGINE_ABI, functionName })),
         ])
-        if (mode !== 1 || String(manager).toLowerCase() !== String(engineManager).toLowerCase() || pool !== computePoolId(normalized) || String(mark).toLowerCase() !== String(engineMark).toLowerCase()) return { ok: false, error: 'liquid_hook_binding_mismatch' }
+        if (String(manager).toLowerCase() !== String(engineManager).toLowerCase() || pool !== computePoolId(normalized) || String(mark).toLowerCase() !== String(engineMark).toLowerCase()) return { ok: false, error: 'liquid_hook_binding_mismatch' }
       } else if (normalized.hooks !== zeroAddress) return { ok: false, error: 'engine_token_mismatch' }
     }
     const q = String(quote).toLowerCase()

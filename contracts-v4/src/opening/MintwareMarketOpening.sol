@@ -18,15 +18,10 @@ import {MintwareOpeningHook} from "./MintwareOpeningHook.sol";
 import {MintwareOpeningMarketEngine} from "./MintwareOpeningMarketEngine.sol";
 
 /// @title MintwareMarketOpening
-/// @notice One market opening. The team puts up its token at a named price; the community pairs USDC up
-///         to a hard cap until the close. At close the market either opens in one transaction (the pool is
-///         filled at the named price through the shared engine) or everyone is refunded in full.
-///         After opening: community shares are free to leave at any time through the engine; the team's
-///         half stays here until `unlocksAt`, with no early release for anyone. Anyone may add later in the
-///         pool's current mix through `add`.
-/// @dev Simple by design (owner decision, 2026-12-18): no fee redirect, no price tracker, no launch-fee
-///      schedule, no minimum-backer count, hard cap rather than pro-rata. Trading fees are shared pro-rata,
-///      team included. Exits never touch this contract.
+/// @notice Deadline-based pro-rata opening, in-kind engine shares, and a community-only trading-fee lock.
+/// @dev Team shares stay here for at least 90 days. The hook escrows lock-period fees as PoolManager
+/// claims; plain fees follow shares, and the team's portion goes only to retained initial positions.
+/// Both indices checkpoint before every share change. Exits use Core.
 contract MintwareMarketOpening is ReentrancyGuard {
     using SafeERC20 for IERC20;
     using StateLibrary for IPoolManager;
@@ -35,6 +30,9 @@ contract MintwareMarketOpening is ReentrancyGuard {
     uint64 public constant MIN_LOCK = 90 days;
     /// @notice If the market still has not opened this long after the close, anyone may switch to refunds.
     uint64 public constant REFUND_GRACE = 14 days;
+    uint64 public constant GUARDIAN_TIMEOUT = 1 days;
+    uint256 private constant Q128 = 1 << 128;
+    uint256 public constant CLOSE_BATCH = 100;
     uint24 public constant POOL_FEE = 10_000; // 1%
     int24 public constant TICK_SPACING = 200;
 
@@ -45,13 +43,14 @@ contract MintwareMarketOpening is ReentrancyGuard {
         address token;          // the team's token
         address quote;          // USDC
         address team;
-        address admin;          // sets the hook and engine once; can never move funds
+        address admin;          // binds setup; may timelock the hook's one-way outside mark; never moves funds
         uint160 sqrtPriceX96;   // the named opening price, as a pool price
         uint256 teamTokens;     // tokens the team puts up; sets the cap
         uint256 minFill;        // quote raw units needed to open
         uint256 walletCap;      // most quote one address may pair
         uint64 closesAt;
         uint64 lockSeconds;     // team lock after opening, at least MIN_LOCK
+        bytes32[] adapterCodehashes; // immutable allowlist, including token-specific runtime immutables
     }
 
     IPoolManager public immutable poolManager;
@@ -73,9 +72,15 @@ contract MintwareMarketOpening is ReentrancyGuard {
     MintwareOpeningMarketEngine public engineContract;
     PoolKey private key;
 
-    uint256 public total;                 // quote paired
+    mapping(bytes32 => bool) public allowedAdapterCodehash;
+    address public openingGuardian;
+    address[] public backers;
+    uint256 public closeCursor;
+    uint256 public totalFilled;
+    uint256 public total;                 // quote committed, may exceed cap
     mapping(address => uint256) public paid;
     mapping(address => bool) public settled;
+    mapping(address => bool) public refunded;
 
     uint256 public communityShares;
     uint256 public teamShares;
@@ -102,7 +107,13 @@ contract MintwareMarketOpening is ReentrancyGuard {
     error BadEngine();
     error Closed();
     error NotClosable();
-    error CapReached();
+    error BadPolicy();
+    error PrincipalMustBeUncapped();
+    error InitialContributionTooHigh();
+    error PositionMustBeFullRange();
+    error AdapterNotAllowed(address adapter);
+    error NotHookOrEngine();
+    error PauseNotExpired();
     error WalletCapExceeded();
     error ZeroAmount();
     error ExactTransferRequired();
@@ -131,7 +142,11 @@ contract MintwareMarketOpening is ReentrancyGuard {
         lockSeconds = t.lockSeconds;
         quoteIs0 = t.quote < t.token;
         cap = MWV4PositionMath.quoteValue(t.teamTokens, t.sqrtPriceX96, quoteIs0);
-        if (cap == 0 || t.minFill > cap) revert InvalidTerms();
+        if (cap == 0 || t.minFill > cap || t.adapterCodehashes.length == 0) revert InvalidTerms();
+        for (uint256 i; i < t.adapterCodehashes.length; ++i) {
+            if (t.adapterCodehashes[i] == bytes32(0)) revert InvalidTerms();
+            allowedAdapterCodehash[t.adapterCodehashes[i]] = true;
+        }
     }
 
     // ── views the hook and engine read ─────────────────────────────────────────
@@ -183,26 +198,40 @@ contract MintwareMarketOpening is ReentrancyGuard {
                 || engine_.tickLower() != TickMath.minUsableTick(TICK_SPACING)
                 || engine_.tickUpper() != TickMath.maxUsableTick(TICK_SPACING)
         ) revert BadEngine();
+        (uint256 minimum, uint256 principal, uint16 positionBps) = engine_.openingLimits();
+        (uint256 feeBps,) = engine_.policy().feeTerms(address(engine_));
+        (, uint256 pendingFee, uint256 feeEta) = engine_.policy().settings(address(engine_), 0);
+        if (engine_.policy().owner() != address(this) && (feeBps != 0 || (feeEta != 0 && pendingFee != 0))) {
+            revert BadPolicy();
+        }
+        // Donations count in NAV at both deposit and deployment. No finite bound can guarantee opening.
+        if (principal != type(uint256).max) revert PrincipalMustBeUncapped();
+        if (minimum > minFill) revert InitialContributionTooHigh();
+        if (positionBps != 10_000) revert PositionMustBeFullRange();
+        if (adapter0.code.length == 0 || !allowedAdapterCodehash[adapter0.codehash]) revert AdapterNotAllowed(adapter0);
+        if (adapter1.code.length == 0 || !allowedAdapterCodehash[adapter1.codehash]) revert AdapterNotAllowed(adapter1);
         engineContract = engine_;
         engine_.configureAdapters(adapter0, adapter1);
         engine_.activate();
-        engine_.setGuardian(guardian);
+        // No outside pause authority until the open succeeds.
+        engine_.setGuardian(address(0));
+        engine_.setMaxPauseDuration(GUARDIAN_TIMEOUT);
+        openingGuardian = guardian;
         phase = Phase.Pairing;
         emit EngineSet(address(engine_));
     }
 
     // ── pairing ────────────────────────────────────────────────────────────────
 
-    /// @notice Pair USDC until the close. Takes only what fits under the cap and this wallet's limit.
+    /// @notice Commit USDC until the deadline, subject only to the per-wallet limit.
     function pair(uint256 amount) external nonReentrant returns (uint256 taken) {
         if (phase != Phase.Pairing) revert WrongPhase();
         if (block.timestamp >= closesAt) revert Closed();
         if (amount == 0) revert ZeroAmount();
-        uint256 room = cap - total;
-        if (room == 0) revert CapReached();
-        taken = Math.min(amount, room);
+        taken = amount;
         if (paid[msg.sender] + taken > walletCap) revert WalletCapExceeded();
         _pullExact(quote, msg.sender, taken);
+        if (paid[msg.sender] == 0) backers.push(msg.sender);
         paid[msg.sender] += taken;
         total += taken;
         emit Paired(msg.sender, taken);
@@ -210,11 +239,25 @@ contract MintwareMarketOpening is ReentrancyGuard {
 
     // ── close ──────────────────────────────────────────────────────────────────
 
-    /// @notice Anyone may close after `closesAt`, or as soon as the cap is reached.
+    /// @notice Anyone closes after the deadline. Oversubscribed fills are summed in bounded batches;
+    /// repeat until opened. Summing the individually rounded fills leaves every refund fully funded.
     function close() external nonReentrant {
-        bool due = block.timestamp >= closesAt || (phase == Phase.Pairing && total == cap);
+        bool due = block.timestamp >= closesAt;
         if (!due || (phase != Phase.Committed && phase != Phase.Pairing && phase != Phase.Created)) revert NotClosable();
         if (phase != Phase.Pairing || total < minFill) {
+            phase = Phase.Missed;
+            emit Missed(total);
+            return;
+        }
+        if (total <= cap) {
+            totalFilled = total;
+        } else {
+            uint256 end = Math.min(closeCursor + CLOSE_BATCH, backers.length);
+            for (uint256 i = closeCursor; i < end; ++i) totalFilled += filled(backers[i]);
+            closeCursor = end;
+            if (end != backers.length) return;
+        }
+        if (totalFilled < minFill) {
             phase = Phase.Missed;
             emit Missed(total);
             return;
@@ -222,7 +265,12 @@ contract MintwareMarketOpening is ReentrancyGuard {
         _open();
     }
 
-    /// @notice Way out if opening keeps failing (for example the engine is paused at the close): once
+    function filled(address backer) public view returns (uint256) {
+        if (phase == Phase.Missed) return 0;
+        return total <= cap ? paid[backer] : Math.mulDiv(paid[backer], cap, total);
+    }
+
+    /// @notice Way out if opening keeps failing for a reason other than a guardian pause: once
     ///         `REFUND_GRACE` has passed after `closesAt` without an opening, anyone may switch to refunds.
     /// @dev Not a try/catch fallback inside `close`: a caller could starve the open of gas to force refunds.
     function abandon() external nonReentrant {
@@ -234,7 +282,7 @@ contract MintwareMarketOpening is ReentrancyGuard {
 
     function _open() private {
         MintwareOpeningMarketEngine e = engineContract;
-        uint256 matched = total;
+        uint256 matched = totalFilled;
         uint256 teamUsed = matched == cap
             ? teamTokens
             : Math.min(MWV4PositionMath.quoteValue(matched, sqrtPriceX96, !quoteIs0), teamTokens);
@@ -252,6 +300,7 @@ contract MintwareMarketOpening is ReentrancyGuard {
         uint256 teamValue = MWV4PositionMath.quoteValue(teamUsed, sqrtPriceX96, quoteIs0);
         teamShares = Math.mulDiv(shares, teamValue, teamValue + matched);
         communityShares = shares - teamShares;
+        initialSharesRemaining = communityShares;
 
         if (teamUsed < teamTokens) IERC20(token).safeTransfer(team, teamTokens - teamUsed);
         emit Opened(matched, teamUsed, shares, unlocksAt);
@@ -264,15 +313,35 @@ contract MintwareMarketOpening is ReentrancyGuard {
         uint256 amount = paid[msg.sender];
         if (amount == 0 || settled[msg.sender]) revert NothingToClaim();
         settled[msg.sender] = true;
-        if (phase == Phase.Missed) {
-            IERC20(quote).safeTransfer(msg.sender, amount);
-            emit Refunded(msg.sender, amount);
-        } else if (phase == Phase.Opened) {
-            uint256 shares = Math.mulDiv(communityShares, amount, total);
+        if (phase == Phase.Opened) {
+            uint256 fill = filled(msg.sender);
+            uint256 shares = Math.mulDiv(communityShares, fill, totalFilled);
             IERC20(address(engineContract)).safeTransfer(msg.sender, shares);
+            // Unclaimed initial shares participated from the start, exactly like claimed shares.
+            _creditReward(rewards[msg.sender], shares, feeIndex0, feeIndex1);
+            _creditReward(rewards[msg.sender], shares, bonusIndex0, bonusIndex1);
+            initialPositions[msg.sender].shares = shares;
             emit SharesClaimed(msg.sender, shares);
-        } else {
+        } else if (phase != Phase.Missed) {
             revert WrongPhase();
+        }
+        _claimRefund(msg.sender);
+    }
+
+    /// @notice Claim USDC independently of share delivery. Does not settle or forfeit initial shares.
+    function claimRefund() external nonReentrant returns (uint256 amount) {
+        if (phase != Phase.Opened && phase != Phase.Missed) revert WrongPhase();
+        amount = _claimRefund(msg.sender);
+        if (amount == 0) revert NothingToClaim();
+    }
+
+    function _claimRefund(address who) private returns (uint256 amount) {
+        if (refunded[who]) return 0;
+        amount = phase == Phase.Missed ? paid[who] : paid[who] - filled(who);
+        refunded[who] = true;
+        if (amount != 0) {
+            IERC20(quote).safeTransfer(who, amount);
+            emit Refunded(who, amount);
         }
     }
 
@@ -296,7 +365,8 @@ contract MintwareMarketOpening is ReentrancyGuard {
     }
 
     /// @notice Add to an open market in the pool's current mix. The caller names the USDC amount and the
-    ///         most of the token they will put in; the share count does not depend on the pool price.
+    ///         most of the token they will put in. After the hook switches to an outside mark, the
+    ///         engine's conservative mark/spot valuation and freshness/band checks still apply.
     function add(uint256 quoteIn, uint256 maxTokenIn, uint256 minShares)
         external
         nonReentrant
@@ -324,6 +394,182 @@ contract MintwareMarketOpening is ReentrancyGuard {
     /// @notice What the engine holds of each token right now, including its position at pool spot.
     function holdings() external view returns (uint256 quoteHeld, uint256 tokenHeld) {
         return _holdings(engineContract);
+    }
+
+    /// @notice One post-open emergency pause. Consuming the authority prevents repeated auto-heal vetoes.
+    function pauseEngine() external {
+        if (phase != Phase.Opened || msg.sender != openingGuardian) revert NotAdmin();
+        openingGuardian = address(0);
+        engineContract.pause();
+    }
+
+    /// @notice After one day anyone can resume. The guardian's one pause has already been consumed.
+    function resumeEngine() external {
+        MintwareOpeningMarketEngine e = engineContract;
+        if (phase != Phase.Opened || !e.paused() || block.timestamp < e.pausedAt() + GUARDIAN_TIMEOUT) {
+            revert PauseNotExpired();
+        }
+        e.setGuardian(address(0));
+        e.unpause();
+    }
+
+    // Trading fees are separate in-kind claims, never part of the locked team's NAV.
+    struct Reward {
+        uint256 index0;
+        uint256 index1;
+        uint256 owed0;
+        uint256 owed1;
+        uint256 remainder0;
+        uint256 remainder1;
+    }
+    mapping(address => Reward) public rewards;
+    struct InitialPosition {
+        uint256 shares;
+        uint256 index0;
+        uint256 index1;
+    }
+    mapping(address => InitialPosition) public initialPositions;
+    uint256 public initialSharesRemaining;
+    uint256 public feeIndex0;
+    uint256 public feeIndex1;
+    uint256 public bonusIndex0;
+    uint256 public bonusIndex1;
+    uint256 private growth0;
+    uint256 private growth1;
+    bool public feesFrozen;
+    bool private frozenFeesCollected;
+    uint256 private collect0;
+    uint256 private collect1;
+    bytes32 private feeClaimHash;
+    event TradingFeesClaimed(address indexed backer, address indexed asset, uint256 amount);
+
+    /// @dev The hook calls before swaps to freeze growth before the first post-lock swap.
+    /// Routine checkpoints occur on position/share changes; reading growth needs no transfer or mark.
+    function checkpointFees() external {
+        if (msg.sender != address(hook)) revert NotHookOrEngine();
+        if (block.timestamp >= unlocksAt) _checkpointFees();
+    }
+
+    function _checkpointFees() private {
+        if (phase != Phase.Opened || feesFrozen) return;
+        (uint256 g0, uint256 g1) = poolManager.getFeeGrowthInside(
+            key.toId(), TickMath.minUsableTick(TICK_SPACING), TickMath.maxUsableTick(TICK_SPACING)
+        );
+        (uint128 liquidity,,) = _position();
+        uint256 delta0;
+        uint256 delta1;
+        // V4 growth is a wrapping uint256 accumulator.
+        unchecked { delta0 = g0 - growth0; delta1 = g1 - growth1; }
+        uint256 supply = engineContract.totalSupply();
+        if (supply != 0) {
+            uint256 fees0 = Math.mulDiv(delta0, liquidity, Q128);
+            uint256 fees1 = Math.mulDiv(delta1, liquidity, Q128);
+            feeIndex0 += Math.mulDiv(fees0, Q128, supply);
+            feeIndex1 += Math.mulDiv(fees1, Q128, supply);
+            uint256 eligible = initialSharesRemaining;
+            if (eligible != 0) {
+                bonusIndex0 += Math.mulDiv(Math.mulDiv(fees0, teamShares, supply), Q128, eligible);
+                bonusIndex1 += Math.mulDiv(Math.mulDiv(fees1, teamShares, supply), Q128, eligible);
+            }
+        }
+        growth0 = g0;
+        growth1 = g1;
+        if (block.timestamp >= unlocksAt) feesFrozen = true;
+    }
+
+    function _position() private view returns (uint128, uint256, uint256) {
+        return poolManager.getPositionInfo(key.toId(), address(engineContract),
+            TickMath.minUsableTick(TICK_SPACING), TickMath.maxUsableTick(TICK_SPACING), bytes32(0));
+    }
+
+    function beforeLiquidityChange() external {
+        if (msg.sender != address(hook)) revert NotHookOrEngine();
+        _checkpointFees();
+        if (feesFrozen && !frozenFeesCollected) {
+            (uint128 liquidity, uint256 last0, uint256 last1) = _position();
+            uint256 d0;
+            uint256 d1;
+            unchecked { d0 = growth0 - last0; d1 = growth1 - last1; }
+            collect0 = Math.mulDiv(d0, liquidity, Q128);
+            collect1 = Math.mulDiv(d1, liquidity, Q128);
+        }
+    }
+
+    /// @dev Hook mints PoolManager claims for these amounts instead of transferring either token.
+    function routeTradingFees(uint256 amount0, uint256 amount1) external returns (uint256 cut0, uint256 cut1) {
+        if (msg.sender != address(hook)) revert NotHookOrEngine();
+        if (!feesFrozen) return (amount0, amount1);
+        if (!frozenFeesCollected) {
+            frozenFeesCollected = true;
+            return (Math.min(collect0, amount0), Math.min(collect1, amount1));
+        }
+    }
+
+    /// @dev Engine calls before updating balances; ordinary transfers settle earned fees to the sender.
+    function beforeShareTransfer(address from, address to, uint256 value) external {
+        if (msg.sender != address(engineContract)) revert NotHookOrEngine();
+        _checkpointFees();
+        _settleRewards(from);
+        if (to != from) _settleRewards(to);
+        // Initial units leave first, including burns. Neither transfers back nor later adds restore them.
+        // Self/zero transfers preserve eligibility; unclaimed initial shares remain in this contract.
+        if (from != to && from != address(this)) {
+            uint256 retired = Math.min(value, initialPositions[from].shares);
+            initialPositions[from].shares -= retired;
+            initialSharesRemaining -= retired;
+        }
+    }
+
+    function _settleRewards(address who) private {
+        if (who == address(0) || who == address(this)) return;
+        Reward storage r = rewards[who];
+        uint256 shares = engineContract.balanceOf(who);
+        _creditReward(r, shares, feeIndex0 - r.index0, feeIndex1 - r.index1);
+        r.index0 = feeIndex0;
+        r.index1 = feeIndex1;
+        InitialPosition storage p = initialPositions[who];
+        _creditReward(r, p.shares, bonusIndex0 - p.index0, bonusIndex1 - p.index1);
+        p.index0 = bonusIndex0;
+        p.index1 = bonusIndex1;
+    }
+
+    /// @dev Keep sub-unit account remainders so claim frequency and zero-share transfers cannot
+    /// discard a holder's earned fractions. Pool/index dust is never assigned to a final claimant.
+    function _creditReward(Reward storage r, uint256 shares, uint256 delta0, uint256 delta1) private {
+        uint256 rem0 = r.remainder0 + mulmod(shares, delta0, Q128);
+        uint256 rem1 = r.remainder1 + mulmod(shares, delta1, Q128);
+        r.owed0 += Math.mulDiv(shares, delta0, Q128) + rem0 / Q128;
+        r.owed1 += Math.mulDiv(shares, delta1, Q128) + rem1 / Q128;
+        r.remainder0 = rem0 % Q128;
+        r.remainder1 = rem1 % Q128;
+    }
+
+    /// @notice Claim one fee leg independently. Earned fees remain claimable after shares are withdrawn.
+    function claimTradingFees(bool firstToken) external nonReentrant returns (uint256 amount) {
+        if (phase != Phase.Opened) revert WrongPhase();
+        // A failing collection must not block an already funded, independent fee leg.
+        try engineContract.harvest() {} catch {}
+        _settleRewards(msg.sender);
+        Reward storage r = rewards[msg.sender];
+        amount = firstToken ? r.owed0 : r.owed1;
+        if (amount == 0) revert NothingToClaim();
+        if (firstToken) r.owed0 = 0; else r.owed1 = 0;
+        Currency currency = firstToken ? key.currency0 : key.currency1;
+        bytes memory data = abi.encode(currency, msg.sender, amount);
+        feeClaimHash = keccak256(data);
+        poolManager.unlock(data);
+        delete feeClaimHash;
+        emit TradingFeesClaimed(msg.sender, Currency.unwrap(currency), amount);
+    }
+
+    function unlockCallback(bytes calldata data) external returns (bytes memory) {
+        if (msg.sender != address(poolManager) || feeClaimHash == bytes32(0) || keccak256(data) != feeClaimHash) {
+            revert NotHookOrEngine();
+        }
+        (Currency currency, address recipient, uint256 amount) = abi.decode(data, (Currency, address, uint256));
+        poolManager.burn(address(this), currency.toId(), amount);
+        poolManager.take(currency, recipient, amount);
+        return bytes("");
     }
 
     // ── internals ──────────────────────────────────────────────────────────────
