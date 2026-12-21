@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Deploys the pinned MarketEngine lifecycle module on Base Sepolia, signed by a Privy server wallet. No private key is
+// Deploys the pinned MarketEngine lifecycle module on a test network (Base Sepolia by default, or Robinhood testnet
+// with CHAIN=46630), signed by a Privy server wallet. No private key is
 // typed, read or stored: Privy signs inside its own service.
 //
 //   node --env-file=<Privy env file> scripts/ops/deploy-lifecycle-module.mjs              check only, sends nothing
@@ -13,10 +14,14 @@ import { fileURLToPath } from 'node:url'
 import { createPublicClient, http, keccak256 } from 'viem'
 
 const PIN = '0x73f9526227553d3c05e051c3d7cfe7cfe889bb295c0e068b640037b272e19be1'
-const RPC = process.env.RPC ?? 'https://base-sepolia-rpc.publicnode.com'
+const die = (m) => { console.error(`✗ ${m}`); process.exit(1) }
+const CHAINS = { 84532: ['Base test network', 'https://base-sepolia-rpc.publicnode.com'], 46630: ['Robinhood test network', 'https://rpc.testnet.chain.robinhood.com'] }
+const CHAIN = Number(process.env.CHAIN ?? 84532)
+if (!CHAINS[CHAIN]) die(`CHAIN must be one of ${Object.keys(CHAINS).join(', ')}`)
+const [NAME, DEFAULT_RPC] = CHAINS[CHAIN]
+const RPC = process.env.RPC ?? DEFAULT_RPC
 const BROADCAST = process.argv.includes('--broadcast')
 const ROOT = fileURLToPath(new URL('../..', import.meta.url))
-const die = (m) => { console.error(`✗ ${m}`); process.exit(1) }
 
 const seat = process.env.LAUNCH_SEAT ?? 'RWA'
 const owner = process.env[`${seat}_ORACLE_PRIVY_ADDRESS`]?.trim()
@@ -28,8 +33,8 @@ const creation = readFileSync(`${ROOT}contracts-v4/script/data/MintwareMarketLif
 if (!/^0x[0-9a-fA-F]+$/.test(creation)) die('creation code file is not hex')
 
 const pub = createPublicClient({ transport: http(RPC) })
-if (await pub.getChainId() !== 84532) die('not the Base test network')
-console.log(`· Base test network, signing as ${owner} (Privy ${seat} seat)`)
+if (await pub.getChainId() !== CHAIN) die(`RPC is not the ${NAME}`)
+console.log(`· ${NAME}, signing as ${owner} (Privy ${seat} seat)`)
 
 // 1. Run the creation code without sending it: the result is the runtime code that would be deployed.
 const { data: runtime } = await pub.call({ account: owner, data: creation })
@@ -55,13 +60,13 @@ const auth = process.env[`${seat}_ORACLE_PRIVY_AUTH_KEY`]
 const privy = auth ? new PrivyClient(appId, appSecret, { walletApi: { authorizationPrivateKey: auth } }) : new PrivyClient(appId, appSecret)
 const account = await createViemAccount({ walletId, address: owner, privy })
 const raw = await account.signTransaction({
-  data: creation, value: 0n, nonce, chainId: 84532, type: 'eip1559',
+  data: creation, value: 0n, nonce, chainId: CHAIN, type: 'eip1559',
   gas: gas * 13n / 10n, maxFeePerGas: fees.maxFeePerGas, maxPriorityFeePerGas: fees.maxPriorityFeePerGas,
 })
 const tx = keccak256(raw)
 mkdirSync(`${ROOT}tmp`, { recursive: true })
-const log = `${ROOT}tmp/lifecycle-module-deploy-${Date.now()}.json`
-const save = (o) => writeFileSync(log, JSON.stringify({ chainId: 84532, owner, tx, ...o }, null, 2))
+const log = `${ROOT}tmp/lifecycle-module-deploy-${CHAIN}-${Date.now()}.json`
+const save = (o) => writeFileSync(log, JSON.stringify({ chainId: CHAIN, owner, tx, ...o }, null, 2))
 save({ status: 'sent' })
 await pub.sendRawTransaction({ serializedTransaction: raw })
 const rc = await pub.waitForTransactionReceipt({ hash: tx, timeout: 120_000, confirmations: 2 })
