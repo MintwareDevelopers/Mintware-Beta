@@ -148,6 +148,7 @@ _Source: `config/deployments.json` (the one committed deploy record). **No entry
 | `MintwareMarketLifecycleModule` | testnet · robinhood-testnet | `0x11Ef2c7D84b755f02f3652ca8b16e6E81A96C421` | testnet |
 | `MintwareMarketLifecycleModule_v3` | testnet · base-sepolia | `0x84Bd0E2D676722a4a9affE6D69081a79281555D2` | testnet |
 | `MintwareMarketLifecycleModule_v4` | testnet · base-sepolia | `0x3fE3a6aa3259bb2d813e135eFae55632A6d170d6` | testnet, internal-audit-only |
+| `MintwareMarketLifecycleModule_v4` | testnet · robinhood-testnet | `0xc203D43999D84A317690C0507Fd4178cEE6e7424` | testnet, internal-audit-only |
 | `MintwareMarketPolicy` | testnet · base-sepolia | `0xEf8bf7aa674074150C7547b215D74951bF611239` | testnet, internal-audit-only |
 | `MintwareStagedLiquidityRouter` | testnet · base-sepolia | `0x36fa7d533dC94A9b0648EeEC935e127d7F5533e3` | deprecated |
 | `MintwareTestRwaWrapper` | testnet · base-sepolia | `0xf41Ae71C0a88EfBf567d9F001fa4c01f67e12f65` | testnet |
@@ -171,7 +172,7 @@ _Source: `config/deployments.json` (the one committed deploy record). **No entry
 | `ULVHook` | testnet · base-sepolia | `0x9f3c27B16e152f8dbf2A16Ce7DA4045Bd6100AC8` | deprecated |
 | `ULVVault` | testnet · base-sepolia | `0x6c0D6460b7Eb094864F6b557506f5519B0c75132` | deprecated |
 
-**67 recorded with a full address, 1 flagged as a GAP** (truncated in the rules — complete from the broadcast).
+**68 recorded with a full address, 1 flagged as a GAP** (truncated in the rules — complete from the broadcast).
 **19 of 25 `src` contracts have NO deploy record** (testnet-only stack, libraries, abstracts, or genuinely undeployed — assume NOT deployed unless listed above).
 <!-- /AUTO:build-status -->
 

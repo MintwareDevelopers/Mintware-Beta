@@ -635,6 +635,18 @@
         "verified": "2026-10-29",
         "source": "Robinhood testnet RPC eth_getCode"
       },
+      "MintwareMarketLifecycleModule_v4": {
+        "address": "0xc203D43999D84A317690C0507Fd4178cEE6e7424",
+        "chainId": 46630,
+        "status": "testnet, internal-audit-only",
+        "runtimeCodeHash": "0x73f9526227553d3c05e051c3d7cfe7cfe889bb295c0e068b640037b272e19be1",
+        "deployBlock": 167505235,
+        "deployTx": "0x02455aa432fb49db8d12650a5950129011dd610e332eb39eb1d1fe73936c8751",
+        "deployer": "0xAF8ED12857DFceEEec769c2e0035f7afbDF9d5ca",
+        "verified": "2026-12-21",
+        "source": "scripts/ops/deploy-lifecycle-module.mjs with CHAIN=46630 (Privy RWA seat, funded from the official testnet faucet); codehash read back from https://rpc.testnet.chain.robinhood.com",
+        "note": "Lifecycle module pinned by the current engine source (PR #638). No Robinhood engine uses it yet; the existing tUSDG/tPONS engine keeps its previous module."
+      },
       "MintwareMarketLifecycleModule": {
         "address": "0x11Ef2c7D84b755f02f3652ca8b16e6E81A96C421",
         "chainId": 46630,

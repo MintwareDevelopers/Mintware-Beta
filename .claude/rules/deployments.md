@@ -44,7 +44,7 @@ No wrapper address is assumed; these tests check its code and `asset()` on the l
 `contracts-v4/script/DeployMarketOpening.s.sol` requires `OPENING_LIFECYCLE_MODULE` with no default;
 its `Install.module` input must match the strict current-source `MODULE_HASH` pin before any install steps.
 `scripts/ops/launch-market-opening.mjs` requires and forwards this variable to its Forge simulation.
-The current-source module is deployed on Base Sepolia at `0x3fE3a6aa3259bb2d813e135eFae55632A6d170d6` (codehash `0x73f9…9be1`, 2026-12-21, Privy RWA seat via `scripts/ops/deploy-lifecycle-module.mjs`; record `MintwareMarketLifecycleModule_v4` in `config/deployments.json`). Pass it as `OPENING_LIFECYCLE_MODULE` / `MARKET_LIFECYCLE_MODULE`. The older recorded modules do not satisfy the current pin. No engine, opening or RWA pool uses the new module yet, and Robinhood testnet has no current-source module.
+The current-source module is deployed on Base Sepolia at `0x3fE3a6aa3259bb2d813e135eFae55632A6d170d6` (codehash `0x73f9…9be1`, 2026-12-21, Privy RWA seat via `scripts/ops/deploy-lifecycle-module.mjs`; record `MintwareMarketLifecycleModule_v4` in `config/deployments.json`). Pass it as `OPENING_LIFECYCLE_MODULE` / `MARKET_LIFECYCLE_MODULE`. The older recorded modules do not satisfy the current pin. No engine, opening or RWA pool uses the new module yet, and on Robinhood testnet the same module is at `0xc203D43999D84A317690C0507Fd4178cEE6e7424` (2026-12-21, Privy RWA seat, `CHAIN=46630`). Neither deployment is used by an engine yet.
 
 `MarketEngineT4Rehearsal.t.sol` retains the historical address/hash check from that record, then deploys the
 current module locally. `MarketOpeningBaseSepoliaFork.t.sol` also deploys the current module locally and
