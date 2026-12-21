@@ -154,6 +154,16 @@ jobs:
           # calls) are now fixed in this repo, so the full non-fork suite is green on 1.8.0.
           version: "1.8.0"
 
+      # The via-IR build of ~300 files can exceed the runner's RAM; the job was killed mid-compile (exit 143)
+      # with no test output on 2026-12-21. Extra swap keeps the compile alive; `free` shows the headroom.
+      - name: Add swap for the via-IR compile
+        run: |
+          sudo fallocate -l 12G /mw-swapfile
+          sudo chmod 600 /mw-swapfile
+          sudo mkswap /mw-swapfile
+          sudo swapon /mw-swapfile
+          free -h
+
       # The whole suite WITHOUT the fork env — exactly what a contributor gets locally (fork harnesses
       # self-skip). This is the step that must stay green regardless of any third-party RPC.
       - name: Forge tests (non-fork, full suite)
