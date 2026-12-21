@@ -22,6 +22,7 @@ export type JourneyClient = Pick<
   | 'getCode'
   | 'readContract'
   | 'simulateContract'
+  | 'estimateContractGas'
   | 'getTransaction'
   | 'getTransactionReceipt'
 >

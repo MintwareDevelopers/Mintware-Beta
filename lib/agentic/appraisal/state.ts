@@ -7,20 +7,17 @@ import { assertLocalForkRpc } from '../chains'
 import { rpcClient } from '../ops/state'
 import { ENGINE, HOOK } from './policy'
 export const abi = parseAbi([
-  'function keeper() view returns (address)',
   'function owner() view returns (address)',
   'function guardian() view returns (address)',
   'function appraisedAt() view returns (uint64)',
   'function observedAt() view returns (uint64)',
   'function hasAppraisal() view returns (bool)',
-  'function pendingKeeper() view returns (address)',
-  'function pendingKeeperEta() view returns (uint64)',
   'function pendingConfigEta() view returns (uint64)',
   'function quoteIsCurrency0() view returns (bool)',
   'function asset() view returns (address)',
   'function quoteAsset() view returns (address)',
   'function isFresh() view returns (bool)',
-  'function postAppraisal(int24 tick,uint64 observation,bytes32 reportHash)',
+  'function postAppraisal(int24 tick,uint64 observation,bytes32 reportHash,uint64 expiry,uint256 nonce,bytes signature)',
   'event AppraisalPosted(int24 tick,int24 previousTick,uint64 at,address indexed by)',
 ])
 export type Movement = { at: number; move: number }
@@ -39,12 +36,9 @@ export type AppraisalSnapshot = {
   oracleReady: boolean
   inSpec: boolean
   band: unknown
-  keeper: Address
   owner: Address
   guardian: Address
   paused: boolean
-  pendingKeeper: Address
-  pendingKeeperEta: number
   pendingConfigEta: number
   hasAppraisal: boolean
   quoteIsCurrency0: boolean
@@ -78,13 +72,10 @@ export async function readSnapshot(
   if (live.hook.address.toLowerCase() !== HOOK.toLowerCase()) throw Error('hook_binding_changed')
   const read = <
     N extends
-      | 'keeper'
       | 'owner'
       | 'guardian'
       | 'appraisedAt'
       | 'observedAt'
-      | 'pendingKeeper'
-      | 'pendingKeeperEta'
       | 'pendingConfigEta'
       | 'hasAppraisal'
       | 'quoteIsCurrency0'
@@ -95,13 +86,10 @@ export async function readSnapshot(
     functionName: N,
   ) => client.readContract({ address: HOOK, abi, functionName, blockNumber })
   const [
-    keeper,
     owner,
     guardian,
     appraisedAt,
     observedAt,
-    pendingKeeper,
-    pendingKeeperEta,
     pendingConfigEta,
     hasAppraisal,
     quoteIsCurrency0,
@@ -110,13 +98,10 @@ export async function readSnapshot(
     fresh,
     config,
   ] = await Promise.all([
-    read('keeper'),
     read('owner'),
     read('guardian'),
     read('appraisedAt'),
     read('observedAt'),
-    read('pendingKeeper'),
-    read('pendingKeeperEta'),
     read('pendingConfigEta'),
     read('hasAppraisal'),
     read('quoteIsCurrency0'),
@@ -182,12 +167,9 @@ export async function readSnapshot(
     oracleReady: live.hook.oracleReady,
     inSpec: live.hook.inSpec,
     band: live.hook,
-    keeper,
     owner,
     guardian,
     paused: live.hook.paused,
-    pendingKeeper,
-    pendingKeeperEta: Number(pendingKeeperEta),
     pendingConfigEta: Number(pendingConfigEta),
     hasAppraisal,
     quoteIsCurrency0,

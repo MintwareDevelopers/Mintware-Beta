@@ -23,8 +23,6 @@
     "forge:test:gas": "forge test -vv --gas-report",
     "forge:coverage": "forge coverage",
     "coq:proofs": "coqc contracts-v4/proofs/coq/MulDivLemmas.v && echo 'Coq mulDiv lemmas: verified'",
-    "forge:deploy:weighted:base-sepolia": "forge script contracts-v4/script/DeployWeightedDistributor.s.sol --rpc-url base_sepolia --broadcast --verify -vvvv",
-    "forge:deploy:weighted:dry-run": "forge script contracts-v4/script/DeployWeightedDistributor.s.sol --rpc-url base_sepolia -vvvv",
     "ai:build": "forge build --root contracts-ai",
     "ai:test": "forge test --root contracts-ai -vv",
     "ai:deploy:base-sepolia": "forge script contracts-ai/script/Deploy.s.sol --root contracts-ai --rpc-url base_sepolia --broadcast --verify -vvvv",

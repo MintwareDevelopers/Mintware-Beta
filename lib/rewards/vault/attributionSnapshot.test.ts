@@ -1,7 +1,6 @@
 // =============================================================================
 // attributionSnapshot.test.ts — the shared attribution-snapshot core used by the
-// standalone /api/vault/attribution-snapshot route AND the inline
-// vault-weighted-epoch-close cron. Pure banding + the fresh percentile read.
+// standalone /api/vault/attribution-snapshot route: banding and a fresh percentile read.
 // =============================================================================
 
 import { describe, it, expect, vi } from 'vitest'

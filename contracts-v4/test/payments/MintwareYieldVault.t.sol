@@ -19,6 +19,10 @@ contract EarnAdapter is IYieldAdapter {
     function setFee(uint256 n) external { feeBps = n; }
     function setSurcharge(uint256 n) external { surchargeBps = n; }
     function setDepositFee(uint256 n) external { depositFeeBps = n; }
+    // Earn does not invoke the market engine's quantity-exit path.
+    function withdrawFraction(uint256, address) external pure returns (uint256, uint256, bool) {
+        return (0, 0, false);
+    }
     function deposit(uint256 n) external {
         token.safeTransferFrom(msg.sender, address(this), n);
         uint256 fee = n * depositFeeBps / 10_000;

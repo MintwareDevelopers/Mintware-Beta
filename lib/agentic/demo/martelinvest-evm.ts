@@ -1,3 +1,4 @@
+import { appraisalTypedData } from '../appraisal/signature'
 import { randomUUID } from 'node:crypto'
 import { rm } from 'node:fs/promises'
 import assert from 'node:assert/strict'
@@ -198,10 +199,7 @@ export async function deployMartelinvest(
       p.poolManager,
       owner.account.address,
       owner.account.address,
-      owner.account.address,
       p.hookConfig,
-      0, // Mode.Appraisal: preserve the permissioned appraisal path.
-      zeroAddress, // No liquid mark in appraisal mode.
     ],
   })
   let salt: Hex = toHex(0n, { size: 32 })
@@ -227,10 +225,17 @@ export async function deployMartelinvest(
     sqrt(propertyFirst ? (rawPrice * (1n << 192n)) / unit : (unit * (1n << 192n)) / rawPrice),
   ])) as [number, bigint]
   await write(hook, 'pinPoolKey', [key, factory.address, p.quote.address])
+  await write(hook, 'setPriceSource', [1, owner.account.address])
+  // Deterministic local-fork account only; production appraisers use the Privy signing command.
+  const appraisal = { hook: hook.address, chainId: chainIds.localFork, appraiser: owner.account.address,
+    tick, priceWad: String(await read(hook, 'priceAtTick', [tick])), timestamp: String(now),
+    validUntil: String(now + p.hookConfig.maxAppraisalAge), nonce: '0', sourceEpoch: '1', reportHash: p.initialAppraisal.reportHash }
+  const signature = await owner.signTypedData(appraisalTypedData(appraisal))
   const appraisalReceipt = await write(hook, 'initAppraisal', [
     tick,
     BigInt(now),
     p.initialAppraisal.reportHash,
+    BigInt(appraisal.validUntil), 0n, signature,
   ])
   await write(
     {

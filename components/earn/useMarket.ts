@@ -20,6 +20,7 @@ import { chainLabel, marketChain } from '@/lib/chains/marketChains'
 import type { LiveMarket } from '@/app/api/gateway/markets/route'
 import { MARKET_ENGINE_ABI } from '@/lib/web3/artifacts/marketEngine'
 import { buildGatewayDepositMessage, buildGatewayWithdrawMessage } from '@/lib/web3/signedActionMessages'
+import { engineWithdrawGas } from '@/lib/marketEngine/gas'
 import { applyToleranceBps } from '@/lib/marketEngine/math'
 import { describeProblem, ENGINE_ERRORS, problemKind, RevertedError, type Problem } from '@/lib/earn/problem'
 import { pairSymbols, testMoneyFor, tokenName } from '@/lib/earn/labels'
@@ -252,9 +253,11 @@ export function useMarket(slug: string) {
     if (!meta || review?.kind !== 'withdraw') return
     const id = jobStore.start({ kind: 'out', label: pct === 100 ? 'everything' : `${pct}%`, market: name, href, phase: 'wallet' }); setJobId(id)
     try {
-      const { eth, signer } = await clients(meta)
+      const { eth, signer, pub } = await clients(meta)
       setStep('wallet'); await ensureChain(eth, meta)
-      const hash = await signer.writeContract({ address: meta.engineAddress ?? meta.positionManager, abi: ENGINE, functionName: 'withdraw', args: [review.sharesToBurn, address as Hex, quoteIs0 ? review.minQuote : review.minPaired, quoteIs0 ? review.minPaired : review.minQuote] })
+      const request = { address: meta.engineAddress ?? meta.positionManager, abi: ENGINE, functionName: 'withdraw', account: address as Hex, args: [review.sharesToBurn, address as Hex, quoteIs0 ? review.minQuote : review.minPaired, quoteIs0 ? review.minPaired : review.minQuote] } as const
+      const gas = engineWithdrawGas(await pub.estimateContractGas(request))
+      const hash = await signer.writeContract({ ...request, gas })
       setStep('sending'); jobStore.set(id, { phase: 'sending' })
       await settle('withdraw', hash, meta, id, review.sharesToBurn)
     } catch (e) { fail(e, id) }

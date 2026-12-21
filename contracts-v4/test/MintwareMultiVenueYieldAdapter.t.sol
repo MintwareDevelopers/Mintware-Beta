@@ -20,6 +20,18 @@ contract MintwareMultiVenueYieldAdapterTest is Test {
 
     address internal owner = makeAddr("owner");
 
+    function test_ownershipRequiresAcceptance_andCannotRenounce() public {
+        address next = makeAddr("nextOwner");
+        vm.prank(owner); router.transferOwnership(next);
+        assertEq(router.owner(), owner);
+        vm.prank(next); vm.expectRevert(); router.setKeeper(next);
+        vm.prank(next); router.acceptOwnership();
+        assertEq(router.owner(), next);
+        vm.prank(owner); vm.expectRevert(); router.setKeeper(owner);
+        vm.prank(next); vm.expectRevert(MintwareMultiVenueYieldAdapter.RenounceDisabled.selector);
+        router.renounceOwnership();
+    }
+
     event MaxVenueWeightSet(uint16 maxWeightBps); // local mirror for expectEmit
 
     function setUp() public {

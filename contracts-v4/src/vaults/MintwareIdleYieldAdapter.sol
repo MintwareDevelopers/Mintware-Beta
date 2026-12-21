@@ -7,38 +7,15 @@ import {Ownable}         from "@openzeppelin/contracts/access/Ownable.sol";
 import {Ownable2Step}    from "@openzeppelin/contracts/access/Ownable2Step.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
+import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
+import {MWAdapterCall} from "../lib/MWAdapterCall.sol";
+import {MWExactTransfer} from "../lib/MWExactTransfer.sol";
+
 import {IYieldAdapter} from "./IYieldAdapter.sol";
 
 /// @title  MintwareIdleYieldAdapter
-/// @notice A ZERO-YIELD `IYieldAdapter`: it just custodies the underlying, fully liquid, and never deploys it
-///         anywhere. Exists for the case where NO real yield source is available yet -- on Robinhood Chain
-///         mainnet today every USDG ERC-4626 vault (Morpho Vault V2 -- the only yield rail that exists on that
-///         chain at all) reports `maxDeposit == 0` for some deployments. This adapter holds assets safely
-///         without an external-protocol dependency, at the cost of yield until a real source becomes available.
-/// @dev    This is deliberately the simplest possible `IYieldAdapter`: no external call in the hot path at
-///         all (`deposit`/`withdraw` are plain ERC-20 transfers), so there is no yield-source solvency risk,
-///         no share-price manipulation surface, no revert-on-preview class (C-10) -- the whole reason those
-///         findings existed elsewhere in this codebase is an external protocol call, and this contract makes
-///         none. Same safety discipline as `MintwareERC4626YieldAdapter`/`AaveV3YieldAdapter` everywhere it
-///         still applies:
-///           • `onlyVault` supply/withdraw; `setVault` is ONE-TIME (a re-settable sink could be drained).
-///           • `withdraw` never reverts, per the `IYieldAdapter` contract -- normally that means full delivery
-///             up to the balance (nothing is ever deployed elsewhere), but the quote asset can be USDG, whose
-///             issuer can freeze an address (M-07): a raw-call transfer (not `SafeERC20`, which cannot be
-///             `try/catch`-wrapped) serves 0 on ANY failure instead of reverting, so a freeze degrades to a
-///             re-credit (A-1) rather than bricking the whole exit including the unrelated LP leg (round-3 IA-10).
-///           • Ownable2Step, renounce disabled (the owner holds the deposit-cap lever below).
-///           • **`depositCap`** is the on-chain bound for "accept a small amount of real value while there is
-///             no external audit yet" (owner-adjustable). `deposit` reverts once the cap is hit -- the same
-///             failure mode a capped real ERC-4626 source already produces here (`ERC4626ExceededMaxDeposit`),
-///             so callers up the stack (staging, the position manager's `deploy` re-stage try/catch) need no
-///             new handling for it. Starts at whatever the deployer passes; **0 leaves it closed** until the
-///             owner opens it explicitly -- a forgotten cap fails closed, never open. Round-3 tooling sweep
-///             (Slither's hand-triage AND an independent Aderyn pass both caught this): the cap is checked
-///             against `suppliedPrincipal` -- cumulative vault-initiated deposits minus withdrawals -- NOT the
-///             live `balanceOf`, so an outsider can no longer grief deposits closed by donating up to the cap.
-///             A donation still counts fully toward `totalAssets()`/NAV; it just no longer touches the cap in
-///             either direction.
+/// @notice Holds one vault's assets without investing them and caps net supplied principal.
+/// @dev For lending through Aave static-aToken or other ERC-4626 vaults, use MintwareERC4626YieldAdapter.
 contract MintwareIdleYieldAdapter is IYieldAdapter, Ownable2Step, ReentrancyGuard {
     using SafeERC20 for IERC20;
 
@@ -126,16 +103,7 @@ contract MintwareIdleYieldAdapter is IYieldAdapter, Ownable2Step, ReentrancyGuar
     }
 
     /// @inheritdoc IYieldAdapter
-    /// @dev Never reverts for ANY reason (per the interface contract), matching `MintwareERC4626YieldAdapter`
-    ///      exactly. Round-3 adversarial pass (IA-10): the quote asset here is USDG, whose issuer can freeze an
-    ///      address (M-07) -- a bare `safeTransfer` would then revert this call and could brick an exit that
-    ///      also depends on another unfrozen asset being delivered.
-    ///      `SafeERC20.safeTransfer` cannot itself be wrapped in `try/catch` -- it is an internal library call
-    ///      inlined here, with no external-call boundary -- so this uses a raw low-level call instead, tolerant
-    ///      of both bool-returning and void-returning ERC-20s, and serves 0 on ANY failure so the PM re-credits
-    ///      shares (A-1) instead of reverting. `suppliedPrincipal` is only reduced on an ACTUAL delivery, floored
-    ///      at 0 -- a delivered withdrawal can legitimately exceed tracked principal (e.g. one holder draws down
-    ///      NAV a donation inflated for everyone), which must never underflow the tracker.
+    /// @dev Returns zero on a failed token transfer and reduces tracked principal only after delivery.
     function withdraw(uint256 amount) external override onlyVault nonReentrant returns (uint256 withdrawn) {
         uint256 bal = asset.balanceOf(address(this));
         withdrawn = amount < bal ? amount : bal;
@@ -144,6 +112,26 @@ contract MintwareIdleYieldAdapter is IYieldAdapter, Ownable2Step, ReentrancyGuar
         if (!ok || (ret.length != 0 && !abi.decode(ret, (bool)))) return 0; // frozen/paused/non-compliant token
         suppliedPrincipal = withdrawn >= suppliedPrincipal ? 0 : suppliedPrincipal - withdrawn;
         emit Withdrawn(amount, withdrawn);
+    }
+
+    /// @inheritdoc IYieldAdapter
+    function withdrawFraction(uint256 fWad, address to)
+        external override onlyVault returns (uint256 assetsOut, uint256 sourceSharesOut, bool complete)
+    {
+        (bool ok, uint256 held) = MWAdapterCall.read(
+            address(asset), abi.encodeCall(IERC20.balanceOf, (address(this))), 30000);
+        if (!ok) return (0, 0, false);
+        uint256 due = Math.mulDiv(held, Math.min(fWad, 1e18), 1e18);
+        if (due == 0) return (0, 0, true);
+        try this.fractionTransfer{gas: 120000}(to, due) {
+            suppliedPrincipal = due >= suppliedPrincipal ? 0 : suppliedPrincipal - due;
+            return (due, 0, true);
+        } catch { return (0, 0, false); }
+    }
+
+    function fractionTransfer(address to, uint256 amount) external {
+        require(msg.sender == address(this), "Not self");
+        MWExactTransfer.safeTransferExact(asset, to, amount);
     }
 
     /// @inheritdoc IYieldAdapter

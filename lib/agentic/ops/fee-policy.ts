@@ -37,9 +37,13 @@ export async function readFeePolicy(client: PublicClient, engine: Address, block
   ])
   let adapterYieldFee: true | undefined
   try {
-    const module = await client.readContract({address: engine, abi: feePolicyAbi, functionName: 'lifecycleModule', blockNumber})
-    const code = await client.getCode({address: module, blockNumber})
-    if (code && keccak256(code) === '0x28815e2fe14cdfdbb34859daa3d34dcb34f1e09ab48c8ab6f9449c5c10e42172') adapterYieldFee = true
+    const lifecycleModule = await client.readContract({address: engine, abi: feePolicyAbi, functionName: 'lifecycleModule', blockNumber})
+    const code = await client.getCode({address: lifecycleModule, blockNumber})
+    // The historical deployed module and current T11b source both charge adapter-yield fees.
+    if (code && [
+      '0x28815e2fe14cdfdbb34859daa3d34dcb34f1e09ab48c8ab6f9449c5c10e42172',
+      '0x73f9526227553d3c05e051c3d7cfe7cfe889bb295c0e068b640037b272e19be1',
+    ].includes(keccak256(code))) adapterYieldFee = true
   } catch { /* Unknown module versions do not imply adapter-yield fees. */ }
   return FeePolicySchema.parse({
     adapterYieldFee,

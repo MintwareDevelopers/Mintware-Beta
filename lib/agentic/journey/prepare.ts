@@ -1,4 +1,5 @@
 export { prepareWrapperExit } from './redemption'
+import { engineWithdrawGas } from '@/lib/marketEngine/gas'
 import { encodeFunctionData, erc20Abi } from 'viem'
 import { digest } from '../launch/artifact'
 import { IntentSchema, address } from './intent'
@@ -11,6 +12,7 @@ export type UnsignedTransaction = {
   to: `0x${string}`
   data: `0x${string}`
   value: '0'
+  gas?: string
   decode: { function: string; args: string[] }
 }
 export async function prepare(
@@ -99,6 +101,25 @@ export async function prepare(
     })
   } else {
     const args = [input.intent.shares, input.intent.recipient, quoted.minAmount0, quoted.minAmount1]
+    let gas: bigint
+    try {
+      gas = engineWithdrawGas(await client.estimateContractGas({
+        address: input.engine, abi: engineAbi, account: input.wallet,
+        functionName: 'withdraw',
+        args: [BigInt(args[0]), input.intent.recipient, BigInt(args[2]), BigInt(args[3])],
+        blockNumber: BigInt(eligible.observation.block),
+      }))
+    } catch {
+      return {
+        ok: false as const,
+        eligibility: {
+          ok: false as const,
+          reason: 'quote_unavailable',
+          fixer: 'Market operator: inspect simulation, capacity or RPC support',
+        },
+        transactions: [],
+      }
+    }
     transactions.push({
       chainId: input.chainId,
       to: input.engine,
@@ -108,6 +129,7 @@ export async function prepare(
         args: [BigInt(args[0]), input.intent.recipient, BigInt(args[2]), BigInt(args[3])],
       }),
       value: '0',
+      gas: String(gas),
       decode: { function: 'withdraw', args },
     })
   }

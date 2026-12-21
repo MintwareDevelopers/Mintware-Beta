@@ -31,6 +31,12 @@ contract EngineTestAdapter is IMarketAdapterBinding {
     uint256 public withdrawableCap=type(uint256).max;
     constructor(IERC20 a) { asset=a; }
     function bind(address v) external { require(vault==address(0)); vault=v; }
+    // Quantity-exit interface support; existing value-withdrawal scenarios are unchanged.
+    function withdrawFraction(uint256 fWad, address to) external returns (uint256, uint256, bool) {
+        uint256 amount = asset.balanceOf(address(this)) * (fWad > 1e18 ? 1e18 : fWad) / 1e18;
+        if (amount != 0) require(asset.transfer(to, amount));
+        return (amount, 0, true);
+    }
     function deposit(uint256 amount) external { require(msg.sender==vault); require(asset.transferFrom(vault,address(this),amount)); }
     function withdraw(uint256 amount) external returns(uint256 got) {
         require(msg.sender==vault); uint256 bal=asset.balanceOf(address(this)); got=amount<bal?amount:bal;

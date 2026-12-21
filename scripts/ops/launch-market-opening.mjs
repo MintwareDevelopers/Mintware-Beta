@@ -6,7 +6,7 @@
 //   node --env-file=<Privy env file> scripts/ops/launch-market-opening.mjs --broadcast  install it on the TEST network
 //
 // Needs PRIVY_APP_ID, PRIVY_APP_SECRET and <SEAT>_ORACLE_PRIVY_{ADDRESS,WALLET_ID} (LAUNCH_SEAT, default RWA: the
-// seat that holds Base test ETH). The seat is the opening's admin and team for this testnet example.
+// seat that holds Base test ETH), and OPENING_LIFECYCLE_MODULE (required; no default). The seat is the opening's admin and team for this testnet example.
 // forge simulates the whole install against the live chain and writes its steps; each is then checked, signed and
 // confirmed in order. The first problem stops everything. Pattern: scripts/ops/launch-lending-market.mjs.
 import { spawnSync } from 'node:child_process'
@@ -17,6 +17,8 @@ const BROADCAST = process.argv.includes('--broadcast')
 const die = (m) => { console.error(`✗ ${m}`); process.exit(1) }
 const RPC = 'https://base-sepolia-rpc.publicnode.com'
 const ROOT = new URL('../..', import.meta.url).pathname
+const module = process.env.OPENING_LIFECYCLE_MODULE?.trim()
+if (!module || !/^0x[0-9a-fA-F]{40}$/.test(module)) die('OPENING_LIFECYCLE_MODULE must be an explicit lifecycle module address')
 const seat = process.env.LAUNCH_SEAT ?? 'RWA'
 const owner = process.env[`${seat}_ORACLE_PRIVY_ADDRESS`]?.trim()
 const walletId = process.env[`${seat}_ORACLE_PRIVY_WALLET_ID`]?.trim()
@@ -39,7 +41,7 @@ if (await pub.getChainId() !== 84532) die('not the Base test network')
 console.log(`· Base test network, signing as ${owner} (Privy ${seat} seat)`)
 
 // 1. Simulate everything against the current chain. forge is never given a key and never broadcasts.
-const env = { PATH: `${process.env.HOME}/.foundry/bin:${process.env.PATH}`, HOME: process.env.HOME, OPENING_OWNER: owner, OPENING_GUARDIAN: owner, ...TERMS }
+const env = { PATH: `${process.env.HOME}/.foundry/bin:${process.env.PATH}`, HOME: process.env.HOME, OPENING_OWNER: owner, OPENING_GUARDIAN: owner, OPENING_LIFECYCLE_MODULE: module, ...TERMS }
 const sim = spawnSync('forge', ['script', 'contracts-v4/script/DeployMarketOpening.s.sol:DeployMarketOpening', '--rpc-url', RPC, '--sender', owner], { cwd: ROOT, env, encoding: 'utf8', maxBuffer: 64e6 })
 const out = `${sim.stdout}${sim.stderr}`
 if (sim.status !== 0 || !out.includes('LAUNCH_OK')) die(`the check failed, nothing was sent\n${out.split('\n').slice(-15).join('\n')}`)

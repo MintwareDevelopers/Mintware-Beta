@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Run after forge build --sizes. Pin optimizer settings; stale/mismatched artifacts fail closed.
 import { readFileSync } from 'node:fs'
-const limit = 24576 - 300
+// Preserve T10 audit headroom in each engine.
+const limit = 24576 - 1500
 let failed = false
-for (const name of ['MintwareMarketEngine', 'MintwareOwnedPoolMarketEngine']) {
+for (const name of ['MintwareMarketEngine', 'MintwareOwnedPoolMarketEngine', 'MintwareOpeningMarketEngine']) {
   const artifact = JSON.parse(readFileSync(`contracts-v4/out/${name}.sol/${name}.json`, 'utf8'))
   const settings = (typeof artifact.metadata === 'string' ? JSON.parse(artifact.metadata) : artifact.metadata).settings
   if (!settings.optimizer.enabled || settings.optimizer.runs !== 200 || !settings.viaIR)

@@ -12,10 +12,81 @@ configured quote asset. Capital is held in a resting v4 liquidity band and in pe
 Robinhood testnet's adapters are idle-custody adapters, so assets there are held ready and do not earn yield.
 
 Deposits can contain either or both pool tokens and require a fresh external mark, spot within the configured
-mark-deviation limit, and a nonzero minimum-shares floor. Withdrawals are pro-rata and in-kind (both pool tokens)
-with caller-supplied minimum outputs; full delivery needs no fresh mark, while a failed recipient leg requires a fresh mark and retains shares worth the undelivered value. Owner/keeper lifecycle actions deploy or
+mark-deviation limit, and a nonzero minimum-shares floor. Withdrawals are pro-rata and in-kind, with caller-supplied minimum underlying outputs.
+A complete exit needs no price. Readable adapters retain the existing partial-exit accounting; an
+unreadable adapter selects the quantity recovery path below, which can also deliver source share tokens. Owner/keeper lifecycle actions deploy or
 remove liquidity, collect fees, swap idle balances with explicit limits, and guardedly recenter the band.
 Automated zapping, JIT liquidity, and a staged-buffer flow are not implemented.
+
+Share issuance after bootstrap uses the smaller of marked and spot-valued contribution over the larger
+of marked and spot-valued existing NAV. Spot contributions retain the floored WAD price and
+are capped at the independently floored value of incoming tokens: subtracting two rounded NAVs can
+otherwise credit old rounding dust. Measured NAV still limits credit when adapters charge entry costs.
+For existing holdings only, the floored non-quote price is increased by `floor(r) + 2` WAD atomic units,
+where `r` is the sqrt-price conversion factor (Q96/sqrt for quote currency0, sqrt/Q96 otherwise). The spot
+helper floors twice, so its price error is strictly less than `r + 1`; a fixed one-unit increment was
+insufficient (T9c). Dust that has no conservative contribution/shares is refused. `_spotPrices` itself
+remains floored. Owned-pool deposits and opening `add()` share this Core path; `add()` also rounds the
+required non-quote token amount up to preserve the current holdings mix. Lifecycle allocation/deployment
+moves existing backing and does not issue shares or price a new holder; its module and pins are unchanged.
+Complete delivery remains price-independent, in kind and unpausable; the unreadable-NAV leg-isolation limits are below.
+
+## Unreadable-adapter quantity exits (T11, 2026-12-20)
+
+Only the exit-time decision in the recovery module caps adapter `totalAssets()`: **1,000,000 gas**,
+copying at most 32 bytes and requiring exactly 32 returned bytes. This permits a 500k cold multi-market
+valuation plus adapter/nested-call overhead with substantial margin. Revert, exhausted gas or malformed
+return data selects quantity recovery; one unavailable adapter suffices, so the second probe is skipped.
+Each probe requires at least 1,025,000 gas after preparing calldata: the 25k margin exceeds the
+EIP-150 reserve (`1,000,000 / 63`), cold account access (2,600) and local call setup. Insufficient
+transaction gas reverts with `InsufficientExitGas`; it cannot select recovery by starving a healthy read.
+This budget is a supported valuation envelope, not a promise for arbitrarily expensive sources.
+
+Adapter `totalAssets()`/`maxWithdrawable()`, engine NAV/deposits and lifecycle accounting have no fixed
+valuation gas cap; they use the real fee-net value and fail closed on unavailable NAV. Exact return-length
+validation remains on source `previewRedeem` in `totalAssets()` and engine/module adapter reads.
+The existing bounded harvest self-call rolls back independently per adapter; failed yield crystallisation
+skips that adapter's protocol yield fee for that operation even when its valuation works.
+
+If either adapter is unreadable, the engine uses `f = floor(sharesRequested * 1e18 / totalSupplyBeforeBurn)`
+for **every** portfolio bucket. It removes `floor(LP liquidity * f / 1e18)`, pays the resulting pool tokens
+plus `floor(idle token balance net of reserved fees * f / 1e18)`, and asks both adapters for that fraction.
+All requested engine shares burn on complete quantity delivery. No mark, NAV estimate, claim ledger or
+IOU is used. Per-bucket flooring favours remaining holders; a fraction below one WAD atom can round
+all outputs to zero. Minimum underlying outputs still apply and atomically revert the whole exit if unmet.
+
+`withdrawFraction(fWad, to)` is vault-only and returns underlying delivered, source shares delivered,
+and a completion flag. The ERC-4626 adapter snapshots its underlying cash and source-share quantities,
+attempts to redeem the entitled source shares within the source/per-block limit, then transfers only
+unredeemed entitled source shares directly to the recipient. The redemption self-call is gas capped;
+a short receipt, unexpected source-share debit or cap violation rolls it back before the in-kind transfer.
+A cap never restricts the in-kind transfer. Idle adapters deliver their fraction of underlying cash.
+Users can receive the two pool tokens **and** either ERC-4626 source's share tokens; underlying-only
+minimums and the existing `Withdrawn` amounts exclude source shares. `QuantityExit` reports those
+source-share quantities. Exiting unvalued gains does not charge a speculative value fee; the remaining
+high-water mark/loss history scales down proportionally, rounded up.
+
+### Accepted limits
+
+Leg isolation covers valuation, redemption and harvest failures. Quantity delivery requires readable
+ERC-20 balances and transferable holdings; it cannot make a blocked token or unavailable LP position deliverable. With unreadable NAV, **incomplete quantity delivery
+reverts atomically**, preserving all shares and quantities: burning a full claim would forfeit the unpaid
+leg, and retaining shared claims after paying other legs would dilute remaining holders. The readable
+path retains its existing isolated partial payouts and value-based burn. No pause or price is introduced
+on the complete quantity path. MultiVenue is outside audit scope: its new function returns incomplete
+without moving funds, so it is not approved for quantity-recovery markets. Earn's withdrawal flow is unchanged.
+
+Issuer-frozen tokens remain subject to their issuer's transfer restrictions. Likewise, if an ERC-4626
+source pauses both balance reads and source-share transfers, the entire withdrawal (including otherwise
+deliverable LP/idle legs) reverts until the source resumes. This is an accepted limit: without a claims
+ledger the engine cannot value or preserve a separately unpaid leg while completing the other payouts.
+The failed transaction preserves all engine shares and portfolio quantities; no new claims ledger is added.
+
+The lifecycle module delegates this work to a constructor-created, runtime-codehash-checked
+`MintwareMarketRecoveryModule`; neither helper is reachable through the public engine fallback.
+The same existing namespaced high-water-mark layout is shared through `MWAdapterYieldStorage`.
+No manual helper deployment or configurable helper address is added. Current source requires a new
+lifecycle installation; historical deployments retain their original exit behaviour.
 
 Live deployments are testnet-only and unaudited; external audit gates real value. The Robinhood Chain testnet
 instance is `0xC5d44829a719FC4A87bd29A32839c4d92610D8d8`, registered for pool
@@ -34,8 +105,7 @@ adapter: Aave's test WBTC reserve is at its cap). It uses **Aave's** freely mint
 market opens, so existing markets can't start lending. The mark is fixed at launch because a live mark closes an
 untraded pool to deposits once it drifts 5%. No argument = simulate only; `--broadcast` signs
 each step with a Privy server wallet (`LAUNCH_SEAT`, default RWA), never a typed key. `lib/gateway/lending.ts` reads lending from chain for `/api/gateway/markets` (`null` = doesn't
-lend, `'unknown'` = couldn't read). If the lender can't be read, the engine blocks ALL deposits and exits until it can;
-the market page says so. Fork proof: `contracts-v4/test/fork/MarketEngineAaveSepoliaFork.t.sol`.
+lend, `'unknown'` = couldn't read). That historical engine blocks deposits and exits if its lender cannot be read; T11's quantity recovery applies only to new source deployments. T2 retired that direct adapter and its exclusive fork proof; the deployment remains historical. New launches use an ERC-4626 static-aToken wrapper configured as described in `deployments.md`.
 
 ## Discovery, curation, registry
 

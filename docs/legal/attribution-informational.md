@@ -52,8 +52,6 @@ Spend, authorization, and settlement decisions are made **only** on:
 Attribution **does** weight **rewards-pool distribution multipliers** — it scales how a fixed,
 already-funded rewards pool is split among participants:
 
-- `lib/rewards/vault/weightedDistribution.ts` — an LP's share of the base pot is scaled by their
-  Attribution percentile (linear).
 - `lib/rewards/universal/epochAllocator.ts` — buckets swappers into Attribution bands for epoch
   allocation.
 

@@ -8,51 +8,36 @@ import {Ownable}         from "@openzeppelin/contracts/access/Ownable.sol";
 import {Ownable2Step}    from "@openzeppelin/contracts/access/Ownable2Step.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
+import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
+import {MWAdapterCall} from "../lib/MWAdapterCall.sol";
+import {MWExactTransfer} from "../lib/MWExactTransfer.sol";
+
 import {IYieldAdapter} from "./IYieldAdapter.sol";
 
 /// @title  MintwareERC4626YieldAdapter
-/// @notice A single-asset `IYieldAdapter` over ANY ERC-4626 yield source — the pluggable seam the YPN USDC
-///         vault idles into when Aave isn't the right primitive. **This is the adapter YPN uses on Arc:**
-///         Arc's native USDC-yield primitive (or a Circle reserve/T-bill product) is wired in as the
-///         `yieldSource` 4626, and everything else — the vault, the Gateway, the edge — is unchanged. On
-///         Base the vault uses `AaveV3YieldAdapter`; on Arc it uses this. Same `IYieldAdapter` contract.
-///
-/// @dev    Mirrors `AaveV3YieldAdapter`'s safety discipline exactly:
-///           • `onlyVault` supply/withdraw; `setVault` is ONE-TIME (a re-settable sink could be drained).
-///           • **Withdraw is BEST-EFFORT and can never revert** — it is called on the settlement hot path;
-///             clamps to FEE-NET headroom + a per-block cap, exits via the 4626 `redeem(shares)` (not
-///             `withdraw(assets)`) wrapped in try/catch, and returns the actual assets so the vault falls
-///             back to its own hot reserves. `redeem` (not `withdraw`) because a fee-charging source makes
-///             `withdraw(assets)` revert — see the `withdraw`/`totalAssets` NatSpec (Arc XyloVault, 2026-08).
-///             A stalled yield source degrades to "serve from buffer", never a bricked settlement.
-///           • **Fee-aware NAV** — `totalAssets`/`maxWithdrawable` use `previewRedeem` (fee-net), so a
-///             source with an exit fee can't overstate the NAV that backs par-spendable settlement USDC.
-///           • **Per-block withdraw cap** bounds how much can leave the source in one block.
-///           • The 4626's `asset()` is verified against our `asset` in the constructor — a mis-wired source
-///             (wrong underlying) can't silently mis-account funds (a Bunni-class guard).
-///           • Supply-only into the 4626 ⇒ no borrow / no leverage; the only loss vector is the yield
-///             source's own solvency, which is out of our control (same as the Aave adapter).
-///           • **Ownership is two-step and non-renounceable** (audit C-9a / Hacken F-06 / RT-7d). The owner
-///             holds the `perBlockWithdrawCap` lever, which can throttle every exit of the vault/gateway that
-///             sits on top of this adapter — so a one-step typo'd `transferOwnership` or a `renounceOwnership`
-///             would either hand that lever to a stranger or freeze the cap forever. `Ownable2Step` requires
-///             the new owner to `acceptOwnership`; renounce is disabled. `setVault` stays ONE-TIME.
+/// @notice Supplies one vault's assets to an ERC-4626 source with fee-net valuation and best-effort withdrawals.
+/// @dev Supports Aave through its static-aToken ERC-4626 wrapper and ERC-4626 vaults such as Morpho.
+///      The source's asset() must be the vault's underlying token, not the wrapper share token.
 contract MintwareERC4626YieldAdapter is IYieldAdapter, Ownable2Step, ReentrancyGuard {
     using SafeERC20 for IERC20;
 
-    IERC20   public immutable asset;       // the underlying this adapter idles (USDC on Arc)
-    IERC4626 public immutable yieldSource;  // Arc's yield primitive, as a 4626
+    IERC20   public immutable asset;       // underlying asset
+    IERC4626 public immutable yieldSource;  // ERC-4626 yield source
 
     /// @notice The only address allowed to supply/withdraw. Owner-settable ONCE (deploy chicken-and-egg).
     address public vault;
 
     /// @notice Max underlying withdrawable per block (0 = unlimited). Bounds drain during toxic flow.
     uint256 public perBlockWithdrawCap;
+    uint256 public pendingPerBlockWithdrawCap;
+    uint256 public perBlockWithdrawCapEta;
     uint256 private _lastWithdrawBlock;
     uint256 private _withdrawnThisBlock;
 
     event VaultSet(address indexed vault);
     event PerBlockWithdrawCapSet(uint256 cap);
+    event PerBlockWithdrawCapProposed(uint256 cap, uint256 eta);
+    event PerBlockWithdrawCapCancelled();
     event Supplied(uint256 amount);
     event Withdrawn(uint256 requested, uint256 withdrawn);
 
@@ -61,6 +46,7 @@ contract MintwareERC4626YieldAdapter is IYieldAdapter, Ownable2Step, ReentrancyG
     error AssetMismatch();
     error VaultAlreadySet();
     error RenounceDisabled();
+    error WithdrawCapNotReady();
     error NotSelf(); // round-4 audit fix: _withdrawCore is an internal-only self-call surface
 
     modifier onlyVault() {
@@ -84,7 +70,7 @@ contract MintwareERC4626YieldAdapter is IYieldAdapter, Ownable2Step, ReentrancyG
     // ── admin ──────────────────────────────────────────────────────────────────
 
     /// @notice Disabled — renouncing would freeze `perBlockWithdrawCap` at whatever it is (a cap of 1 would
-    ///         soft-lock every exit forever with no key able to lift it). Ownership moves via the two-step
+    ///         leave exits extremely slow with no owner able to lift it). Ownership moves via the two-step
     ///         `transferOwnership` → `acceptOwnership` handoff instead (C-9a / F-06).
     function renounceOwnership() public view override onlyOwner {
         revert RenounceDisabled();
@@ -97,9 +83,34 @@ contract MintwareERC4626YieldAdapter is IYieldAdapter, Ownable2Step, ReentrancyG
         emit VaultSet(vault_);
     }
 
+    /// @notice Lower exit throughput waits 48h. Raising it or removing the cap (0) is instant.
+    /// Instant changes clear pending proposals. Every finite cap is positive and resets each block.
     function setPerBlockWithdrawCap(uint256 cap) external onlyOwner {
+        if (cap != 0 && (perBlockWithdrawCap == 0 || cap < perBlockWithdrawCap)) {
+            pendingPerBlockWithdrawCap = cap;
+            perBlockWithdrawCapEta = block.timestamp + 48 hours;
+            emit PerBlockWithdrawCapProposed(cap, perBlockWithdrawCapEta);
+            return;
+        }
+        _cancelPerBlockWithdrawCap();
         perBlockWithdrawCap = cap;
         emit PerBlockWithdrawCapSet(cap);
+    }
+
+    function applyPerBlockWithdrawCap() external onlyOwner {
+        if (perBlockWithdrawCapEta == 0 || block.timestamp < perBlockWithdrawCapEta) revert WithdrawCapNotReady();
+        perBlockWithdrawCap = pendingPerBlockWithdrawCap;
+        delete pendingPerBlockWithdrawCap;
+        delete perBlockWithdrawCapEta;
+        emit PerBlockWithdrawCapSet(perBlockWithdrawCap);
+    }
+
+    function cancelPerBlockWithdrawCap() external onlyOwner { _cancelPerBlockWithdrawCap(); }
+
+    function _cancelPerBlockWithdrawCap() private {
+        delete pendingPerBlockWithdrawCap;
+        delete perBlockWithdrawCapEta;
+        emit PerBlockWithdrawCapCancelled();
     }
 
     // ── IYieldAdapter ────────────────────────────────────────────────────────────
@@ -131,12 +142,7 @@ contract MintwareERC4626YieldAdapter is IYieldAdapter, Ownable2Step, ReentrancyG
         }
     }
 
-    /// @dev Round-4 audit fix: the actual withdraw logic, self-call-only so `withdraw()` can try/catch the
-    ///      WHOLE sequence at once. Clamps to `maxWithdrawable()` (fee-net headroom ∧ per-block cap), then
-    ///      exits via the 4626 `redeem(shares, vault, this)` — NOT `withdraw(assets)`. Rationale (found live
-    ///      on Arc's XyloVault, 2026-08-18): a fee-charging 4626 makes `withdraw(assets)` need MORE shares
-    ///      than we hold (`previewWithdraw` grosses up for the fee) and revert `INSUFFICIENT_BALANCE`,
-    ///      whereas `redeem(shares)` always works and delivers the fee-net assets.
+    /// @dev Redeems available shares within source and per-block limits through a catchable self-call.
     function _withdrawCore(uint256 amount) external returns (uint256 withdrawn) {
         if (msg.sender != address(this)) revert NotSelf();
         uint256 want = amount < maxWithdrawable() ? amount : maxWithdrawable();
@@ -157,13 +163,76 @@ contract MintwareERC4626YieldAdapter is IYieldAdapter, Ownable2Step, ReentrancyG
     }
 
     /// @inheritdoc IYieldAdapter
-    /// @dev Underlying attributable to us = the assets our shares actually REDEEM for, via `previewRedeem`
-    ///      (NET of any withdraw/exit fee the source charges). Conservative on purpose: `convertToAssets`
-    ///      can over-report when the source has an exit fee (as Arc's XyloVault does), which would overstate
-    ///      NAV backing par-spendable settlement USDC. For a fee-free 4626 `previewRedeem == convertToAssets`,
-    ///      so this is a safe general choice.
+    /// @dev Each catchable operation is gas capped. Redemption is atomic: short delivery, excess
+    /// share debit or cap violation rolls it back before transferring the original entitlement.
+    function withdrawFraction(uint256 fWad, address to)
+        external override onlyVault returns (uint256 assetsOut, uint256 sourceSharesOut, bool complete)
+    {
+        fWad = Math.min(fWad, 1e18);
+        (bool cashOk, uint256 cash) = MWAdapterCall.read(
+            address(asset), abi.encodeCall(IERC20.balanceOf, (address(this))), 30000);
+        (bool sharesOk, uint256 held) = MWAdapterCall.read(
+            address(yieldSource), abi.encodeCall(IERC20.balanceOf, (address(this))), 30000);
+        complete = cashOk && sharesOk;
+        uint256 cashDue = Math.mulDiv(cash, fWad, 1e18);
+        uint256 sharesDue = Math.mulDiv(held, fWad, 1e18);
+        if (cashDue != 0) {
+            try this.fractionTransfer{gas: 120000}(asset, to, cashDue) { assetsOut = cashDue; }
+            catch { complete = false; }
+        }
+        if (sharesDue == 0) return (assetsOut, 0, complete);
+        try this.redeemFraction{gas: 350000}(sharesDue, to) returns (uint256 burned, uint256 received) {
+            sharesDue -= burned;
+            assetsOut += received;
+        } catch {}
+        if (sharesDue != 0) {
+            try this.fractionTransfer{gas: 120000}(IERC20(address(yieldSource)), to, sharesDue) {
+                sourceSharesOut = sharesDue;
+            } catch { complete = false; }
+        }
+    }
+
+    /// @dev Self-call rollback boundary; never exposed through the vault.
+    function fractionTransfer(IERC20 token, address to, uint256 amount) external {
+        if (msg.sender != address(this)) revert NotSelf();
+        MWExactTransfer.safeTransferExact(token, to, amount);
+    }
+
+    function redeemFraction(uint256 shares, address to) external returns (uint256 burned, uint256 received) {
+        if (msg.sender != address(this)) revert NotSelf();
+        uint256 remaining = _blockRemaining();
+        if (remaining == 0) return (0, 0);
+        shares = Math.min(shares, yieldSource.maxRedeem(address(this)));
+        if (perBlockWithdrawCap != 0) {
+            // Without a value read a finite asset cap cannot safely size a redemption.
+            uint256 capShares = yieldSource.convertToShares(remaining);
+            shares = Math.min(shares, capShares);
+        }
+        if (shares == 0) return (0, 0);
+        (bool previewOk, uint256 expected) = MWAdapterCall.read(
+            address(yieldSource), abi.encodeCall(IERC4626.previewRedeem, (shares)), 50000);
+        uint256 beforeShares = yieldSource.balanceOf(address(this));
+        uint256 beforeAssets = asset.balanceOf(to);
+        uint256 reported = yieldSource.redeem(shares, to, address(this));
+        burned = beforeShares - yieldSource.balanceOf(address(this));
+        received = asset.balanceOf(to) - beforeAssets;
+        require(burned == shares && received != 0 && received == reported
+            && received <= remaining && (!previewOk || received >= expected), "Fraction receipt");
+        if (block.number != _lastWithdrawBlock) {
+            _lastWithdrawBlock = block.number;
+            _withdrawnThisBlock = 0;
+        }
+        _withdrawnThisBlock += received;
+    }
+
+    /// @inheritdoc IYieldAdapter
+    /// @dev Strict, uncapped fee-net valuation. Keep exact ABI length validation so malformed
+    /// source responses cannot become NAV; only the engine's exit decision bounds valuation gas.
     function totalAssets() external view override returns (uint256) {
-        return yieldSource.previewRedeem(yieldSource.balanceOf(address(this)));
+        (bool ok, uint256 value) = MWAdapterCall.read(address(yieldSource),
+            abi.encodeCall(IERC4626.previewRedeem, (yieldSource.balanceOf(address(this)))), gasleft());
+        require(ok, "Source NAV unavailable");
+        return value;
     }
 
     /// @inheritdoc IYieldAdapter

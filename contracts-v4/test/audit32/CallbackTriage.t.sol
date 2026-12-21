@@ -62,9 +62,15 @@ contract EngineCallbackTriage is MarketEngineFixture {
     }
     function test_triage_withdraw_callback() public {
         _deposit(alice, 100e18, 100e18); _deposit(bob, 100e18, 100e18);
-        uint256 shares = engine.balanceOf(alice); _arm();
-        vm.prank(alice); engine.withdraw(shares, alice, 0, 0); _blocked();
-        assertEq(engine.balanceOf(alice), 0); assertEq(engine.totalNav(), 200e18);
+        uint256 shares = engine.balanceOf(alice);
+        uint256 nav = engine.totalNav();
+        uint256 expectedLeg = 200e18 * shares / engine.totalSupply();
+        _arm();
+        vm.prank(alice);
+        (uint256 burned, uint256 out0, uint256 out1) = engine.withdraw(shares, alice, 0, 0);
+        _blocked();
+        assertEq(burned, shares); assertEq(out0, expectedLeg); assertEq(out1, expectedLeg);
+        assertEq(engine.balanceOf(alice), 0); assertEq(engine.totalNav(), nav - 2 * expectedLeg);
     }
     function test_triage_adapterMove_supply_and_recall() public {
         _deposit(alice, 100e18, 100e18); engine.recallIdle(50e18, 50e18); _arm();

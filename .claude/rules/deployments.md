@@ -25,6 +25,35 @@ ledger, or portfolio mechanics is retired. Remaining environment reads are `LP_G
 network/quote selection, pruning, curator wallet allowlisting, and its bearer fallback. `RWA_DEMO_OPERATORS`
 also falls back to `LP_GATEWAY_CURATORS`.
 
+## Lending launch wrapper (T2)
+
+`contracts-v4/script/LaunchLendingMarket.s.sol` and its `scripts/ops/launch-lending-market.mjs` runner
+require `LAUNCH_AAVE_ERC4626_VAULT`: an independently verified Base Sepolia Aave static-aToken ERC-4626
+wrapper whose `asset()` is the script's test USDC. There is no default address. The script checks code
+presence and asset identity before broadcasting; those checks alone do not establish Aave provenance.
+The adapter's `totalAssets()` supplies the fee-net lent-value check. The historical direct Aave adapter
+is deprecated in `config/deployments.json`; no replacement has been deployed and the existing engine's
+one-time adapter binding cannot be changed.
+
+Agentic MultiVenue and yield-fee fork tests now exercise the ERC-4626 path. They require both
+`BASE_SEPOLIA_RPC_URL` and `BASE_SEPOLIA_AAVE_WETH_ERC4626_VAULT`, a verified WETH static-aToken wrapper.
+No wrapper address is assumed; these tests check its code and `asset()` on the local fork.
+
+## Opening installer lifecycle module (T15)
+
+`contracts-v4/script/DeployMarketOpening.s.sol` requires `OPENING_LIFECYCLE_MODULE` with no default;
+its `Install.module` input must match the strict current-source `MODULE_HASH` pin before any install steps.
+`scripts/ops/launch-market-opening.mjs` requires and forwards this variable to its Forge simulation.
+The recorded historical module in `config/deployments.json` does not satisfy the current-source pin.
+A current-source testnet module deployment is a separate owner-approved step; these rehearsals do not deploy
+anything to the network or change the deployment record.
+
+`MarketEngineT4Rehearsal.t.sol` retains the historical address/hash check from that record, then deploys the
+current module locally. `MarketOpeningBaseSepoliaFork.t.sol` also deploys the current module locally and
+passes it explicitly to the opening installer. Run both with `BASE_SEPOLIA_RPC_URL` set.
+The engine, RWA owned-pool and wrapped-market installers already require `MARKET_LIFECYCLE_MODULE`;
+`DeployMarketLifecycleModule.s.sol` creates the pinned module from the checked-in creation hex.
+
 ## Other runtime settings
 
 - `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` configure browser Supabase access;
@@ -61,7 +90,6 @@ T47 allowlisted summary is returned/logged; errors use a fixed message.
 |---|---|
 | `/api/cron/universal-pipeline` | `30 4 * * *` |
 | `/api/treasury/normalize-mev` | `0 3 * * *` |
-| `/api/cron/vault-weighted-epoch-close` | `0 1 * * 1` |
 | `/api/cron/farcaster-weekly-cast` | `0 2 * * 1` |
 | `/api/cron/gateway-discover` | `0 5 * * *` |
 | `/api/cron/agentic-supervisor` | `45 5 * * *` |

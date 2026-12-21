@@ -52,17 +52,9 @@ AGENT_ORACLE_PRIVY_WALLET_ID=<id>    AGENT_ORACLE_PRIVY_ADDRESS=0x...
 ```
 Leaving `ORACLE_SIGNER_PROVIDER` unset (or `env-key`) keeps the old behavior — this is safe to stage.
 
-### 2.3 Rotate the ON-CHAIN signer to the Privy address (48h timelock)
-The contracts recover the signer from the signature, so the on-chain `oracleSigner` must equal the
-Privy wallet's address. Rotate it (do NOT just swap the env):
-1. As **owner**: `proposeOracleSigner(<ROOT_ORACLE_PRIVY_ADDRESS>)` on `MintwareWeightedDistributor`
-   (and `MintwareDistributor` v2, `MintwareAttributionToken` as applicable).
-2. Wait **48 hours** (`ORACLE_ROTATION_DELAY`).
-3. As **owner**: `confirmOracleSigner()`.
-4. Flip `ORACLE_SIGNER_PROVIDER=privy` and redeploy the app. Verify a test epoch close signs + verifies.
-5. **Rotate/burn the old `DISTRIBUTOR_PRIVATE_KEY` / `ORACLE_PRIVATE_KEY`** — assume they're compromised.
+### 2.3 On-chain signer configuration
 
-> Test the whole flow on **Base Sepolia** first (a throwaway Privy wallet + the testnet distributor).
+The weighted reward distributor was archived in T1 (2026-12-19); its signer rotation and test-epoch setup no longer apply. Configure each kept signing integration against its own current contract and role.
 
 ---
 
@@ -73,7 +65,7 @@ Interim: a Ledger/Trezor EOA is the `owner` of every contract. Two ways to get t
 - **Deploy from the hardware key** — broadcast the deploy scripts signed by the Ledger; the scripts pass
   the broadcaster as `initialOwner`, so it ends up owning everything. Simplest.
 - **Deploy from a funded deployer, then `transferOwnership(<hardwareKey>)`** at the end — needed if the
-  deployer must do owner-only wiring first (`setVault`, `setExpectedHook`, `setWeightedDistributor`,
+  deployer must do owner-only wiring first (`setVault`, `setExpectedHook`,
   registry `registerVault`). Add a final `transferOwnership` per Ownable contract in the deploy run.
 
 Keep the hardware key **off** any server. It signs owner actions manually (via Frame/rabby/etherscan

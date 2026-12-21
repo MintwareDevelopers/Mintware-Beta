@@ -20,11 +20,26 @@ import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IER
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 import {MintwareMarketPolicy} from "./MintwareMarketPolicy.sol";
 import {MWMarketValuation} from "../lib/MWMarketValuation.sol";
+import {MintwareMarketRecoveryModule} from "./MintwareMarketRecoveryModule.sol";
+import {MWAdapterYieldStorage} from "../lib/MWAdapterYieldStorage.sol";
+import {MWAdapterCall} from "../lib/MWAdapterCall.sol";
+import {IYieldAdapter} from "./IYieldAdapter.sol";
+import {MWPauseDuration} from "../lib/MWPauseDuration.sol";
 import {MWV4TickSpacing} from "../lib/MWV4TickSpacing.sol";
 import {IMarketAssetMark} from "./IMarketAssetMark.sol";
 import {IMarketAdapterBinding} from "./IMarketAdapterBinding.sol";
 
+/// @dev Self-call bridges keep virtual price checks and fee accounting in the engine. The engine
+/// fallback accepts these selectors only from itself; they are not public engine ABI entries.
+interface IMarketLifecycleHost {
+    function lifecycleCheckSpot() external view;
+    function lifecycleCollectFees() external;
+    function removeLiquidityForExit(uint128 liquidity) external returns (uint256, uint256);
+    function payExact(IERC20 token, address recipient, uint256 amount) external;
+}
+
 interface IKeeperMarket {
+    function lifecycleModule() external view returns (address);
     function policy() external view returns (MintwareMarketPolicy);
     function feesOwed0() external view returns (uint256);
     function feesOwed1() external view returns (uint256);
@@ -36,6 +51,16 @@ interface IKeeperMarket {
     function adapter0() external view returns (IMarketAdapterBinding);
     function adapter1() external view returns (IMarketAdapterBinding);
     function totalNav() external view returns (uint256);
+    function activated() external view returns (bool);
+    function poolManager() external view returns (IPoolManager);
+    function poolKey() external view returns (PoolKey memory);
+    function tickLower() external view returns (int24);
+    function tickUpper() external view returns (int24);
+    function positionLiquidity() external view returns (uint128);
+    function lastRecenterAt() external view returns (uint256);
+    function recenterCooldown() external view returns (uint64);
+    function recenterEdgeTicks() external view returns (int24);
+    function maxRecenterTickMove() external view returns (int24);
     function allocateIdle(uint256, uint256) external;
     function deployLiquidity(uint256, uint256, bool, uint256, uint256, uint160, uint128)
         external returns (uint128, uint256, uint256);
@@ -49,6 +74,118 @@ interface IKeeperMarket {
 contract MintwareMarketLifecycleModule {
     using StateLibrary for IPoolManager;
     using PoolIdLibrary for PoolKey;
+
+    // A namespaced constructor flag keeps runtime bytecode independent of deployment address,
+    // preserving the shared engine codehash pin. Engine storage leaves this slot unset.
+    bytes32 private constant DIRECT_CALL_SLOT = keccak256("mintware.market.lifecycle.direct-call.v1");
+    error DelegateCallOnly();
+    address private _recoveryModule;
+    bytes32 private constant EXPECTED_RECOVERY_CODEHASH = 0xdd76e825da26f108540bda1eb62b63ef5f8765b4ecfbc5793ef37c0d113f1db1;
+
+    constructor() {
+        _recoveryModule = address(new MintwareMarketRecoveryModule());
+        bytes32 slot = DIRECT_CALL_SLOT;
+        assembly ("memory-safe") { sstore(slot, 1) }
+    }
+
+    modifier onlyDelegateCall() {
+        bytes32 slot = DIRECT_CALL_SLOT;
+        uint256 direct;
+        assembly ("memory-safe") { direct := sload(slot) }
+        if (direct != 0) revert DelegateCallOnly();
+        _;
+    }
+
+    /// @dev Internal delegatecall from the guardian base only; not routed by the engine fallback.
+    /// The owner check and compiler-derived storage slot belong to that base.
+    function configurePauseDuration(uint256 storageSlot, uint256 seconds_, uint8 op) external onlyDelegateCall {
+        MWPauseDuration.configure(storageSlot, seconds_, op);
+    }
+
+    error AlreadyActivated();
+    error AdapterNavUnavailable(address adapter);
+    error NestedUnlock();
+    event PositionRecentered(int24 oldLower, int24 oldUpper, int24 newLower, int24 newUpper, uint128 liquidity);
+
+    /// @dev The engine checks ownership and persists the validated bindings after this returns.
+    function configureAdapters(address adapter0_, address adapter1_) external onlyDelegateCall {
+        IKeeperMarket e = IKeeperMarket(address(this));
+        if (e.activated() || address(e.adapter0()) != address(0) || address(e.adapter1()) != address(0)) {
+            revert AlreadyActivated();
+        }
+        if (adapter0_ == address(0) || adapter1_ == address(0) || adapter0_ == adapter1_) revert InvalidAdapter();
+        IMarketAdapterBinding candidate0 = IMarketAdapterBinding(adapter0_);
+        IMarketAdapterBinding candidate1 = IMarketAdapterBinding(adapter1_);
+        if (
+            adapter0_.code.length == 0 || adapter1_.code.length == 0
+                || address(candidate0.asset()) != address(e.token0()) || address(candidate1.asset()) != address(e.token1())
+                || candidate0.vault() != address(this) || candidate1.vault() != address(this)
+        ) revert InvalidAdapter();
+    }
+
+    /// @dev Ownership and the final activated write belong to the engine. The self-call uses the
+    /// engine's virtual price path (including owned-pool freshness), never its relaxed exit price.
+    function activate() external onlyDelegateCall {
+        IKeeperMarket e = IKeeperMarket(address(this));
+        if (e.activated()) revert AlreadyActivated();
+        IMarketAdapterBinding a0 = e.adapter0();
+        IMarketAdapterBinding a1 = e.adapter1();
+        if (address(a0) == address(0) || address(a1) == address(0)) revert InvalidAdapter();
+        IMarketLifecycleHost(address(this)).lifecycleCheckSpot();
+        _checkAdapterNav(a0);
+        _checkAdapterNav(a1);
+    }
+
+    /// @dev Uncapped valuation with exact ABI validation. Harvest has an outer rollback/gas
+    /// boundary in Core; exit selection alone caps its NAV probe in the recovery module.
+    function adapterAssets(IMarketAdapterBinding adapter) public view returns (bool ok, uint256 assets) {
+        return MWAdapterCall.read(address(adapter), abi.encodeCall(IYieldAdapter.totalAssets, ()), gasleft());
+    }
+
+    function _checkAdapterNav(IMarketAdapterBinding adapter) private view {
+        try adapter.totalAssets() returns (uint256) {} catch {
+            revert AdapterNavUnavailable(address(adapter));
+        }
+    }
+
+    /// @dev Only the engine wrapper supplies these compiler-derived slots. Its nonReentrant,
+    /// pause and product hooks run first. The fallback never routes this selector with raw arguments.
+    function recenter(uint128 minLiquidity, uint256 unlockSlot, uint256 recenterSlot) external onlyDelegateCall {
+        IKeeperMarket e = IKeeperMarket(address(this));
+        if (e.positionLiquidity() == 0 || minLiquidity == 0) revert InsufficientLiquidity();
+        if (block.timestamp < e.lastRecenterAt() + e.recenterCooldown()) revert RecenterNotDue();
+        IPoolManager manager = e.poolManager();
+        PoolKey memory key = e.poolKey();
+        IMarketLifecycleHost host = IMarketLifecycleHost(address(this));
+        host.lifecycleCheckSpot();
+        (, int24 currentTick,,) = manager.getSlot0(key.toId());
+        int24 oldLower = e.tickLower();
+        int24 oldUpper = e.tickUpper();
+        int24 edge = e.recenterEdgeTicks();
+        int24 maxMove = e.maxRecenterTickMove();
+        recenterBounds(currentTick, oldLower, oldUpper, edge, maxMove, key.tickSpacing);
+        host.lifecycleCollectFees();
+
+        // Token callbacks during fee collection must not leave the price or bounds stale.
+        host.lifecycleCheckSpot();
+        (, int24 postCollectTick,,) = manager.getSlot0(key.toId());
+        (int24 newLower, int24 newUpper) =
+            recenterBounds(postCollectTick, oldLower, oldUpper, edge, maxMove, key.tickSpacing);
+        bytes memory data = abi.encode(uint8(4), newLower, newUpper, minLiquidity);
+        bytes32 activeHash;
+        assembly ("memory-safe") { activeHash := sload(unlockSlot) }
+        if (activeHash != bytes32(0)) revert NestedUnlock();
+        activeHash = keccak256(data);
+        assembly ("memory-safe") { sstore(unlockSlot, activeHash) }
+        bytes memory result = manager.unlock(data);
+        assembly ("memory-safe") { sstore(unlockSlot, 0) }
+        (int24 actualLower, int24 actualUpper,,) = abi.decode(result, (int24, int24, uint256, uint256));
+        if (actualLower != newLower || actualUpper != newUpper) revert InvalidConfiguration();
+        // The authenticated engine unlock callback has already persisted ticks and liquidity.
+        assembly ("memory-safe") { sstore(recenterSlot, timestamp()) }
+        host.lifecycleCheckSpot();
+        emit PositionRecentered(oldLower, oldUpper, newLower, newUpper, e.positionLiquidity());
+    }
 
     error InvalidConfiguration();
     error InsufficientLiquidity();
@@ -76,20 +213,13 @@ contract MintwareMarketLifecycleModule {
     error InvalidAdapter();
     error AdapterReceiptMismatch();
 
-    bytes32 private constant YIELD_SLOT = keccak256("mintware.market.adapter-yield.v1");
-    struct YieldStorage { mapping(address => uint256) highWaterMark; }
     event AdapterYieldCollected(address indexed token, uint256 gross, uint256 fee);
-
-    function _yieldStorage() private pure returns (YieldStorage storage s) {
-        bytes32 slot = YIELD_SLOT;
-        assembly ("memory-safe") { s.slot := slot }
-    }
 
     /// @dev Internal delegatecall only. Zero withdrawal means best-effort yield crystallization.
     /// Marks include contributed principal and retain losses until recovery. Fees reserve only
     /// actual cash receipts; no recipient transfer or fee-related dependency on exit liquidity.
     function adapterMove(IMarketAdapterBinding adapter, IERC20 token, uint256 amount, bool supply)
-        external returns (uint256 received, uint256 fee)
+        external onlyDelegateCall returns (uint256 received, uint256 fee)
     {
         return _adapterMove(adapter, token, amount, supply);
     }
@@ -97,11 +227,15 @@ contract MintwareMarketLifecycleModule {
     function _adapterMove(IMarketAdapterBinding adapter, IERC20 token, uint256 amount, bool supply)
         private returns (uint256 received, uint256 fee)
     {
-        YieldStorage storage s = _yieldStorage();
+        MWAdapterYieldStorage.Layout storage s = MWAdapterYieldStorage.layout();
         // Deposit and explicit allocation collect before entering here. Never crystallize
         // again after deposit has captured its pricing NAV: partial recalls would charge
         // that second fee to the new contribution rather than the existing portfolio.
-        uint256 assets = adapter.totalAssets();
+        (bool readable, uint256 assets) = adapterAssets(adapter);
+        if (!readable) {
+            if (!supply && amount == 0) return (0, 0);
+            revert AdapterNavUnavailable(address(adapter));
+        }
         uint256 mark = s.highWaterMark[address(token)];
         uint256 gain = assets > mark ? assets - mark : 0;
         uint256 beforeBalance = token.balanceOf(address(this));
@@ -124,12 +258,14 @@ contract MintwareMarketLifecycleModule {
                     s.highWaterMark[address(token)] = assets;
                     return (0, 0);
                 }
-                try adapter.withdraw{gas: 500000}(gain) {} catch { return (0, 0); }
+                // Core bounds the complete harvest self-call at 5M, including both NAV reads.
+                try adapter.withdraw(gain) {} catch { return (0, 0); }
             } else adapter.withdraw(amount);
             uint256 afterBalance = token.balanceOf(address(this));
             if (afterBalance < beforeBalance) revert AdapterReceiptMismatch();
             received = afterBalance - beforeBalance;
-            uint256 afterAssets = adapter.totalAssets();
+            (bool afterReadable, uint256 afterAssets) = adapterAssets(adapter);
+            if (!afterReadable) revert AdapterNavUnavailable(address(adapter));
             uint256 removed = assets > afterAssets ? assets - afterAssets : 0;
             uint256 realised = Math.min(gain, Math.min(received, removed));
             // Below the mark, retire only the withdrawing capital's proportional loss history.
@@ -142,6 +278,24 @@ contract MintwareMarketLifecycleModule {
                 emit AdapterYieldCollected(address(token), realised, fee);
             }
         }
+    }
+
+    /// @dev The getter reads the original module's constructor state, never engine storage.
+    /// The runtime check also rejects a lookalike module constructor with a substituted helper.
+    function recoveryModule() external view returns (address target) {
+        target = _recoveryModule;
+        if (target.codehash != EXPECTED_RECOVERY_CODEHASH) revert InvalidConfiguration();
+    }
+
+    function quantityExit(uint256 shares, uint256 supply, address to)
+        external onlyDelegateCall returns (bool, uint256, uint256)
+    {
+        address origin = IKeeperMarket(address(this)).lifecycleModule();
+        address target = MintwareMarketLifecycleModule(origin).recoveryModule();
+        (bool ok, bytes memory result) = target.delegatecall(
+            abi.encodeCall(MintwareMarketRecoveryModule.quantityExit, (shares, supply, to)));
+        if (!ok) assembly ("memory-safe") { revert(add(result, 32), mload(result)) }
+        return abi.decode(result, (bool, uint256, uint256));
     }
 
     // Namespaced storage belongs to the engine under delegatecall; no inherited layout coupling.
@@ -194,7 +348,7 @@ contract MintwareMarketLifecycleModule {
 
     /// @notice op: 0 propose/tighten, 1 confirm, 2 cancel. First activation also waits 48h.
     /// Only param 0 (keeper identity) remains here; bounds are configured by the policy owner.
-    function keeperConfigure(uint8 param, uint256 value, uint8 op) external {
+    function keeperConfigure(uint8 param, uint256 value, uint8 op) external onlyDelegateCall {
         KeeperStorage storage s = _keeperStorage();
         if (msg.sender != IKeeperMarket(address(this)).owner() || s.entered) revert KeeperUnauthorized();
         if (param != 0 || op > 2 || value > type(uint160).max) revert KeeperLimit();
@@ -265,7 +419,7 @@ contract MintwareMarketLifecycleModule {
         emit KeeperAction(action, a, b, value, reason, hash);
     }
 
-    function keeperAllocateIdle(uint256 amount0, uint256 amount1, bytes32 reasonCode, bytes32 decisionHash) external {
+    function keeperAllocateIdle(uint256 amount0, uint256 amount1, bytes32 reasonCode, bytes32 decisionHash) external onlyDelegateCall {
         uint256 value = _begin(amount0, amount1);
         IKeeperMarket(address(this)).allocateIdle(amount0, amount1);
         _finish(0, amount0, amount1, value, reasonCode, decisionHash);
@@ -276,7 +430,7 @@ contract MintwareMarketLifecycleModule {
     /// Unused envelope is deliberately not refunded. Reverts roll back the entire action and ledger.
     function keeperDeployLiquidity(uint256 amount0, uint256 amount1, bool zeroForOne, uint256 amountIn,
         uint256 minAmountOut, uint160 sqrtPriceLimitX96, uint128 minLiquidity,
-        bytes32 reasonCode, bytes32 decisionHash) external returns (uint128, uint256, uint256) {
+        bytes32 reasonCode, bytes32 decisionHash) external onlyDelegateCall returns (uint128, uint256, uint256) {
         IKeeperMarket e = IKeeperMarket(address(this));
         uint256 a = (e.token0().balanceOf(address(this)) - e.feesOwed0()) + amount0 + (zeroForOne ? amountIn : 0);
         uint256 b = (e.token1().balanceOf(address(this)) - e.feesOwed1()) + amount1 + (zeroForOne ? 0 : amountIn);
@@ -305,7 +459,7 @@ contract MintwareMarketLifecycleModule {
         uint8 action,
         bytes calldata data,
         uint128 currentLiquidity
-    ) external returns (uint128 nextLiquidity, bytes memory result) {
+    ) external onlyDelegateCall returns (uint128 nextLiquidity, bytes memory result) {
         if (action == 0) {
             (uint256 amount0, uint256 amount1) = MWV4PositionEngine.modifyAssets(
                 poolManager, poolKey, ModifyLiquidityParams(tickLower, tickUpper, 0, bytes32(0)), token0, token1
@@ -449,7 +603,7 @@ contract MintwareMarketLifecycleModule {
     error RecenterMoveExceeded();
     function recenterBounds(int24 currentTick, int24 oldLower, int24 oldUpper,
         int24 recenterEdgeTicks, int24 maxRecenterTickMove, int24 spacing)
-        external pure returns (int24 newLower, int24 newUpper) {
+        public pure returns (int24 newLower, int24 newUpper) {
         if (
             int256(currentTick) > int256(oldLower) + int256(recenterEdgeTicks)
                 && int256(currentTick) < int256(oldUpper) - int256(recenterEdgeTicks)

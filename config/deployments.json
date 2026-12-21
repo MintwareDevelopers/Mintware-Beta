@@ -110,22 +110,15 @@
       "MintwareEthSettlement": {
         "address": "0x20140811123db9C00CA1dF1023BA4fE758B98c5F",
         "chainId": 84532,
-        "status": "testnet",
-        "note": "multi-collateral ETH->USDC settlement swap",
-        "verified": "2026-08-19"
-      },
-      "EthCollateralVault": {
-        "address": "0x09Cda8519737a60FD16D263f94fb56237CDb7E42",
-        "chainId": 84532,
-        "status": "testnet",
-        "note": "a MintwareYieldVault instance holding mock WETH — the SPEND/collateral vault, NOT a fee-earning ETH LP",
+        "status": "deprecated",
+        "note": "multi-collateral ETH->USDC settlement swap; retired source no longer exists in contracts-v4/src; historical deployment retained.",
         "verified": "2026-08-19"
       },
       "MintwareTreasuryVaultFactory": {
         "address": "0x45e4f020A002C9B4302C6F2DA59e61C2a85b44F7",
         "chainId": 84532,
-        "status": "testnet",
-        "note": "multi-tenant team-treasury factory; createVault onlyOwner (curated)",
+        "status": "deprecated",
+        "note": "multi-tenant team-treasury factory; createVault onlyOwner (curated); retired source no longer exists in contracts-v4/src; historical deployment retained.",
         "verified": "2026-08-19"
       },
       "MintwareStagedLiquidityRouter": {
@@ -154,10 +147,13 @@
       "MintwareYieldVault": {
         "address": "0x09cda8519737a60fd16d263f94fb56237cdb7e42",
         "chainId": 84532,
-        "status": "testnet",
-        "note": "from broadcast DeployEthCollateralVault.s.sol",
+        "status": "deprecated",
+        "note": "Retired August 2026 mock-WETH collateral / spend vault (YPN v1), also recorded as EthCollateralVault. Predates the current MintwareYieldVault rewrite; historical address retained. From broadcast DeployEthCollateralVault.s.sol. Earlier alias verified 2026-08-19: a MintwareYieldVault instance holding mock WETH — the SPEND/collateral vault, NOT a fee-earning ETH LP.",
         "verified": "2026-08-21",
-        "source": "broadcast"
+        "source": "broadcast",
+        "aliases": [
+          "EthCollateralVault"
+        ]
       },
       "AgentParkVault": {
         "address": "0xEa2d7a3a52304558306480B2746D5D4624219b09",
@@ -178,24 +174,24 @@
       "MintwareTreasuryVaultRegistry": {
         "address": "0x0f6a05666c554671bbffa2079778ae47ec3f30e4",
         "chainId": 84532,
-        "status": "testnet",
-        "note": "from broadcast DeployTreasuryFactory.s.sol",
+        "status": "deprecated",
+        "note": "from broadcast DeployTreasuryFactory.s.sol; retired source no longer exists in contracts-v4/src; historical deployment retained.",
         "verified": "2026-08-21",
         "source": "broadcast"
       },
       "MintwareTreasuryJitHookDeployer": {
         "address": "0x42a32787595d9f47a369b3b11ac24b8d0552c4a7",
         "chainId": 84532,
-        "status": "testnet",
-        "note": "from broadcast DeployTreasuryFactory.s.sol",
+        "status": "deprecated",
+        "note": "from broadcast DeployTreasuryFactory.s.sol; retired source no longer exists in contracts-v4/src; historical deployment retained.",
         "verified": "2026-08-21",
         "source": "broadcast"
       },
       "MintwareTreasuryGatewayDeployer": {
         "address": "0xfbf781676fe93cd8d8d8e17716461c29f549a644",
         "chainId": 84532,
-        "status": "testnet",
-        "note": "from broadcast DeployTreasuryFactory.s.sol",
+        "status": "deprecated",
+        "note": "from broadcast DeployTreasuryFactory.s.sol; retired source no longer exists in contracts-v4/src; historical deployment retained.",
         "verified": "2026-08-21",
         "source": "broadcast"
       },
@@ -210,8 +206,8 @@
       "MWAmAuction": {
         "address": "0x11d7bda166a62ac9edb65152f8cf035c219c5e00",
         "chainId": 84532,
-        "status": "testnet",
-        "note": "from broadcast SoakAmAmm.s.sol",
+        "status": "deprecated",
+        "note": "from broadcast SoakAmAmm.s.sol; retired source no longer exists in contracts-v4/src; historical deployment retained.",
         "verified": "2026-08-21",
         "source": "broadcast"
       },
@@ -307,7 +303,7 @@
         "address": "0x21094805d6176cC47E76C94d266D274E5439EAC0",
         "chainId": 84532,
         "status": "testnet",
-        "note": "MintwareRwaAppraisalHook (CREATE2-mined, flags 0x2AC0); engine mark + permission checks + band. Appraisal tick 230280 (≈ $99.90 per fictional property token), observation-dated; config 500/1500/1000/1h/30d/3000/10000/2000/7d.",
+        "note": "MintwareRwaAppraisalHook (CREATE2-mined, flags 0x2AC0); engine mark + permission checks + band. Appraisal tick 230280 (≈ $99.90 per fictional property token), observation-dated; config 500/1500/1000/1h/30d/3000/10000/2000/7d. Historical keeper-priced runtime: predates T6 signed-appraisal/oracle sources and T6b permissionless relays, clamped oracle convergence and observation-preserving source switches (2026-12-19); current source requires a new hook installation. T7b also bounds outside-source reads in the current hook; this recorded deployment is unchanged.",
         "verified": "2026-10-31",
         "source": "scripts/ops/deploy-rwa-owned-pool.sh --broadcast (2026-10-31); rehearsed on an anvil fork first"
       },
@@ -347,7 +343,7 @@
         "address": "0x84Bd0E2D676722a4a9affE6D69081a79281555D2",
         "chainId": 84532,
         "status": "testnet",
-        "note": "Lifecycle module with runtime codehash 0x9fb68029d316c682a41b625177cc8a7431cd03df38ee5878e3c045edb634bc01 (metadata-free build, PR #557). Used by the RWA owned engine; existing hookless engines keep their previous module.",
+        "note": "Lifecycle module with runtime codehash 0x9fb68029d316c682a41b625177cc8a7431cd03df38ee5878e3c045edb634bc01 (metadata-free build, PR #557). Used by the RWA owned engine; existing hookless engines keep their previous module. Historical deployment: T10 (2026-12-20) extracts setup/recenter into a newly pinned module in source; this address/hash is unchanged and cannot be used by the current engine constructors. T11 adds unreadable-adapter quantity exits and a constructor-created recovery helper to current source; neither is deployed here.",
         "verified": "2026-10-31",
         "source": "scripts/ops/deploy-rwa-owned-pool.sh --broadcast (2026-10-31); rehearsed on an anvil fork first"
       },
@@ -423,7 +419,7 @@
         "deployTx": "0x812cabec7e82d2b33f049787a57622437d42a951e17fe2cf31a7ef7921f06cbe",
         "verified": "2026-12-14",
         "source": "base-sepolia-launch-receipts.json (owner Foundry broadcast, 20/20 successful); read-only https://base-sepolia-rpc.publicnode.com eth_getCode/eth_call/eth_getLogs",
-        "note": "T15.2/T15.3 owner broadcast; T44 verified deployment record."
+        "note": "T15.2/T15.3 owner broadcast; T44 verified deployment record. Historical runtime unchanged. T3 ownership/pause-delay source is not deployed; new engine source requires its newly pinned lifecycle module. Historical deployment: T10 (2026-12-20) extracts setup/recenter into a newly pinned module in source; this address/hash is unchanged and cannot be used by the current engine constructors. T11 adds unreadable-adapter quantity exits and a constructor-created recovery helper to current source; neither is deployed here."
       },
       "ChainlinkUsdRatioMarketMark": {
         "address": "0x3Ab6A69593B161Dc6aD460e7a03eeEc3E132C42d",
@@ -490,12 +486,12 @@
       "MintwareMarketAdapter_Lending_USDC": {
         "address": "0x19C426CdA5D36802c986545564680631b1ed73b2",
         "chainId": 84532,
-        "status": "testnet, internal-audit-only",
+        "status": "deprecated",
         "deployBlock": 72722216,
         "deployTx": "0x0a3d68a3ffa7b8d600163f14ccfd2b4aa1f9daa651d62e82051cf8b31caed6a1",
         "verified": "2026-12-16",
         "source": "scripts/ops/launch-lending-market.mjs (Privy-signed, 22/22 successful) + on-chain read-back",
-        "note": "AaveV3YieldAdapter bound to 0x2EF19A1e20348921a3A20cfE981E63b6F255C519."
+        "note": "Historical AaveV3YieldAdapter bound to 0x2EF19A1e20348921a3A20cfE981E63b6F255C519. Deprecated by T2 (2026-12-19); source removed in favor of MintwareERC4626YieldAdapter over an Aave static-aToken ERC-4626 wrapper. No replacement deployed; immutable engine binding requires a new market install."
       },
       "MintwareMarketAdapter_Lending_WBTC": {
         "address": "0x4929E97fA098da90b7ABB998bC518fc69e100E7F",
@@ -522,27 +518,27 @@
         "runtimeCodeHash": "0xc382c16ce2cfae9770e6d666c64768004f8e815513d09d54bd7671d75737bd7b",
         "deployTx": "0x7e481c2c9519bcf70ff561cb37d2c393119c7594f031022995cf36f0aa6f63a0",
         "chainId": 84532,
-        "status": "testnet, internal-audit-only",
+        "status": "testnet, internal-audit-only, pre-T4 source",
         "deployBlock": 73479923,
-        "note": "Example market opening (Northfield Solar test token, 1,000 NFS at about $0.10, cap $100.11, opens at $20, $50 per wallet, pairing closes 2026-12-25, team lock 90 days). Installed 2026-12-18 by scripts/ops/launch-market-opening.mjs, signed by the Privy RWA seat 0xAF8E…d5ca, 11/11 receipts successful; fork-rehearsed first. TESTNET ONLY, NO VALUE, internal audit only."
+        "note": "Example market opening (Northfield Solar test token, 1,000 NFS at about $0.10, cap $100.11, opens at $20, $50 per wallet, pairing closes 2026-12-25, team lock 90 days). Installed 2026-12-18 by scripts/ops/launch-market-opening.mjs, signed by the Privy RWA seat 0xAF8E…d5ca, 11/11 receipts successful; fork-rehearsed first. TESTNET ONLY, NO VALUE, internal audit only. Historical first-come/team-fee model; does not implement T4 pro-rata fills, community-only lock fees or bounded one-shot guardian. T4/T4b opening, hook and engine require a fresh coordinated deployment; T4b additionally isolates refunds, removes reserve/principal-cap vetoes, and reserves the team fee bonus for retained original fill positions; recorded address and runtime hash are unchanged. T7 adds the one-way 48-hour outside-mark router and opening-engine valuation-config view in current source only; this historical installation remains spot-only and requires a fresh coordinated deployment for T7."
       },
       "MarketOpening_Example_Hook": {
         "address": "0x3d590A2a5940B11c55b9DD84d03Ec11Cb3DDA880",
         "runtimeCodeHash": "0xe743c54372b58ba63224d4c4cddda42716f29c88bc3864367f957b5056265816",
         "deployTx": "0x083241e6e267fd6d7066e396027639588cb385aa984ffdc5b7fb7943b9d3f412",
         "chainId": 84532,
-        "status": "testnet, internal-audit-only",
+        "status": "testnet, internal-audit-only, pre-T4 source",
         "deployBlock": 73479923,
-        "note": "Example market opening (Northfield Solar test token, 1,000 NFS at about $0.10, cap $100.11, opens at $20, $50 per wallet, pairing closes 2026-12-25, team lock 90 days). Installed 2026-12-18 by scripts/ops/launch-market-opening.mjs, signed by the Privy RWA seat 0xAF8E…d5ca, 11/11 receipts successful; fork-rehearsed first. TESTNET ONLY, NO VALUE, internal audit only."
+        "note": "Example market opening (Northfield Solar test token, 1,000 NFS at about $0.10, cap $100.11, opens at $20, $50 per wallet, pairing closes 2026-12-25, team lock 90 days). Installed 2026-12-18 by scripts/ops/launch-market-opening.mjs, signed by the Privy RWA seat 0xAF8E…d5ca, 11/11 receipts successful; fork-rehearsed first. TESTNET ONLY, NO VALUE, internal audit only. Historical first-come/team-fee model; does not implement T4 pro-rata fills, community-only lock fees or bounded one-shot guardian. T4/T4b opening, hook and engine require a fresh coordinated deployment; T4b additionally isolates refunds, removes reserve/principal-cap vetoes, and reserves the team fee bonus for retained original fill positions; recorded address and runtime hash are unchanged. T7 adds the one-way 48-hour outside-mark router and opening-engine valuation-config view in current source only; this historical installation remains spot-only and requires a fresh coordinated deployment for T7. T7b bounds outside-source reads in the current hook; the recorded address and runtime hash remain historical."
       },
       "MarketOpening_Example_Engine": {
         "address": "0xcf26FdA5f292187534eED2d841907036A620fCf6",
         "runtimeCodeHash": "0x8926839978042591d79d47be5934402d2b8c9b577186f7a0be8e8ce142f6ea01",
         "deployTx": "0x13a79a4aee83ff0a73f7ac95e87f253e2f9a0e75559fe512337379da164b4c75",
         "chainId": 84532,
-        "status": "testnet, internal-audit-only",
+        "status": "testnet, internal-audit-only, pre-T4 source",
         "deployBlock": 73479923,
-        "note": "Example market opening (Northfield Solar test token, 1,000 NFS at about $0.10, cap $100.11, opens at $20, $50 per wallet, pairing closes 2026-12-25, team lock 90 days). Installed 2026-12-18 by scripts/ops/launch-market-opening.mjs, signed by the Privy RWA seat 0xAF8E…d5ca, 11/11 receipts successful; fork-rehearsed first. TESTNET ONLY, NO VALUE, internal audit only."
+        "note": "Example market opening (Northfield Solar test token, 1,000 NFS at about $0.10, cap $100.11, opens at $20, $50 per wallet, pairing closes 2026-12-25, team lock 90 days). Installed 2026-12-18 by scripts/ops/launch-market-opening.mjs, signed by the Privy RWA seat 0xAF8E…d5ca, 11/11 receipts successful; fork-rehearsed first. TESTNET ONLY, NO VALUE, internal audit only. Historical first-come/team-fee model; does not implement T4 pro-rata fills, community-only lock fees or bounded one-shot guardian. T4/T4b opening, hook and engine require a fresh coordinated deployment; T4b additionally isolates refunds, removes reserve/principal-cap vetoes, and reserves the team fee bonus for retained original fill positions; recorded address and runtime hash are unchanged. T7 adds the one-way 48-hour outside-mark router and opening-engine valuation-config view in current source only; this historical installation remains spot-only and requires a fresh coordinated deployment for T7."
       },
       "MarketOpening_Example_Token": {
         "address": "0x79643eD8c87c9BAab5A4aaDb1c279b2Bf2395c96",
@@ -631,7 +627,7 @@
         "address": "0x11Ef2c7D84b755f02f3652ca8b16e6E81A96C421",
         "chainId": 46630,
         "status": "testnet",
-        "note": "MarketEngine lifecycle module; code present on Robinhood testnet RPC.",
+        "note": "MarketEngine lifecycle module; code present on Robinhood testnet RPC. Historical deployment: T10 (2026-12-20) extracts setup/recenter into a newly pinned module in source; this address/hash is unchanged and cannot be used by the current engine constructors. T11 adds unreadable-adapter quantity exits and a constructor-created recovery helper to current source; neither is deployed here.",
         "verified": "2026-10-29",
         "source": "Robinhood testnet RPC eth_getCode"
       }

@@ -156,10 +156,13 @@ contract DeployMarketEngine is Script {
 
         engine.configureAdapters(address(adapter0), address(adapter1));
         engine.setGuardian(guardian);
+        // The nominated owner must acceptOwnership before it can activate or administer the engine.
         if (owner != deployer) engine.transferOwnership(owner);
         vm.stopBroadcast();
 
         console2.log("MintwareMarketEngine", address(engine));
+        console2.log("current owner", engine.owner());
+        console2.log("pending owner (must acceptOwnership)", engine.pendingOwner());
         console2.log("adapter0", address(adapter0));
         console2.log("adapter1", address(adapter1));
         console2.log("poolManager", poolManager);

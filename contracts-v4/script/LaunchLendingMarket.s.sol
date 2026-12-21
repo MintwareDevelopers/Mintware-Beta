@@ -17,9 +17,9 @@ import {SqrtPriceMath} from "@uniswap/v4-core/src/libraries/SqrtPriceMath.sol";
 import {MintwareMarketEngine} from "../src/vaults/MintwareMarketEngine.sol";
 import {MintwareMarketPolicy} from "../src/vaults/MintwareMarketPolicy.sol";
 import {MintwareMarketEngineCore} from "../src/vaults/MintwareMarketEngineCore.sol";
-import {AaveV3YieldAdapter} from "../src/vaults/AaveV3YieldAdapter.sol";
+import {MintwareERC4626YieldAdapter} from "../src/vaults/MintwareERC4626YieldAdapter.sol";
 import {MintwareIdleYieldAdapter} from "../src/vaults/MintwareIdleYieldAdapter.sol";
-import {IPoolAddressesProvider} from "../src/vaults/aave/IAaveV3.sol";
+import {IERC4626} from "@openzeppelin/contracts/interfaces/IERC4626.sol";
 import {FreshTestMark} from "./DeployMarketTestMark.s.sol";
 import {AgenticLivePriceSeed} from "../test/fork/AgenticLivePriceSeed.sol";
 
@@ -33,7 +33,8 @@ interface IPriceFeed {
 
 /// @notice One-shot launch of the Base Sepolia WBTC/USDC test market whose idle dollars are lent on Aave v3.
 ///         Uses Aave's own freely mintable test tokens, so it opens with real depth and costs only gas.
-/// @dev    - Dollars: AaveV3YieldAdapter. Bitcoin: idle custody, because Aave's test WBTC reserve is at its cap.
+/// @dev    - LAUNCH_AAVE_ERC4626_VAULT is required: a verified static-aToken wrapper whose asset() is test USDC.
+///         - Dollars: MintwareERC4626YieldAdapter over that wrapper. Bitcoin: idle custody, because Aave's test WBTC reserve is at its cap.
 ///         - The mark is fixed at the BTC/USD feed's price at launch. A live mark closes deposits once nobody
 ///           trades the test pool back into line (seen on the WETH market: 2.5% off after two days, limit 5%).
 ///         - Reuses the live lifecycle module (codehash-pinned by the engine) ; fees start at zero in a fresh policy.
@@ -44,10 +45,8 @@ contract LaunchLendingMarket is Script {
 
     address internal OWNER; // LAUNCH_OWNER: the Privy wallet that signs every step and owns the market
     IPoolManager public constant PM = IPoolManager(0x05E73354cFDd6745C338b50BcFDfA3Aa6fA03408);
-    address public constant PROVIDER = 0xE4C23309117Aa30342BFaae6c95c6478e0A4Ad00;
     address public constant WBTC = 0x54114591963CF60EF3aA63bEfD6eC263D98145a4;
     address public constant USDC = 0xba50Cd2A20f6DA35D788639E581bca8d0B5d4D5f; // Aave's test USDC, not Circle's
-    address public constant A_USDC = 0x10F1A9D11CDf50041f3f8cB7191CBE2f31750ACC;
     address public constant BTC_FEED = 0x0FB99723Aee6f420beAD13e6bBB79b7E6F034298;
     address public constant MODULE = 0xE7A2fB7C41Ce37bb9c178af43207468f6780B758;
 
@@ -59,7 +58,7 @@ contract LaunchLendingMarket is Script {
 
     struct Launch {
         MintwareMarketEngine engine;
-        AaveV3YieldAdapter lender;
+        MintwareERC4626YieldAdapter lender;
         MintwareIdleYieldAdapter rest;
         FreshTestMark mark;
         MintwareMarketPolicy policy;
@@ -71,6 +70,9 @@ contract LaunchLendingMarket is Script {
         require(block.chainid == 84532 || block.chainid == 31337, "Base Sepolia only");
         OWNER = vm.envAddress("LAUNCH_OWNER");
         require(OWNER != address(0) && OWNER.code.length == 0, "owner");
+        address yieldVault = vm.envAddress("LAUNCH_AAVE_ERC4626_VAULT");
+        require(yieldVault.code.length > 0, "LAUNCH_AAVE_ERC4626_VAULT: missing wrapper code");
+        require(IERC4626(yieldVault).asset() == USDC, "LAUNCH_AAVE_ERC4626_VAULT: wrong asset");
         uint256 price = _btcPrice();
         uint160 sqrtPrice = uint160(Math.mulDiv(Math.sqrt(price / 100 * 1e18), 1 << 96, 1e18)); // 6 vs 8 decimals
         l.key = _freshPool();
@@ -104,7 +106,7 @@ contract LaunchLendingMarket is Script {
         l.policy = new MintwareMarketPolicy(OWNER);
         l.engine = new MintwareMarketEngine(_config(l.key, address(l.mark), address(l.policy), center));
         l.rest = new MintwareIdleYieldAdapter(WBTC, address(l.engine), OWNER, type(uint256).max);
-        l.lender = new AaveV3YieldAdapter(IPoolAddressesProvider(PROVIDER), USDC, A_USDC, address(l.engine), OWNER);
+        l.lender = new MintwareERC4626YieldAdapter(USDC, yieldVault, address(l.engine), OWNER);
         l.engine.configureAdapters(address(l.rest), address(l.lender));
         l.engine.setGuardian(OWNER);
         l.engine.activate();
@@ -189,7 +191,7 @@ contract LaunchLendingMarket is Script {
         require(address(l.engine.adapter1()) == address(l.lender), "dollars not wired to the lender");
         require(l.lender.vault() == address(l.engine), "lender pays someone else");
         require(l.engine.positionLiquidity() > 0, "nothing in the pool");
-        uint256 lent = IERC20(A_USDC).balanceOf(address(l.lender));
+        uint256 lent = l.lender.totalAssets();
         uint256 nav = l.engine.totalNav();
         require(lent * 10 >= nav, "less than a tenth is lent");
         uint256 put = START_USDC + Math.mulDiv(START_BTC, FreshTestMark(address(l.mark)).priceWad(), 1e20);

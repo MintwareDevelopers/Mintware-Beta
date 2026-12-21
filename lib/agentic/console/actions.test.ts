@@ -13,7 +13,7 @@ const hash = `0x${'ab'.repeat(32)}` as Hex, blockHash = `0x${'cd'.repeat(32)}` a
 const at = Date.now()
 export function preparation(chainId = 84532) {
   return { chainId, to: target, from: keeper,
-    data: encodeFunctionData({ abi: PREPARED_ACTION_ABI, functionName: 'postAppraisal', args: [12, 1n, hash] }), value: 0 as const,
+    data: encodeFunctionData({ abi: PREPARED_ACTION_ABI, functionName: 'postAppraisal', args: [12, 1n, hash, 100n, 0n, '0x1234'] }), value: 0 as const,
     simulation: { ok: true as const, block: '1' }, snapshotBlock: '1', reason: 'Update the approved appraisal to tick 12', expiresAt: new Date(at + 900000).toISOString() }
 }
 export function inbox(transaction: unknown = preparation()) {

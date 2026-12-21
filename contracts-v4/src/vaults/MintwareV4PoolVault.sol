@@ -15,13 +15,9 @@ abstract contract MintwareV4PoolVault is MWGuardianPausable, ReentrancyGuard {
     IPoolManager public immutable poolManager;
 
     PoolKey public poolKey;
-    bool public poolInitialized;
     int24 public tickLower;
     int24 public tickUpper;
 
-    event PoolInitialized(bytes32 indexed poolId, uint160 sqrtPriceX96);
-
-    error PoolAlreadyInitialized();
     error OnlyPoolManager();
     error PoolManagerHasNoCode();
 

@@ -48,6 +48,8 @@ abstract contract OwnedPoolEngineFixture is Test {
     address bob = makeAddr("swap only");
     int24 initialTick;
     function propertyFirst() internal pure virtual returns (bool);
+    // Test-only ERC-1271 fixture; authentication refusals use real signers in AppraisalSources.t.sol.
+    function isValidSignature(bytes32, bytes memory) external pure returns (bytes4) { return 0x1626ba7e; }
 
     function setUp() public virtual {
         marketPolicy = new MintwareMarketPolicy(address(this));
@@ -72,7 +74,7 @@ abstract contract OwnedPoolEngineFixture is Test {
             : PoolKey(Currency.wrap(quote), Currency.wrap(address(adapter)), 0x800000, 60, IHooks(hook));
         hook.pinPoolKey(key, factory, quote);
         initialTick = propertyFirst() ? int24(-230280) : int24(230280);
-        hook.initAppraisal(initialTick, uint64(vm.getBlockTimestamp()), keccak256("dated report"));
+        hook.initAppraisal(initialTick, uint64(vm.getBlockTimestamp()), keccak256("dated report"), uint64(uint64(vm.getBlockTimestamp()) + 30 days), uint256(uint64(vm.getBlockTimestamp())), "");
         manager.initialize(key, TickMath.getSqrtPriceAtTick(initialTick));
         address module = deployCode("MintwareMarketLifecycleModule.sol:MintwareMarketLifecycleModule");
         engine = MintwareOwnedPoolMarketEngine(deployCode("MintwareOwnedPoolMarketEngine.sol:MintwareOwnedPoolMarketEngine", abi.encode(_engineConfig(module))));
@@ -104,15 +106,19 @@ abstract contract OwnedPoolEngineFixture is Test {
 
     function _deployHook() internal returns (MintwareRwaAppraisalHook deployed) {
         MintwareRwaAppraisalHook.Config memory c = MintwareRwaAppraisalHook.Config(500, 1500, 1000, 1 hours, 30 days, 3000, 10000, 2000, 7 days);
-        bytes memory code = abi.encodePacked(vm.getCode("MintwareRwaAppraisalHook.sol:MintwareRwaAppraisalHook"), abi.encode(manager, address(this), address(this), address(this), c, MintwareRwaAppraisalHook.Mode.Appraisal, address(0)));
+        bytes memory code = abi.encodePacked(vm.getCode("MintwareRwaAppraisalHook.sol:MintwareRwaAppraisalHook"), abi.encode(manager, address(this), address(this), c));
         bytes32 hash = keccak256(code);
+        // Reuse the 85-byte CREATE2 preimage; only its salt changes between candidates.
+        bytes memory buf = abi.encodePacked(bytes1(0xff), address(this), bytes32(0), hash);
         for (uint256 i; ; ++i) {
             bytes32 salt = bytes32(i);
-            address predicted = address(uint160(uint256(keccak256(abi.encodePacked(bytes1(0xff), address(this), salt, hash)))));
+            assembly ("memory-safe") { mstore(add(buf, 53), i) }
+            address predicted = address(uint160(uint256(keccak256(buf))));
             if (uint160(predicted) & 0x3fff != 0x2ac0 || predicted.code.length != 0) continue;
             address created;
             assembly ("memory-safe") { created := create2(0, add(code, 32), mload(code), salt) }
             require(created == predicted, "hook deployment");
+            MintwareRwaAppraisalHook(created).setPriceSource(MintwareRwaAppraisalHook.PriceSource.SignedAppraisal, address(this));
             return MintwareRwaAppraisalHook(created);
         }
     }
@@ -229,21 +235,21 @@ abstract contract OwnedPoolEngineBehavior is OwnedPoolEngineFixture {
         _trade(bob, false, 100e6);
         (uint256 afterMark,) = hook.latestMark(); assertEq(afterMark, mark);
         vm.warp(vm.getBlockTimestamp() + 2 hours);
-        hook.postAppraisal(initialTick + 100, uint64(vm.getBlockTimestamp() - 1 hours), keccak256("new report"));
+        hook.postAppraisal(initialTick + 100, uint64(vm.getBlockTimestamp() - 1 hours), keccak256("new report"), uint64(uint64(vm.getBlockTimestamp() - 1 hours) + 30 days), uint256(uint64(vm.getBlockTimestamp() - 1 hours)), "");
         (uint256 next, uint64 observed) = hook.latestMark(); assertEq(observed, vm.getBlockTimestamp() - 1 hours);
         if (propertyFirst()) assertGt(next, mark); else assertLt(next, mark);
         vm.warp(vm.getBlockTimestamp() + 31 days);
         vm.expectRevert(MintwareMarketEngineCore.ExitMarkUnavailable.selector); engine.totalNav();
         vm.prank(address(engine)); engine.readPricesForExit();
         vm.warp(vm.getBlockTimestamp() + 7 days);
-        vm.prank(address(engine)); vm.expectRevert(MWMarketValuation.StaleMark.selector); engine.readPricesForExit();
+        vm.prank(address(engine)); vm.expectRevert(MintwareRwaAppraisalHook.AppraisalStale.selector); engine.readPricesForExit();
     }
     function test_observationCannotBeRejuvenatedOrFutureOrZero() public {
         vm.warp(vm.getBlockTimestamp() + 1 hours);
         (bool heartbeat,) = address(hook).call(abi.encodeWithSignature("postAppraisal(int24)", initialTick)); assertFalse(heartbeat);
-        vm.expectRevert(MintwareRwaAppraisalHook.InvalidObservation.selector); hook.postAppraisal(initialTick, 10 days, keccak256("repeat"));
-        vm.expectRevert(MintwareRwaAppraisalHook.InvalidObservation.selector); hook.postAppraisal(initialTick, uint64(vm.getBlockTimestamp() + 1), keccak256("future"));
-        vm.expectRevert(MintwareRwaAppraisalHook.InvalidObservation.selector); hook.postAppraisal(initialTick, 0, keccak256("zero"));
+        vm.expectRevert(MintwareRwaAppraisalHook.InvalidObservation.selector); hook.postAppraisal(initialTick, 10 days, keccak256("repeat"), uint64(10 days + 30 days), uint256(10 days), "");
+        vm.expectRevert(MintwareRwaAppraisalHook.InvalidObservation.selector); hook.postAppraisal(initialTick, uint64(vm.getBlockTimestamp() + 1), keccak256("future"), uint64(uint64(vm.getBlockTimestamp() + 1) + 30 days), uint256(uint64(vm.getBlockTimestamp() + 1)), "");
+        vm.expectRevert(MintwareRwaAppraisalHook.InvalidObservation.selector); hook.postAppraisal(initialTick, 0, keccak256("zero"), uint64(0 + 30 days), uint256(0), "");
     }
     function test_exactFundingDoesNotSpendSeedOrDonations() public {
         property.mint(address(adapter), 100e18);
@@ -273,9 +279,9 @@ abstract contract OwnedPoolEngineBehavior is OwnedPoolEngineFixture {
         _expectBandRefusal(true, 100_000e18);
         assertEq(_tick(), beforeTick);
         vm.warp(vm.getBlockTimestamp() + 1 hours);
-        hook.postAppraisal(initialTick + 1000, uint64(vm.getBlockTimestamp()), keccak256("move one"));
+        hook.postAppraisal(initialTick + 1000, uint64(vm.getBlockTimestamp()), keccak256("move one"), uint64(uint64(vm.getBlockTimestamp()) + 30 days), uint256(uint64(vm.getBlockTimestamp())), "");
         vm.warp(vm.getBlockTimestamp() + 1 hours);
-        hook.postAppraisal(initialTick + 2000, uint64(vm.getBlockTimestamp()), keccak256("move two"));
+        hook.postAppraisal(initialTick + 2000, uint64(vm.getBlockTimestamp()), keccak256("move two"), uint64(uint64(vm.getBlockTimestamp()) + 30 days), uint256(uint64(vm.getBlockTimestamp())), "");
         // Price is below the new band. Increasing tick closes the gap without yet entering it.
         _trade(bob, !propertyFirst(), propertyFirst() ? uint128(1000e6) : uint128(10e18));
         assertGt(_tick(), beforeTick); assertLt(_tick(), hook.appraisalTick() - 1500);
@@ -322,12 +328,12 @@ abstract contract OwnedPoolEngineBehavior is OwnedPoolEngineFixture {
         MintwareRwaAppraisalHook.Config memory c = MintwareRwaAppraisalHook.Config(500, 1500, 1000, 1 hours, 31 days, 3000, 10000, 2000, 7 days);
         vm.expectRevert(MintwareRwaAppraisalHook.BadConfig.selector); hook.proposeConfig(c);
         vm.warp(vm.getBlockTimestamp() + 1 hours);
-        hook.postAppraisal(initialTick + 1000, uint64(vm.getBlockTimestamp()), keccak256("first"));
+        hook.postAppraisal(initialTick + 1000, uint64(vm.getBlockTimestamp()), keccak256("first"), uint64(uint64(vm.getBlockTimestamp()) + 30 days), uint256(uint64(vm.getBlockTimestamp())), "");
         vm.warp(vm.getBlockTimestamp() + 1 hours);
-        hook.postAppraisal(initialTick, uint64(vm.getBlockTimestamp()), keccak256("reversal"));
+        hook.postAppraisal(initialTick, uint64(vm.getBlockTimestamp()), keccak256("reversal"), uint64(uint64(vm.getBlockTimestamp()) + 30 days), uint256(uint64(vm.getBlockTimestamp())), "");
         vm.warp(vm.getBlockTimestamp() + 1 hours);
         vm.expectRevert(MintwareRwaAppraisalHook.DailyDriftExceeded.selector);
-        hook.postAppraisal(initialTick + 1, uint64(vm.getBlockTimestamp()), keccak256("over budget"));
+        hook.postAppraisal(initialTick + 1, uint64(vm.getBlockTimestamp()), keccak256("over budget"), uint64(uint64(vm.getBlockTimestamp()) + 30 days), uint256(uint64(vm.getBlockTimestamp())), "");
         (, uint64 date) = hook.latestMark(); assertEq(date, 10 days + 2 hours);
     }
     function test_nativeRecipientFreezeUsesExistingGraceExitAndRetainsShares() public {
@@ -354,7 +360,7 @@ abstract contract OwnedPoolEngineBehavior is OwnedPoolEngineFixture {
         MintwareRwaAppraisalHook other = _deployHook();
         PoolKey memory otherKey = key; otherKey.hooks = IHooks(other);
         other.pinPoolKey(otherKey, factory, address(usdc));
-        other.initAppraisal(initialTick, uint64(vm.getBlockTimestamp()), keccak256("initial"));
+        other.initAppraisal(initialTick, uint64(vm.getBlockTimestamp()), keccak256("initial"), uint64(uint64(vm.getBlockTimestamp()) + 30 days), uint256(uint64(vm.getBlockTimestamp())), "");
         vm.prank(bob);
         vm.expectRevert(abi.encodeWithSelector(CustomRevert.WrappedError.selector, address(other), IHooks.beforeInitialize.selector,
             abi.encodeWithSelector(MintwareRwaAppraisalHook.Unauthorized.selector), abi.encodeWithSelector(Hooks.HookCallFailed.selector)));
@@ -374,10 +380,10 @@ abstract contract OwnedPoolEngineBehavior is OwnedPoolEngineFixture {
         other.pinPoolKey(otherKey, factory, address(usdc));
         int24 zeroTick = propertyFirst() ? TickMath.MIN_TICK + 1 : TickMath.MAX_TICK - 1;
         vm.expectRevert(MintwareRwaAppraisalHook.InvalidObservation.selector);
-        other.initAppraisal(zeroTick, uint64(vm.getBlockTimestamp()), keccak256("zero"));
+        other.initAppraisal(zeroTick, uint64(vm.getBlockTimestamp()), keccak256("zero"), uint64(uint64(vm.getBlockTimestamp()) + 30 days), uint256(uint64(vm.getBlockTimestamp())), "");
         assertFalse(other.hasAppraisal()); assertEq(other.observedAt(), 0);
         // At supported decimals, even the opposite extreme fits uint256; prove full-precision conversion.
-        other.initAppraisal(-zeroTick, uint64(vm.getBlockTimestamp()), keccak256("large representable price"));
+        other.initAppraisal(-zeroTick, uint64(vm.getBlockTimestamp()), keccak256("large representable price"), uint64(uint64(vm.getBlockTimestamp()) + 30 days), uint256(uint64(vm.getBlockTimestamp())), "");
         assertTrue(other.hasAppraisal()); assertEq(other.appraisalTick(), -zeroTick);
     }
 

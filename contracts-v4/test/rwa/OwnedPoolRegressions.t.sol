@@ -25,15 +25,13 @@ contract OwnedPoolRegressions is OwnedPoolEngineFixture {
         ));
         assertEq(pinned, vm.getCode("MintwareMarketLifecycleModule.sol:MintwareMarketLifecycleModule"));
     }
-    function test_keeperAndConfigTimelocks() public {
-        hook.proposeKeeper(bob);
-        vm.expectRevert(MintwareRwaAppraisalHook.TimelockActive.selector); hook.confirmKeeper();
+    function test_configTimelock() public {
         MintwareRwaAppraisalHook.Config memory c = _config(); c.specBandTicks = 3000;
         hook.proposeConfig(c);
         (,uint24 spec,,,,,,,) = hook.config(); assertEq(spec,1500);
         vm.expectRevert(MintwareRwaAppraisalHook.TimelockActive.selector); hook.confirmConfig();
-        vm.warp(vm.getBlockTimestamp()+48 hours); hook.confirmKeeper(); hook.confirmConfig();
-        assertEq(hook.keeper(),bob); (,spec,,,,,,,) = hook.config(); assertEq(spec,3000);
+        vm.warp(vm.getBlockTimestamp()+48 hours); hook.confirmConfig();
+        (,spec,,,,,,,) = hook.config(); assertEq(spec,3000);
     }
     function test_badConfigRefusals() public {
         MintwareRwaAppraisalHook.Config memory c = _config(); c.coreBandTicks=2000;
@@ -43,16 +41,15 @@ contract OwnedPoolRegressions is OwnedPoolEngineFixture {
         c=_config(); c.maxDriftTicksPerDay=999;
         vm.expectRevert(MintwareRwaAppraisalHook.BadConfig.selector); hook.proposeConfig(c);
     }
-    function test_stepsCadenceAndKeeperRefusals() public {
+    function test_stepsCadenceAndPermissionlessRelay() public {
         vm.warp(vm.getBlockTimestamp()+1);
         vm.expectRevert(MintwareRwaAppraisalHook.UpdateTooSoon.selector);
-        hook.postAppraisal(initialTick+10,uint64(vm.getBlockTimestamp()),keccak256("report"));
+        hook.postAppraisal(initialTick+10,uint64(vm.getBlockTimestamp()),keccak256("report"), uint64(uint64(vm.getBlockTimestamp()) + 30 days), uint256(uint64(vm.getBlockTimestamp())), "");
         vm.warp(vm.getBlockTimestamp()+1 hours);
         vm.expectRevert(MintwareRwaAppraisalHook.StepTooLarge.selector);
-        hook.postAppraisal(initialTick+1001,uint64(vm.getBlockTimestamp()),keccak256("report"));
-        vm.prank(bob); vm.expectRevert(MintwareRwaAppraisalHook.OnlyKeeper.selector);
-        hook.postAppraisal(initialTick+10,uint64(vm.getBlockTimestamp()),keccak256("report"));
-        hook.postAppraisal(initialTick+1000,uint64(vm.getBlockTimestamp()),keccak256("report"));
+        hook.postAppraisal(initialTick+1001,uint64(vm.getBlockTimestamp()),keccak256("report"), uint64(uint64(vm.getBlockTimestamp()) + 30 days), uint256(uint64(vm.getBlockTimestamp())), "");
+        vm.prank(bob);
+        hook.postAppraisal(initialTick+1000,uint64(vm.getBlockTimestamp()),keccak256("report"), uint64(uint64(vm.getBlockTimestamp()) + 30 days), uint256(uint64(vm.getBlockTimestamp())), "");
         assertEq(hook.appraisalTick(),initialTick+1000);
     }
     function test_nativeRevokedHolderCannotSellOrReceive() public {
@@ -82,7 +79,7 @@ contract OwnedPoolRegressions is OwnedPoolEngineFixture {
         MintwareRwaAppraisalHook other=_deployHook(); PoolKey memory k=key; k.hooks=IHooks(other); k.fee=3000;
         vm.expectRevert(MintwareRwaAppraisalHook.WrongPool.selector); other.pinPoolKey(k,factory,address(usdc));
         k.fee=0x800000; other.pinPoolKey(k,factory,address(usdc));
-        other.initAppraisal(initialTick,uint64(vm.getBlockTimestamp()),keccak256("report"));
+        other.initAppraisal(initialTick,uint64(vm.getBlockTimestamp()),keccak256("report"), uint64(uint64(vm.getBlockTimestamp()) + 30 days), uint256(uint64(vm.getBlockTimestamp())), "");
         vm.expectRevert(abi.encodeWithSelector(CustomRevert.WrappedError.selector,address(other),IHooks.beforeInitialize.selector,
             abi.encodeWithSelector(MintwareRwaAppraisalHook.InitOutsideCoreBand.selector),abi.encodeWithSelector(Hooks.HookCallFailed.selector)));
         manager.initialize(k,TickMath.getSqrtPriceAtTick(initialTick+600)); assertFalse(other.poolBound());
@@ -98,7 +95,7 @@ contract OwnedPoolRegressions is OwnedPoolEngineFixture {
         _trade(bob,false,100e6); assertEq(engine.positionLiquidity(),liq); hook.resumeTrading();
         vm.warp(vm.getBlockTimestamp()+31 days); assertFalse(hook.isFresh()); assertTrue(hook.oracleReady());
         vm.warp(vm.getBlockTimestamp()+7 days); assertFalse(hook.oracleReady());
-        hook.postAppraisal(initialTick,uint64(vm.getBlockTimestamp()),keccak256("new report"));
+        hook.postAppraisal(initialTick,uint64(vm.getBlockTimestamp()),keccak256("new report"), uint64(uint64(vm.getBlockTimestamp()) + 30 days), uint256(uint64(vm.getBlockTimestamp())), "");
         assertTrue(hook.oracleReady()); _trade(bob,false,100e6);
     }
     function test_coreAndSpecFeesUsePreSwapTick() public {

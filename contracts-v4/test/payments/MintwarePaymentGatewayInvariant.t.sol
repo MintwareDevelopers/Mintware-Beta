@@ -15,6 +15,10 @@ contract RefillInvariantAdapter is IYieldAdapter {
     constructor(MockERC20 t) { token = t; }
     function asset() external view returns (address) { return address(token); }
     function setLiquid(uint256 n) external { liquid = n; }
+    // Earn does not invoke the market engine's quantity-exit path.
+    function withdrawFraction(uint256, address) external pure returns (uint256, uint256, bool) {
+        return (0, 0, false);
+    }
     function deposit(uint256 n) external { token.safeTransferFrom(msg.sender, address(this), n); }
     function withdraw(uint256 n) external returns (uint256 got) {
         got = n < liquid ? n : liquid; token.safeTransfer(msg.sender, got);
@@ -36,13 +40,16 @@ contract RefillInvariantHandler is Test {
     uint256 public sequence;
     bool public wrongDestination;
     bool public otherClaimDropped;
+    bool public capExceeded;
+    uint256 public immutable unit;
 
     constructor(MintwarePaymentGateway g, MintwareYieldVault v, RefillInvariantAdapter a, MockERC20 t) {
         gateway = g; vault = v; adapter = a; token = t;
+        unit = 10 ** uint256(t.decimals());
         for (uint256 i; i < users.length; ++i) {
-            token.mint(users[i], 1e12);
+            token.mint(users[i], 1_000_000 * unit);
             vm.prank(users[i]); token.approve(address(vault), type(uint256).max);
-            vm.prank(users[i]); vault.deposit(1e10, users[i]);
+            vm.prank(users[i]); vault.deposit(10_000 * unit, users[i]);
         }
     }
 
@@ -52,14 +59,23 @@ contract RefillInvariantHandler is Test {
         uint256 balance = vault.balanceOf(member);
         if (destination == address(0) || balance == 0) return;
         uint256 shares = bound(rawShares, 1, balance);
-        adapter.setLiquid(bound(rawLiquidity, 0, 1e10));
+        adapter.setLiquid(bound(rawLiquidity, 0, 10_000 * unit));
         uint256[4] memory claims;
         for (uint256 i; i < users.length; ++i) {
             if (users[i] != member) claims[i] = vault.convertToAssets(vault.balanceOf(users[i]));
         }
         uint256 beforeDestination = token.balanceOf(destination);
         bytes32 id = keccak256(abi.encode(++sequence));
+        uint256 day = block.timestamp / 1 days;
+        uint256 userLimit = gateway.userCap(member);
+        if (userLimit == 0) userLimit = gateway.DEFAULT_REFILL_CAP();
+        uint256 globalLimit = gateway.globalCap();
+        if (globalLimit == 0) globalLimit = gateway.DEFAULT_REFILL_CAP();
+        uint256 userUsed = gateway.userRefilled(member, day);
+        uint256 globalUsed = gateway.globalRefilled(day);
         try gateway.refill(id, member, shares) returns (uint256 delivered) {
+            if (userUsed >= userLimit || globalUsed >= globalLimit
+                || userUsed + delivered > userLimit || globalUsed + delivered > globalLimit) capExceeded = true;
             if (token.balanceOf(destination) - beforeDestination != delivered) wrongDestination = true;
             for (uint256 i; i < users.length; ++i) {
                 if (users[i] != member && vault.convertToAssets(vault.balanceOf(users[i])) + 2 < claims[i]) {
@@ -73,8 +89,8 @@ contract RefillInvariantHandler is Test {
 
     function changeCaps(uint256 u, uint256 userRaw, uint256 globalRaw) external {
         address member = users[u % users.length];
-        gateway.setUserCap(member, bound(userRaw, 0, 2_000_000_000));
-        gateway.setGlobalCap(bound(globalRaw, 0, 2_000_000_000));
+        gateway.setUserCap(member, bound(userRaw, 0, 2_000 * unit));
+        gateway.setGlobalCap(bound(globalRaw, 0, 2_000 * unit));
     }
 
     function confirmCaps(uint256 u) external {
@@ -91,14 +107,15 @@ contract RefillInvariantHandler is Test {
         }
         else {
             vm.prank(member); gateway.proposeBuffer(buffers[(i + 1 + choice % 3) % buffers.length]);
-            vm.warp(block.timestamp + 48 hours);
+            vm.warp(vm.getBlockTimestamp() + 48 hours);
             vm.prank(member); gateway.acceptBuffer();
         }
     }
 }
 
 /// @notice Stateful refill safety check (default Foundry profile: 256 runs × 500 calls).
-contract MintwarePaymentGatewayInvariantTest is StdInvariant, Test {
+abstract contract PaymentGatewayInvariantBase is StdInvariant, Test {
+    function _assetDecimals() internal pure virtual returns (uint8);
     MockERC20 internal token;
     RefillInvariantAdapter internal adapter;
     MintwareYieldVault internal vault;
@@ -106,7 +123,7 @@ contract MintwarePaymentGatewayInvariantTest is StdInvariant, Test {
     RefillInvariantHandler internal handler;
 
     function setUp() public {
-        token = new MockERC20("USD Coin", "USDC", 6);
+        token = new MockERC20("Asset", "ASSET", _assetDecimals());
         adapter = new RefillInvariantAdapter(token);
         vault = new MintwareYieldVault(address(token), address(adapter), address(this));
         gateway = new MintwarePaymentGateway(address(vault), address(this));
@@ -120,26 +137,25 @@ contract MintwarePaymentGatewayInvariantTest is StdInvariant, Test {
             vm.prank(member); gateway.acceptBuffer();
         }
         gateway.grantRole(gateway.RELAYER_ROLE(), address(handler));
+        vm.warp(vm.getBlockTimestamp() + 48 hours);
+        gateway.applyRoleGrant(gateway.RELAYER_ROLE(), address(handler));
         gateway.grantRole(gateway.DEFAULT_ADMIN_ROLE(), address(handler));
         targetContract(address(handler));
     }
 
     function invariant_dailyLedgersNeverExceedEffectiveCaps() public view {
+        // Tightening below already delivered assets is allowed. Check each refill against the
+        // effective caps at execution, and accumulated ledgers against the immutable ceiling.
+        assertFalse(handler.capExceeded());
         uint256 day = block.timestamp / 1 days;
         uint256 total;
         for (uint256 i; i < 4; ++i) {
-            address member = handler.users(i);
-            uint256 cap = gateway.userCap(member);
-            if (cap == 0) cap = gateway.DEFAULT_REFILL_CAP();
-            uint256 delivered = gateway.userRefilled(member, day);
-            if (delivered > cap) cap = delivered;
-            assertLe(delivered, cap);
+            uint256 delivered = gateway.userRefilled(handler.users(i), day);
+            assertLe(delivered, gateway.MAX_REFILL_CAP());
             total += delivered;
         }
-        uint256 global = gateway.globalCap() == 0 ? gateway.DEFAULT_REFILL_CAP() : gateway.globalCap();
-        if (gateway.globalRefilled(day) > global) global = gateway.globalRefilled(day);
-        assertLe(total, global);
-        assertLe(gateway.globalRefilled(day), global);
+        assertEq(total, gateway.globalRefilled(day));
+        assertLe(total, gateway.MAX_REFILL_CAP());
     }
 
     function invariant_refillsUseCurrentDestination_andProtectOtherClaims() public view {
@@ -151,4 +167,16 @@ contract MintwarePaymentGatewayInvariantTest is StdInvariant, Test {
             if (current != address(0)) assertEq(vault.destinationOf(member), current);
         }
     }
+}
+
+contract MintwarePaymentGatewayInvariantTest is PaymentGatewayInvariantBase {
+    function _assetDecimals() internal pure override returns (uint8) { return 6; }
+}
+
+contract PaymentGatewayInvariant8DecimalsTest is PaymentGatewayInvariantBase {
+    function _assetDecimals() internal pure override returns (uint8) { return 8; }
+}
+
+contract PaymentGatewayInvariant18DecimalsTest is PaymentGatewayInvariantBase {
+    function _assetDecimals() internal pure override returns (uint8) { return 18; }
 }
