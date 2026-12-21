@@ -208,7 +208,8 @@ no price; a simultaneous blocked token/LP delivery rolls back the transaction to
   anyone can advance them. Extremely small pro-rata fills round to zero and are fully refunded.
 - **Bonus eligibility is not transferable.** Outgoing shares retire initial eligibility first. Later adds
   never earn more than plain pro-rata, including after all initial backers exit. The team portion then
-  stays in escrow. A team wallet that participated in the original fill is indistinguishable from another
+  stays in escrow. Owner decision (2026-12-21): this is intended. The escrowed team portion has
+  no release path, to NAV or anyone else, after the unlock; it is not a pending design choice. A team wallet that participated in the original fill is indistinguishable from another
   original backer; per-person identity enforcement is outside this contract.
 - **No engine NAV cap.** The opening cap bounds initial commitments filled, not donations or later adds.
   Donations can change the portfolio mix, but cannot trigger a principal-cap veto.

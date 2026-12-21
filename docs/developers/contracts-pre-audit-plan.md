@@ -23,6 +23,8 @@ plan is [`audits/2026-12-contract-suite-assessment.md`](audits/2026-12-contract-
    dynamic fees for freely traded assets such as tokenized stocks). The appraisal hook becomes appraisal-only.
 7. **Replace `AaveV3YieldAdapter`** with the existing `MintwareERC4626YieldAdapter` over Aave's static-aToken
    (ERC-4626) wrapper. Morpho vaults are ERC-4626 already. Pendle is out of scope.
+8. **Team fees stay in escrow (2026-12-21).** If every original backer leaves during the lock, the team's
+   foregone fee portion stays unclaimable in the opening. There is no release to NAV or anyone else after unlock.
 
 Not decided, leave as is: `MintwareMultiVenueYieldAdapter`, folding `MintwareV4PoolVault` into Core, optional
 engine adapters, one shared timelock primitive.
