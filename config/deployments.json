@@ -421,6 +421,18 @@
         "source": "base-sepolia-launch-receipts.json (owner Foundry broadcast, 20/20 successful); read-only https://base-sepolia-rpc.publicnode.com eth_getCode/eth_call/eth_getLogs",
         "note": "T15.2/T15.3 owner broadcast; T44 verified deployment record. Historical runtime unchanged. T3 ownership/pause-delay source is not deployed; new engine source requires its newly pinned lifecycle module. Historical deployment: T10 (2026-12-20) extracts setup/recenter into a newly pinned module in source; this address/hash is unchanged and cannot be used by the current engine constructors. T11 adds unreadable-adapter quantity exits and a constructor-created recovery helper to current source; neither is deployed here."
       },
+      "MintwareMarketLifecycleModule_v4": {
+        "address": "0x3fE3a6aa3259bb2d813e135eFae55632A6d170d6",
+        "chainId": 84532,
+        "status": "testnet, internal-audit-only",
+        "runtimeCodeHash": "0x73f9526227553d3c05e051c3d7cfe7cfe889bb295c0e068b640037b272e19be1",
+        "deployBlock": 74688545,
+        "deployTx": "0x18df9f18d5025929128ce2d55e3796c63aaaef505535d4465149888715958b6b",
+        "deployer": "0xAF8ED12857DFceEEec769c2e0035f7afbDF9d5ca",
+        "verified": "2026-12-21",
+        "source": "scripts/ops/deploy-lifecycle-module.mjs (Privy RWA seat); codehash read back from https://base-sepolia-rpc.publicnode.com and https://sepolia.base.org",
+        "note": "Lifecycle module pinned by the current engine source (T10 setup/recenter extraction, T11 in-kind exits, PR #638). No engine uses it yet: new engines, openings and the RWA owned pool must be deployed against this address. Earlier modules above stay as historical records."
+      },
       "ChainlinkUsdRatioMarketMark": {
         "address": "0x3Ab6A69593B161Dc6aD460e7a03eeEc3E132C42d",
         "chainId": 84532,
