@@ -48,7 +48,7 @@ contract LaunchLendingMarket is Script {
     address public constant WBTC = 0x54114591963CF60EF3aA63bEfD6eC263D98145a4;
     address public constant USDC = 0xba50Cd2A20f6DA35D788639E581bca8d0B5d4D5f; // Aave's test USDC, not Circle's
     address public constant BTC_FEED = 0x0FB99723Aee6f420beAD13e6bBB79b7E6F034298;
-    address public constant MODULE = 0xE7A2fB7C41Ce37bb9c178af43207468f6780B758;
+    address internal MODULE; // explicit MARKET_LIFECYCLE_MODULE, never an historical default
 
     uint256 constant SEED_BTC = 0.86e8; // with START_BTC this is 1 WBTC, the most the faucet gives at once. Other traders' depth, spread wide so the price is hard to push around
     uint256 constant START_BTC = 0.14e8; // the owner's own first share
@@ -67,6 +67,8 @@ contract LaunchLendingMarket is Script {
     }
 
     function run() external returns (Launch memory l) {
+        MODULE = vm.envAddress("MARKET_LIFECYCLE_MODULE");
+        require(MODULE.codehash == 0x73f9526227553d3c05e051c3d7cfe7cfe889bb295c0e068b640037b272e19be1, "lifecycle module hash");
         require(block.chainid == 84532 || block.chainid == 31337, "Base Sepolia only");
         OWNER = vm.envAddress("LAUNCH_OWNER");
         require(OWNER != address(0) && OWNER.code.length == 0, "owner");

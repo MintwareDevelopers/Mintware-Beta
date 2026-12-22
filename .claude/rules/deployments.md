@@ -52,6 +52,67 @@ passes it explicitly to the opening installer. Run both with `BASE_SEPOLIA_RPC_U
 The engine, RWA owned-pool and wrapped-market installers already require `MARKET_LIFECYCLE_MODULE`;
 `DeployMarketLifecycleModule.s.sol` creates the pinned module from the checked-in creation hex.
 
+## Redeploying the test engines on current source
+
+T16 entrypoint (dry run by default; owner runs these outside the offline coding sandbox):
+
+```sh
+node --env-file=<Privy-env> scripts/ops/redeploy-current-engines.mjs base-usdc-weth
+LAUNCH_AAVE_ERC4626_VAULT=<verified-wrapper> node --env-file=<Privy-env> scripts/ops/redeploy-current-engines.mjs base-lending
+node --env-file=<Privy-env> scripts/ops/redeploy-current-engines.mjs base-rwa
+node --env-file=<Privy-env> scripts/ops/redeploy-current-engines.mjs rh-tusdg-tpons
+```
+
+Add `--broadcast` only for an owner-authorized testnet install. `LAUNCH_REHEARSAL_RPC=http://127.0.0.1:<port>`
+selects an Anvil fork **with the original chain ID** (84532 or 46630); mine blocks on that fork so every step
+gets two confirmations. Public defaults are Base Sepolia publicnode and Robinhood testnet. Optional `CHAIN`
+must match the install. `privy-forge-run.mjs` gives Forge only public inputs and `--sender`, never a key or
+`--broadcast`; Privy signs the validated simulation steps. The runner checks chain, sender, consecutive nonces,
+zero value, CREATE predictions, funding, and no pending seat transactions; it estimates again before each send.
+JSON step logs and simulation output go under `tmp/`. An interrupted send is **not resumable by rerunning**:
+inspect the log/receipts and reconcile the seat lock before recovery. Never delete a lock to blindly retry.
+
+Generic engines use `GATEWAY_ORACLE` for sender, engine/policy/adapter ownership, proposed fee recipient and
+reserve. RWA uses `RWA_ORACLE` for sender, owned engine, hook and permissions adapter; its fresh policy and idle
+adapters use `GATEWAY_ORACLE` protocol governance from the role map (`RWA_PROTOCOL_OWNER`). The historical
+open-setter issuer/allowlist fixtures have no ownership slot. Both use `RWA_TRADER` as guardian;
+RWA also registers it as appraiser. Each signer uses `<PREFIX>_PRIVY_{ADDRESS,WALLET_ID}`, optional
+`<PREFIX>_PRIVY_AUTH_KEY`, and `PRIVY_APP_ID` / `PRIVY_APP_SECRET`. The RWA dry run also requests a public
+EIP-712 signature through that wallet's Privy `signTypedData`, then simulates the full install with it. The
+preparation pass predicts the hook and obtains its exact tick price; the appraisal retains the 30-day maximum
+age, with expiry at observation + 30 days. The signed replay must preserve its nonce
+and addresses. No engine keeper is granted or proposed: keeper grants take 48 hours and that seat cannot sign yet.
+
+The current module address comes from `MintwareMarketLifecycleModule_v4` in `config/deployments.json` and
+must match the engine's runtime pin before any install step. All three hookless engines retain their recorded
+pools and compatible marks; live reads supply their ticks/recenter settings where records lack those fields.
+Other economics follow the historical scripts (Base live mark age 90,000 seconds; fixed marks one year).
+The lending wrapper is still an explicit independently verified input; code/asset checks do not prove Aave
+provenance. The old direct Aave adapter cannot be rebound. No old engine or position is mutated or migrated.
+RWA gets a wholly new fixture, allowlist, permissions factory/adapter, signed-appraisal hook, pool and engine;
+swaps stay disabled. This is the historical bare fixture install, not a new `MintwareRwaWrapper` installation.
+
+Funding reports use exact raw token units. Generic defaults seed $2 of each token (override with
+`MARKET_SEED0` / `MARKET_SEED1`); lending keeps 13,999,999 raw WBTC and 10,000 test USDC; RWA keeps
+50 fixture tokens plus 0.5 USDC. Only the existing open Aave test faucets and RWA fixture mint are used;
+Circle test USDC, WETH, tUSDG and tPONS must already be funded. Pre-run balance checks apply only to
+existing tokens (the Aave faucet exception is unchanged). The new RWA property fixture has no pre-run
+balance requirement: the completed simulation must contain its CREATE and a mint to the seat covering
+50e18 raw seed units plus the 1 raw unit used for permissions verification. After broadcasting that mint,
+the runner checks its confirmed Transfer-from-zero receipt and the seat balance at the receipt block
+before proceeding to seed consumption; the final engine activation/seed checks still apply. Generic liquidity
+starts with half of each seed; lending keeps its original BTC/matching-USDC allocation, leaving at least 10% lent. A stale mark,
+spot deviation, exhausted faucet or insufficient wrapper liquidity fails simulation before any sends.
+
+New policies cannot instantly set fee-recipient/reserve identities: the install **proposes** params 1 and 7
+to `GATEWAY_ORACLE`, retains zero fees and disabled reserve caps, and reports their on-chain ETAs. These
+roles remain unset until the policy owner separately simulates and Privy-signs `configure(engine, param, 0, 1)`
+after each ETA (48 hours); do not claim them as active in deployment records before confirmation. The runner
+prints a verified JSON record including pending roles after broadcasting; dry-run addresses are predictions only.
+Claude records the verified addresses afterward. These commands never edit `config/deployments.json`, Supabase,
+Vercel, the app, or existing engines. The standalone historical lending launcher also now requires explicit
+`MARKET_LIFECYCLE_MODULE`; it still creates a new pool, so use this redeploy entrypoint for T16.
+
 ## Other runtime settings
 
 - `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` configure browser Supabase access;

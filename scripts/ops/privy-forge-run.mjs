@@ -1,0 +1,182 @@
+#!/usr/bin/env node
+// Reusable testnet-only Forge simulation -> Privy signing runner. Import from an install command.
+import { spawnSync } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
+import { closeSync, mkdirSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { resolve } from 'node:path'
+import { createPublicClient, decodeFunctionData, http, isAddress, keccak256, parseAbi, parseEventLogs, recoverTransactionAddress, zeroAddress } from 'viem'
+import { rehearsalRpc, validateCreateReceipt, validateSteps } from './lib/privy-forge-steps.mjs'
+
+export const ROOT = fileURLToPath(new URL('../../', import.meta.url))
+export const MODULE_HASH = '0x73f9526227553d3c05e051c3d7cfe7cfe889bb295c0e068b640037b272e19be1'
+export const json = (v) => JSON.stringify(v, (_, x) => typeof x === 'bigint' ? x.toString() : x, 2)
+const fundingAbi = parseAbi([
+  'function mint(address to, uint256 amount)',
+  'function balanceOf(address) view returns (uint256)',
+  'event Transfer(address indexed from, address indexed to, uint256 value)',
+])
+const sameAddress = (a, b) => typeof a === 'string' && typeof b === 'string' && a.toLowerCase() === b.toLowerCase()
+
+export function checkPreRunFunding(funding) {
+  if (funding.some(f => !f.createdByPlan && f.shortfallRaw > 0n && !f.openFaucetInScript)) {
+    throw Error('token shortfall: fund the seat by the exact additional raw amounts printed above; nothing sent')
+  }
+}
+
+/** Resolve created tokens from simulation identities; require a real CREATE and covering mint calldata. */
+export function checkPlanFunding(plan, funding, owner) {
+  return funding.filter(f => f.createdByPlan).map(f => {
+    const token = plan.said[f.createdByPlan]
+    const created = plan.steps.findIndex(s => !s.to && sameAddress(s.predicted, token))
+    const mintStep = plan.steps.findIndex((s, i) => {
+      if (i <= created || !sameAddress(s.to, token)) return false
+      try {
+        const { functionName, args } = decodeFunctionData({ abi: fundingAbi, data: s.input ?? s.data })
+        return functionName === 'mint' && sameAddress(args[0], owner) && args[1] >= f.requiredRaw
+      } catch { return false }
+    })
+    if (created < 0 || mintStep < 0) throw Error(`plan-created token ${f.label}: missing CREATE or covering mint to seat`)
+    return { ...f, token, mintStep }
+  })
+}
+
+export function seatAddress(prefix) {
+  const address = process.env[`${prefix}_PRIVY_ADDRESS`]?.trim()
+  if (!isAddress(address ?? '') || /^0x0{40}$/i.test(address)) throw Error(`${prefix}_PRIVY_ADDRESS is required (nonzero address)`)
+  return address
+}
+function privyConfig(prefix) {
+  const address = seatAddress(prefix)
+  const walletId = process.env[`${prefix}_PRIVY_WALLET_ID`]?.trim()
+  const { PRIVY_APP_ID: appId, PRIVY_APP_SECRET: appSecret } = process.env
+  if (!walletId || !appId || !appSecret) throw Error(`Privy credentials missing for ${prefix}`)
+  return { address, walletId, appId, appSecret }
+}
+export async function privyAccount(prefix) {
+  const { address, walletId, appId, appSecret } = privyConfig(prefix)
+  const { PrivyClient } = await import('@privy-io/server-auth')
+  const { createViemAccount } = await import('@privy-io/server-auth/viem')
+  const auth = process.env[`${prefix}_PRIVY_AUTH_KEY`]
+  const privy = auth ? new PrivyClient(appId, appSecret, { walletApi: { authorizationPrivateKey: auth } }) : new PrivyClient(appId, appSecret)
+  return createViemAccount({ walletId, address, privy })
+}
+
+export async function createForgeRun({ chainId = Number(process.env.CHAIN), prefix, label, broadcast = false }) {
+  const rpc = rehearsalRpc(chainId, process.env.LAUNCH_REHEARSAL_RPC)
+  const owner = seatAddress(prefix)
+  const pub = createPublicClient({ transport: http(rpc) })
+  mkdirSync(resolve(ROOT, 'tmp'), { recursive: true })
+  const log = resolve(ROOT, 'tmp', `privy-forge-${label.replace(/[^a-z0-9-]/gi, '-')}-${Date.now()}-${process.pid}-${randomUUID()}.json`)
+  const lock = resolve(ROOT, 'tmp', `privy-forge-${chainId}-${owner.toLowerCase()}.lock`)
+  const state = { chainId, owner, prefix, rpc, broadcast, steps: [], simulations: [] }
+  const save = (extra = {}) => {
+    Object.assign(state, extra)
+    writeFileSync(`${log}.new`, json(state) + '\n')
+    renameSync(`${log}.new`, log)
+  }
+  save()
+  const stop = (e) => {
+    save({ error: e.shortMessage ?? e.message, stopped: true })
+    return Error(`${e.shortMessage ?? e.message}\nDon't run it again. Inspect and reconcile the step log: ${log}`)
+  }
+  let held = false
+  try {
+    try { closeSync(openSync(lock, 'wx')); held = true; writeFileSync(lock, log + '\n') }
+    catch { throw Error(`seat has a runner lock: ${lock}; reconcile the log named there before removing it`) }
+    privyConfig(prefix) // Preserve the original launchers' setup check even for a dry run.
+    if (await pub.getChainId() !== chainId) throw Error(`RPC chain differs from expected ${chainId}`)
+    await idle()
+  } catch (e) { if (held) unlinkSync(lock); throw stop(e) }
+
+  async function idle(expected) {
+    const latest = await pub.getTransactionCount({ address: owner, blockTag: 'latest' })
+    const pending = await pub.getTransactionCount({ address: owner, blockTag: 'pending' })
+    if (latest !== pending) throw Error(`seat has transactions in flight: latest ${latest}, pending ${pending}`)
+    if (expected !== undefined && latest !== expected) throw Error(`seat nonce changed: expected ${expected}, got ${latest}`)
+    return latest
+  }
+  async function simulate(script, env, marker = 'LAUNCH_OK') {
+    if (Object.keys(env).some(k => /PRIVATE_KEY|AUTH_KEY|SECRET|PRIVY|FOUNDRY|RPC_URL/.test(k))) throw Error('secret or runtime override in Forge environment')
+    const nonce = await idle()
+    const output = `${log}.simulation-${state.simulations.length}.txt`
+    // Arguments are passed as argv, never interpolated into shell code. No wallet credentials reach Forge.
+    const sim = spawnSync('bash', ['-c', 'export PATH="$HOME/.foundry/bin:$PATH"; output="$1"; shift; forge "$@" > "$output" 2>&1', 'privy-forge', output,
+      'script', script, '--rpc-url', rpc, '--sender', owner], {
+      cwd: ROOT, env: { HOME: process.env.HOME, PATH: process.env.PATH, ...env }, encoding: 'utf8',
+    })
+    state.simulations.push({ script, output, nonce }); save()
+    const out = readFileSync(output, 'utf8')
+    if (sim.error || sim.status !== 0 || !out.includes(marker)) throw Error(`Forge simulation failed; no steps from this plan sent. See ${output}\n${out.split('\n').slice(-20).join('\n')}`)
+    const said = Object.fromEntries([...out.matchAll(/^\s{2}([a-z_0-9]+) (\S+)\s*$/gm)].map(m => [m[1], m[2]]))
+    const run = out.match(/Transactions saved to:\s*([^\r\n]+dry-run[^\r\n]*\.json)/i)?.[1]?.trim()
+    if (!run) throw Error(`Forge did not write a dry-run transaction file; see ${output}`)
+    const steps = JSON.parse(readFileSync(resolve(ROOT, run), 'utf8')).transactions.map(t => ({
+      ...t.transaction,
+      name: `${t.contractName ?? 'contract'}.${t.function ?? t.transactionType}`,
+      predicted: t.transactionType === 'CREATE' ? t.contractAddress : null,
+    }))
+    validateSteps(steps, { owner, chainId, nonce })
+    await idle(nonce)
+    const fees = await pub.estimateFeesPerGas()
+    const cost = steps.reduce((n, s) => n + BigInt(s.gas) * 13n / 10n, 0n) * fees.maxFeePerGas
+    const balance = await pub.getBalance({ address: owner })
+    save({ plan: { script, said, steps, nonce, estimatedFeeWei: cost, balanceWei: balance } })
+    console.log(`${steps.length} simulated steps; gas budget ${cost} wei; seat balance ${balance} wei; log ${log}`)
+    if (balance < cost) throw Error(`test gas shortfall: need ${cost - balance} additional wei on chain ${chainId}`)
+    return { steps, said, nonce }
+  }
+  async function execute(plan, verify, funding = []) {
+    checkPreRunFunding(funding)
+    const createdFunding = checkPlanFunding(plan, funding, owner)
+    save({ createdFunding })
+    if (!broadcast) { save({ dryRun: true }); return }
+    validateSteps(plan.steps, { owner, chainId, nonce: plan.nonce })
+    const account = await privyAccount(prefix)
+    for (const [i, s] of plan.steps.entries()) {
+      await idle(plan.nonce + i)
+      if (await pub.getChainId() !== chainId) throw Error('RPC chain changed before send')
+      const tx = { to: s.to ?? undefined, data: s.input ?? s.data, value: BigInt(s.value ?? 0), nonce: plan.nonce + i }
+      let est
+      for (let attempt = 1; est === undefined; attempt++) {
+        try { est = await pub.estimateGas({ account: owner, ...tx }) }
+        catch (e) { if (attempt === 6) throw e; await new Promise(r => setTimeout(r, 3000)) }
+      }
+      const fees = await pub.estimateFeesPerGas()
+      const gas = est * 13n / 10n
+      const remainingGas = plan.steps.slice(i + 1).reduce((n, step) => n + BigInt(step.gas) * 13n / 10n, gas)
+      if (await pub.getBalance({ address: owner }) < remainingGas * fees.maxFeePerGas + tx.value) throw Error(`insufficient remaining gas balance before step ${i + 1}`)
+      await idle(tx.nonce)
+      const row = { name: s.name, nonce: tx.nonce, predicted: s.predicted, status: 'signing' }
+      state.steps.push(row); save()
+      const raw = await account.signTransaction({ ...tx, chainId, type: 'eip1559', gas, maxFeePerGas: fees.maxFeePerGas, maxPriorityFeePerGas: fees.maxPriorityFeePerGas })
+      const hash = keccak256(raw)
+      Object.assign(row, { hash, status: 'signed' }); save()
+      if ((await recoverTransactionAddress({ serializedTransaction: raw })).toLowerCase() !== owner.toLowerCase()) throw Error('Privy wallet ID signed as a different address; transaction was not sent')
+      await idle(tx.nonce)
+      await pub.sendRawTransaction({ serializedTransaction: raw })
+      row.status = 'sent'; save()
+      const rc = await pub.waitForTransactionReceipt({ hash, timeout: 180_000, confirmations: 2 })
+      Object.assign(row, { status: rc.status, block: rc.blockNumber, contractAddress: rc.contractAddress }); save()
+      if (rc.status !== 'success') throw Error(`step ${i + 1} reverted: ${hash}`)
+      validateCreateReceipt(s, rc)
+      if (s.predicted && (await pub.getCode({ address: s.predicted }) ?? '0x').length <= 2) throw Error(`CREATE has no code: ${s.predicted}`)
+      for (const f of createdFunding.filter(f => f.mintStep === i)) {
+        const minted = parseEventLogs({ abi: fundingAbi, eventName: 'Transfer', logs: rc.logs ?? [] })
+          .filter(l => sameAddress(l.address, f.token) && sameAddress(l.args.from, zeroAddress) && sameAddress(l.args.to, owner))
+          .reduce((total, l) => total + l.args.value, 0n)
+        const balance = await pub.readContract({ address: f.token, abi: fundingAbi, functionName: 'balanceOf', args: [owner], blockNumber: rc.blockNumber })
+        if (minted < f.requiredRaw || balance < f.requiredRaw) throw Error(`plan-created token ${f.label}: confirmed mint or seat balance does not cover seed`)
+        row.funding = { token: f.token, requiredRaw: f.requiredRaw, mintedRaw: minted, balanceRaw: balance }; save()
+      }
+      console.log(`Confirmed ${i + 1}/${plan.steps.length}: ${s.name}`)
+    }
+    if (verify) save({ verified: await verify(plan.said) })
+  }
+  // One encompassing guard also handles post-send verification failures. Failed broadcast runs retain the lock.
+  async function guard(work) {
+    try { const result = await work(); save({ complete: true }); unlinkSync(lock); return result }
+    catch (e) { if (!broadcast || state.steps.length === 0) unlinkSync(lock); throw stop(e) }
+  }
+  return { pub, owner, rpc, log, save, simulate, execute, guard }
+}
