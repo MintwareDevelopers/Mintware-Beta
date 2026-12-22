@@ -1,6 +1,9 @@
+import { policy as appraisalPolicy } from '../appraisal/policy'
+import { signedAppraisalData } from '../appraisal/signature'
+import { priceWad } from '../appraisal/report'
 import type { SupervisorStore } from '../ops/journal'
 import { randomUUID } from 'node:crypto'
-import { encodeFunctionData, erc20Abi, parseAbi, type Address, type PublicClient } from 'viem'
+import { erc20Abi, parseAbi, type Address, type PublicClient } from 'viem'
 import { OpsStore, digest } from '../ops/store'
 import type { Prepared } from '../ops/execute'
 import { abi, type AppraisalSnapshot } from '../appraisal/state'
@@ -10,7 +13,7 @@ import { checkNav, type Backing } from './check'
 import { intakeNav, type Approval, type ApprovedNav, type navSource } from './report'
 import { NavPolicySchema, type NavPolicy } from './policy'
 
-export type Submission = { input: unknown; bytes: Uint8Array; kind: 'pdf' | 'csv'; meta: Parameters<typeof navSource>[2]; approval?: Approval }
+export type Submission = { signedAppraisal?: unknown; input: unknown; bytes: Uint8Array; kind: 'pdf' | 'csv'; meta: Parameters<typeof navSource>[2]; approval?: Approval }
 export type StoredNav = { kind: 'nav_approved'; engine: string; chainId: number; at: number; approved: ApprovedNav; document: string; format: 'pdf' | 'csv'; policy: NavPolicy }
 export async function readBacking(client: PublicClient, s: Pick<AppraisalSnapshot, 'hook' | 'block' | 'blockHash'>, policy: NavPolicy): Promise<Backing> {
   const blockNumber = BigInt(s.block), wrapper = policy.wrapper as Address
@@ -58,9 +61,11 @@ export async function prepareNav(submission: Submission, s: AppraisalSnapshot, p
       const decision = checkNav(approved, s, backing, policy, previous)
       if (decision.status !== 'accepted') throw Error(decision.reason)
       if ((await client.getBlock({ blockNumber: BigInt(s.block) })).hash !== s.blockHash) throw Error('nav_snapshot_reorg')
-      const data = encodeFunctionData({ abi, functionName: 'postAppraisal', args: [decision.tick, BigInt(approved.report.asOf), approved.report.sourceHash as `0x${string}`] })
-      await client.call({ account: s.keeper, to: s.hook, data, value: 0n, blockNumber: BigInt(s.block) })
-      const prepared: Prepared = { chainId: s.chainId, to: s.hook, from: s.keeper, data, value: 0, simulation: { ok: true, block: s.block }, snapshotBlock: s.block, expiresAt: new Date(Date.now() + 900000).toISOString(), reason: `TEST FIXTURE administrator NAV ${approved.report.sourceHash}; human keeper signature required; no automatic posting` }
+      const data = signedAppraisalData(submission.signedAppraisal, { hook: s.hook, chainId: s.chainId,
+        tick: decision.tick, observation: approved.report.asOf, reportHash: approved.report.sourceHash, now: s.timestamp,
+        priceWad: priceWad(decision.tick, s.assetDecimals, s.quoteDecimals, s.quoteIsCurrency0) })
+      await client.call({ account: appraisalPolicy.expectedKeeper as Address, to: s.hook, data, value: 0n, blockNumber: BigInt(s.block) })
+      const prepared: Prepared = { chainId: s.chainId, to: s.hook, from: appraisalPolicy.expectedKeeper as Address, data, value: 0, simulation: { ok: true, block: s.block }, snapshotBlock: s.block, expiresAt: new Date(Date.now() + 900000).toISOString(), reason: `TEST FIXTURE administrator NAV ${approved.report.sourceHash}; human keeper signature required; no automatic posting` }
       await store.append({ kind: 'nav_approved', engine: s.engine.toLowerCase(), chainId: s.chainId, at: s.timestamp, approved, document: Buffer.from(submission.bytes).toString('base64'), format: submission.kind, policy } satisfies StoredNav)
       const taskId = await store.prepare(prepared, scope)
       await store.append({ kind: 'nav_prepared', at: s.timestamp, taskId, decision, backing, snapshot: s })

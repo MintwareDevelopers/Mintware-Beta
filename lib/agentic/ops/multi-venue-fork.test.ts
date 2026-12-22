@@ -27,7 +27,7 @@ import { writeEvidence } from '../evidence'
 
 // The real Base Sepolia PoolManager, with explicitly synthetic tokens/mark on a disposable local fork.
 // No public admission, real treasury allocation, paid model or broadcast script is used.
-it.skipIf(!process.env.BASE_SEPOLIA_RPC_URL)('T26 multi-venue: real Aave, bounded agent rebalance, frozen ERC4626, partial exit and inbox', async context => {
+it.skipIf(!process.env.BASE_SEPOLIA_RPC_URL || !process.env.BASE_SEPOLIA_AAVE_WETH_ERC4626_VAULT)('T26 multi-venue: Aave ERC4626 wrapper, bounded agent rebalance, frozen ERC4626, partial exit and inbox', async context => {
   const buildRoot = `tmp/agentic-forge-multi-venue-${randomUUID()}`
   const originalChain = agenticChains[84532]
   const originalAdmissions = marketAdmissions[84532]
@@ -53,7 +53,7 @@ it.skipIf(!process.env.BASE_SEPOLIA_RPC_URL)('T26 multi-venue: real Aave, bounde
     expect(new URL(url).hostname).toBe('127.0.0.1')
     expect(await client.getChainId()).toBe(31337)
     expect(String(await client.request({method: 'web3_clientVersion'}))).toMatch(/anvil/i)
-    await promisify(execFile)('bash', ['-c', '"$1" build --out "$2/out" --cache-path "$2/cache" --offline contracts-v4/src/vaults/MintwareMarketPolicy.sol contracts-v4/src/vaults/MintwareMarketLifecycleModule.sol contracts-v4/src/vaults/MintwareIdleYieldAdapter.sol contracts-v4/src/vaults/MintwareMarketEngine.sol contracts-v4/test/market-engine/MarketEngineTestMocks.sol contracts-v4/src/vaults/MintwareMultiVenueYieldAdapter.sol contracts-v4/src/vaults/AaveV3YieldAdapter.sol contracts-v4/src/vaults/MintwareERC4626YieldAdapter.sol contracts-v4/test/mocks/MultiVenueFrozen4626.sol', 'forge', forge, buildRoot], {timeout: 300000, maxBuffer: 8 * 1024 * 1024})
+    await promisify(execFile)('bash', ['-c', '"$1" build --out "$2/out" --cache-path "$2/cache" --offline contracts-v4/src/vaults/MintwareMarketPolicy.sol contracts-v4/src/vaults/MintwareMarketLifecycleModule.sol contracts-v4/src/vaults/MintwareIdleYieldAdapter.sol contracts-v4/src/vaults/MintwareMarketEngine.sol contracts-v4/test/market-engine/MarketEngineTestMocks.sol contracts-v4/src/vaults/MintwareMultiVenueYieldAdapter.sol contracts-v4/src/vaults/MintwareERC4626YieldAdapter.sol contracts-v4/test/mocks/MultiVenueFrozen4626.sol', 'forge', forge, buildRoot], {timeout: 300000, maxBuffer: 8 * 1024 * 1024})
     const request = (method: string, params: unknown[]) => client.request({method: method as never, params: params as never})
     const owner = privateKeyToAccount(`0x${'2'.repeat(64)}`)
     const user = privateKeyToAccount(`0x${'3'.repeat(64)}`)
@@ -79,7 +79,8 @@ it.skipIf(!process.env.BASE_SEPOLIA_RPC_URL)('T26 multi-venue: real Aave, bounde
     const provider = '0xE4C23309117Aa30342BFaae6c95c6478e0A4Ad00' as Address
     const pool = '0x8bAB6d1b75f19e9eD9fCe8b9BD338844fF79aE27' as Address
     const aToken = '0x73a5bB60b0B0fc35710DDc0ea9c407031E31Bdbb' as Address
-    const stata = '0xde7820fFb73059608928cb9e29F6EB1369Ad1342' as Address
+    // Operator-supplied static-aToken ERC-4626 wrapper; no unverified address default.
+    const stata = process.env.BASE_SEPOLIA_AAVE_WETH_ERC4626_VAULT as Address
     const verificationAbi = parseAbi(['function getPool() view returns(address)','function UNDERLYING_ASSET_ADDRESS() view returns(address)','function POOL() view returns(address)','function asset() view returns(address)'])
     for (const address of [weth,provider,pool,aToken,stata]) expect((await client.getCode({address}))?.length).toBeGreaterThan(2)
     expect(await client.readContract({address:provider,abi:verificationAbi,functionName:'getPool'})).toBe(pool)
@@ -110,7 +111,7 @@ it.skipIf(!process.env.BASE_SEPOLIA_RPC_URL)('T26 multi-venue: real Aave, bounde
       await write(policyAddress,policyAbi,'configure',[engine,param,value,0])
     const router = await deploy('MintwareMultiVenueYieldAdapter',[weth,engine,owner.address])
     const routerAbi=(await artifact('MintwareMultiVenueYieldAdapter')).abi
-    const aave = await deploy('AaveV3YieldAdapter',[provider,weth,aToken,router,owner.address])
+    const aave = await deploy('MintwareERC4626YieldAdapter',[weth,stata,router,owner.address])
     const source = await deploy('MultiVenueFrozen4626',[weth])
     const child4626 = await deploy('MintwareERC4626YieldAdapter',[weth,source,router,owner.address])
     const children=[aave,child4626]
@@ -137,7 +138,7 @@ it.skipIf(!process.env.BASE_SEPOLIA_RPC_URL)('T26 multi-venue: real Aave, bounde
       monitorMarket:{...originalChain.monitorMarket!,poolId,codeHash,tokens},
     }
     ;(marketAdmissions as Record<number,readonly MarketAdmission[]>)[84532] = [{
-      chainId:84532,engine,kind:'hookless',admittedBy:'T26 local proof only',admittedAt:'2026-12-12T00:00:00Z',note:'WETH/synthetic pair, actual Aave, mock ERC4626 on local fork only',
+      chainId:84532,engine,kind:'hookless',admittedBy:'T26 local proof only',admittedAt:'2026-12-12T00:00:00Z',note:'WETH/synthetic pair, Aave static-aToken ERC4626, mock ERC4626 on local fork only',
     }]
     const entry = {...registry[0],address:engine}
     const capital = capitalForkProof(client,url,entry,user.address)
@@ -164,9 +165,9 @@ it.skipIf(!process.env.BASE_SEPOLIA_RPC_URL)('T26 multi-venue: real Aave, bounde
     const outcome=await executeDecision(snapshot,policy,decision,{client,executeLocal:true,rpc:url,operator:keeper,
       beforeSend:async(raw,hash)=>{await inboxStore.append({kind:'send_intent',raw,hash})}})
     expect(outcome.status).toBe('sent')
-    const position=await capital.capture('real_aave_and_mock_erc4626')
-    expect(position.venueAdapters![0]!.venues[0].source).toBe('aave_v3')
-    expect(capital.stages.at(-1)!.facts.some(f=>f.text.includes('Aave v3 (testnet)'))).toBe(true)
+    const position=await capital.capture('static_atoken_and_mock_erc4626')
+    expect(position.venueAdapters![0]!.venues[0].source).toBe('erc4626')
+    expect(capital.stages.at(-1)!.facts.some(f=>f.text.includes('ERC-4626 vault (testnet; rate unverified)'))).toBe(true)
     await write(source,(await artifact('MultiVenueFrozen4626')).abi,'setFailWithdrawals',[true])
     snapshot=await readSnapshot(84532,engine,{fork:url,findings:[]})
     const decisions=decide(snapshot,policy)
@@ -184,7 +185,7 @@ it.skipIf(!process.env.BASE_SEPOLIA_RPC_URL)('T26 multi-venue: real Aave, bounde
     stages.push({allocationSnapshot,allocation,allocated,snapshot,decisions,outcome,inbox,paid:String(after-before),remaining:String(remaining)})
     await writeEvidence('evals/agentic/ops/multi-venue-fork-proof.json',json({localOnly:true,block,engine,router,policyAddress,
       verified:{provider,pool,aToken,weth,decimals:18,stata,source:'https://github.com/aave-dao/aave-address-book/blob/main/src/AaveV3BaseSepolia.sol'},
-      fixtures:'synthetic paired token and mark; mock freezeable ERC4626; real Aave and PoolManager',transactions,stages})+'\n')
+      fixtures:'synthetic paired token and mark; mock freezeable ERC4626; Aave static-aToken ERC4626 and real PoolManager',transactions,stages})+'\n')
   } finally {
     ;(agenticChains as Record<number,AgenticChain>)[84532] = originalChain
     ;(marketAdmissions as Record<number,readonly MarketAdmission[]>)[84532] = originalAdmissions

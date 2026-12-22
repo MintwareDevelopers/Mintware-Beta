@@ -56,7 +56,9 @@ contract DeployMarketEngine is Script {
         value = uint64(raw);
     }
 
-    function run() external {
+    function run() public virtual returns (MintwareMarketEngine engine) {
+        address lifecycleModule = vm.envAddress("MARKET_LIFECYCLE_MODULE");
+        require(lifecycleModule.codehash == 0x73f9526227553d3c05e051c3d7cfe7cfe889bb295c0e068b640037b272e19be1, "lifecycle module hash");
         if (block.chainid == ROBINHOOD_MAINNET_CHAIN_ID) {
             revert MainnetRequiresDedicatedPreflight();
         }
@@ -74,8 +76,9 @@ contract DeployMarketEngine is Script {
             revert UnsupportedChain(block.chainid);
         }
 
-        uint256 deployerKey = vm.envUint("DEPLOYER_PRIVATE_KEY");
-        address deployer = vm.addr(deployerKey);
+        bool keyless = vm.envOr("MARKET_KEYLESS", false);
+        uint256 deployerKey = keyless ? 0 : vm.envUint("DEPLOYER_PRIVATE_KEY");
+        address deployer = keyless ? vm.envAddress("MARKET_OWNER") : vm.addr(deployerKey);
         address owner = vm.envAddress("MARKET_OWNER");
         address guardian = vm.envAddress("MARKET_GUARDIAN");
         if (owner == address(0) || guardian == address(0)) revert InvalidOwner();
@@ -84,7 +87,6 @@ contract DeployMarketEngine is Script {
         address currency1 = vm.envAddress("MARKET_CURRENCY1");
         address quoteAsset = vm.envAddress("MARKET_QUOTE_ASSET");
         address mark = vm.envAddress("MARKET_NONQUOTE_MARK");
-        address lifecycleModule = vm.envAddress("MARKET_LIFECYCLE_MODULE");
         address source0 = vm.envAddress("MARKET_CURRENCY0_ERC4626"); // zero explicitly selects idle custody
         address source1 = vm.envAddress("MARKET_CURRENCY1_ERC4626"); // zero explicitly selects idle custody
         int24 tickSpacing = _int24("MARKET_TICK_SPACING");
@@ -119,14 +121,17 @@ contract DeployMarketEngine is Script {
             hooks: IHooks(address(0))
         });
 
-        vm.startBroadcast(deployerKey);
+        if (keyless) vm.startBroadcast(deployer);
+        else vm.startBroadcast(deployerKey);
+        address policy = vm.envAddress("MARKET_POLICY");
+        if (policy == address(0)) policy = address(new MintwareMarketPolicy(owner));
         MintwareMarketEngineCore.MarketConfig memory marketConfig =
             MintwareMarketEngineCore.MarketConfig({
                 poolManager: poolManager,
                 poolKey: key,
                 quoteAsset: quoteAsset,
                 nonQuoteMark: mark,
-                lifecycleModule: lifecycleModule, policy: vm.envAddress("MARKET_POLICY"),
+                lifecycleModule: lifecycleModule, policy: policy,
                 initialOwner: deployer,
                 tickLower: tickLower,
                 tickUpper: tickUpper,
@@ -139,7 +144,7 @@ contract DeployMarketEngine is Script {
                 maxRecenterTickMove: maxRecenterTickMove,
                 recenterCooldown: recenterCooldown
             });
-        MintwareMarketEngine engine = new MintwareMarketEngine(marketConfig);
+        engine = new MintwareMarketEngine(marketConfig);
 
         IMarketAdapterBinding adapter0 =
             MarketEngineAdapterDeployment.deploy(currency0, source0, address(engine), owner);
@@ -156,10 +161,16 @@ contract DeployMarketEngine is Script {
 
         engine.configureAdapters(address(adapter0), address(adapter1));
         engine.setGuardian(guardian);
+        // The nominated owner must acceptOwnership before it can activate or administer the engine.
         if (owner != deployer) engine.transferOwnership(owner);
         vm.stopBroadcast();
 
         console2.log("MintwareMarketEngine", address(engine));
+        console2.log("engine", address(engine));
+        console2.log("policy", policy);
+        console2.log("codehash", vm.toString(address(engine).codehash));
+        console2.log("current owner", engine.owner());
+        console2.log("pending owner (must acceptOwnership)", engine.pendingOwner());
         console2.log("adapter0", address(adapter0));
         console2.log("adapter1", address(adapter1));
         console2.log("poolManager", poolManager);

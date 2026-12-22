@@ -13,8 +13,8 @@
 // separation; until then each role falls back within its own family (non-breaking).
 //
 // Roles:
-//   root   — Merkle distribution roots (MintwareDistributor / WeightedDistributor close)
-//   weight — attribution snapshots (FeeVault / weighted epoch weighting)
+//   root   — Merkle distribution roots (distribution settlement)
+//   weight — attribution snapshots (vault attribution)
 //   range  — signed LP-range rebalance proposals (SocialVault / base vault)
 //   agent  — AI-agent action attestations (AIAttribution)
 // =============================================================================

@@ -1,5 +1,12 @@
 # Mintware — External Audit Scope (freeze draft)
 
+> Historical scope: the weighted distributor and its signer base were archived in T1 (2026-12-19).
+> See [the current pre-audit plan](contracts-pre-audit-plan.md) for current scope.
+> T11 (2026-12-20): `MintwareMultiVenueYieldAdapter` is explicitly **out of audit scope**.
+> Audit the new `MintwareMarketRecoveryModule`, `MWAdapterCall` and `MWAdapterYieldStorage`
+> with the engine/lifecycle/adapters; the [quantity-exit rules](../../.claude/rules/lp-gateway.md#unreadable-adapter-quantity-exits-t11-2026-12-20)
+> define their behaviour and transfer-availability limits. The inventory below is historical.
+
 > **Freeze target:** `main` @ the tag cut AFTER the cards stack (#401/#408) lands or is
 > explicitly excluded. Auditors review a tagged SHA, never a branch.
 > **Status of everything below: testnet, empty, unaudited.** Only `AIAttribution` v3 (Base

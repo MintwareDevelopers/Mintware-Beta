@@ -148,7 +148,7 @@ it('liquid pools require an explicit hook codehash and immutable engine/pool/mar
   const key=s.values.poolKey as MarketPoolKey;key.hooks=hook;key.fee=0x800000
   expect((await readAdmittedMarketsWithReport(84532,s.options)).rejected[0].reason).toBe('engine_token_mismatch')
   Object.assign(s.admission,{liquidHook:{address:hook,codeHash:hash}})
-  Object.assign(s.values,{mode:1,poolId:computePoolId(key),liquidMark:hook})
+  Object.assign(s.values,{poolId:computePoolId(key),liquidMark:hook})
   expect((await readAdmittedMarketsWithReport(84532,s.options)).rejected).toEqual([])
   s.values.liquidMark=token
   expect((await readAdmittedMarketsWithReport(84532,s.options)).rejected[0].reason).toBe('liquid_hook_binding_mismatch')

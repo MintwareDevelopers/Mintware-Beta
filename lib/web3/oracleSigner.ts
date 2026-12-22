@@ -34,7 +34,8 @@ import { getOracleSignerKey, type OracleRole } from './oracleKeys'
 type PrivyEnv = { walletId: string; address: string }
 
 /** Per-role Privy env-var names (walletId + address). */
-const ROLE_PRIVY_ENV: Record<OracleRole, PrivyEnv> = {
+const ROLE_PRIVY_ENV: Record<OracleRole | 'appraisal', PrivyEnv> = {
+  appraisal: { walletId: 'APPRAISAL_ORACLE_PRIVY_WALLET_ID', address: 'APPRAISAL_ORACLE_PRIVY_ADDRESS' },
   root:   { walletId: 'ROOT_ORACLE_PRIVY_WALLET_ID',   address: 'ROOT_ORACLE_PRIVY_ADDRESS' },
   weight: { walletId: 'WEIGHT_ORACLE_PRIVY_WALLET_ID', address: 'WEIGHT_ORACLE_PRIVY_ADDRESS' },
   range:  { walletId: 'RANGE_ORACLE_PRIVY_WALLET_ID',  address: 'RANGE_ORACLE_PRIVY_ADDRESS' },
@@ -62,7 +63,11 @@ export async function getOracleSigner(role: OracleRole): Promise<LocalAccount> {
   return privateKeyToAccount(getOracleSignerKey(role))
 }
 
-async function getPrivyOracleSigner(role: OracleRole): Promise<LocalAccount> {
+export async function getPrivyAppraisalSigner(): Promise<LocalAccount> {
+  return getPrivyOracleSigner('appraisal')
+}
+
+async function getPrivyOracleSigner(role: OracleRole | 'appraisal'): Promise<LocalAccount> {
   const appId     = process.env.PRIVY_APP_ID ?? ''
   const appSecret = process.env.PRIVY_APP_SECRET ?? ''
   if (!appId || !appSecret) {

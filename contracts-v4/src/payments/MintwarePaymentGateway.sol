@@ -5,6 +5,8 @@ import {AccessControl} from "@openzeppelin/contracts/access/AccessControl.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
+import {IERC4626} from "@openzeppelin/contracts/interfaces/IERC4626.sol";
 import {IYieldVault} from "./IYieldVault.sol";
 import {MWTimelockedRiskParams} from "../lib/MWTimelockedRiskParams.sol";
 
@@ -15,8 +17,12 @@ contract MintwarePaymentGateway is AccessControl, ReentrancyGuard, Pausable, MWT
     bytes32 public constant PAUSER_ROLE = keccak256("PAUSER_ROLE");
     uint256 public constant WINDOW = 1 days;
     uint256 public constant DESTINATION_DELAY = 48 hours;
-    uint256 public constant DEFAULT_REFILL_CAP = 1_000_000_000;
-    uint256 public constant MAX_REFILL_CAP = 1_000_000_000_000;
+    uint256 public constant ROLE_GRANT_DELAY = 48 hours;
+    mapping(bytes32 => mapping(address => uint256)) public roleGrantEta;
+    /// @notice Caps are asset base units, scaled once from the underlying token's decimals.
+    uint8 public immutable assetDecimals;
+    uint256 public immutable DEFAULT_REFILL_CAP;
+    uint256 public immutable MAX_REFILL_CAP;
 
     IYieldVault public immutable vault;
     mapping(address => address) public bufferOf;
@@ -38,7 +44,9 @@ contract MintwarePaymentGateway is AccessControl, ReentrancyGuard, Pausable, MWT
     error NoProposal();
     error DestinationDelayNotElapsed();
     error CapTooHigh();
+    error UnsupportedAssetDecimals(uint8 decimals);
     error RefillLimitExceeded();
+    error RoleGrantNotReady();
 
     event BufferProposed(address indexed member, address indexed destination, uint256 eta);
     event BufferAccepted(address indexed member, address indexed destination);
@@ -47,13 +55,63 @@ contract MintwarePaymentGateway is AccessControl, ReentrancyGuard, Pausable, MWT
     event Refilled(bytes32 indexed refillId, address indexed member, address indexed destination, uint256 assets, uint256 sharesBurned);
     event UserCapUpdated(address indexed member, uint256 cap);
     event GlobalCapUpdated(uint256 cap);
+    event RoleGrantProposed(bytes32 indexed role, address indexed account, uint256 eta);
+    event RoleGrantCancelled(bytes32 indexed role, address indexed account);
 
     constructor(address vault_, address admin_) {
         if (vault_ == address(0) || admin_ == address(0)) revert ZeroAddress();
         vault = IYieldVault(vault_);
+        uint8 decimals = IERC20Metadata(IERC4626(vault_).asset()).decimals();
+        if (decimals > 36) revert UnsupportedAssetDecimals(decimals);
+        assetDecimals = decimals;
+        uint256 unit = 10 ** uint256(decimals);
+        DEFAULT_REFILL_CAP = 1_000 * unit;
+        MAX_REFILL_CAP = 1_000_000 * unit;
         _grantRole(DEFAULT_ADMIN_ROLE, admin_);
         _grantRole(RELAYER_ROLE, admin_);
         _grantRole(PAUSER_ROLE, admin_);
+    }
+
+    /// @notice Relayer/pauser grants are proposals, including grants made through AccessControl's ABI.
+    /// Constructor bootstrap roles and DEFAULT_ADMIN_ROLE retain their existing semantics.
+    function grantRole(bytes32 role, address account) public override onlyRole(getRoleAdmin(role)) {
+        if (role != RELAYER_ROLE && role != PAUSER_ROLE) {
+            super.grantRole(role, account);
+            return;
+        }
+        if (account == address(0)) revert ZeroAddress();
+        if (hasRole(role, account)) return;
+        uint256 eta = block.timestamp + ROLE_GRANT_DELAY;
+        roleGrantEta[role][account] = eta;
+        emit RoleGrantProposed(role, account, eta);
+    }
+
+    function applyRoleGrant(bytes32 role, address account) external onlyRole(getRoleAdmin(role)) {
+        uint256 eta = roleGrantEta[role][account];
+        if (eta == 0 || block.timestamp < eta) revert RoleGrantNotReady();
+        delete roleGrantEta[role][account];
+        _grantRole(role, account);
+    }
+
+    function cancelRoleGrant(bytes32 role, address account) external onlyRole(getRoleAdmin(role)) {
+        _cancelRoleGrant(role, account);
+    }
+
+    /// @notice Revoking also cancels any queued grant, even if the account has no active role yet.
+    function revokeRole(bytes32 role, address account) public override onlyRole(getRoleAdmin(role)) {
+        _cancelRoleGrant(role, account);
+        _revokeRole(role, account);
+    }
+
+    function renounceRole(bytes32 role, address callerConfirmation) public override {
+        super.renounceRole(role, callerConfirmation);
+        _cancelRoleGrant(role, callerConfirmation);
+    }
+
+    function _cancelRoleGrant(bytes32 role, address account) private {
+        if (roleGrantEta[role][account] == 0) return;
+        delete roleGrantEta[role][account];
+        emit RoleGrantCancelled(role, account);
     }
 
     function proposeBuffer(address destination) external {
@@ -159,7 +217,7 @@ contract MintwarePaymentGateway is AccessControl, ReentrancyGuard, Pausable, MWT
         return globalCap == 0 ? DEFAULT_REFILL_CAP : globalCap;
     }
 
-    function _validateRiskParam(bytes32, uint256 value, uint256 value2) internal pure override {
+    function _validateRiskParam(bytes32, uint256 value, uint256 value2) internal view override {
         if (value > MAX_REFILL_CAP || value2 != 0) revert CapTooHigh();
     }
 
@@ -184,6 +242,8 @@ contract MintwarePaymentGateway is AccessControl, ReentrancyGuard, Pausable, MWT
         return next <= current;
     }
 
+    /// @notice Pausers can both stop and resume refills immediately; there is no automatic unpause.
+    /// Direct vault withdrawals remain available while the gateway is paused.
     function pause() external onlyRole(PAUSER_ROLE) { _pause(); }
     function unpause() external onlyRole(PAUSER_ROLE) { _unpause(); }
 }

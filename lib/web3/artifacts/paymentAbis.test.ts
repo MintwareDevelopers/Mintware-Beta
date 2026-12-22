@@ -41,11 +41,25 @@ describe('Earn vault and refill gateway ABIs', () => {
       'proposeBuffer(address)', 'acceptBuffer()', 'cancelBufferProposal()', 'revokeBuffer()',
       'refill(bytes32,address,uint256)', 'setUserCap(address,uint256)', 'confirmUserCap(address)',
       'cancelUserCap(address)', 'setGlobalCap(uint256)', 'confirmGlobalCap()', 'cancelGlobalCap()',
+      'grantRole(bytes32,address)', 'applyRoleGrant(bytes32,address)', 'cancelRoleGrant(bytes32,address)',
+      'revokeRole(bytes32,address)',
     ])
     expectSolidityFunctions(vaultSource, YIELD_VAULT_ABI, [
       'gatewayRedeem(address,uint256)', 'registerDestination(address,address)',
+      'renounceOwnership()',
     ])
+    expect(functions(YIELD_VAULT_ABI).has('pendingOwner()')).toBe(true)
+    expect(functions(YIELD_VAULT_ABI).has('acceptOwnership()')).toBe(true)
     expect(functions(PAYMENT_GATEWAY_ABI).has('settleSpend(bytes32,address,uint256,address,(address,uint256,uint256,uint256),bytes,(bytes32,address,uint256,uint256,uint256),bytes)')).toBe(false)
     expect(functions(PAYMENT_GATEWAY_ABI).has('refillBuffer(bytes32,address,address,uint256,(address,uint256,uint256,uint256),bytes)')).toBe(false)
+  })
+
+  it('exposes asset precision and scaled caps without changing constructor arguments', () => {
+    expect(PAYMENT_GATEWAY_ABI.find((item) => item.type === 'constructor')?.inputs.map((input) => input.type))
+      .toEqual(['address', 'address'])
+    for (const [name, type] of [['assetDecimals', 'uint8'], ['DEFAULT_REFILL_CAP', 'uint256'], ['MAX_REFILL_CAP', 'uint256']]) {
+      const getter = PAYMENT_GATEWAY_ABI.find((item) => item.type === 'function' && item.name === name)
+      expect(getter).toMatchObject({ inputs: [], outputs: [{ type }], stateMutability: 'view' })
+    }
   })
 })

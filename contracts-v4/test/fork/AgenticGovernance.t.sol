@@ -25,7 +25,7 @@ contract AgenticGovernanceTest is MarketEngineFixture {
         helper = new GovernanceHandover();
         safe = helper.deploySafe(2911); treasury = helper.deploySafe(2912);
         k = Module(address(engine));
-        helper.handover(address(engine),safe,false);
+        helper.handover(address(engine),safe,true);
         helper.handoverPolicy(address(marketPolicy),safe);
         assertEq(marketPolicy.pendingOwner(),address(0));
         _call(address(engine),abi.encodeWithSignature("setGuardian(address)",guardian));
@@ -105,6 +105,9 @@ contract AgenticGovernanceTest is MarketEngineFixture {
         gateway.grantRole(bytes32(0),safe); assertTrue(gateway.hasRole(bytes32(0),safe));
         _call(address(gateway),abi.encodeWithSignature("grantRole(bytes32,address)",gateway.RELAYER_ROLE(),keeper));
         _call(address(gateway),abi.encodeWithSignature("grantRole(bytes32,address)",gateway.PAUSER_ROLE(),guardian));
+        vm.warp(vm.getBlockTimestamp() + 48 hours);
+        _call(address(gateway),abi.encodeCall(gateway.applyRoleGrant,(gateway.RELAYER_ROLE(),keeper)));
+        _call(address(gateway),abi.encodeCall(gateway.applyRoleGrant,(gateway.PAUSER_ROLE(),guardian)));
         _call(address(gateway),abi.encodeWithSignature("revokeRole(bytes32,address)",gateway.RELAYER_ROLE(),address(this)));
         _call(address(gateway),abi.encodeWithSignature("revokeRole(bytes32,address)",gateway.PAUSER_ROLE(),address(this)));
         _call(address(gateway),abi.encodeWithSignature("revokeRole(bytes32,address)",bytes32(0),address(this)));

@@ -6,7 +6,7 @@
 > **was removed with the campaign engine** (those files/routes no longer exist). Treat checklist rows 4–5,
 > the `verifySwapTx()` section, the server-recorded-quotes bullet, and the `pending_rewards` anti-abuse
 > section as **historical**. Still live: the LI.FI **`/api/swap/quote`** proxy (API-key hiding + fee
-> injection). The live rewards path is the universal pipeline + vault-weighted epoch rails (see
+> injection). The live rewards path is the universal pipeline (see
 > `.claude/rules/rewards.md` / `.claude/STATE.md`). CSP, rate-limit posture (Upstash unset → inactive),
 > and referral time-gate rows below remain accurate.
 

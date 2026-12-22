@@ -3,14 +3,13 @@ import { createWalletClient, parseAbi, toHex } from 'viem'
 import { startFork, ForkUnavailable } from '../demo/runtime'
 import { rpcClient } from '../ops/state'
 import { OpsStore } from '../ops/store'
-import { RWA_HOOK_ABI } from '@/lib/web3/artifacts/marketEngine'
 import { ENGINE, policy } from './policy'
 import { readSnapshot } from './state'
 import { cycle } from './cycle'
 import { priceWad } from './report'
 import { signedReport, fixturePolicy } from '@/evals/agentic/appraisal/fixtures'
 it.skipIf(!process.env.BASE_SEPOLIA_RPC_URL)(
-  'local fork: prepared keeper reports, stepped path, stale deposit refusal and grace exit',
+  'local fork: unsigned keeper reports refuse preparation; legacy stale deposit and grace exit',
   async (context) => {
     let fork: Awaited<ReturnType<typeof startFork>> | undefined
     try {
@@ -48,65 +47,19 @@ it.skipIf(!process.env.BASE_SEPOLIA_RPC_URL)(
         await request('evm_mine', [])
       }
       let s = await snapshot()
-      await request('anvil_setBalance', [s.keeper, toHex(10n ** 20n)])
-      await request('anvil_impersonateAccount', [s.keeper])
-      const wallet = createWalletClient({ account: s.keeper, transport })
-      const post = async (value: bigint) => {
-        s = await snapshot()
-        const report = signedReport(String(value), s.timestamp)
-        const entry = await cycle(
-          { chainId: 84532, engine: ENGINE, fork: url, store },
-          { policy: fixturePolicy, snapshot: s, client, report },
-        )
-        expect(entry.outcomes[0].status, JSON.stringify(entry)).toBe('prepared')
-        const tx = entry.outcomes[0].prepared!
-        const hash = await wallet.sendTransaction({
-          chain: null,
-          to: tx.to,
-          data: tx.data,
-          value: 0n,
-          gas: 1000000n,
-        })
-        const receipt = await client.waitForTransactionReceipt({ hash })
-        expect(receipt.status).toBe('success')
-        await store.append({
-          kind: 'test_keeper_signed',
-          hash,
-          block: String(receipt.blockNumber),
-          taskId: entry.taskIds[0],
-        })
-        const after = await snapshot()
-        expect(after.appraisalTick).toBe(entry.decisions[0].steps![0].tick)
-        const mark = await client.readContract({
-          address: after.hook,
-          abi: RWA_HOOK_ABI,
-          functionName: 'latestMark',
-        })
-        expect(mark[0]).toBe(
-          priceWad(
-            after.appraisalTick,
-            after.assetDecimals,
-            after.quoteDecimals,
-            after.quoteIsCurrency0,
-          ),
-        )
-        return entry
-      }
-      await warp(Math.max(s.timestamp + 1, s.appraisedAt + s.config[3], s.observedAt + 1))
-      const current =
-        priceWad(s.appraisalTick, s.assetDecimals, s.quoteDecimals, s.quoteIsCurrency0) /
+      await request('anvil_setBalance', [policy.expectedKeeper as `0x${string}`, toHex(10n ** 20n)])
+      await request('anvil_impersonateAccount', [policy.expectedKeeper as `0x${string}`])
+      const wallet = createWalletClient({ account: policy.expectedKeeper as `0x${string}`, transport })
+      const current = priceWad(s.appraisalTick, s.assetDecimals, s.quoteDecimals, s.quoteIsCurrency0) /
         10n ** BigInt(18 - s.quoteDecimals)
-      await post(current)
-      s = await snapshot()
-      await warp(s.appraisedAt + s.config[3])
-      const high = (current * 125n) / 100n
-      const first = await post(high)
-      expect(first.decisions[0].steps!.length).toBeGreaterThan(1)
-      s = await snapshot()
-      await warp(Math.max(s.appraisedAt + s.config[3], first.decisions[0].steps![1].earliestAt))
-      // Contract requires a NEW observation, so the synthetic issuer signs a newly dated report.
-      await post(high)
-      s = await snapshot()
+      const report = signedReport(String(current), s.timestamp)
+      const refused = await cycle(
+        { chainId: 84532, engine: ENGINE, fork: url, store },
+        { policy: fixturePolicy, snapshot: s, client, report },
+      )
+      // The historical deployment has no EIP-712 entrypoint. No unsigned fallback is prepared.
+      expect(refused.taskIds).toEqual([])
+      expect(await store.tasks()).toEqual([])
       await warp(s.observedAt + s.config[4] + 1)
       s = await snapshot()
       expect(s.fresh).toBe(false)
@@ -156,7 +109,7 @@ it.skipIf(!process.env.BASE_SEPOLIA_RPC_URL)(
         { policy: fixturePolicy, snapshot: s, client },
       )
       expect(critical.decisions[0].severity).toBe('critical')
-      await request('anvil_stopImpersonatingAccount', [s.keeper])
+      await request('anvil_stopImpersonatingAccount', [policy.expectedKeeper as `0x${string}`])
     } finally {
       await fork?.close()
     }

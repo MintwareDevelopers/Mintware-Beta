@@ -1,5 +1,7 @@
 # Mintware — Smart-Contract Architecture & Review Handoff
 
+> Historical document: the weighted distributor and its exclusive app path were archived in T1 (2026-12-19). Deployment, cron and signer setup instructions for that path no longer apply. See [the current pre-audit plan](contracts-pre-audit-plan.md).
+
 **Audience:** an external team reviewing the on-chain system.
 **Branch this describes:** `fix/audit-findings` (the branch carrying the internal-audit fixes; PR #92 → `main`).
 **Prepared:** 2026-08-09.

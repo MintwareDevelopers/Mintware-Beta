@@ -10,11 +10,12 @@ import {StateLibrary} from "@uniswap/v4-core/src/libraries/StateLibrary.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {TestSwapRouter} from "../helpers/TestSwapRouter.sol";
 import {DeployMarketOpening} from "../../script/DeployMarketOpening.s.sol";
+import {MintwareMarketLifecycleModule} from "../../src/vaults/MintwareMarketLifecycleModule.sol";
 import {MintwareMarketOpening} from "../../src/opening/MintwareMarketOpening.sol";
 import {MintwareOpeningMarketEngine} from "../../src/opening/MintwareOpeningMarketEngine.sol";
 
 /// @notice Rehearsal of the real install script against a Base Sepolia fork: the real PoolManager, the real
-///         Base Sepolia USDC, the deployed lifecycle module. Nothing is broadcast. Self-skips without
+///         Base Sepolia USDC, a current-source lifecycle module deployed locally on the fork. Nothing is broadcast. Self-skips without
 ///         BASE_SEPOLIA_RPC_URL.
 contract MarketOpeningBaseSepoliaForkTest is Test {
     using StateLibrary for IPoolManager;
@@ -24,6 +25,7 @@ contract MarketOpeningBaseSepoliaForkTest is Test {
     IPoolManager constant PM = IPoolManager(0x05E73354cFDd6745C338b50BcFDfA3Aa6fA03408);
 
     DeployMarketOpening script;
+    address module;
     TestSwapRouter swapRouter;
     address owner = makeAddr("owner");
     address alice = makeAddr("alice");
@@ -37,6 +39,8 @@ contract MarketOpeningBaseSepoliaForkTest is Test {
         if (bytes(rpc).length == 0) vm.skip(true, "BASE_SEPOLIA_RPC_URL is unset");
         vm.createSelectFork(rpc);
         script = new DeployMarketOpening();
+        module = address(new MintwareMarketLifecycleModule());
+        assertEq(module.codehash, script.MODULE_HASH(), "current source module pin");
         swapRouter = new TestSwapRouter(PM);
         address[4] memory people = [alice, bob, carol, trader];
         for (uint256 i; i < people.length; ++i) deal(USDC, people[i], 1_000e6);
@@ -45,7 +49,7 @@ contract MarketOpeningBaseSepoliaForkTest is Test {
     /// The testnet example: 1,000 NFS at about $0.10, so about $100 can pair; opens at $20.
     function _example() internal view returns (DeployMarketOpening.Install memory p) {
         p = DeployMarketOpening.Install({
-            owner: owner, team: owner, guardian: owner, token: address(0), teamTokens: 1_000e18, tickQuoteFirst: 299340,
+            owner: owner, team: owner, guardian: owner, module: module, token: address(0), teamTokens: 1_000e18, tickQuoteFirst: 299340,
             minFill: 20e6, walletCap: 50e6, windowSeconds: 3 days, lockSeconds: 90 days
         });
     }
@@ -61,6 +65,7 @@ contract MarketOpeningBaseSepoliaForkTest is Test {
         DeployMarketOpening.Installed memory r = script.install(_example());
         MintwareMarketOpening o = r.opening;
         MintwareOpeningMarketEngine e = r.engine;
+        assertEq(address(e.lifecycleModule()), module, "explicit module installed");
         PoolKey memory key = o.poolKey();
         assertEq(uint8(o.phase()), uint8(MintwareMarketOpening.Phase.Pairing));
         assertApproxEqRel(o.cap(), 100e6, 0.01e18, "about $100 can pair");
@@ -91,7 +96,9 @@ contract MarketOpeningBaseSepoliaForkTest is Test {
         swapRouter.swap(key, !buyIsZeroForOne, got / 2);
         vm.stopPrank();
         (uint256 f0, uint256 f1) = e.harvest();
-        assertGt(f0 + f1, 0, "trading fees collected");
+        assertEq(f0 + f1, 0, "locked fees excluded from team NAV");
+        assertGt(PM.balanceOf(address(o), key.currency0.toId())
+            + PM.balanceOf(address(o), key.currency1.toId()), 0, "fees escrowed for backers");
 
         // Backers claim and leave at once, in both tokens.
         vm.prank(alice); o.claim();
@@ -148,7 +155,7 @@ contract MarketOpeningBaseSepoliaForkTest is Test {
 
         // Finishing before the issuer commits is refused; so is anyone else committing.
         vm.expectRevert(bytes("the team hasn't committed its tokens yet"));
-        script.finish(o, owner, owner);
+        script.finish(o, owner, owner, module, r.adapter0, r.adapter1);
         vm.prank(owner);
         vm.expectRevert(MintwareMarketOpening.NotTeam.selector);
         o.commit();
@@ -159,8 +166,8 @@ contract MarketOpeningBaseSepoliaForkTest is Test {
         o.commit();
         vm.stopPrank();
         vm.expectRevert(bytes("not this opening's admin"));
-        script.finish(o, issuer, issuer);
-        r = script.finish(o, owner, owner);
+        script.finish(o, issuer, issuer, module, r.adapter0, r.adapter1);
+        r = script.finish(o, owner, owner, module, r.adapter0, r.adapter1);
         assertEq(uint8(o.phase()), uint8(MintwareMarketOpening.Phase.Pairing), "ready for pairing");
 
         // It opens; the issuer's share is locked, then released to the issuer and nobody else.

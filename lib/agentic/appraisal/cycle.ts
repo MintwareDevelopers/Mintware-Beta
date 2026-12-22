@@ -1,15 +1,17 @@
+import { signedAppraisalData } from './signature'
+import { priceWad } from './report'
 import { currentExecution } from '../supervisor/budget'
 import { errorClass } from '../supervisor/errors'
 import { readFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
-import { encodeFunctionData, type Address, type PublicClient } from 'viem'
+import { type Address, type PublicClient } from 'viem'
 import { OpsStore, digest, json } from '../ops/store'
 import type { Prepared } from '../ops/execute'
 import { rpcClient } from '../ops/state'
 import { check, checkKey, type Snapshot } from '../monitor/checks'
 import { recordMonitor } from '../monitor/repository'
 import { assertLocalForkRpc } from '../chains'
-import { abi, readSnapshot, type AppraisalSnapshot } from './state'
+import { readSnapshot, type AppraisalSnapshot } from './state'
 import { policy, PolicySchema, type Policy, appraiserRegistration, disclosure, HOOK } from './policy'
 import { intakeTrusted, ReportSchema, type AppraisalReport } from './report'
 import { decide, type Decision } from './decide'
@@ -50,6 +52,7 @@ export async function cycle(
     engine: Address
     fork?: string
     reportFile?: string
+    signedAppraisal?: unknown
     store?: OpsStore
   },
   deps?: {
@@ -74,6 +77,7 @@ export async function cycle(
       throw Error('snapshot_scope_mismatch')
     const trustedPolicy = PolicySchema.parse(deps?.policy ?? policy)
     const snapshotHash = digest({ appraisalSnapshot, policy: trustedPolicy })
+    let signedAppraisal = options.signedAppraisal
     let report: AppraisalReport | undefined
     let intakeError: string | undefined
     try {
@@ -81,7 +85,9 @@ export async function cycle(
         report = intakeTrusted(deps.report.input, deps.report.file, trustedPolicy, appraisalSnapshot.timestamp)
       else if (options.reportFile) {
         const input = JSON.parse(await readFile(options.reportFile, 'utf8'))
-        const parsed = ReportSchema.parse(input)
+        signedAppraisal ??= input.onchain
+        const { onchain: _onchain, ...reportInput } = input
+        const parsed = ReportSchema.parse(reportInput)
         const root = dirname(resolve(options.reportFile))
         const path = resolve(root, parsed.documentRef)
         if (!path.startsWith(`${root}/`)) throw Error('report_document_must_be_local_sibling')
@@ -134,14 +140,11 @@ export async function cycle(
           observation: report.valuationDate,
           tick: decision.steps![0].tick,
         })
-        const data = encodeFunctionData({
-          abi,
-          functionName: 'postAppraisal',
-          args: [
-            decision.steps![0].tick,
-            BigInt(report.valuationDate),
-            report.sha256 as `0x${string}`,
-          ],
+        const data = signedAppraisalData(signedAppraisal, {
+          hook: appraisalSnapshot.hook, chainId: appraisalSnapshot.chainId, tick: decision.steps![0].tick,
+          observation: report.valuationDate, reportHash: report.sha256, now: appraisalSnapshot.timestamp,
+          priceWad: priceWad(decision.steps![0].tick, appraisalSnapshot.assetDecimals,
+            appraisalSnapshot.quoteDecimals, appraisalSnapshot.quoteIsCurrency0),
         })
         // A report cannot mint another task after cancellation/expiry or a subsequent block.
         duplicate =
@@ -163,7 +166,7 @@ export async function cycle(
           if (Date.now() >= appraisalSnapshot.timestamp * 1000 + 900000 && !options.fork)
             throw Error('snapshot_expired')
           await client.call({
-            account: appraisalSnapshot.keeper,
+            account: trustedPolicy.expectedKeeper as `0x${string}`,
             to: appraisalSnapshot.hook,
             data,
             value: 0n,
@@ -172,7 +175,7 @@ export async function cycle(
           prepared = {
             chainId: appraisalSnapshot.chainId,
             to: appraisalSnapshot.hook,
-            from: appraisalSnapshot.keeper,
+            from: trustedPolicy.expectedKeeper as `0x${string}`,
             data,
             value: 0,
             simulation: { ok: true, block: appraisalSnapshot.block },

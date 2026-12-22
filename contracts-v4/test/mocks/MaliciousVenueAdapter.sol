@@ -23,6 +23,12 @@ contract MaliciousVenueAdapter is IYieldAdapter {
     function setPhantom(uint256 p) external { phantom = p; }
     function setOverstateMax(bool b) external { overstateMax = b; }
 
+    // Quantity-exit interface support; existing value-withdrawal scenarios are unchanged.
+    function withdrawFraction(uint256 fWad, address to) external returns (uint256, uint256, bool) {
+        uint256 amount = token.balanceOf(address(this)) * (fWad > 1e18 ? 1e18 : fWad) / 1e18;
+        if (amount != 0) require(token.transfer(to, amount));
+        return (amount, 0, true);
+    }
     function deposit(uint256 amount) external override {
         token.safeTransferFrom(msg.sender, address(this), amount);
     }

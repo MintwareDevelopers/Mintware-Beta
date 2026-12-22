@@ -13,6 +13,7 @@ import { useMintwareIdentity } from '@/lib/web3/useMintwareIdentity'
 import { useMintwarePrivy } from '@/components/web2/providers'
 import { describeProblem, ENGINE_ERRORS, problemKind, RevertedError, type Problem } from '@/lib/earn/problem'
 import { MARKET_ENGINE_ABI } from '@/lib/web3/artifacts/marketEngine'
+import { engineWithdrawGas } from '@/lib/marketEngine/gas'
 import { takeOutArgs, takeOutQuote, takeOutShares, type TakeOutQuote } from '@/lib/openings/takeout'
 import { OPENING_ABI, type OpeningLive } from '@/lib/openings/read'
 import type { Opening } from '@/lib/openings/openings'
@@ -181,7 +182,8 @@ export function useOpening(o: Opening, pollMs = 12_000) {
     const args = takeOutArgs(q, address as Hex, live.quote, live.token)
     await send(async ({ signer, pub }) => {
       await pub.simulateContract({ account: address as Hex, address: live.engine, abi: ENGINE, functionName: 'withdraw', args })
-      return signer.writeContract({ address: live.engine, abi: ENGINE, functionName: 'withdraw', args })
+      const gas = engineWithdrawGas(await pub.estimateContractGas({ account: address as Hex, address: live.engine, abi: ENGINE, functionName: 'withdraw', args }))
+      return signer.writeContract({ address: live.engine, abi: ENGINE, functionName: 'withdraw', args, gas })
     })
   }
 

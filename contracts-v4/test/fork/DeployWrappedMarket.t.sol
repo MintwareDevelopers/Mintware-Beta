@@ -12,6 +12,7 @@ import {OwnedIssuerToken, IssuerAllowlist} from "../rwa/OwnedPoolFixtures.sol";
 import {PermissionFlags} from "@uniswap/v4-periphery-permissioned/src/hooks/permissionedPools/libraries/PermissionFlags.sol";
 
 contract DeployWrappedMarketTest is Test {
+    function isValidSignature(bytes32, bytes memory) external pure returns (bytes4) { return 0x1626ba7e; }
     address constant OWNER = 0x9c646C48a302f4725450669f1218d3FDb3e933AD;
     address constant USDC = 0x036CbD53842c5426634e7929541eC2318f3dCF7e;
     address constant MANAGER = 0x05E73354cFDd6745C338b50BcFDfA3Aa6fA03408;
@@ -41,9 +42,13 @@ contract DeployWrappedMarketTest is Test {
         checker.set(OWNER,address(wrapper),PermissionFlags.ALL_ALLOWED);
         checker.set(holder,address(wrapper),PermissionFlags.ALL_ALLOWED);
         address module = deployCode("MintwareMarketLifecycleModule.sol:MintwareMarketLifecycleModule");
+        vm.setEnv("RWA_APPRAISER",vm.toString(address(this)));
+        vm.setEnv("RWA_APPRAISAL_VALID_UNTIL",vm.toString(vm.getBlockTimestamp()+30 days));
+        vm.setEnv("RWA_APPRAISAL_NONCE","0");
+        vm.setEnv("RWA_APPRAISAL_SIGNATURE","0x");
         DeployWrappedMarket installer = new DeployWrappedMarket();
         (MintwareOwnedPoolMarketEngine engine,MintwareRwaAppraisalHook hook) = installer.install(
-            DeployWrappedMarket.Install(OWNER,OWNER,OWNER,address(wrapper),address(checker),address(0),address(0),module,0,
+            DeployWrappedMarket.Install(OWNER,OWNER,address(wrapper),address(checker),address(0),address(0),module,0,
                 uint64(vm.getBlockTimestamp()),keccak256("initial synthetic wX report")));
         checker.set(address(engine),address(wrapper),PermissionFlags.ALL_ALLOWED);
         installer.seed(engine,hook,address(wrapper),OWNER);
@@ -54,7 +59,7 @@ contract DeployWrappedMarketTest is Test {
         int256 reportTick = vm.envOr("T60_REPORT_TICK",int256(0));
         uint256 reportAt = vm.envOr("T60_REPORT_OBSERVED_AT",vm.getBlockTimestamp());
         require(reportTick == 0 && reportAt == vm.getBlockTimestamp(),"signed synthetic valuation binding");
-        vm.prank(OWNER); hook.postAppraisal(int24(reportTick),uint64(reportAt),report);
+        vm.prank(OWNER); hook.postAppraisal(int24(reportTick),uint64(reportAt),report,uint64(reportAt+30 days),reportAt,"");
         (uint256 mark,) = hook.latestMark(); assertEq(mark,1e18);
         vm.startPrank(holder);
         wrapper.approve(address(engine),10e6); OwnedIssuerToken(USDC).approve(address(engine),10e6);
@@ -68,6 +73,6 @@ contract DeployWrappedMarketTest is Test {
         assertEq(wrapper.totalPendingShares(),0); // in kind wX; no underlying redemption requested
         vm.chainId(8453);
         vm.expectRevert("Base Sepolia only");
-        installer.install(DeployWrappedMarket.Install(OWNER,OWNER,OWNER,address(wrapper),address(checker),address(0),address(0),module,0,uint64(vm.getBlockTimestamp()),report));
+        installer.install(DeployWrappedMarket.Install(OWNER,OWNER,address(wrapper),address(checker),address(0),address(0),module,0,uint64(vm.getBlockTimestamp()),report));
     }
 }

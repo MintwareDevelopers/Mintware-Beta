@@ -35,8 +35,15 @@ contract RecallSurplusRegression is MarketEngineFixture {
  function test_MW02_roundingSurplusDoesNotBlockLiquidExit() public {
   _setupRealAdapter();
   uint256 shares=100e18+1;
-  uint256 requested=realAdapter.totalAssets()*shares/engine.totalSupply();
-  uint256 redeemed=source.previewRedeem(source.previewWithdraw(requested));
+  uint256 requested;
+  uint256 redeemed;
+  // Keep the original surplus-producing condition after entry rounding changes the supply.
+  for (uint256 i; i < 8; ++i) {
+   requested=realAdapter.totalAssets()*shares/engine.totalSupply();
+   redeemed=source.previewRedeem(source.previewWithdraw(requested));
+   if (redeemed > requested) break;
+   ++shares;
+  }
   emit log_named_uint("requested",requested);emit log_named_uint("redeem pays",redeemed);
   assertGt(redeemed,requested);
   uint256 bobBefore=engine.totalNav()*engine.balanceOf(bob)/engine.totalSupply();

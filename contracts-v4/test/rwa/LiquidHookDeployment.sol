@@ -12,9 +12,12 @@ library LiquidHookDeployment {
         bytes32 hash=keccak256(init);
         uint160 flags=Hooks.BEFORE_INITIALIZE_FLAG|Hooks.BEFORE_ADD_LIQUIDITY_FLAG|
             Hooks.BEFORE_REMOVE_LIQUIDITY_FLAG|Hooks.BEFORE_SWAP_FLAG|Hooks.AFTER_SWAP_FLAG;
+        // Reuse the 85-byte CREATE2 preimage; only its salt changes between candidates.
+        bytes memory buf = abi.encodePacked(bytes1(0xff), address(this), bytes32(0), hash);
         for(uint256 i;i<160444;++i) {
             bytes32 salt=bytes32(i);
-            address predicted=address(uint160(uint256(keccak256(abi.encodePacked(bytes1(0xff),address(this),salt,hash)))));
+            assembly ("memory-safe") { mstore(add(buf, 53), i) }
+            address predicted=address(uint160(uint256(keccak256(buf))));
             if(uint160(predicted)&Hooks.ALL_HOOK_MASK!=flags || predicted.code.length!=0) continue;
             require(predicted==HookMiner.computeAddress(address(this),i,init),"HookMiner address mismatch");
             assembly ("memory-safe") { deployed:=create2(0,add(init,32),mload(init),salt) }

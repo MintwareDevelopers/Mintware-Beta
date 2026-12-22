@@ -12,7 +12,7 @@ import {PermissionFlags} from "@uniswap/v4-periphery-permissioned/src/hooks/perm
 /// @notice Direct PoolManager owner with underlying custody and non-transferable RWA claims.
 contract MintwareOwnedPoolMarketEngine is MintwareMarketEngineCore {
     bytes32 private constant EXPECTED_LIFECYCLE_MODULE_CODEHASH =
-        0x28815e2fe14cdfdbb34859daa3d34dcb34f1e09ab48c8ab6f9449c5c10e42172;
+        0x73f9526227553d3c05e051c3d7cfe7cfe889bb295c0e068b640037b272e19be1;
     MintwareRwaAppraisalHook public immutable appraisalHook;
     IPermissionsAdapter public immutable permissionsAdapter;
     error SharesNonTransferable();

@@ -183,6 +183,11 @@ contract MintwareMultiVenueYieldAdapter is IMarketAdapterBinding, Ownable2Step, 
         if (withdrawn != 0) asset.safeTransfer(vault, withdrawn);
         emit Withdrawn(amount, withdrawn);
     }
+    /// @dev Out of audit scope: explicitly incomplete, revert-free fallback. No funds move and
+    /// the caller must preserve the claim. MultiVenue is not approved for recovery-mode engines.
+    function withdrawFraction(uint256, address) external onlyVault returns (uint256, uint256, bool) {
+        return (0, 0, false);
+    }
     function _pull(address a, uint256 amount) private returns (uint256 got) {
         (bool ok, uint256 room) = _read(a, IYieldAdapter.maxWithdrawable.selector);
         if (!ok) { emit VenueUnavailable(a); return 0; }

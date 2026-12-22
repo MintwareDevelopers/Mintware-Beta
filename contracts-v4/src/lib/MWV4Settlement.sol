@@ -5,7 +5,6 @@ import {IPoolManager} from "@uniswap/v4-core/src/interfaces/IPoolManager.sol";
 import {Currency, CurrencyLibrary} from "@uniswap/v4-core/src/types/Currency.sol";
 import {PoolKey} from "@uniswap/v4-core/src/types/PoolKey.sol";
 import {BalanceDelta} from "@uniswap/v4-core/src/types/BalanceDelta.sol";
-import {SwapParams} from "@uniswap/v4-core/src/types/PoolOperation.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 
@@ -18,17 +17,6 @@ import {IPermissionsAdapter} from "@uniswap/v4-periphery-permissioned/src/hooks/
 library MWV4Settlement {
     using SafeERC20 for IERC20;
     using CurrencyLibrary for Currency;
-
-    function settleDelta(IPoolManager poolManager, PoolKey memory key, BalanceDelta delta) internal {
-        int128 amount0 = delta.amount0();
-        int128 amount1 = delta.amount1();
-
-        if (amount0 < 0) pay(poolManager, key.currency0, uint256(uint128(-amount0)));
-        else if (amount0 > 0) poolManager.take(key.currency0, address(this), uint256(uint128(amount0)));
-
-        if (amount1 < 0) pay(poolManager, key.currency1, uint256(uint128(-amount1)));
-        else if (amount1 > 0) poolManager.take(key.currency1, address(this), uint256(uint128(amount1)));
-    }
 
     error InexactAdapterFunding();
 
@@ -84,19 +72,6 @@ library MWV4Settlement {
             ? (amount1 > 0 ? uint256(uint128(amount1)) : 0)
             : (amount0 > 0 ? uint256(uint128(amount0)) : 0);
         exactOutputReceived = true;
-    }
-
-    /// @notice Execute a swap during the caller's active PoolManager unlock and settle its full delta.
-    /// @dev Use only when the caller accepts the ordinary `take` receipt semantics. Paths that need
-    ///      measured output delivery must keep their local delta handling and exact-receipt checks.
-    function swapAndSettle(
-        IPoolManager poolManager,
-        PoolKey memory key,
-        SwapParams memory params,
-        bytes memory hookData
-    ) internal {
-        BalanceDelta delta = poolManager.swap(key, params, hookData);
-        settleDelta(poolManager, key, delta);
     }
 
     function pay(IPoolManager poolManager, Currency currency, uint256 amount) internal {

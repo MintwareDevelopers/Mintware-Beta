@@ -5,7 +5,7 @@ import {MintwareMarketEngineCore} from "../../src/vaults/MintwareMarketEngineCor
 import {MintwareMarketLifecycleModule} from "../../src/vaults/MintwareMarketLifecycleModule.sol";
 import {MintwareMarketPolicy} from "../../src/vaults/MintwareMarketPolicy.sol";
 import {Test} from "forge-std/Test.sol";
-import {MintwareRwaAppraisalHook as Hook} from "../../src/rwa/MintwareRwaAppraisalHook.sol";
+import {MintwareLiquidHook as Hook} from "../../src/rwa/MintwareLiquidHook.sol";
 import {IMarketAssetMark} from "../../src/vaults/IMarketAssetMark.sol";
 import {ChainlinkUsdRatioMarketMark} from "../../src/vaults/ChainlinkUsdRatioMarketMark.sol";
 import {OwnedIssuerToken} from "./OwnedPoolFixtures.sol";
@@ -19,7 +19,6 @@ import {Currency} from "@uniswap/v4-core/src/types/Currency.sol";
 import {SwapParams, ModifyLiquidityParams} from "@uniswap/v4-core/src/types/PoolOperation.sol";
 import {BalanceDelta} from "@uniswap/v4-core/src/types/BalanceDelta.sol";
 import {LiquidHookDeployment} from "./LiquidHookDeployment.sol";
-import {IPermissionsAdapterFactory} from "@uniswap/v4-periphery-permissioned/src/hooks/permissionedPools/interfaces/IPermissionsAdapterFactory.sol";
 
 contract LiquidSlotManager {
     int24 public tick;
@@ -68,9 +67,8 @@ contract LiquidHookTest is Test {
         vm.prank(address(manager)); hook.beforeInitialize(address(this), key, uint160(1 << 96));
     }
     function _deploy(IMarketAssetMark m) internal returns (Hook h) {
-        Hook.Config memory c = Hook.Config(500,1500,1000,1 hours,30 days,3000,10000,2000,7 days);
-        bytes memory args = abi.encode(manager,address(this),address(this),address(this),c,Hook.Mode.Liquid,m);
-        bytes memory code = vm.getCode("MintwareRwaAppraisalHook.sol:MintwareRwaAppraisalHook");
+        bytes memory args = abi.encode(manager,address(this),address(this),m);
+        bytes memory code = vm.getCode("MintwareLiquidHook.sol:MintwareLiquidHook");
         address deployed = LiquidHookDeployment.deploy(code,args);
         h = Hook(deployed);
     }
@@ -86,6 +84,29 @@ contract LiquidHookTest is Test {
         (,,uint24 f) = hook.beforeSwap(address(0xBAD),key,SwapParams(direction,-1,0),"");
         return f & 0x3fffff;
     }
+    function test_oversized_mark_uses_existing_unavailable_fee_policy() public {
+        bytes memory payload = new bytes(65_536);
+        vm.mockCall(address(mark), abi.encodeCall(mark.latestMark, ()), payload);
+        assertFalse(hook.isFresh{gas: 300_000}());
+        vm.expectRevert(Hook.MarkUnavailable.selector);
+        hook.latestMark{gas: 300_000}();
+        assertEq(_fee(true), 50000);
+        vm.clearMockedCalls();
+        vm.mockCallRevert(address(mark), abi.encodeCall(mark.latestMark, ()), payload);
+        assertFalse(hook.oracleReady{gas: 300_000}());
+        assertEq(_fee(false), 50000);
+        vm.clearMockedCalls();
+        Hook.LiquidConfig memory c = _config();
+        c.blockUnavailable = true;
+        _apply(c);
+        vm.mockCall(address(mark), abi.encodeCall(mark.latestMark, ()), payload);
+        vm.expectRevert(Hook.MarkUnavailable.selector);
+        _fee(true);
+        vm.prank(address(manager));
+        assertEq(hook.beforeRemoveLiquidity(address(this), key, ModifyLiquidityParams(0, 60, -1, bytes32(0)), ""),
+            IHooks.beforeRemoveLiquidity.selector);
+    }
+
     function test_direction_and_edges() public {
         assertEq(_fee(true),3000); assertEq(_fee(false),3000);
         int24[6] memory ticks = [int24(1),500,501,1000,1500,1501];
@@ -140,16 +161,7 @@ contract LiquidHookTest is Test {
         manager.setTick(1501); assertEq(_fee(true),500); vm.expectRevert(Hook.MarkUnavailable.selector); _fee(false);
         vm.expectRevert(Hook.NothingPending.selector); hook.confirmLiquidConfig();
     }
-    function test_appraisal_functions_revert_and_liquidity_open() public {
-        vm.expectRevert(Hook.WrongMode.selector); hook.initAppraisal(0,1,bytes32(uint256(1)));
-        vm.expectRevert(Hook.WrongMode.selector); hook.postAppraisal(0,1,bytes32(uint256(1)));
-        vm.expectRevert(Hook.WrongMode.selector); hook.pinPoolKey(key,IPermissionsAdapterFactory(address(0)),quote);
-        vm.expectRevert(Hook.WrongMode.selector); hook.setVault(address(1));
-        vm.expectRevert(Hook.WrongMode.selector); hook.proposeKeeper(address(1));
-        vm.expectRevert(Hook.WrongMode.selector); hook.confirmKeeper();
-        Hook.Config memory c;
-        vm.expectRevert(Hook.WrongMode.selector); hook.proposeConfig(c);
-        vm.expectRevert(Hook.WrongMode.selector); hook.confirmConfig();
+    function test_liquidity_open() public {
         vm.startPrank(address(manager));
         assertEq(hook.beforeAddLiquidity(address(999),key,ModifyLiquidityParams(0,60,1,0),""),IHooks.beforeAddLiquidity.selector);
         assertEq(hook.beforeRemoveLiquidity(address(999),key,ModifyLiquidityParams(0,60,-1,0),""),IHooks.beforeRemoveLiquidity.selector);
@@ -241,5 +253,117 @@ contract LiquidHookTest is Test {
         Hook h=_deploy(inverse);
         (fresh,t)=h.liquidReference();assertTrue(fresh);assertEq(int256(t),414486);
     }
+    function test_timelock_replacement_boundary_and_owner_handoff() public {
+        Hook.LiquidConfig memory c = _config();
+        c.towardFeePips = 100;
+        uint256 start = vm.getBlockTimestamp();
+        hook.proposeLiquidConfig(c);
+        assertEq(hook.pendingLiquidConfigEta(), start + 48 hours);
+        manager.setTick(1);
+        assertEq(_fee(true), 500);
+
+        vm.warp(start + 24 hours);
+        c.towardFeePips = 200;
+        hook.proposeLiquidConfig(c);
+        assertEq(hook.pendingLiquidConfigEta(), start + 72 hours);
+        vm.warp(start + 48 hours);
+        vm.expectRevert(Hook.TimelockActive.selector);
+        hook.confirmLiquidConfig();
+
+        address nextOwner = address(0xB0B);
+        hook.transferOwnership(nextOwner);
+        assertEq(hook.owner(), address(this));
+        vm.prank(nextOwner);
+        hook.acceptOwnership();
+        assertEq(hook.owner(), nextOwner);
+        vm.warp(start + 72 hours - 1);
+        vm.prank(nextOwner);
+        vm.expectRevert(Hook.TimelockActive.selector);
+        hook.confirmLiquidConfig();
+        vm.warp(start + 72 hours);
+        vm.expectRevert(abi.encodeWithSignature("OwnableUnauthorizedAccount(address)", address(this)));
+        hook.confirmLiquidConfig();
+        vm.prank(nextOwner);
+        hook.confirmLiquidConfig();
+        mark.set(1e18, uint64(block.timestamp), false);
+        assertEq(_fee(true), 200);
+        assertEq(hook.pendingLiquidConfigEta(), 0);
+        vm.prank(nextOwner);
+        vm.expectRevert(Hook.RenounceDisabled.selector);
+        hook.renounceOwnership();
+    }
+
+    function test_guardian_pause_and_unavailable_mark_never_gate_liquidity() public {
+        address guardian = address(0x600D);
+        hook.setGuardian(guardian);
+        Hook.LiquidConfig memory c = _config();
+        c.blockUnavailable = true;
+        _apply(c);
+        mark.set(0, 0, true);
+        vm.prank(address(0xBAD));
+        vm.expectRevert(Hook.OnlyGuardian.selector);
+        hook.pauseTrading();
+        vm.prank(guardian);
+        hook.pauseTrading();
+        vm.expectRevert(Hook.TradingIsPaused.selector);
+        _fee(true);
+        vm.prank(guardian);
+        vm.expectRevert(abi.encodeWithSignature("OwnableUnauthorizedAccount(address)", guardian));
+        hook.resumeTrading();
+        vm.startPrank(address(manager));
+        assertEq(hook.beforeAddLiquidity(address(999), key, ModifyLiquidityParams(0, 60, 1, 0), ""), IHooks.beforeAddLiquidity.selector);
+        assertEq(hook.beforeRemoveLiquidity(address(999), key, ModifyLiquidityParams(0, 60, -1, 0), ""), IHooks.beforeRemoveLiquidity.selector);
+        // Zero delta is the fee-collection path.
+        assertEq(hook.beforeRemoveLiquidity(address(999), key, ModifyLiquidityParams(0, 60, 0, 0), ""), IHooks.beforeRemoveLiquidity.selector);
+        vm.stopPrank();
+        hook.resumeTrading();
+        vm.expectRevert(Hook.MarkUnavailable.selector);
+        _fee(true);
+    }
+
+    function test_initialize_requires_fresh_mark_within_core() public {
+        Hook h = _deploy(mark);
+        PoolKey memory k = key;
+        k.hooks = IHooks(address(h));
+        mark.set(0, 0, true);
+        vm.prank(address(manager));
+        vm.expectRevert(Hook.MarkUnavailable.selector);
+        h.beforeInitialize(address(this), k, uint160(1 << 96));
+        mark.set(1e18, uint64(block.timestamp), false);
+        vm.startPrank(address(manager));
+        vm.expectRevert(Hook.InitOutsideCoreBand.selector);
+        h.beforeInitialize(address(this), k, TickMath.getSqrtPriceAtTick(-501));
+        vm.expectRevert(Hook.InitOutsideCoreBand.selector);
+        h.beforeInitialize(address(this), k, TickMath.getSqrtPriceAtTick(501));
+        h.beforeInitialize(address(this), k, TickMath.getSqrtPriceAtTick(500));
+        vm.stopPrank();
+        assertTrue(h.poolBound());
+    }
+
+    function testFuzz_fee_interpolation_matches_config(
+        uint24 coreBand, uint24 specBand, uint24 toward, uint24 coreFee,
+        uint24 specFee, uint24 maxFee, int24 rawTick
+    ) public {
+        Hook.LiquidConfig memory c = _config();
+        c.coreBandTicks = uint24(bound(coreBand, 1, 6999));
+        c.specBandTicks = uint24(bound(specBand, c.coreBandTicks + 1, 7000));
+        c.maxFeePips = uint24(bound(maxFee, 0, 50000));
+        c.specFeePips = uint24(bound(specFee, 0, c.maxFeePips));
+        c.coreFeePips = uint24(bound(coreFee, 0, c.specFeePips));
+        c.towardFeePips = uint24(bound(toward, 0, c.coreFeePips));
+        _apply(c);
+        int24 tick = int24(bound(int256(rawTick), -8000, 8000));
+        manager.setTick(tick);
+        uint256 distance = uint256(tick < 0 ? -int256(tick) : int256(tick));
+        uint256 expected = c.coreFeePips;
+        if (distance > c.specBandTicks) expected = c.maxFeePips;
+        else if (distance > c.coreBandTicks) {
+            expected += uint256(c.specFeePips - c.coreFeePips)
+                * (distance - c.coreBandTicks) / (c.specBandTicks - c.coreBandTicks);
+        }
+        assertEq(_fee(tick < 0), expected);
+        assertEq(_fee(tick > 0), tick == 0 ? c.coreFeePips : c.towardFeePips);
+    }
+
     function test_hook_size() public view { assertLe(address(hook).code.length,24576); }
 }

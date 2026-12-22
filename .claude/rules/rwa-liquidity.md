@@ -23,13 +23,29 @@ See `docs/developers/rwa-on-engine.md` for the deployment sequence and current p
 - Every trader needs `SWAP_ALLOWED`; the adapter swap switch must be enabled.
 - Only the bound engine adds/removes liquidity. Adds need wrapper and LP permission.
 - Removal and fee collection ignore permission revocation, checker outage, pause and freshness.
-- Trading requires a fresh observed appraisal and an unpaused hook. No undated refresh exists.
+- Trading requires a fresh authenticated source checkpoint and an unpaused hook. No undated refresh exists.
 - Fees use the pre-swap band. Trades ending outside the outer band must close the gap on the
   same side of appraisal. Crossing beyond the opposite boundary is refused.
 - MW-03: sum absolute movements in every rolling 24-hour window, including reversals;
   each movement expires individually. Per-step cap and publication cadence also apply.
-- Observation time cannot be zero, future or non-increasing; a report hash is mandatory.
-- Keeper/config changes retain 48-hour timelocks; appraisal age/grace freeze at pinning.
+- T6 selects SignedAppraisal or Oracle once before pool initialization; later source/appraiser
+  changes use owner propose/apply/cancel at +48 h, preserving movement history and observation ordering.
+- Signed observations authenticate the price/tick, dates, report hash, nonce, hook, chain and source
+  generation via EIP-712 / OpenZeppelin SignatureChecker (EOA or ERC-1271). Anyone may relay.
+- Permissionless oracle checkpoints walk toward a matching IMarketAssetMark by at most one step;
+  fresh/mark queries also check live feed health. New risk and band-dependent paths stop when live
+  tick divergence exceeds one step; exit valuation has no divergence gate.
+  Base/Base Sepolia require a deployed sequencer feed on the adapter. See the T6 spec for admission.
+- Observation time cannot be zero, future or stale. Signed times strictly increase; oracle convergence
+  may reuse a feed timestamp while ticks differ, without extending expiry. Older dates are rejected.
+  Trading stops at signed validUntil; incomplete exits retain the configured grace. Source rotation
+  invalidates old signatures, but retains the previous checkpoint and expiry until the next accepted one.
+  Oracle apply requires the full live move to fit one step and the remaining rolling drift budget.
+- Config changes retain the 48-hour timelock; appraisal age/grace freeze at pinning.
+  T12 removes the unused hook keeper state/rotation API; signed relay and oracle refresh are permissionless.
+- Preparation consumes signed envelopes; scripts/ops/sign-rwa-appraisal.ts signs via the existing
+  Privy abstraction using the dedicated appraisal seat, without raw-key fallback or broadcasting.
+  Full payload/installer contract: docs/developers/rwa-on-engine.md#price-sources-t6-2026-12-19.
 - Full in-kind exits need no mark, even after grace. Incomplete delivery requires a valid
   grace mark and retains shares for the undelivered value. Issuer freezes still affect delivery.
 - No forced recovery, seizure or PositionManager NFT fallback is supplied by this backend.
@@ -51,8 +67,10 @@ Pins:
 The existing hookless v4-periphery checkout is unchanged. Actual Universal Router tests live
 in the `permissioned_router` Forge profile, with the pinned v2/v3 dispatch dependencies initialized.
 Run it alongside the default suite. The ordinary suite exercises the real permissioned router
-core through its test-only allowance entrypoint. Module runtime pins include compiler metadata;
-refresh all consumers and the checked-in creation hex together when build inputs change.
+core through its test-only allowance entrypoint. Module runtime pins use the metadata-free Foundry build;
+refresh all current-source consumers and the checked-in creation hex together when build inputs change.
+T3 moves pause-timeout transitions into this pinned module to preserve engine runtime headroom.
+Historical deployment hashes stay in `config/deployments.json`; new source needs a new module deployment.
 
 ## App and registry
 

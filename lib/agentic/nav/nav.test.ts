@@ -1,3 +1,4 @@
+import { priceWad, valueToTick } from '../appraisal/report'
 import { expect, it, vi } from 'vitest'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -19,7 +20,12 @@ async function run(mutate?: (f: Awaited<ReturnType<typeof navFixture>>) => void,
   mutate?.(f)
   const root = await mkdtemp(join(tmpdir(), 'nav-test-')), store = new OpsStore(root)
   const client = { getBlock: vi.fn(async () => ({ hash: f.s.blockHash })), call: vi.fn(async () => ({})), readContract: vi.fn(async ({ functionName }: { functionName: string }) => ({ appraisalTick: f.s.appraisalTick, quoteIsCurrency0: true, decimals: 18, asset: fixturePolicy.wrapper, underlying: fixturePolicy.wrapper, totalSupply: BigInt(f.backing.supply), balanceOf: BigInt(f.backing.backing) })[functionName as 'decimals']) } as unknown as PublicClient
-  const result = await prepareNav(f.submission, f.s, policy, client, store, f.backing)
+  const tick = valueToTick(BigInt(f.submission.input.navPerUnit), f.s.assetDecimals, f.s.quoteDecimals, f.s.quoteIsCurrency0)
+  const signedAppraisal = { hook: f.s.hook, chainId: f.s.chainId, appraiser: f.s.owner, tick,
+    priceWad: String(priceWad(tick, f.s.assetDecimals, f.s.quoteDecimals, f.s.quoteIsCurrency0)),
+    timestamp: String(f.submission.input.asOf), validUntil: String(f.s.timestamp + 3600),
+    nonce: '0', sourceEpoch: '1', reportHash: f.submission.input.sourceHash, signature: '0x1234' }
+  const result = await prepareNav({ ...f.submission, signedAppraisal }, f.s, policy, client, store, f.backing)
   return { f, store, client, result, close: () => rm(root, { recursive: true, force: true }) }
 }
 it('accepted NAV is stored with source, simulated and prepared, never sent; replay refused', async () => {

@@ -47,7 +47,7 @@ export type LaunchProposal = z.infer<typeof LaunchProposalSchema>
 /** Derived only after validation; unresolved deployment addresses cannot be supplied by a model. */
 export function installerEnv(p: LaunchPackage) {
   if (p.engineKind === 'owned_pool') return {
-    RWA_OWNER: '<HUMAN_SUPPLIED>', RWA_KEEPER: '<HUMAN_SUPPLIED>', RWA_GUARDIAN: '<HUMAN_SUPPLIED>',
+    RWA_OWNER: '<HUMAN_SUPPLIED>', RWA_GUARDIAN: '<HUMAN_SUPPLIED>',
     RWA_PROPERTY: p.permissions.propertyToken, RWA_CHECKER: p.permissions.allowlistChecker,
     RWA_FACTORY: p.permissions.factory === 'create' ? '0x0000000000000000000000000000000000000000' : p.permissions.factory,
     RWA_ADAPTER: p.permissions.adapter === 'create' ? '0x0000000000000000000000000000000000000000' : p.permissions.adapter,

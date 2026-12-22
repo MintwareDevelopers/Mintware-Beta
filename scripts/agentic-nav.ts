@@ -19,5 +19,5 @@ if (!['pdf', 'csv'].includes(raw.kind)) throw Error('unsupported_document_format
 const fork = args[3] ? assertLocalForkRpc(args[3]) : undefined
 const client = rpcClient(84532, { fork })
 const snapshot = await readSnapshot(84532, ENGINE, { fork, client })
-const result = await prepareNav({ input: raw.report, bytes: await readFile(document), kind: raw.kind, meta: raw.meta, approval: raw.approval }, snapshot, NavPolicySchema.parse(raw.policy), client, new OpsStore(process.env.AGENTIC_SUPERVISOR_DIR ?? 'tmp/agentic-supervisor'))
+const result = await prepareNav({ signedAppraisal: raw.onchain, input: raw.report, bytes: await readFile(document), kind: raw.kind, meta: raw.meta, approval: raw.approval }, snapshot, NavPolicySchema.parse(raw.policy), client, new OpsStore(process.env.AGENTIC_SUPERVISOR_DIR ?? 'tmp/agentic-supervisor'))
 console.log(JSON.stringify(result, null, 2))

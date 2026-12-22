@@ -1,7 +1,6 @@
 import { parseAbi, type Address, type PublicClient } from 'viem'
 
 export const liquidHookAbi = parseAbi([
-  'function mode() view returns (uint8)',
   'function poolId() view returns (bytes32)',
   'function poolManager() view returns (address)',
   'function liquidMark() view returns (address)',
@@ -21,7 +20,6 @@ export type LiquidFeeState = {
 export async function readLiquidFeeState(client: PublicClient, hook: Address, block: bigint, from: bigint): Promise<LiquidFeeState> {
   if (from < 0n || from > block) throw Error('invalid_liquid_log_window')
   const common = { address: hook, abi: liquidHookAbi, blockNumber: block }
-  if (await client.readContract({ ...common, functionName: 'mode' }) !== 1) throw Error('not_liquid_hook')
   const [c, a, b, eta, paused] = await Promise.all([
     client.readContract({ ...common, functionName: 'liquidConfig' }),
     client.readContract({ ...common, functionName: 'liquidFeeState', args: [true] }),

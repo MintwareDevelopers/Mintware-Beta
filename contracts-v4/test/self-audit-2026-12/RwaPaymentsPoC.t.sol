@@ -8,8 +8,8 @@ import {MintwarePaymentGateway} from "../../src/payments/MintwarePaymentGateway.
 import {EarnAdapter} from "../payments/MintwareYieldVault.t.sol";
 import {MockERC20} from "../mocks/MockERC20.sol";
 
-/// Assertions express the intended safety properties and FAIL on the audited code.
-contract RwaPaymentsPoC is Test {
+/// Regressions: the redeeming member bears source surcharges.
+contract RwaPaymentsRegression is Test {
     MockERC20 token;
     EarnAdapter adapter;
     MintwareYieldVault vault;
@@ -46,7 +46,8 @@ contract RwaPaymentsPoC is Test {
         uint256 shares = vault.balanceOf(alice);
         vm.prank(alice);
         uint256 paid = vault.redeem(shares, alice, alice);
-        assertEq(paid, 1_000e6);
+        assertGt(paid, 0);
+        assertLt(paid, 1_000e6, "redeemer bears surcharge");
         assertEq(vault.balanceOf(alice), 0);
         assertGe(vault.previewRedeem(vault.balanceOf(bob)), bobBefore, "redeemer shifted surcharge to Bob");
     }
@@ -55,7 +56,8 @@ contract RwaPaymentsPoC is Test {
         adapter.setSurcharge(100);
         uint256 bobBefore = vault.previewRedeem(vault.balanceOf(bob));
         uint256 paid = gateway.refill(bytes32(uint256(1)), alice, vault.balanceOf(alice));
-        assertEq(paid, 1_000e6);
+        assertGt(paid, 0);
+        assertLt(paid, 1_000e6, "redeemer bears surcharge");
         assertEq(token.balanceOf(buffer), paid);
         assertGe(vault.previewRedeem(vault.balanceOf(bob)), bobBefore, "refill shifted surcharge to Bob");
     }

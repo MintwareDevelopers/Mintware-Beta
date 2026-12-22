@@ -4,13 +4,13 @@
 //
 //   node --env-file=<Privy env file> scripts/ops/launch-market-opening.mjs --terms config/openings/<slug>.json
 //   ... add --broadcast to install it on the TEST network; without it, it checks only and sends nothing.
-//   ... add --finish <opening address> once the issuer has committed its tokens.
+//   ... add --finish <opening> --adapters <idle0>,<idle1> once the issuer has committed its tokens (start prints it).
 //
 // Needs PRIVY_APP_ID, PRIVY_APP_SECRET and <SEAT>_ORACLE_PRIVY_{ADDRESS,WALLET_ID} (LAUNCH_SEAT, default RWA: the
-// seat that holds Base test ETH). The seat is the opening's admin only. The terms file names the team: the issuer's
+// seat that holds Base test ETH), and OPENING_LIFECYCLE_MODULE (required; no default). The seat is the opening's admin only. The terms file names the team: the issuer's
 // own wallet, which alone commits the tokens and alone gets them back or its locked share. When the team is the seat
 // itself (the testnet example, the default with no --terms) the whole install runs at once; otherwise it runs in two
-// parts around the issuer's commit: start (opening + hook), then --finish (engine + binding).
+// parts around the issuer's commit: start (idle adapters, opening, hook), then --finish (engine + binding).
 // forge simulates each part against the live chain and writes its steps; each is then checked, signed and
 // confirmed in order. The first problem stops everything. Afterwards it prints the config rows to add, so the page
 // and the agents pick the opening up. Pattern: scripts/ops/launch-lending-market.mjs.
@@ -21,9 +21,12 @@ import { createPublicClient, getAddress, http, isAddress, keccak256, parseAbi, p
 const arg = (name) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined }
 const BROADCAST = process.argv.includes('--broadcast')
 const FINISH = arg('--finish')
+const ADAPTERS = (arg('--adapters') ?? '').split(',').filter(Boolean)
 const die = (m) => { console.error(`✗ ${m}`); process.exit(1) }
 const RPC = 'https://base-sepolia-rpc.publicnode.com'
 const ROOT = new URL('../..', import.meta.url).pathname
+const module = process.env.OPENING_LIFECYCLE_MODULE?.trim()
+if (!module || !/^0x[0-9a-fA-F]{40}$/.test(module)) die('OPENING_LIFECYCLE_MODULE must be an explicit lifecycle module address')
 const seat = process.env.LAUNCH_SEAT ?? 'RWA'
 const owner = process.env[`${seat}_ORACLE_PRIVY_ADDRESS`]?.trim()
 const walletId = process.env[`${seat}_ORACLE_PRIVY_WALLET_ID`]?.trim()
@@ -51,6 +54,7 @@ if (Number(T.minFillUsdc) > capUsdc) die(`the minimum ($${T.minFillUsdc}) is abo
 const sameSeat = team.toLowerCase() === owner.toLowerCase()
 const stage = FINISH ? 'finish' : sameSeat ? 'all' : 'start'
 if (FINISH && !isAddress(FINISH)) die('--finish needs the opening address')
+if (FINISH && (ADAPTERS.length !== 2 || !ADAPTERS.every((a) => isAddress(a)))) die('--finish needs --adapters <idle0>,<idle1> from the start run')
 const TERMS = {
   OPENING_TEAM: team,
   ...(T.token ? { OPENING_TOKEN: getAddress(T.token) } : { OPENING_TOKEN_NAME: `${T.name} (test)`, OPENING_TOKEN_SYMBOL: T.symbol }),
@@ -61,7 +65,7 @@ const TERMS = {
   OPENING_WINDOW_SECONDS: String(T.windowDays * 86400),
   OPENING_LOCK_SECONDS: String(T.lockDays * 86400),
   OPENING_STAGE: stage,
-  ...(FINISH ? { OPENING_ADDRESS: getAddress(FINISH) } : {}),
+  ...(FINISH ? { OPENING_ADDRESS: getAddress(FINISH), OPENING_ADAPTER0: getAddress(ADAPTERS[0]), OPENING_ADAPTER1: getAddress(ADAPTERS[1]) } : {}),
 }
 console.log(`· ${T.name}: ${T.teamTokens} ${T.symbol} at $${T.priceUsdc} (about $${capUsdc.toFixed(2)} can pair), opens at $${T.minFillUsdc}, $${T.walletCapUsdc} per wallet, ${T.windowDays} days to pair, team locked ${T.lockDays} days`)
 console.log(`· team ${team}${sameSeat ? ' (the seat itself: example install)' : ' (the issuer)'}; stage: ${stage}`)
@@ -71,7 +75,7 @@ if (await pub.getChainId() !== 84532) die('not the Base test network')
 console.log(`· Base test network, signing as ${owner} (Privy ${seat} seat)`)
 
 // 1. Simulate everything against the current chain. forge is never given a key and never broadcasts.
-const env = { PATH: `${process.env.HOME}/.foundry/bin:${process.env.PATH}`, HOME: process.env.HOME, OPENING_OWNER: owner, OPENING_GUARDIAN: owner, ...TERMS }
+const env = { PATH: `${process.env.HOME}/.foundry/bin:${process.env.PATH}`, HOME: process.env.HOME, OPENING_OWNER: owner, OPENING_GUARDIAN: owner, OPENING_LIFECYCLE_MODULE: module, ...TERMS }
 const sim = spawnSync('forge', ['script', 'contracts-v4/script/DeployMarketOpening.s.sol:DeployMarketOpening', '--rpc-url', RPC, '--sender', owner], { cwd: ROOT, env, encoding: 'utf8', maxBuffer: 64e6 })
 const out = `${sim.stdout}${sim.stderr}`
 if (sim.status !== 0 || !out.includes('LAUNCH_OK')) die(`the check failed, nothing was sent\n${out.split('\n').slice(-15).join('\n')}`)
@@ -158,8 +162,8 @@ const block = first ?? Number(await pub.getBlockNumber())
 const row = async (address, note) => ({ address: getAddress(address), runtimeCodeHash: keccak256(await pub.getCode({ address })), chainId: 84532,
   status: 'testnet, internal-audit-only', deployBlock: block, note })
 const key = T.slug.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join('')
-const parts = stage === 'start' ? { Opening: said.opening, Hook: said.hook, Token: said.token }
-  : stage === 'finish' ? { Engine: said.engine, IdleAdapter0: said.idle0, IdleAdapter1: said.idle1 }
+const parts = stage === 'start' ? { Opening: said.opening, Hook: said.hook, Token: said.token, IdleAdapter0: said.idle0, IdleAdapter1: said.idle1 }
+  : stage === 'finish' ? { Engine: said.engine }
   : { Opening: said.opening, Hook: said.hook, Token: said.token, Engine: said.engine, IdleAdapter0: said.idle0, IdleAdapter1: said.idle1 }
 const deployRows = {}
 for (const [name, address] of Object.entries(parts)) deployRows[`MarketOpening_${key}_${name}`] = await row(address, `${T.name} market opening, team ${team}.`)
@@ -172,7 +176,7 @@ if (stage === 'start') {
   console.log(`\n✓ OPENING CREATED. Next, the issuer commits its ${T.teamTokens} ${T.symbol} from ${team}:`)
   console.log(`  add the rows above and deploy, then the issuer opens /app/openings/${T.slug} with that wallet and presses "Put up your tokens".`)
   console.log(`  Pairing closes ${new Date(Number(closesAt) * 1000).toISOString()} whether or not it has committed, so it should commit soon.`)
-  console.log(`  Then run this again with --finish ${said.opening}`)
+  console.log(`  Then run this again with --finish ${said.opening} --adapters ${said.idle0},${said.idle1}`)
 } else {
   console.log(`\n✓ READY FOR PAIRING: cap $${(Number(cap) / 1e6).toFixed(2)}, closes ${new Date(Number(closesAt) * 1000).toISOString()}`)
   console.log(`  opening ${said.opening}\n  engine  ${said.engine}\n  steps   ${log}`)

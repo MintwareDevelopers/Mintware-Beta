@@ -3,19 +3,7 @@
 // weighting. ONE home for (a) the percentile → multiplier BANDING and (b) a
 // fresh per-wallet Attribution percentile read.
 //
-// Two callers share this, so the logic lives in exactly one place (no drift):
-//   • the standalone manual-trigger route GET /api/vault/attribution-snapshot,
-//     which oracle-signs an AttributionSnapshot for the FeeVault weighting path;
-//   • the SCHEDULED vault-weighted-epoch-close cron, which folds this snapshot
-//     inline (fresh, in-process) BEFORE it computes the weighted allocation —
-//     so the weighted-epoch reward multipliers are never stale and no extra
-//     Vercel-Hobby cron slot is needed.
-//
-// `getAttributionPercentile` does NOT swallow source errors: it returns the
-// percentile (or 0 when the score has no percentile) and otherwise throws, so
-// each caller keeps its OWN error posture — the route treats a miss as non-fatal
-// (→ 0), while the weighted-epoch closer's C9 guard fail-closes (skips the epoch)
-// when any wallet's score is unavailable.
+// Used by GET /api/vault/attribution-snapshot. Source errors propagate to the caller.
 // =============================================================================
 
 import { getServerLegacyScore } from '@/lib/attribution/serverScore'

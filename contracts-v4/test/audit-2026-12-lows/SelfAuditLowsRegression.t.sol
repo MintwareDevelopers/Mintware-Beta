@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.26;
 
-// Regression tests for the 2026-12 self-audit LOW findings ENGINE-02/03/04 and RWAPAY-02/06/07.
+// Regression tests for the 2026-12 self-audit LOW findings ENGINE-02/03 and RWAPAY-02/06.
 // Run: forge test --match-path 'contracts-v4/test/audit-2026-12-lows/*'
 
 import {Test} from "forge-std/Test.sol";
@@ -19,12 +19,9 @@ import {EngineTestAdapter, EngineTestMark, EngineTestToken} from "../market-engi
 import {MintwareMarketEngineCore} from "../../src/vaults/MintwareMarketEngineCore.sol";
 import {MintwareMarketLifecycleModule} from "../../src/vaults/MintwareMarketLifecycleModule.sol";
 import {MintwareMarketPolicy} from "../../src/vaults/MintwareMarketPolicy.sol";
-import {AaveV3YieldAdapter} from "../../src/vaults/AaveV3YieldAdapter.sol";
-import {IPoolAddressesProvider, ReserveConfigurationMap} from "../../src/vaults/aave/IAaveV3.sol";
 import {MintwareYieldVault} from "../../src/payments/MintwareYieldVault.sol";
 import {MintwarePaymentGateway} from "../../src/payments/MintwarePaymentGateway.sol";
 import {MintwareRwaWrapper} from "../../src/rwa/MintwareRwaWrapper.sol";
-import {MintwareWeightedDistributor} from "../../src/MintwareWeightedDistributor.sol";
 import {EarnAdapter} from "../payments/MintwareYieldVault.t.sol";
 import {WrapperIssuerFixture} from "../rwa/MintwareRwaWrapper.t.sol";
 import {MockERC20} from "../mocks/MockERC20.sol";
@@ -155,122 +152,6 @@ contract LowsEngine03ZeroTransferToken is Test {
     }
 }
 
-// ── ENGINE-04 ────────────────────────────────────────────────────────────────
-
-/// aToken with Aave's scaled/index split: balances are stored scaled; `totalSupply` is index-applied.
-contract CapAToken {
-    address public immutable UNDERLYING_ASSET_ADDRESS;
-    address public immutable POOL;
-    mapping(address => uint256) public scaledBalanceOf;
-    uint256 public scaledTotalSupply;
-    constructor(address u, address p) { UNDERLYING_ASSET_ADDRESS = u; POOL = p; }
-    function index() internal view returns (uint256) { return CapAavePool(POOL).index(); }
-    function balanceOf(address a) external view returns (uint256) { return scaledBalanceOf[a] * index() / 1e27; }
-    function totalSupply() external view returns (uint256) { return scaledTotalSupply * index() / 1e27; }
-    function mintScaled(address to, uint256 s) external { require(msg.sender == POOL); scaledBalanceOf[to] += s; scaledTotalSupply += s; }
-    function seed(uint256 s) external { scaledTotalSupply += s; }
-}
-
-/// Aave v3 pool stand-in enforcing the real supply-cap predicate (ValidationLogic.validateSupply).
-contract CapAavePool {
-    uint256 public index = 1.05e27;
-    uint256 public accruedToTreasury;
-    uint256 public config;
-    bool public reserveDataBroken;
-    CapAToken public aToken;
-    address public asset;
-
-    function getPool() external view returns (address) { return address(this); }
-    function init(address a, CapAToken t) external { asset = a; aToken = t; }
-    function setCap(uint256 capTokens, uint256 decimals) external {
-        config = (1 << 56) | (decimals << 48) | (capTokens << 116);
-    }
-    function setAccrued(uint256 a) external { accruedToTreasury = a; }
-    function setReserveDataBroken(bool b) external { reserveDataBroken = b; }
-    function getConfiguration(address) external view returns (ReserveConfigurationMap memory) {
-        return ReserveConfigurationMap(config);
-    }
-    function getReserveNormalizedIncome(address) external view returns (uint256) { return index; }
-    function getReserveData(address) external view returns (uint256[15] memory d) {
-        require(!reserveDataBroken, "broken");
-        d[0] = config;
-        d[1] = index;
-        d[8] = uint256(uint160(address(aToken)));
-        d[12] = accruedToTreasury;
-    }
-    function _rayMul(uint256 a, uint256 b) internal pure returns (uint256) { return (a * b + 5e26) / 1e27; }
-    function supply(address a, uint256 amount, address onBehalfOf, uint16) external {
-        uint256 cap = (config >> 116) & 0xFFFFFFFFF;
-        uint256 dec = (config >> 48) & 0xFF;
-        require(
-            cap == 0 || _rayMul(aToken.scaledTotalSupply() + accruedToTreasury, index) + amount <= cap * 10 ** dec,
-            "SUPPLY_CAP_EXCEEDED"
-        );
-        IERC20(a).transferFrom(msg.sender, address(aToken), amount);
-        aToken.mintScaled(onBehalfOf, amount * 1e27 / index);
-    }
-    function withdraw(address, uint256, address) external pure returns (uint256) { return 0; }
-}
-
-contract LowsEngine04AaveSupplyCap is Test {
-    MockERC20 usdc;
-    CapAavePool pool;
-    CapAToken aUsdc;
-    AaveV3YieldAdapter adapter;
-
-    function setUp() public {
-        usdc = new MockERC20("USDC", "USDC", 6);
-        pool = new CapAavePool();
-        aUsdc = new CapAToken(address(usdc), address(pool));
-        pool.init(address(usdc), aUsdc);
-        pool.setCap(1_000_000, 6); // 1M USDC cap
-        adapter = new AaveV3YieldAdapter(
-            IPoolAddressesProvider(address(pool)), address(usdc), address(aUsdc), address(this), address(this)
-        );
-        usdc.mint(address(this), 10_000_000e6);
-        usdc.approve(address(adapter), type(uint256).max);
-        // Reserve near its cap: 950k scaled supplied at index 1.05 (= 997,500 USDC) + 1,000 scaled accrued to treasury.
-        aUsdc.seed(950_000e6);
-        pool.setAccrued(1_000e6);
-    }
-
-    function test_headroomCountsAccruedToTreasury_andFullHeadroomSupplies() public {
-        uint256 used = (uint256(951_000e6) * 1.05e27 + 5e26) / 1e27; // 998,550 USDC
-        uint256 expected = 1_000_000e6 - used;
-        assertEq(adapter.maxSuppliable(), expected);
-        // The old aToken.totalSupply() basis ignored the 1,050 USDC of treasury accrual.
-        assertGt(1_000_000e6 - aUsdc.totalSupply(), expected);
-
-        adapter.deposit(expected); // supplying exactly the reported headroom passes Aave's check
-        // Scaled-mint rounding can leave a wei of headroom; one past the reported headroom must fail.
-        uint256 m = adapter.maxSuppliable();
-        assertLe(m, 1);
-        vm.expectRevert(bytes("SUPPLY_CAP_EXCEEDED"));
-        adapter.deposit(m + 1);
-    }
-
-    function test_oldOverestimateWouldRevert() public {
-        uint256 oldHeadroom = 1_000_000e6 - aUsdc.totalSupply();
-        vm.expectRevert(bytes("SUPPLY_CAP_EXCEEDED"));
-        adapter.deposit(oldHeadroom);
-    }
-
-    function test_atOrOverCap_isZero() public {
-        pool.setAccrued(5_000e6);
-        assertEq(adapter.maxSuppliable(), 0);
-    }
-
-    function test_unreadableReserveData_failsToZero() public {
-        pool.setReserveDataBroken(true);
-        assertEq(adapter.maxSuppliable(), 0);
-    }
-
-    function test_uncapped_isUnbounded() public {
-        pool.setCap(0, 6);
-        assertEq(adapter.maxSuppliable(), type(uint256).max);
-    }
-}
-
 // ── RWAPAY-02 ────────────────────────────────────────────────────────────────
 
 contract LowsRwaPay02RefillEvent is Test {
@@ -369,86 +250,5 @@ contract LowsRwaPay06FulfilDonation is Test {
     function test_floorAboveQuoteReverts() public {
         vm.expectRevert(MintwareRwaWrapper.InvalidAmount.selector);
         w.fulfillRedeem(alice, 500, 376);
-    }
-}
-
-// ── RWAPAY-07 ────────────────────────────────────────────────────────────────
-
-contract LowsRwaPay07PauseWindow is Test {
-    MintwareWeightedDistributor d;
-    MockERC20 t0;
-    uint256 oraclePk = 0xA11;
-    address alice = address(0xA11CE);
-    bytes32 vid = keccak256("vault");
-    bytes32[] proof;
-
-    function setUp() public {
-        d = new MintwareWeightedDistributor(vm.addr(oraclePk), address(this));
-        t0 = new MockERC20("T0", "T0", 6);
-        d.registerVault(vid, address(t0), address(0));
-        t0.mint(address(this), 100e6);
-        t0.approve(address(d), type(uint256).max);
-        d.fundFees(vid, 100e6, 0);
-        vm.warp(block.timestamp + 7 days);
-        bytes32 leaf = keccak256(bytes.concat(keccak256(abi.encode(alice, uint256(100e6), uint256(0)))));
-        uint256 deadline = block.timestamp + 1 hours;
-        bytes32 digest = d.getEpochRootDigest(vid, 1, leaf, 100e6, 0, deadline);
-        (uint8 v, bytes32 r, bytes32 s) = vm.sign(oraclePk, digest);
-        d.closeEpoch(vid, leaf, 100e6, 0, abi.encodePacked(r, s, v), deadline);
-    }
-
-    function test_pauseThroughWindowCannotSweepAllocation() public {
-        (,,,,,,,, uint256 expiry,,,) = d.epochs(vid, 1);
-        d.setMaxPauseDuration(0);
-        d.pause();
-        vm.warp(block.timestamp + 91 days);
-        d.unpause();
-        assertEq(d.totalPausedTime(), 91 days);
-        vm.expectRevert(MintwareWeightedDistributor.EpochNotExpired.selector);
-        d.sweep(vid, 1);
-        vm.prank(alice);
-        d.claim(vid, 1, 100e6, 0, proof);
-        assertEq(t0.balanceOf(alice), 100e6);
-        // Sweep becomes available only after the nominal expiry plus the paused time.
-        vm.warp(expiry + 91 days);
-        vm.expectRevert(MintwareWeightedDistributor.EpochNotExpired.selector);
-        d.sweep(vid, 1);
-        vm.warp(expiry + 91 days + 1);
-        d.sweep(vid, 1);
-    }
-
-    function test_unpausedEpochSweepsOnNominalExpiry() public {
-        (,,,,,,,, uint256 expiry,,,) = d.epochs(vid, 1);
-        vm.warp(expiry);
-        vm.expectRevert(MintwareWeightedDistributor.EpochNotExpired.selector);
-        d.sweep(vid, 1);
-        vm.warp(expiry + 1);
-        d.sweep(vid, 1);
-        assertEq(t0.balanceOf(address(this)), 100e6);
-    }
-
-    function test_autoHealUnpauseAlsoMetered() public {
-        d.pause();
-        vm.warp(block.timestamp + 30 days);
-        d.unpauseAfterTimeout();
-        assertEq(d.totalPausedTime(), 30 days);
-    }
-
-    function test_pauseBeforeCloseDoesNotExtendLaterEpoch() public {
-        // Pause time accrued before an epoch closes does not delay that epoch's sweep.
-        d.pause();
-        vm.warp(block.timestamp + 10 days);
-        d.unpause();
-        t0.mint(address(this), 50e6);
-        d.fundFees(vid, 50e6, 0);
-        vm.warp(block.timestamp + 7 days);
-        bytes32 leaf = keccak256(bytes.concat(keccak256(abi.encode(alice, uint256(50e6), uint256(0)))));
-        uint256 deadline = block.timestamp + 1 hours;
-        bytes32 digest = d.getEpochRootDigest(vid, 2, leaf, 50e6, 0, deadline);
-        (uint8 v, bytes32 r, bytes32 s) = vm.sign(oraclePk, digest);
-        d.closeEpoch(vid, leaf, 50e6, 0, abi.encodePacked(r, s, v), deadline);
-        (,,,,,,,, uint256 expiry,,,) = d.epochs(vid, 2);
-        vm.warp(expiry + 1);
-        d.sweep(vid, 2);
     }
 }

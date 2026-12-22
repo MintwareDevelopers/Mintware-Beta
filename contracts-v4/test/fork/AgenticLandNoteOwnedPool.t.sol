@@ -75,7 +75,7 @@ contract AgenticLandNoteOwnedPoolTest is AgenticLandInstallHarness {
         uint64 observed=uint64(json.readUint(".package.initialAppraisal.observedAt"));
         // Replay the dated synthetic dossier; no claim that its appraisal is current on a live chain.
         vm.warp(uint256(observed)+7200);
-        (engine,hook)=install(Install(address(this),address(this),address(this),address(property),address(checker),address(factory),address(adapter),
+        (engine,hook)=install(Install(address(this),address(this),address(property),address(checker),address(factory),address(adapter),
             deployCode("MintwareMarketLifecycleModule.sol:MintwareMarketLifecycleModule"),initialTick,observed,json.readBytes32(".package.initialAppraisal.reportHash")));
         (Currency c0,Currency c1,uint24 fee,int24 spacing,IHooks hooks)=engine.poolKey();key=PoolKey(c0,c1,fee,spacing,hooks);
         idle0=MintwareIdleYieldAdapter(address(engine.adapter0())); idle1=MintwareIdleYieldAdapter(address(engine.adapter1()));
@@ -147,7 +147,7 @@ contract AgenticLandNoteOwnedPoolTest is AgenticLandInstallHarness {
         vm.warp(vm.getBlockTimestamp()+1 hours);
         bytes32 report=json.readBytes32(".dossier.evidence[1].contentHash");
         assertEq(report,sha256(bytes(json.readString(".reportText"))));
-        // Keeper submission gate checks published evidence; the hook itself only checks nonzero hashes.
+        // Keeper submission gate checks published evidence; the hook authenticates the test ERC-1271 appraiser.
         vm.expectRevert("published report hash");this.postReviewed(initialTick+1,bytes32(uint256(1)));
         this.postReviewed(initialTick+500,report);assertEq(hook.appraisalTick(),initialTick+500);
         vm.warp(vm.getBlockTimestamp()+1 hours);
@@ -156,7 +156,7 @@ contract AgenticLandNoteOwnedPoolTest is AgenticLandInstallHarness {
     function postReviewed(int24 tick,bytes32 report) external {
         require(msg.sender==address(this),"test only");
         require(report==json.readBytes32(".dossier.evidence[1].contentHash"),"published report hash");
-        hook.postAppraisal(tick,uint64(vm.getBlockTimestamp()),report);
+        hook.postAppraisal(tick,uint64(vm.getBlockTimestamp()),report,uint64(vm.getBlockTimestamp()+packageConfig().maxAppraisalAge),vm.getBlockTimestamp(),"");
     }
     function test_wrongSideOutsideSpecBandReverts() public { _seed();int24 beforeTick=_tick();_expectBandRefusal(true,100_000e18);assertEq(_tick(),beforeTick); }
     function test_staleBlocksRiskButGraceExitWorks() public {
@@ -170,7 +170,7 @@ contract AgenticLandNoteOwnedPoolTest is AgenticLandInstallHarness {
         assertEq(burned,shares);assertGt(a,0);assertGt(b,0);
     }
     function test_installedPackageAndPrice() public view {
-        assertEq(hook.keeper(),address(this));assertEq(hook.maxExitMarkAge(),packageConfig().maxAppraisalAge+packageConfig().oracleGraceSecs);
+        assertEq(hook.maxExitMarkAge(),packageConfig().maxAppraisalAge+packageConfig().oracleGraceSecs);
         (uint256 price,uint64 observed)=hook.latestMark();assertApproxEqRel(price,vm.parseUint(json.readString(".package.initialAppraisal.priceQuoteAtomic"))*1e12,0.0061e18);
         assertEq(observed,json.readUint(".package.initialAppraisal.observedAt"));assertEq(factory.verifiedPermissionsAdapterOf(address(adapter)),address(property));
     }

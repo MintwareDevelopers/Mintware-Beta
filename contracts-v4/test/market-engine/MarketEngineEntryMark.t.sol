@@ -59,12 +59,18 @@ contract MarketEngineEntryMarkTest is MarketEngineFixture {
         assertGe(_markValue(a0, a1, 0.953e18) + 1e6, _markValue(100e18, 100e18, 0.953e18), "holder diluted at mark");
     }
 
-    function test_markEqualsSpot_entryUnchanged() public {
+    function test_markEqualsSpot_entryFavorsExistingHolders() public {
         _deposit(alice, 100e18, 100e18);
         _deployBand();
         uint256 supply = engine.totalSupply();
         uint256 nav = engine.totalNav();
         uint256 s = _deposit(bob, 50e18, 50e18);
-        assertApproxEqAbs(s, supply * 100e18 / nav, 1, "fair entry when mark == spot");
+        assertGt(s, 0);
+        assertLt(s, supply * 100e18 / nav, "entry rounding belongs to existing holders");
+        assertGe(engine.totalNav() * supply, nav * engine.totalSupply(), "existing holders are not diluted");
+        vm.prank(bob);
+        (uint256 burned, uint256 out0, uint256 out1) = engine.withdraw(s, bob, 0, 0);
+        assertEq(burned, s);
+        assertLe(out0 + out1, 100e18, "no round-trip gain at unchanged spot");
     }
 }

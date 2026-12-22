@@ -33,13 +33,7 @@ export function decide(
     snapshot.hook.toLowerCase() !== HOOK.toLowerCase()
   )
     return result('binding_changed')
-  if (snapshot.keeper.toLowerCase() !== validatedPolicy.expectedKeeper.toLowerCase())
-    return result('keeper_mismatch')
-  if (
-    snapshot.pendingConfigEta ||
-    snapshot.pendingKeeperEta ||
-    !/^0x0{40}$/i.test(snapshot.pendingKeeper)
-  )
+  if (snapshot.pendingConfigEta)
     return result('pending_timelock')
   if (!snapshot.hasAppraisal) return result('initial_appraisal_requires_owner')
   if (

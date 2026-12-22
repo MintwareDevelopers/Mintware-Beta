@@ -1,5 +1,7 @@
 # Mintware — Go-Live Audit
 
+> Historical document: the weighted distributor and its exclusive app path were archived in T1 (2026-12-19). Deployment, cron and signer setup instructions for that path no longer apply. See [the current pre-audit plan](contracts-pre-audit-plan.md).
+
 **Date: 2026-08-07. Scope: the whole platform (contracts, oracle, backend, frontend, copy, ops)
 assessed for launch readiness.** Consolidates this session's oracle audit, core-loop reality check,
 API-security scan, and dedicated frontend/UX + copy/legal deep-dives into one authoritative view.
