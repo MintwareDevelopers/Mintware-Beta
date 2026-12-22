@@ -19,7 +19,7 @@ import { OPENING_ABI, type OpeningLive } from '@/lib/openings/read'
 import type { Opening } from '@/lib/openings/openings'
 
 const RPC = 'https://base-sepolia-rpc.publicnode.com'
-const ERC20 = parseAbi(['function approve(address,uint256) returns (bool)'])
+const ERC20 = parseAbi(['function approve(address,uint256) returns (bool)', 'function allowance(address,address) view returns (uint256)'])
 const ENGINE = [...MARKET_ENGINE_ABI, ...ENGINE_ERRORS] as const
 export type { TakeOutQuote }
 export type OpeningStep = 'idle' | 'switch' | 'approve' | 'wallet' | 'sending' | 'done' | 'problem' | 'late'
@@ -139,6 +139,24 @@ export function useOpening(o: Opening, pollMs = 12_000) {
     })
   }
 
+  /** The team puts up its tokens: approve exactly the opening's amount, then commit. Only the team's wallet can. */
+  async function commit() {
+    if (!ready() || !o.live || !live) return
+    await send(async ({ signer, pub }) => {
+      const need = BigInt(live.teamTokens)
+      const allowed = await pub.readContract({ address: live.token, abi: ERC20, functionName: 'allowance', args: [address as Hex, o.live!.opening] }) as bigint
+      if (allowed < need) {
+        setStep('approve')
+        const a = await signer.writeContract({ address: live.token, abi: ERC20, functionName: 'approve', args: [o.live!.opening, need] })
+        const rc = await pub.waitForTransactionReceipt({ hash: a })
+        if (rc.status !== 'success') throw new RevertedError()
+        setStep('wallet')
+      }
+      await pub.simulateContract({ account: address as Hex, address: o.live!.opening, abi: OPENING_ABI, functionName: 'commit' })
+      return signer.writeContract({ address: o.live!.opening, abi: OPENING_ABI, functionName: 'commit' })
+    })
+  }
+
   /** The team's settlement: its tokens back if it didn't open, or its locked shares once the lock ends. */
   async function claimTeam() {
     if (!ready() || !o.live) return
@@ -170,5 +188,5 @@ export function useOpening(o: Opening, pollMs = 12_000) {
   }
 
   const busy = ['switch', 'approve', 'wallet', 'sending'].includes(step)
-  return { live, failed, step, busy, problem, hash, address, isConnected, pair, close, claim, claimTeam, quoteTakeOut, takeOut, reload: load }
+  return { live, failed, step, busy, problem, hash, address, isConnected, pair, close, claim, commit, claimTeam, quoteTakeOut, takeOut, reload: load }
 }

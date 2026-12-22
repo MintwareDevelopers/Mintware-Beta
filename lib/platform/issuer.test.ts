@@ -20,6 +20,15 @@ describe('an issuer team’s to-do for its opening', () => {
     expect(todo({}, {}, 0, 0n, null)).toBeNull()
     expect(todo({}, { committed: false })).toBeNull()
   })
+  it('before pairing: the team puts up its tokens, then waits while Mintware connects the market', () => {
+    const v = { ...view, phase: 'upcoming' as const }
+    const ask = openingTeamTodo(v, { ...live({ committed: false }), phase: 'created' }, TEAM, 0n, 0)!
+    expect(ask).toMatchObject({ title: 'Put up your tokens to start the opening', action: 'commit' })
+    expect(ask.detail).toContain('1,000 tokens')
+    expect(ask.detail).toContain('25 Dec 2026')
+    expect(openingTeamTodo(v, { ...live({ committed: false }), phase: 'created' }, OTHER, 0n, 0)).toBeNull()
+    expect(openingTeamTodo(v, { ...live(), phase: 'committed' }, TEAM, 0n, 0)).toMatchObject({ title: 'Your tokens are in', waiting: true })
+  })
   it('while pairing: waiting, with what happens either way', () => {
     const t = todo({})!
     expect(t).toMatchObject({ title: 'Pairing is open until 25 Dec 2026', waiting: true })
@@ -45,7 +54,8 @@ describe('an issuer team’s to-do for its opening', () => {
   })
   it('never uses the banned words', () => {
     const all = [todo({}), todo({ matched: 25 }), todo({ due: true }), todo({ due: true, matched: 25 }), todo({ phase: 'missed' }),
-      todo({ phase: 'opened' }), todo({ phase: 'opened' }, {}, UNLOCK), todo({ phase: 'opened' }, { settled: true }, UNLOCK, 1n)]
+      todo({ phase: 'opened' }), todo({ phase: 'opened' }, {}, UNLOCK), todo({ phase: 'opened' }, { settled: true }, UNLOCK, 1n),
+      openingTeamTodo(view, { ...live(), phase: 'created' }, TEAM, 0n, 0), openingTeamTodo(view, { ...live(), phase: 'committed' }, TEAM, 0n, 0)]
     for (const t of all) expect(`${t!.title} ${t!.detail}`).not.toMatch(/invest|deposit|savings|guarantee|APY/i)
   })
 })

@@ -10,7 +10,7 @@ export type IssuerTodo = {
   /** What it means for the team, with its numbers. */
   detail: string
   /** Something the team can do now, if anything. */
-  action?: 'close' | 'claim_team' | 'take_out'
+  action?: 'commit' | 'close' | 'claim_team' | 'take_out'
   /** Waiting on a date rather than on the team. */
   waiting?: boolean
 }
@@ -20,8 +20,19 @@ const whole = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 
 const day = (t: number) => new Date(t * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 
 /** Null when this wallet isn't the opening's team. `held` is the team's market shares already in its wallet. */
-export function openingTeamTodo(v: OpeningView, l: Pick<OpeningLive, 'team' | 'unlocksAt'>, wallet: string | undefined, held: bigint, now: number): IssuerTodo | null {
-  if (!wallet || wallet.toLowerCase() !== l.team.address.toLowerCase() || !l.team.committed) return null
+export function openingTeamTodo(v: OpeningView, l: Pick<OpeningLive, 'team' | 'unlocksAt'> & Partial<Pick<OpeningLive, 'phase'>>, wallet: string | undefined, held: bigint, now: number): IssuerTodo | null {
+  if (!wallet || wallet.toLowerCase() !== l.team.address.toLowerCase()) return null
+  if (l.phase === 'created') return {
+    title: 'Put up your tokens to start the opening',
+    detail: `Your ${whole(v.teamTokens)} tokens go into the opening at your price. Pairing can’t start until you do, and it closes on ${v.closesOn} either way. If it doesn’t reach ${money(v.minFill)}, you get them all back.`,
+    action: 'commit',
+  }
+  if (l.phase === 'committed') return {
+    title: 'Your tokens are in',
+    detail: 'Mintware is connecting the market. Pairing opens as soon as that’s done; nothing else is needed from you.',
+    waiting: true,
+  }
+  if (!l.team.committed) return null
   const willOpen = v.matched >= v.minFill
 
   if (v.phase === 'open' && !v.due) return {

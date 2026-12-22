@@ -14,10 +14,13 @@ import {MintwareOpeningHook} from "../src/opening/MintwareOpeningHook.sol";
 import {MintwareOpeningMarketEngine} from "../src/opening/MintwareOpeningMarketEngine.sol";
 import {OpeningTestToken} from "./lib/OpeningTestToken.sol";
 
-/// @notice Installs one market opening on Base Sepolia: example token (optional), opening, hook, team commit,
+/// @notice Installs one market opening on Base Sepolia: token (optional example), opening, hook, team commit,
 ///         engine, idle adapters, engine binding. After this the opening is ready for pairing.
 /// @dev Base Sepolia only. Unsigned simulation unless an operator separately elects to broadcast, with the
-///      owner seat signing (the testnet example uses one seat as admin and team). Rehearsed on a fork by
+///      owner seat signing. When the team is the owner seat (the testnet example) everything runs in one go.
+///      When the team is the issuer's own wallet, only the team may commit its tokens, so the install splits:
+///      OPENING_STAGE=start (opening + hook), the team commits from its own wallet, then OPENING_STAGE=finish with
+///      OPENING_ADDRESS, OPENING_ADAPTER0 and OPENING_ADAPTER1 (engine, adapter binding). Rehearsed by
 ///      `contracts-v4/test/fork/MarketOpeningBaseSepoliaFork.t.sol`.
 contract DeployMarketOpening is Script {
     address public constant MANAGER = 0x05E73354cFDd6745C338b50BcFDfA3Aa6fA03408;
@@ -25,10 +28,11 @@ contract DeployMarketOpening is Script {
     bytes32 public constant MODULE_HASH = 0x73f9526227553d3c05e051c3d7cfe7cfe889bb295c0e068b640037b272e19be1;
 
     struct Install {
-        address owner;          // admin and team for the testnet example
+        address owner;          // admin: binds the hook and engine; never holds the team's tokens or shares
+        address team;           // the issuer's wallet: commits the tokens, gets them back or its locked share
         address guardian;
         address module;         // explicitly selected current-source lifecycle module
-        address token;          // zero: deploy the example token to the owner
+        address token;          // zero: deploy the example token to the team
         uint256 teamTokens;
         int24 tickQuoteFirst;   // opening price as a tick when USDC sorts first; negated otherwise
         uint256 minFill;        // USDC raw units
@@ -47,25 +51,61 @@ contract DeployMarketOpening is Script {
     }
 
     function run() external virtual {
+        string memory stage = vm.envOr("OPENING_STAGE", string("all"));
+        if (keccak256(bytes(stage)) == keccak256("finish")) {
+            Installed memory r = finish(
+                MintwareMarketOpening(vm.envAddress("OPENING_ADDRESS")), vm.envAddress("OPENING_OWNER"),
+                vm.envAddress("OPENING_GUARDIAN"), vm.envAddress("OPENING_LIFECYCLE_MODULE"),
+                vm.envAddress("OPENING_ADAPTER0"), vm.envAddress("OPENING_ADAPTER1")
+            );
+            _logInstalled(r);
+            console2.log("LAUNCH_OK");
+            return;
+        }
         int256 tick = vm.envInt("OPENING_TICK_QUOTE_FIRST");
         require(tick > TickMath.MIN_TICK && tick < TickMath.MAX_TICK, "tick range");
-        install(Install(
-            vm.envAddress("OPENING_OWNER"), vm.envAddress("OPENING_GUARDIAN"), vm.envAddress("OPENING_LIFECYCLE_MODULE"), vm.envOr("OPENING_TOKEN", address(0)),
+        address owner = vm.envAddress("OPENING_OWNER");
+        Install memory p = Install(
+            owner, vm.envOr("OPENING_TEAM", owner), vm.envAddress("OPENING_GUARDIAN"), vm.envAddress("OPENING_LIFECYCLE_MODULE"), vm.envOr("OPENING_TOKEN", address(0)),
             vm.envUint("OPENING_TEAM_TOKENS"), int24(tick), vm.envUint("OPENING_MIN_FILL"),
             vm.envUint("OPENING_WALLET_CAP"), uint64(vm.envUint("OPENING_WINDOW_SECONDS")),
             uint64(vm.envUint("OPENING_LOCK_SECONDS"))
-        ));
+        );
+        if (keccak256(bytes(stage)) == keccak256("start")) {
+            Installed memory r = start(p);
+            console2.log("token", r.token);
+            console2.log("opening", address(r.opening));
+            console2.log("hook", address(r.hook));
+            console2.log("idle0", r.adapter0);
+            console2.log("idle1", r.adapter1);
+            console2.log("stage awaiting_team_commit");
+        } else {
+            _logInstalled(install(p));
+        }
         console2.log("LAUNCH_OK");
     }
 
+    /// Everything in one go. Only for a team that is the owner seat, which can commit in the same broadcast.
     function install(Install memory p) public returns (Installed memory r) {
+        require(p.team == p.owner, "team signs its own commit: use start, then finish");
+        r = start(p);
+        vm.startBroadcast(p.owner);
+        IERC20(r.token).approve(address(r.opening), p.teamTokens);
+        r.opening.commit();
+        vm.stopBroadcast();
+        r = finish(r.opening, p.owner, p.guardian, p.module, r.adapter0, r.adapter1);
+    }
+
+    /// The token (an example one, minted to the team, if none is given), the two idle adapters (vault not yet set;
+    /// the opening pins their code hashes), the opening and its hook.
+    function start(Install memory p) public returns (Installed memory r) {
         require(block.chainid == 84532 && MANAGER.code.length != 0 && USDC.code.length != 0, "Base Sepolia only");
         require(p.module.codehash == MODULE_HASH, "lifecycle module hash");
-        require(p.owner != address(0) && p.guardian != address(0) && p.teamTokens != 0, "configuration");
+        require(p.owner != address(0) && p.team != address(0) && p.guardian != address(0) && p.teamTokens != 0, "configuration");
 
         vm.startBroadcast(p.owner);
         r.token = p.token == address(0)
-            ? address(new OpeningTestToken("Northfield Solar (test)", "NFS", p.owner, p.teamTokens))
+            ? address(new OpeningTestToken(vm.envOr("OPENING_TOKEN_NAME", string("Northfield Solar (test)")), vm.envOr("OPENING_TOKEN_SYMBOL", string("NFS")), p.team, p.teamTokens))
             : p.token;
         int24 tick = USDC < r.token ? p.tickQuoteFirst : -p.tickQuoteFirst;
         (address token0, address token1) = USDC < r.token ? (USDC, r.token) : (r.token, USDC);
@@ -75,24 +115,44 @@ contract DeployMarketOpening is Script {
         adapterHashes[0] = r.adapter0.codehash;
         adapterHashes[1] = r.adapter1.codehash;
         r.opening = new MintwareMarketOpening(MintwareMarketOpening.Terms({
-            poolManager: MANAGER, token: r.token, quote: USDC, team: p.owner, admin: p.owner,
+            poolManager: MANAGER, token: r.token, quote: USDC, team: p.team, admin: p.owner,
             sqrtPriceX96: TickMath.getSqrtPriceAtTick(tick), teamTokens: p.teamTokens, minFill: p.minFill,
             walletCap: p.walletCap, closesAt: uint64(block.timestamp) + p.windowSeconds, lockSeconds: p.lockSeconds,
             adapterCodehashes: adapterHashes
         }));
         r.hook = _deployHook(address(r.opening));
         r.opening.setHook(r.hook);
-        IERC20(r.token).approve(address(r.opening), p.teamTokens);
-        r.opening.commit();
+        vm.stopBroadcast();
+    }
 
+    /// After the team has committed: the engine, pointing start's idle adapters at it, and the binding that opens
+    /// pairing.
+    function finish(
+        MintwareMarketOpening opening,
+        address owner,
+        address guardian,
+        address module,
+        address adapter0,
+        address adapter1
+    ) public returns (Installed memory r) {
+        require(block.chainid == 84532 && module.codehash == MODULE_HASH, "Base Sepolia only");
+        require(opening.admin() == owner, "not this opening's admin");
+        require(opening.phase() == MintwareMarketOpening.Phase.Committed, "the team hasn't committed its tokens yet");
+        r.opening = opening;
+        r.token = opening.token();
+        r.hook = MintwareOpeningHook(address(opening.poolKey().hooks));
+        r.adapter0 = adapter0;
+        r.adapter1 = adapter1;
+
+        vm.startBroadcast(owner);
         MintwareMarketEngineCore.MarketConfig memory c;
         c.poolManager = MANAGER;
-        c.poolKey = r.opening.poolKey();
+        c.poolKey = opening.poolKey();
         c.quoteAsset = USDC;
         c.nonQuoteMark = address(r.hook);
-        c.lifecycleModule = p.module;
-        c.policy = address(new MintwareMarketPolicy(p.owner));
-        c.initialOwner = address(r.opening);
+        c.lifecycleModule = module;
+        c.policy = address(new MintwareMarketPolicy(owner));
+        c.initialOwner = address(opening);
         c.tickLower = TickMath.minUsableTick(200);
         c.tickUpper = TickMath.maxUsableTick(200);
         c.maxMarkAge = 1 hours;
@@ -104,13 +164,16 @@ contract DeployMarketOpening is Script {
         c.maxRecenterTickMove = 200;
         c.recenterCooldown = 1 days;
         r.engine = new MintwareOpeningMarketEngine(c);
-        MintwareIdleYieldAdapter(r.adapter0).setVault(address(r.engine));
-        MintwareIdleYieldAdapter(r.adapter1).setVault(address(r.engine));
-        r.opening.setEngine(r.engine, r.adapter0, r.adapter1, p.guardian);
+        MintwareIdleYieldAdapter(adapter0).setVault(address(r.engine));
+        MintwareIdleYieldAdapter(adapter1).setVault(address(r.engine));
+        opening.setEngine(r.engine, adapter0, adapter1, guardian);
         vm.stopBroadcast();
 
-        require(r.opening.phase() == MintwareMarketOpening.Phase.Pairing, "ready for pairing");
-        // "key value" log lines are read by scripts/ops/launch-market-opening.mjs.
+        require(opening.phase() == MintwareMarketOpening.Phase.Pairing, "ready for pairing");
+    }
+
+    // "key value" log lines are read by scripts/ops/launch-market-opening.mjs.
+    function _logInstalled(Installed memory r) private view {
         console2.log("token", r.token);
         console2.log("opening", address(r.opening));
         console2.log("hook", address(r.hook));

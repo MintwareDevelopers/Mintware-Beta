@@ -24,6 +24,7 @@ export const OPENING_ABI = parseAbi([
   'function teamCommitted() view returns (bool)',
   'function teamSettled() view returns (bool)',
   'function claimTeam()',
+  'function commit()',
   'function pair(uint256 amount) returns (uint256)',
   'function close()',
   'function claim()',

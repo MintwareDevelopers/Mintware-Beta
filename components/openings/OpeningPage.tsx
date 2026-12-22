@@ -273,6 +273,11 @@ function TeamPanel({ v, s, now }: { v: OpeningView; s: State; now: number }) {
       <p className="text-[13.5px] font-semibold" style={INK3}>For the team</p>
       <h3 className="mt-1 text-[15px] font-semibold">{todo.title}</h3>
       <p className="mt-1 text-[14px] leading-[1.5]" style={INK2}>{todo.detail}</p>
+      {todo.action === 'commit' && (
+        <button type="button" disabled={s.busy} onClick={() => s.commit()} className="ew-btn mt-4 w-full justify-center disabled:opacity-55">
+          Put up your tokens
+        </button>
+      )}
       {todo.action === 'claim_team' && (
         <button type="button" disabled={s.busy} onClick={() => s.claimTeam()} className="ew-btn mt-4 w-full justify-center disabled:opacity-55">
           {v.phase === 'missed' ? 'Take your tokens back' : 'Claim your share'}
