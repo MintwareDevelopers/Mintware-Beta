@@ -50,6 +50,10 @@ redirect (see `next.config.mjs`). The canonical route inventory is the AUTO bloc
   at least 90 days; everyone else in and out at any time. Contracts built and tested; one example opening installed on Base Sepolia
   2026-12-18 (`MarketOpening_Example_*` in `config/deployments.json`, pairing until 2026-12-25). The page
   `/app/openings/[slug]` (PR #626) shows a labelled example. Spec: `docs/developers/market-opening-spec.md`.
+  Launching one for an issuer: `scripts/ops/launch-market-opening.mjs --terms <file>` (Privy seat signs as admin
+  only; the issuer's wallet is the team). It runs in two parts around the issuer committing its own tokens from the
+  opening page ("Put up your tokens"), then `--finish <opening>`; it prints the deployments / `OPENINGS` /
+  `operations.json` rows to add. Adding those rows is still a manual commit and deploy.
 - **Agent layer** (`lib/agentic`, 2026-12) — policy-bounded agents for monitoring, capital operations,
   RWA appraisal preparation, onboarding, holder servicing and NAV reporting, with a supervisor inbox,
   operator console, MCP server and go-live preflight. **All flags default OFF; `/app/agentic` pages and

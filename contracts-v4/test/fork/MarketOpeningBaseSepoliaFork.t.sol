@@ -30,6 +30,7 @@ contract MarketOpeningBaseSepoliaForkTest is Test {
     address bob = makeAddr("bob");
     address carol = makeAddr("carol");
     address trader = makeAddr("trader");
+    address issuer = makeAddr("issuer");
 
     function setUp() public {
         string memory rpc = vm.envOr("BASE_SEPOLIA_RPC_URL", string(""));
@@ -44,7 +45,7 @@ contract MarketOpeningBaseSepoliaForkTest is Test {
     /// The testnet example: 1,000 NFS at about $0.10, so about $100 can pair; opens at $20.
     function _example() internal view returns (DeployMarketOpening.Install memory p) {
         p = DeployMarketOpening.Install({
-            owner: owner, guardian: owner, token: address(0), teamTokens: 1_000e18, tickQuoteFirst: 299340,
+            owner: owner, team: owner, guardian: owner, token: address(0), teamTokens: 1_000e18, tickQuoteFirst: 299340,
             minFill: 20e6, walletCap: 50e6, windowSeconds: 3 days, lockSeconds: 90 days
         });
     }
@@ -127,5 +128,53 @@ contract MarketOpeningBaseSepoliaForkTest is Test {
         vm.prank(owner); r.opening.claimTeam();
         assertEq(IERC20(USDC).balanceOf(alice), 1_000e6, "backer refunded in full");
         assertEq(IERC20(r.token).balanceOf(owner), 1_000e18, "team refunded in full");
+    }
+
+    /// A real issuer: its own wallet is the team. Mintware installs and binds; only the issuer commits, and only the
+    /// issuer gets its tokens back or its locked share. Mintware's seat never holds either.
+    function test_rehearsal_issuer_is_the_team() public {
+        DeployMarketOpening.Install memory p = _example();
+        p.team = issuer;
+
+        vm.expectRevert(bytes("team signs its own commit: use start, then finish"));
+        script.install(p);
+
+        DeployMarketOpening.Installed memory r = script.start(p);
+        MintwareMarketOpening o = r.opening;
+        assertEq(o.team(), issuer, "the issuer is the team");
+        assertEq(o.admin(), owner, "Mintware only administers");
+        assertEq(IERC20(r.token).balanceOf(issuer), 1_000e18, "example tokens minted to the issuer");
+        assertEq(IERC20(r.token).balanceOf(owner), 0, "Mintware holds none");
+
+        // Finishing before the issuer commits is refused; so is anyone else committing.
+        vm.expectRevert(bytes("the team hasn't committed its tokens yet"));
+        script.finish(o, owner, owner);
+        vm.prank(owner);
+        vm.expectRevert(MintwareMarketOpening.NotTeam.selector);
+        o.commit();
+
+        // The issuer commits from its own wallet; then Mintware binds the engine.
+        vm.startPrank(issuer);
+        IERC20(r.token).approve(address(o), 1_000e18);
+        o.commit();
+        vm.stopPrank();
+        vm.expectRevert(bytes("not this opening's admin"));
+        script.finish(o, issuer, issuer);
+        r = script.finish(o, owner, owner);
+        assertEq(uint8(o.phase()), uint8(MintwareMarketOpening.Phase.Pairing), "ready for pairing");
+
+        // It opens; the issuer's share is locked, then released to the issuer and nobody else.
+        _pair(r, alice, 30e6);
+        vm.warp(o.closesAt());
+        o.close();
+        assertEq(uint8(o.phase()), uint8(MintwareMarketOpening.Phase.Opened));
+        assertGt(IERC20(r.token).balanceOf(issuer), 0, "unused team tokens returned to the issuer");
+        vm.warp(o.unlocksAt());
+        vm.prank(owner);
+        vm.expectRevert(MintwareMarketOpening.NotTeam.selector);
+        o.claimTeam();
+        vm.prank(issuer); o.claimTeam();
+        assertEq(r.engine.balanceOf(issuer), o.teamShares(), "the issuer holds its share");
+        assertEq(r.engine.balanceOf(owner), 0, "Mintware holds none");
     }
 }

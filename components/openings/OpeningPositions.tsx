@@ -10,7 +10,7 @@ import { openingNext, type NextStep } from '@/lib/platform/next'
 import { openingTeamTodo } from '@/lib/platform/issuer'
 
 type Row = { slug: string; name: string; example: boolean; team: boolean; next: NextStep }
-const ACTION: Record<string, string> = { claim: 'Claim your share', refund: 'Get your USDC back', close: 'Close it', take_out: 'Take out', claim_team: 'Claim for the team' }
+const ACTION: Record<string, string> = { claim: 'Claim your share', refund: 'Get your USDC back', close: 'Close it', take_out: 'Take out', claim_team: 'Claim for the team', commit: 'Put up your tokens' }
 
 export function OpeningPositions() {
   const { address } = useMintwareIdentity()
