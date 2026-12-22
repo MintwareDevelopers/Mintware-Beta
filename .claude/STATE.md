@@ -15,7 +15,8 @@ Take out (never deposit, savings, invest, guaranteed, APY). Every public sentenc
 **earnings come from trading fees only; lending is not switched on** (adapters are idle; one market lends: WBTC/USDC on Base Sepolia, see `rules/lp-gateway.md`), earning is test money,
 swapping is real money.
 
-Public: `/` (homepage), `/rwas`, `/issuers`, `/cards`, `/agents`, docs and legal pages, all under one header
+Public: `/` (homepage), `/rwas`, `/issuers`, `/cards`, `/agents`, docs and legal pages, and the unlisted `/water`
+(the Water Bible prepared with LiquidAcre, noindex, not linked from the menu), all under one header
 (`components/ui2/V2Nav.tsx`) and footer. `/markets` was removed and redirects to `/app/markets`. The inner public
 pages still carry their earlier copy and layout in the new colours; their rewrite comes with the issuer step.
 
@@ -296,4 +297,5 @@ _Source: `config/deployments.json` (the one committed deploy record). **No entry
 | `/rwas` | `app/rwas/page.tsx` |
 | `/terms` | `app/terms/page.tsx` |
 | `/the-math` | `app/the-math/page.tsx` |
+| `/water` | `app/water/page.tsx` |
 <!-- /AUTO:pages -->
