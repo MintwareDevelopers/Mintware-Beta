@@ -36,14 +36,20 @@ contract DeployRwaOwnedPool is Script {
             vm.envOr("RWA_ADAPTER",address(0)),vm.envAddress("MARKET_LIFECYCLE_MODULE"),int24(tick),uint64(observed),vm.envBytes32("RWA_REPORT_HASH")));
     }
     function install(Install memory p) public returns (MintwareOwnedPoolMarketEngine engine, MintwareRwaAppraisalHook hook) {
+        return _install(p, false);
+    }
+    /// @dev Unsigned preparation pass: predict the hook and its exact appraisal price before Privy signs.
+    function _install(Install memory p, bool prepareOnly) internal returns (MintwareOwnedPoolMarketEngine engine, MintwareRwaAppraisalHook hook) {
+        require(p.module.codehash == 0x73f9526227553d3c05e051c3d7cfe7cfe889bb295c0e068b640037b272e19be1, "lifecycle hash");
         require(block.chainid == 84532 && MANAGER.code.length != 0 && USDC.code.length != 0, "Base Sepolia only");
         require(p.owner != address(0) && p.property != USDC && p.property.code.length != 0 && p.checker.code.length != 0, "issuer configuration");
-        require(p.module.codehash == 0x73f9526227553d3c05e051c3d7cfe7cfe889bb295c0e068b640037b272e19be1, "lifecycle hash");
         require(p.appraisalTick % 60 == 0 && p.appraisalTick >= TickMath.MIN_TICK+600 && p.appraisalTick <= TickMath.MAX_TICK-600, "tick range/spacing");
         if (p.factory != address(0)) {
             address referenceFactory = vm.deployCode("PermissionsAdapterFactory.sol:PermissionsAdapterFactory",abi.encode(MANAGER));
             require(p.factory.codehash == referenceFactory.codehash,"official factory runtime");
         }
+        address protocolOwner = vm.envOr("RWA_PROTOCOL_OWNER", p.owner);
+        require(protocolOwner != address(0), "protocol owner");
         vm.startBroadcast(p.owner);
         PermissionsAdapterFactory factory = p.factory == address(0) ? new PermissionsAdapterFactory(MANAGER) : PermissionsAdapterFactory(p.factory);
         require(factory.POOL_MANAGER() == MANAGER, "factory manager");
@@ -84,23 +90,36 @@ contract DeployRwaOwnedPool is Script {
             hook.refreshOracle();
         } else {
             hook.setPriceSource(MintwareRwaAppraisalHook.PriceSource.SignedAppraisal, vm.envAddress("RWA_APPRAISER"));
+            if (prepareOnly) {
+                vm.stopBroadcast();
+                console2.log("hook", address(hook));
+                console2.log("price_wad", hook.priceAtTick(p.appraisalTick));
+                console2.log("source_epoch", hook.sourceEpoch());
+                return (engine, hook);
+            }
+            require(address(hook) == vm.envOr("RWA_EXPECTED_HOOK", address(hook)), "signed hook prediction changed");
             uint256 expiry = vm.envUint("RWA_APPRAISAL_VALID_UNTIL");
             require(expiry <= type(uint64).max, "expiry range");
             hook.initAppraisal(p.appraisalTick,p.observedAt,p.reportHash,uint64(expiry),
                 vm.envUint("RWA_APPRAISAL_NONCE"),vm.envBytes("RWA_APPRAISAL_SIGNATURE"));
         }
         IPoolManager(MANAGER).initialize(key,TickMath.getSqrtPriceAtTick(p.appraisalTick));
-        MintwareMarketEngineCore.MarketConfig memory c = MintwareMarketEngineCore.MarketConfig(MANAGER,key,USDC,address(hook),p.module,address(new MintwareMarketPolicy(p.owner)),p.owner,
+        MintwareMarketEngineCore.MarketConfig memory c = MintwareMarketEngineCore.MarketConfig(MANAGER,key,USDC,address(hook),p.module,address(new MintwareMarketPolicy(protocolOwner)),p.owner,
             p.appraisalTick-600,p.appraisalTick+600,30 days,2500,1e6,10_000_000e6,8000,120,600,1 hours);
         engine = new MintwareOwnedPoolMarketEngine(c);
         hook.setVault(address(engine));
-        MintwareIdleYieldAdapter a = new MintwareIdleYieldAdapter(address(engine.token0()),address(engine),p.owner,type(uint256).max);
-        MintwareIdleYieldAdapter b = new MintwareIdleYieldAdapter(address(engine.token1()),address(engine),p.owner,type(uint256).max);
+        MintwareIdleYieldAdapter a = new MintwareIdleYieldAdapter(address(engine.token0()),address(engine),protocolOwner,type(uint256).max);
+        MintwareIdleYieldAdapter b = new MintwareIdleYieldAdapter(address(engine.token1()),address(engine),protocolOwner,type(uint256).max);
         engine.configureAdapters(address(a),address(b)); engine.setGuardian(p.guardian);
         adapter.updateAllowedWrapper(address(engine),true);
         require(!engine.activated() && hook.vault() == address(engine), "inactive binding");
         vm.stopBroadcast();
-        console2.log("engine (inactive)",address(engine)); console2.log("hook",address(hook));
+        console2.log("engine (inactive)",address(engine));
+        console2.log("engine",address(engine));
+        console2.log("policy",address(engine.policy()));
+        console2.log("codehash",vm.toString(address(engine).codehash));
+        console2.log("adapter0",address(a)); console2.log("adapter1",address(b));
+        console2.log("permissions_adapter",address(adapter)); console2.log("hook",address(hook));
         console2.log("factory",address(factory)); console2.log("permissions adapter",address(adapter));
         console2.log("idle0",address(a)); console2.log("idle1",address(b));
         console2.log("Before activation: issuer custody and LP permissions; qualified contributors; trusted Universal Router and swap switch.");

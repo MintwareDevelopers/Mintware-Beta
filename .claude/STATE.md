@@ -137,13 +137,16 @@ _Source: `config/deployments.json` (the one committed deploy record). **No entry
 | `MintwareMarketAdapter_WETH` | testnet · base-sepolia | `0x099d68317fb1ceaFAcd3DED9b0C159fDd72535C0` | testnet, internal-audit-only |
 | `MintwareMarketAdapter_WETH_v2_superseded` | testnet · base-sepolia | `0xc04a84794782a3F5e6dB1226b68cF46934aE4994` | superseded |
 | `MintwareMarketAdapter_WETH_v3_superseded` | testnet · base-sepolia | `0x3A437C7B803DB46470A29bb391d600eC3cC152b3` | superseded |
-| `MintwareMarketEngine` | testnet · base-sepolia | `0x582eB19E98E6EfA732C1D8065984dF5a8baF2ff6` | testnet, internal-audit-only |
-| `MintwareMarketEngine` | testnet · robinhood-testnet | `0xC5d44829a719FC4A87bd29A32839c4d92610D8d8` | testnet |
-| `MintwareMarketEngine_Lending` | testnet · base-sepolia | `0x2EF19A1e20348921a3A20cfE981E63b6F255C519` | testnet, internal-audit-only |
+| `MintwareMarketEngine` | testnet · base-sepolia | `0x582eB19E98E6EfA732C1D8065984dF5a8baF2ff6` | testnet, internal-audit-only; superseded 2026-12-21 by MintwareMarketEngine_v4 (left running, exit-available) |
+| `MintwareMarketEngine` | testnet · robinhood-testnet | `0xC5d44829a719FC4A87bd29A32839c4d92610D8d8` | testnet; superseded 2026-12-21 by MintwareMarketEngine_v4 (left running, exit-available) |
+| `MintwareMarketEngine_Lending` | testnet · base-sepolia | `0x2EF19A1e20348921a3A20cfE981E63b6F255C519` | testnet, internal-audit-only; superseded 2026-12-21 by MintwareMarketEngine_Lending_v4 (left running, exit-available) |
+| `MintwareMarketEngine_Lending_v4` | testnet · base-sepolia | `0x5818689c8BE32aFEA23ab0046f4521c4b8D05670` | testnet, internal-audit-only |
 | `MintwareMarketEngine_v1_superseded` | testnet · base-sepolia | `0x18c22836c71ae2dc6f483ab9ac41b4503e18c384` | superseded |
 | `MintwareMarketEngine_v2_superseded` | testnet · base-sepolia | `0x961534db8C0EbB7cEb729E74CaB698A83A9c827e` | superseded |
 | `MintwareMarketEngine_v2_superseded` | testnet · robinhood-testnet | `0x38E426D6671FB2c07C07a468e59f954Dcd0eDeb8` | superseded |
 | `MintwareMarketEngine_v3_superseded` | testnet · base-sepolia | `0xC8D6D490Da6Fa4451311464d154A32D876a3679B` | superseded |
+| `MintwareMarketEngine_v4` | testnet · base-sepolia | `0x47c8D6B0813b1c3c032e8d90B051e5155FAc7a8B` | testnet, internal-audit-only |
+| `MintwareMarketEngine_v4` | testnet · robinhood-testnet | `0xE48e2325d093c2d5ec54ee36a0ab15b30Ce34d77` | testnet, internal-audit-only |
 | `MintwareMarketLifecycleModule` | testnet · base-sepolia | `0xE7A2fB7C41Ce37bb9c178af43207468f6780B758` | testnet, internal-audit-only |
 | `MintwareMarketLifecycleModule` | testnet · robinhood-testnet | `0x11Ef2c7D84b755f02f3652ca8b16e6E81A96C421` | testnet |
 | `MintwareMarketLifecycleModule_v3` | testnet · base-sepolia | `0x84Bd0E2D676722a4a9affE6D69081a79281555D2` | testnet |
@@ -163,7 +166,8 @@ _Source: `config/deployments.json` (the one committed deploy record). **No entry
 | `MwTreasuryAddress` | testnet · base-sepolia | `0xcf2EA99639C038a475B710b2Be82b974D777C306` | testnet |
 | `RwaOwnedPool_AllowlistFixture` | testnet · base-sepolia | `0x8392C40579E3162404831A7df6D67d099714CE10` | testnet |
 | `RwaOwnedPool_AppraisalHook` | testnet · base-sepolia | `0x21094805d6176cC47E76C94d266D274E5439EAC0` | testnet |
-| `RwaOwnedPool_Engine` | testnet · base-sepolia | `0xf47c43eCb582cD05D5CDCEc7f8949b2fc437198c` | testnet |
+| `RwaOwnedPool_Engine` | testnet · base-sepolia | `0xf47c43eCb582cD05D5CDCEc7f8949b2fc437198c` | testnet; superseded 2026-12-21 by RwaOwnedPool_Engine_v4 (left running, exit-available) |
+| `RwaOwnedPool_Engine_v4` | testnet · base-sepolia | `0x37d4445e70101b475de79bdAd6468C073271e7b6` | testnet, internal-audit-only |
 | `RwaOwnedPool_IdleAdapter0` | testnet · base-sepolia | `0x914391D80C03c22F1F2f887Bc0e420CE52115cE3` | testnet |
 | `RwaOwnedPool_IdleAdapter1` | testnet · base-sepolia | `0xd5FAaB30074cadf165e79dB919684E484Ec79B05` | testnet |
 | `RwaOwnedPool_PermissionsAdapter` | testnet · base-sepolia | `0x256b86557F21fcFbF1ddd36713C2883fCd2c6390` | testnet |
@@ -172,7 +176,7 @@ _Source: `config/deployments.json` (the one committed deploy record). **No entry
 | `ULVHook` | testnet · base-sepolia | `0x9f3c27B16e152f8dbf2A16Ce7DA4045Bd6100AC8` | deprecated |
 | `ULVVault` | testnet · base-sepolia | `0x6c0D6460b7Eb094864F6b557506f5519B0c75132` | deprecated |
 
-**68 recorded with a full address, 1 flagged as a GAP** (truncated in the rules — complete from the broadcast).
+**72 recorded with a full address, 1 flagged as a GAP** (truncated in the rules — complete from the broadcast).
 **19 of 25 `src` contracts have NO deploy record** (testnet-only stack, libraries, abstracts, or genuinely undeployed — assume NOT deployed unless listed above).
 <!-- /AUTO:build-status -->
 
