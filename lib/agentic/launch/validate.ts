@@ -1,6 +1,7 @@
 import { liquidConfigValid } from './liquid'
 import { missingTokenContractReason } from '../dossier/identity'
 import { validateOwnedLaunch } from './owned'
+import { validateOpeningLaunch } from './opening'
 import { AssetVersionSchema } from '../domain'
 import { agenticChains } from '../chains'
 import { LaunchPackageSchema, installerEnv } from './types'
@@ -15,6 +16,7 @@ export function validateLaunch(input: unknown, dossier: unknown, facts: LaunchFa
   if (!parsed.success) return { ok:false as const, reasons:['package_schema_invalid'] }
   if (!asset.success) return { ok:false as const, reasons:['dossier_schema_invalid'] }
   if (parsed.data.engineKind === 'owned_pool') return validateOwnedLaunch(parsed.data, asset.data, facts, now, reviewMode)
+  if (parsed.data.engineKind === 'opening') return validateOpeningLaunch(parsed.data, asset.data, facts, now, reviewMode)
   const p = parsed.data; const d = asset.data; const chain = agenticChains[p.chainId]; const cfg = chain?.launch
   if (reviewMode === 'published' && d.status !== 'published') reasons.push('dossier_not_published')
   if (d.evidence.some(e => Date.parse(e.expiresAt)/1000 <= now || Date.parse(e.observedAt)/1000 > now)) reasons.push('dossier_evidence_expired_or_future')

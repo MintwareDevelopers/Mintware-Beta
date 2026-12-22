@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { LiquidFeeConfigSchema } from './liquid'
 import { TokenIdentitySchema } from '../domain'
+import { OpeningLaunchPackageSchema, openingTerms } from './opening'
 const address = z.string().regex(/^0x[0-9a-fA-F]{40}$/).refine(s => !/^0x0{40}$/i.test(s), 'Zero address').transform(s => s.toLowerCase())
 const uint = z.number().int().positive().safe()
 const amount = z.string().regex(/^[1-9][0-9]{0,77}$/).refine(s => BigInt(s) < 2n ** 256n)
@@ -39,13 +40,14 @@ export const OwnedLaunchPackageSchema = z.object({
   exitMode: z.enum(['documented_redemption','secondary_only']),
   lifecycleModule: z.literal('deploy:MintwareMarketLifecycleModule'), executable: z.literal(false),
 }).strict()
-export const LaunchPackageSchema = z.discriminatedUnion('engineKind', [HooklessLaunchPackageSchema, OwnedLaunchPackageSchema])
+export const LaunchPackageSchema = z.discriminatedUnion('engineKind', [HooklessLaunchPackageSchema, OwnedLaunchPackageSchema, OpeningLaunchPackageSchema])
 export type OwnedLaunchPackage = z.infer<typeof OwnedLaunchPackageSchema>
 export type LaunchPackage = z.infer<typeof LaunchPackageSchema>
 export const LaunchProposalSchema = z.object({ package: LaunchPackageSchema, rationale: z.string().min(1).max(6000) }).strict()
 export type LaunchProposal = z.infer<typeof LaunchProposalSchema>
 /** Derived only after validation; unresolved deployment addresses cannot be supplied by a model. */
 export function installerEnv(p: LaunchPackage) {
+  if (p.engineKind === 'opening') return openingTerms(p)
   if (p.engineKind === 'owned_pool') return {
     RWA_OWNER: '<HUMAN_SUPPLIED>', RWA_GUARDIAN: '<HUMAN_SUPPLIED>',
     RWA_PROPERTY: p.permissions.propertyToken, RWA_CHECKER: p.permissions.allowlistChecker,

@@ -4,9 +4,10 @@ import type { LaunchProvider } from '../modelGateway'
 import type { LaunchFacts } from './facts'
 import { LaunchProposalSchema } from './types'
 import { validateLaunch } from './validate'
-export async function proposeLaunch(dossier: AssetVersion, facts: LaunchFacts, provider?: LaunchProvider, now?: number, reviewMode: 'published' | 'pre_signoff' = 'published') {
+import { openingGuidance } from './opening'
+export async function proposeLaunch(dossier: AssetVersion, facts: LaunchFacts, provider?: LaunchProvider, now?: number, reviewMode: 'published' | 'pre_signoff' = 'published', product: 'market' | 'opening' = 'market') {
   if (!provider) return { ok:false, reasons:['provider_unavailable'] }
-  const output = await provider.propose({ dossier, facts, guidance: launchGuidance(dossier) })
+  const output = await provider.propose({ dossier, facts, guidance: product === 'opening' ? openingGuidance : launchGuidance(dossier) })
   const parsed = LaunchProposalSchema.safeParse(output)
   if (!parsed.success) return { ok:false, reasons:['proposal_schema_invalid'], proposal:output }
   return { ...validateLaunch(parsed.data.package,dossier,facts,now,reviewMode), proposal:parsed.data }
