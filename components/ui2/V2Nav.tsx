@@ -17,7 +17,7 @@ const MENUS: { key: string; label: string; items: Item[] }[] = [
   ] },
   { key: 'issuers', label: 'For issuers', items: [
     ['/issuers', 'Bring an asset', 'Give your token somewhere to trade', 'M10 4v12M4 10h12'],
-    ['/app/rwas/how', 'How RWA markets work', 'What they are and what Mintware adds', 'M5 3h7l3 3v11H5zM8 9h4M8 12h4'],
+    ['/app/rwas#wrapping', 'How RWA markets work', 'Wrapping, opening sales and the rules', 'M5 3h7l3 3v11H5zM8 9h4M8 12h4'],
   ] },
 ]
 const PLAIN: [string, string][] = [['/#how', 'How it works'], ['/#safety', 'Safety'], ['/docs', 'Docs']]

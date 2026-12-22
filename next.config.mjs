@@ -60,6 +60,8 @@ const nextConfig = {
     return [
       // Retired campaign/leaderboard addresses. Their old /app targets no longer exist, so send them somewhere real.
       { source: '/dashboard', destination: '/app/portfolio', permanent: false },
+      // The RWA explainer was folded into the section's front page.
+      { source: '/app/rwas/how', destination: '/app/rwas#wrapping', permanent: true },
       // Functional app pages moved into the /app tier (IA Phase 1). Query params
       // (e.g. /swap?cid=, ?ref=) are preserved through Next redirects.
       { source: '/swap', destination: '/app/swap', permanent: true },
