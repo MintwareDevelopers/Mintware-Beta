@@ -1,12 +1,11 @@
 'use client'
 
-// /app/rwas/[unit] — one asset's page, built from one live read of its market (useRwaUnit). One page with tabs
-// (Overview · Trading · Record), never several pages about the same asset. Sections follow proven patterns (Mobbin):
-//   • the property header follows Zillow's listing: a big image, the price large, key numbers, then fact chips;
-//   • the price band follows Uniswap's price-range screen: a shaded band with the lowest/highest price boxes under it;
-//   • what the market can take follows usage meters (Unify): label, bar, figure on the right;
-//   • opening follows a setup guide (Copilot): "x of 5 done", the step list, the current step explained beside it;
-//   • the issuer's checks are rows with status pills (7shifts).
+// /app/rwas/[unit] — one asset's page, built from one live read of its market (useRwaUnit). It leads with the price and
+// the ways in and out (buy/sell, provide liquidity, take your share out), so the asset reads as a market, not a list
+// of gates. Eligibility is honest but secondary. Tabs: Overview · Record (?tab=). Patterns (Mobbin):
+//   • the header follows Zillow's listing: a big image, the price large, key numbers;
+//   • getting in and out follows an exchange order ticket, three columns with a live state each;
+//   • the price band follows Uniswap's price-range screen; depth follows usage meters (Unify).
 // Prices come from pool ticks: Uniswap orders the pair by address, so which side is the dollar is known.
 
 import Link from 'next/link'
@@ -56,7 +55,7 @@ export function derive(u: RwaUnitLive) {
 type Derived = NonNullable<ReturnType<typeof derive>>
 
 
-/** One asset's page: the listing header, then tabs (Zillow listing pattern: one page, tabs, never three pages). */
+/** One asset's page: the listing header and the ways in and out first, then Overview · Record tabs. */
 export function RwaAsset({ slug, tab = 'overview' }: { slug: string; tab?: AssetTab }) {
   const base = getUnit(slug) ?? RWA_UNITS[0]
   const { address } = useAccount()
@@ -68,39 +67,35 @@ export function RwaAsset({ slug, tab = 'overview' }: { slug: string; tab?: Asset
 
   return (
     <div className="text-ink">
-      {/* THE PROPERTY — Zillow listing pattern */}
+      {/* THE ASSET — Zillow listing pattern */}
       <section className={`${WRAP} pt-[clamp(20px,2.5vw,32px)]`}>
         <Link href="/app/rwas" className="text-[14.5px] font-semibold no-underline" style={INK3}>← Real-world assets</Link>
         <div className="mt-5 flex flex-wrap items-center gap-2.5">
-          <span className="rounded-[7px] px-2.5 py-1 text-[13px] font-semibold" style={{ background: 'var(--mw-pale)', color: '#1F3BE0' }}>Property</span>
+          <span className="rounded-[7px] px-2.5 py-1 text-[13px] font-semibold" style={{ background: 'var(--mw-pale)', color: '#1F3BE0' }}>Land parcel</span>
           <span className="rounded-[7px] px-2.5 py-1 text-[13px] font-semibold" style={{ background: 'var(--mw-coral-bg)', color: 'var(--mw-coral-ink)' }}>Example</span>
           {unit && unit.source !== 'undeployed' && <LiveDot block={unit.block} failed={failed} label={base.chainName} />}
         </div>
-        <div className="mt-5 grid gap-8 items-start min-[980px]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+        <div className="mt-5 grid gap-8 items-start min-[980px]:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
           <Parcel />
           <div>
             <h1 className="text-[clamp(40px,4.6vw,64px)] leading-[1] text-balance">{base.name}</h1>
             <p className="mt-2 text-[16px]" style={INK3}>Fictional land parcel · {base.symbol} · {base.chainName} test network</p>
             {d ? <>
-              <div className="mt-6 font-display text-[clamp(40px,4.4vw,56px)] leading-none">{money(d.appraisal)}<span className="text-[20px] ml-2" style={INK3}>per unit</span></div>
-              <p className="mt-2 text-[15px]" style={INK2}>Appraised value{snap}</p>
+              <div className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="font-display text-[clamp(40px,4.4vw,56px)] leading-none">{money(d.price)}</span>
+                <span className="text-[17px]" style={INK3}>market price per unit{snap}</span>
+              </div>
+              <p className="mt-2 text-[15.5px]" style={INK2}>{pct(d.gap, 2)} from the appraisal of {money(d.appraisal)}{h ? `, dated ${shortDate(h.observedAt)}` : ''}</p>
               <dl className="mt-6 grid grid-cols-3 gap-4 pt-5" style={{ borderTop: '1px solid #E0E6F6' }}>
-                <KeyNum v={money(d.price)} k={`Market price${snap}`} />
+                <KeyNum v={money(d.assetValue + d.dollars)} k={`Market size${snap}`} />
                 <KeyNum v={units(d.assetUnits)} k="Units in the market" />
-                <KeyNum v={money(d.assetValue + d.dollars)} k="Market size" />
+                <KeyNum v={h ? `${h.coreFeePips / 10000}%` : '—'} k="Fee near the appraisal" />
               </dl>
             </> : <div className="mt-6"><ReadState unit={unit} failed={failed} /></div>}
             {status && <span className={`mt-6 inline-flex rounded-full px-3.5 py-1.5 text-[14px] font-semibold ${STATUS_CLS[status.tone]}`}>{status.t}</span>}
-            {h && (
-              <ul className="mt-6 grid grid-cols-2 gap-2 p-0 list-none">
-                <Chip icon="M4 17V8l6-4 6 4v9zM8 17v-5h4v5">Land parcel</Chip>
-                <Chip icon="M10 3a7 7 0 100 14 7 7 0 000-14zM10 6v4l3 2">Appraised {shortDate(h.observedAt)}</Chip>
-                <Chip icon="M4 7h11l-3-3M16 13H5l3 3">Trading fee {h.coreFeePips / 10000}%</Chip>
-                <Chip icon="M10 3l6 2.5V10c0 4-2.5 6-6 7.5C6.5 16 4 14 4 10V5.5z">Approved traders only</Chip>
-              </ul>
-            )}
           </div>
         </div>
+        {h && unit && <InOut unit={unit} symbol={base.symbol} />}
       </section>
 
       {/* TABS */}
@@ -115,8 +110,23 @@ export function RwaAsset({ slug, tab = 'overview' }: { slug: string; tab?: Asset
       </nav>
 
       {tab === 'overview' && d && h && unit && <>
-        {/* PRICE BAND — Uniswap price-range pattern */}
+        {/* WHAT YOU HOLD */}
         <section className={SECTION_FIRST}>
+          <h2 className={H2}>What a share of this market is</h2>
+          <p className="mt-4 max-w-[40em] text-[18px] leading-[1.5]" style={INK2}>
+            Liquidity providers own the whole market together: its {base.symbol} units, its dollars and the trading fees it earns, in proportion to their
+            shares. Shares in this market are non-transferable; you take your share out in kind.
+          </p>
+          <Holdings d={d} symbol={base.symbol} />
+          <dl className="mt-6 grid gap-4 grid-cols-2 min-[760px]:grid-cols-3">
+            <Fact k={`Market value${snap}`} v={unit.engine!.nav == null ? 'Unavailable — appraisal may be stale' : money(Number(unit.engine!.nav) / 1e6)} />
+            <Fact k="Shares issued" v={units(Number(unit.engine!.supply) / 1e18)} />
+            <Fact k="Your shares" v={unit.engine!.shares == null ? (address ? 'Unavailable' : 'Connect a wallet to see') : units(Number(unit.engine!.shares) / 1e18)} />
+          </dl>
+        </section>
+
+        {/* PRICE BAND — Uniswap price-range pattern */}
+        <section className={SECTION}>
           <h2 className={H2}>The price stays near the appraisal</h2>
           <p className="mt-4 max-w-[40em] text-[18px] leading-[1.5]" style={INK2}>
             Inside the tight band a trade pays {h.coreFeePips / 10000}%; further out it pays {h.specFeePips / 10000}%. A trade that would push the
@@ -125,56 +135,36 @@ export function RwaAsset({ slug, tab = 'overview' }: { slug: string; tab?: Asset
           <Rails d={d} />
         </section>
 
-        {/* WHAT THE MARKET CAN TAKE — usage-meter pattern */}
+        {/* DEPTH — usage-meter pattern */}
         <section className={SECTION}>
-          <h2 className={H2}>What a trade could do today</h2>
-          <p className="mt-4 max-w-[40em] text-[18px] leading-[1.5]" style={INK2}>A market can only pay out what it holds. This one holds plenty of property and very few dollars.</p>
+          <h2 className={H2}>How much the market can take</h2>
+          <p className="mt-4 max-w-[40em] text-[18px] leading-[1.5]" style={INK2}>
+            A market pays out from what it holds. The {base.symbol} side is in; the dollar side fills as liquidity providers add USDC.
+          </p>
           <div className={`mt-8 ${CARD} !p-0 overflow-hidden`}>
-            <Meter title="Buying units" body="What the market can hand to a buyer" value={d.assetValue} max={d.assetValue + d.dollars} figure={`${units(d.assetUnits)} units · ${money(d.assetValue)}${snap}`} tone="#2746FF" />
-            <Meter title="Selling units" body={d.dollars < 1 ? 'Too few dollars to pay a seller yet' : 'What the market can pay a seller'} value={d.dollars} max={d.assetValue + d.dollars} figure={`${money(d.dollars)}${snap}`} tone="#FF8F6B" divider />
+            <Meter title="For buyers" body={`${base.symbol} the market can hand over`} value={d.assetValue} max={d.assetValue + d.dollars} figure={`${units(d.assetUnits)} units · ${money(d.assetValue)}${snap}`} tone="#2746FF" />
+            <Meter title="For sellers" body={d.dollars < 1 ? 'Fills as providers add USDC' : 'USDC the market can pay out'} value={d.dollars} max={d.assetValue + d.dollars} figure={`${money(d.dollars)}${snap}`} tone="#FF8F6B" divider />
           </div>
+          <Progress unit={unit} d={d} />
         </section>
 
-        {/* OPENING — setup-guide pattern */}
-        <section className={SECTION}>
-          <h2 className={H2}>Where this market is in opening</h2>
-          <Opening unit={unit} d={d} />
-        </section>
-
-        {/* RULES — appraisal clock + status-pill rows */}
+        {/* APPRAISAL + WHO CAN TRADE */}
         <section className={`${SECTION} grid gap-6 items-stretch min-[900px]:grid-cols-2`}>
           <div className={CARD}>
             <h3 className="text-[26px]">The appraisal</h3>
-            <p className="mt-2 text-[15px]" style={INK2}>Set by the issuer, dated, and only allowed to change in small steps.</p>
+            <p className="mt-2 text-[15px]" style={INK2}>Signed and dated, and only allowed to move in small, capped steps.</p>
             <AppraisalClock observedAt={h.observedAt} validUntil={d.validUntil} now={now} />
           </div>
-          <div className={CARD}>
-            <h3 className="text-[26px]">The issuer’s checks{snap}</h3>
-            <p className="mt-2 text-[15px]" style={INK2}>Every trader needs the issuer’s permission. Shares in the market are non-transferable.</p>
-            <ul className="mt-4 p-0 list-none">
-              <Row label="The market may hold the property token" ok={h.permissions.engineWrapper} yes="Allowed" no="Not allowed" />
-              <Row label="The market may add liquidity" ok={h.permissions.engineLiquidity} yes="Allowed" no="Not allowed" />
-              <Row label="Trading" ok={h.permissions.swappingEnabled} yes="On" no="Off" />
-              <Row label="Emergency pause" ok={!h.paused} yes="Off" no="On" />
-            </ul>
-          </div>
-        </section>
-
-        {/* WHERE THE MONEY IS */}
-        <section className={SECTION}>
-          <h2 className={H2}>Where the money is</h2>
-          <Holdings d={d} symbol={base.symbol} />
+          <Eligibility unit={unit} connected={!!address} snap={snap} />
         </section>
       </>}
-
-      {tab === 'trading' && unit?.engine && h && <TradingTab unit={unit} connected={!!address} snap={snap} symbol={base.symbol} />}
 
       {tab === 'record' && <RecordTab slug={base.slug} />}
 
       <section className={`${WRAP} pt-[clamp(48px,6vw,80px)]`}>
         <div className="rounded-[24px] p-7 max-sm:p-5 flex flex-wrap items-center justify-between gap-4" style={{ background: '#E9EEFD' }}>
-          <div><h3 className="text-[24px]">New to real-world asset markets?</h3><p className="mt-1 text-[15px]" style={INK2}>What these tokens are, why they rarely trade, and what Mintware adds.</p></div>
-          <Link href="/app/rwas/how" className="ew-btn">How RWA markets work</Link>
+          <div><h3 className="text-[24px]">How wrapping and opening sales work</h3><p className="mt-1 text-[15px]" style={INK2}>The two lanes, wrapping one for one, and how a sale fills pro rata.</p></div>
+          <Link href="/app/rwas#wrapping" className="ew-btn">Read how it works</Link>
         </div>
         <Disclosure chainName={base.chainName} symbol={base.symbol} />
       </section>
@@ -182,50 +172,58 @@ export function RwaAsset({ slug, tab = 'overview' }: { slug: string; tab?: Asset
   )
 }
 
-/** Trading tab: who may trade or add liquidity, read live per wallet, and how money comes back out. */
-function TradingTab({ unit, connected, snap, symbol }: { unit: RwaUnitLive; connected: boolean; snap: string; symbol: string }) {
-  const p = unit.hook!.permissions, e = unit.engine!, d = derive(unit)
-  return <>
-    <section className={SECTION_FIRST}>
-      <h2 className={H2}>Who can trade</h2>
-      <p className="mt-4 max-w-[40em] text-[18px] leading-[1.5]" style={INK2}>
-        The issuer approves every trader and every liquidity provider. The checks run on the network on every trade, not in this app.
+/** The ways in and out, before anything else (exchange order-ticket pattern, informational). */
+function InOut({ unit, symbol }: { unit: RwaUnitLive; symbol: string }) {
+  const h = unit.hook!
+  const tradingOn = h.permissions.swappingEnabled && !h.paused
+  const rows: { t: string; d: string; state: string; on: boolean }[] = [
+    { t: `Buy or sell ${symbol}`, d: `Swap USDC for ${symbol} units, or back, at the market price inside the band.`, state: tradingOn ? 'Open' : 'Opens when trading starts', on: tradingOn },
+    { t: 'Provide liquidity', d: `Add ${symbol} and USDC in the market’s mix. You get a share of the whole market and its trading fees.`, state: h.permissions.engineLiquidity ? 'Accepting liquidity' : 'Not accepting yet', on: h.permissions.engineLiquidity },
+    { t: 'Take your share out', d: 'Your full share comes back in kind, as units and dollars. No appraisal needed, and it can’t be paused.', state: 'Always open', on: true },
+  ]
+  return (
+    <div className={`mt-10 ${CARD} !p-0 overflow-hidden`}>
+      <div className="px-7 pt-6 pb-4 max-sm:px-5"><h2 className="text-[clamp(24px,2.4vw,30px)]">Getting in and out</h2></div>
+      <ul className="m-0 p-0 list-none grid min-[900px]:grid-cols-3">
+        {rows.map((r, i) => (
+          <li key={r.t} className="px-7 py-6 max-sm:px-5 flex flex-col" style={{ borderTop: '1px solid #E0E6F6', borderLeft: i > 0 ? '1px solid #E0E6F6' : undefined }}>
+            <span className={`self-start rounded-full px-3 py-1 text-[13px] font-semibold ${r.on ? 'bg-[#E3F4EA] text-[#0F7A43]' : 'bg-[#E6ECFF] text-peri-deep'}`}>{r.state}</span>
+            <h3 className="mt-4 text-[21px]">{r.t}</h3>
+            <p className="mt-2 text-[15px] leading-[1.55]" style={INK2}>{r.d}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/** Who can trade, kept honest and secondary: the market's switches and the connected wallet, explained. */
+function Eligibility({ unit, connected, snap }: { unit: RwaUnitLive; connected: boolean; snap: string }) {
+  const h = unit.hook!, p = h.permissions
+  return (
+    <div className={CARD}>
+      <h3 className="text-[26px]">Who can trade{snap}</h3>
+      <p className="mt-2 text-[15px] leading-[1.55]" style={INK2}>
+        This test market was set up before the wrapper, on Uniswap’s permissioned pools, so it checks an issuer allowlist on each trade. Markets
+        built on the wrapper trade openly.
       </p>
-      <div className="mt-8 grid gap-6 items-stretch min-[900px]:grid-cols-2">
-        <div className={CARD}>
-          <h3 className="text-[26px]">Your wallet{snap}</h3>
-          {connected ? (
-            <ul className="mt-4 p-0 list-none">
-              <Row label="Your trading permission" ok={p.accountSwap} yes="Allowed" no="Not allowed" />
-              <Row label="Your liquidity permission" ok={p.accountLiquidity} yes="Allowed" no="Not allowed" />
-            </ul>
-          ) : <p className="mt-2 text-[15px]" style={INK2}>Connect a wallet to read your permissions and shares.</p>}
-          <p className="mt-5 text-[14.5px] leading-[1.55]" style={INK3}>Approval comes from the issuer. On this test network the issuer is a test fixture.</p>
-        </div>
-        <div className={CARD}>
-          <h3 className="text-[26px]">How a trade works</h3>
-          <ol className="mt-4 grid gap-3 p-0 list-none text-[15.5px]" style={INK2}>
-            {['You swap through Uniswap’s permissioned router.', 'The hook checks your approval, a fresh appraisal and the price band.', `The ${symbol} token checks you can receive it.`].map((t, i) => (
-              <li key={t} className="flex gap-3"><span className="w-6 h-6 rounded-full grid place-items-center shrink-0 text-[12px] font-semibold" style={{ background: '#E6ECFF', color: '#1F3BE0' }}>{i + 1}</span>{t}</li>
-            ))}
-          </ol>
-        </div>
-      </div>
-    </section>
-    <section className={SECTION}>
-      <h2 className={H2}>Adding liquidity and taking it out</h2>
-      <p className="mt-4 max-w-[40em] text-[18px] leading-[1.5]" style={INK2}>
-        Approved holders put in property units and dollars, and get shares in the whole market. Shares are non-transferable. Full in-kind exits need no appraisal: you get your share of the property units and dollars back.
-      </p>
-      {d && <Holdings d={d} symbol={symbol} />}
-      <dl className="mt-6 grid gap-4 grid-cols-2 min-[760px]:grid-cols-3">
-        <Fact k="Market value" v={e.nav == null ? 'Unavailable — appraisal may be stale' : money(Number(e.nav) / 1e6)} />
-        <Fact k="Shares issued" v={`${units(Number(e.supply) / 1e18)} · one non-transferable share class`} />
-        <Fact k="Your shares" v={e.shares == null ? (connected ? 'Unavailable' : 'Connect a wallet to see') : units(Number(e.shares) / 1e18)} />
-      </dl>
-      <p className="mt-4 text-[14.5px] leading-[1.55]" style={INK3}>Incomplete delivery needs a valid grace-period mark and keeps shares for the value not delivered. The issuer’s transfer rules still apply.</p>
-    </section>
-  </>
+      <ul className="mt-4 p-0 list-none">
+        {connected && <Row label="Your trading permission" ok={p.accountSwap} yes="Allowed" no="Not allowed" />}
+        {connected && <Row label="Your liquidity permission" ok={p.accountLiquidity} yes="Allowed" no="Not allowed" />}
+        <Row label="Trading" ok={p.swappingEnabled} yes="On" no="Not started" />
+        <Row label="Emergency pause" ok={!h.paused} yes="Off" no="On" />
+      </ul>
+      {!connected && <p className="mt-3 text-[14.5px]" style={INK3}>Connect a wallet to read your own permissions and shares.</p>}
+      <details className="mt-3 text-[14.5px]" style={INK3}>
+        <summary className="cursor-pointer font-semibold" style={{ color: '#1F3BE0' }}>How a trade is checked</summary>
+        <ol className="mt-3 grid gap-2 pl-5">
+          <li>You swap through Uniswap’s permissioned router.</li>
+          <li>The market checks the allowlist, a fresh appraisal and the price band.</li>
+          <li>The property token checks you can receive it. Approval comes from the issuer; here it is a test fixture.</li>
+        </ol>
+      </details>
+    </div>
+  )
 }
 
 /** Record tab: the contracts, what each layer is, and the earlier test run. */
@@ -271,15 +269,6 @@ function Fact({ k, v }: { k: string; v: string }) {
 
 function KeyNum({ v, k }: { v: string; k: string }) {
   return <div><dd className="font-display text-[clamp(20px,2vw,26px)] leading-none">{v}</dd><dt className="mt-1.5 text-[13.5px]" style={INK3}>{k}</dt></div>
-}
-
-function Chip({ icon, children }: { icon: string; children: React.ReactNode }) {
-  return (
-    <li className="flex items-center gap-2.5 rounded-[12px] px-3 py-2.5 text-[14.5px]" style={{ background: '#EEF2FE' }}>
-      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#1F3BE0" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg>
-      {children}
-    </li>
-  )
 }
 
 /** The parcel itself: an isometric plot with field rows, drawn in brand colours. */
@@ -349,50 +338,31 @@ function Meter({ title, body, value, max, figure, tone, divider }: { title: stri
   )
 }
 
-function Opening({ unit, d }: { unit: RwaUnitLive; d: Derived }) {
+/** Opening progress as one compact line of steps (no checklist wall): what is done and what comes next. */
+function Progress({ unit, d }: { unit: RwaUnitLive; d: Derived }) {
   const e = unit.engine!, h = unit.hook!
-  const balanced = d.dollars >= d.assetValue * 0.25
-  const need = Math.max(0, d.assetValue - d.dollars)
-  const steps: { t: string; done: boolean; detail: string }[] = [
-    { t: 'Market set up', done: e.activated, detail: 'The engine and its pool are live on the test network.' },
-    { t: 'Issuer approved the market', done: h.permissions.engineWrapper && h.permissions.engineLiquidity, detail: 'The issuer lets the market hold its token and add liquidity. Without both, the market can’t take in new money.' },
-    { t: 'Property units in', done: d.assetUnits > 0, detail: 'The first property units go into the market, so there is something for buyers.' },
-    { t: 'Dollars in', done: balanced, detail: `The market needs dollars before it can pay anyone selling. About ${money(need)} would match the property side. This is where an issuer’s team and its holders can put dollars in together, and both earn from the trading that follows.` },
-    { t: 'Trading opens', done: h.permissions.swappingEnabled && !h.paused, detail: 'The issuer switches trading on, and approved traders can buy and sell.' },
+  const steps: { t: string; done: boolean }[] = [
+    { t: 'Market set up', done: e.activated },
+    { t: 'Issuer approved the market', done: h.permissions.engineWrapper && h.permissions.engineLiquidity },
+    { t: 'Units in', done: d.assetUnits > 0 },
+    { t: 'Dollar side in', done: d.dollars >= d.assetValue * 0.25 },
+    { t: 'Trading on', done: h.permissions.swappingEnabled && !h.paused },
   ]
-  const done = steps.filter((s) => s.done).length
-  const current = steps.findIndex((s) => !s.done)
-  const focus = steps[current] ?? steps[steps.length - 1]
+  const next = steps.find((s) => !s.done)
   return (
-    <div className={`mt-8 ${CARD} !p-0 overflow-hidden`}>
-      <div className="px-7 pt-6 pb-5 max-sm:px-5 flex items-center justify-between gap-4" style={{ borderBottom: '1px solid #E0E6F6' }}>
-        <b className="text-[17px] font-semibold">{done} of {steps.length} done</b>
-        <div className="flex-1 max-w-[320px] h-[8px] rounded-full overflow-hidden" style={{ background: 'var(--mw-well)' }}><div className="h-full rounded-full" style={{ width: `${(done / steps.length) * 100}%`, background: '#2746FF' }} /></div>
+    <div className="mt-6 rounded-[20px] px-6 py-5 max-sm:px-4" style={{ background: 'var(--mw-ground)' }}>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <b className="text-[16px] font-semibold">{next ? <>Opening · next: {next.t.toLowerCase()}</> : 'Open'}</b>
+        <span className="text-[14px]" style={INK3}>{steps.filter((s) => s.done).length} of {steps.length} steps done</span>
       </div>
-      <div className="grid min-[860px]:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
-        <ol className="m-0 p-4 list-none" style={{ borderRight: '1px solid #E0E6F6' }}>
-          {steps.map((s, i) => (
-            <li key={s.t} className="flex items-center gap-3 rounded-[12px] px-3 py-3 text-[15.5px]" style={i === current ? { background: '#EEF2FE', fontWeight: 600 } : undefined}>
-              <span className="w-6 h-6 rounded-full grid place-items-center shrink-0 text-[12px] font-semibold" style={s.done ? { background: '#2746FF', color: '#fff' } : i === current ? { boxShadow: 'inset 0 0 0 2px #2746FF', color: '#1F3BE0' } : { boxShadow: 'inset 0 0 0 1.5px #C9D2EE', color: 'var(--mw-ink-3)' }}>{s.done ? '✓' : i + 1}</span>
-              <span style={s.done ? { color: 'var(--mw-ink-3)', textDecoration: 'line-through' } : undefined}>{s.t}</span>
-            </li>
-          ))}
-        </ol>
-        <div className="p-7 max-sm:p-5">
-          {current >= 0 && <span className="rounded-[7px] px-2.5 py-1 text-[13px] font-semibold" style={{ background: 'var(--mw-coral-bg)', color: 'var(--mw-coral-ink)' }}>Next step</span>}
-          <h3 className="mt-3 text-[28px] leading-[1.1]">{current >= 0 ? focus.t : 'Open for approved traders'}</h3>
-          <p className="mt-3 text-[16.5px] leading-[1.55] max-w-[38em]" style={INK2}>{current >= 0 ? focus.detail : 'Every opening step is done.'}</p>
-          {current >= 0 && focus.t === 'Dollars in' && (
-            <div className="mt-6 max-w-[460px]">
-              <div className="flex justify-between text-[14px]" style={INK3}><span>Dollars {money(d.dollars)}</span><span>Property {money(d.assetValue)}</span></div>
-              <div className="mt-2 flex h-[12px] rounded-full overflow-hidden" style={{ background: 'var(--mw-well)' }}>
-                <div style={{ width: `${Math.max(1, (d.dollars / (d.dollars + d.assetValue)) * 100)}%`, background: '#FF8F6B' }} />
-                <div className="flex-1" style={{ background: '#2746FF' }} />
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
+      <ol className="mt-4 m-0 p-0 list-none grid gap-2 grid-cols-5 max-[700px]:grid-cols-1">
+        {steps.map((s) => (
+          <li key={s.t} className="flex items-center gap-2 text-[14px] min-[701px]:flex-col min-[701px]:items-start">
+            <span className="h-[6px] w-full rounded-full max-[700px]:w-6 shrink-0" style={{ background: s.done ? '#2746FF' : s === next ? '#FF8F6B' : 'var(--mw-well)' }} />
+            <span style={s.done ? INK3 : undefined}>{s.t}</span>
+          </li>
+        ))}
+      </ol>
     </div>
   )
 }

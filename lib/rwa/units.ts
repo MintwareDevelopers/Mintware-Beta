@@ -5,8 +5,8 @@ export const getUnit = (slug: string) => RWA_UNITS.find((unit) => unit.slug === 
 export type RwaUnitDefinition = (typeof RWA_UNITS)[number]
 
 /** The tabs on an asset's page (/app/rwas/[unit]?tab=). Kept here, not in the client component, so the server page can read it. */
-export type AssetTab = 'overview' | 'trading' | 'record'
-export const ASSET_TABS: [AssetTab, string][] = [['overview', 'Overview'], ['trading', 'Trading'], ['record', 'Record']]
+export type AssetTab = 'overview' | 'record'
+export const ASSET_TABS: [AssetTab, string][] = [['overview', 'Overview'], ['record', 'Record']]
 export const RWA_QUOTE_ASSET = '0x036cbd53842c5426634e7929541ec2318f3dcf7e' as const
 
 export const RWA_STACK = [
