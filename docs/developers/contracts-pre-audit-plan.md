@@ -26,6 +26,21 @@ plan is [`audits/2026-12-contract-suite-assessment.md`](audits/2026-12-contract-
 8. **Team fees stay in escrow (2026-12-21).** If every original backer leaves during the lock, the team's
    foregone fee portion stays unclaimable in the opening. There is no release to NAV or anyone else after unlock.
 
+9. **Stock lane is always tradeable (2026-12-21).** Robinhood stock tokens go directly into an open
+   v4 pool with `MintwareLiquidHook` and a generic `MintwareMarketEngine` (transferable shares, USDG
+   quote), modelled on their 24/7 Uniswap trading. No stock wrapper or permissioned pool. The wrapper,
+   permissioned pool and appraisal hook remain for land notes/ERC-3643 and other permissioned assets.
+   Reference sessions affect fees and mark freshness, never complete in-kind exits or exit-path
+   liquidity adds/fee collection. A pending corporate action makes the mark unavailable for new deposits.
+   **2026-12-22 simplification (T17e):** remove the stock mark's checkpoint, accepted-price state,
+   movement bounds/ranges/anchors and owner re-anchor path. Three repair rounds left ordinary reopen
+   gaps blocking deposits. Read feeds directly with validity, staleness, session, sequencer and
+   corporate-action checks; retain only action-observation/acknowledgment state. Deposit safety relies
+   on the engine's existing independent pool-spot cross-check (`maxSpotMarkDeviationBps`), engine caps
+   and guardian pause. A simultaneous wrong feed AND pool price would admit deposits at that price;
+   caps bound exposure and guardian pause can stop new deposits. Full in-kind exits never use price.
+   Detailed operating semantics: [Stock lane](rwa-on-engine.md#stock-lane).
+
 Not decided, leave as is: `MintwareMultiVenueYieldAdapter`, folding `MintwareV4PoolVault` into Core, optional
 engine adapters, one shared timelock primitive.
 

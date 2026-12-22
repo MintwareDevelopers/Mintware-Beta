@@ -58,7 +58,7 @@ The owner nominates; the pending owner accepts. There is **no elapsed-time delay
 handover**. Nominating zero cancels the pending handover, not the current owner. Pending numeric
 proposals survive handover without an accelerated ETA, and the current owner can cancel/apply them.
 This applies to engines (via `MWGuardianPausable`), policy, Idle/ERC-4626/MultiVenue adapters, Earn,
-and appraisal/liquid hooks. Opening admin and wrapper issuer use their own mechanisms; gateway uses
+appraisal/liquid hooks, stock marks and market-session calendars. Opening admin and wrapper issuer use their own mechanisms; gateway uses
 AccessControl. Do not describe every privilege escalation as universally timelocked.
 
 Unless a row says otherwise, an instant action still requires its state/caller checks, and a delayed
@@ -107,6 +107,23 @@ Policy cancellation is immediate. Opening engines ignore reserve limits entirely
 zero-fee policy may later change adapter-yield/post-lock fees through this governance. An opening-owned
 policy has no opening forwarding API, so those owner powers are inaccessible through the opening.
 Permissionless engine withdrawal, harvest, fee claims and bounded recenter are not privileged roles.
+
+## Stock calendar and mark (T17e)
+
+Recommended owner seat: market/issuer governance (the existing `RWA_ORACLE` test seat; independent
+market Safe for production). This maps source authority only and records no deployment or role grant.
+
+| Contract / role | Power | Delay / limits |
+|---|---|---|
+| `MintwareMarketSessions` owner | Publish ordinary holidays; replace weekly/DST schedule; remove ordinary closures | Ordinary additions need ≥48 h notice. Schedule replacement and removal use content/interval-bound 48 h proposals; seven-day expiry after ETA |
+| Calendar owner | Add an emergency closure; propose/apply/cancel its removal | Add immediately with start ≥ now; subtracts calendar session-time totals only, never increases feed age; the direct-feed mark does not consume those totals. Removal waits 48 h with seven-day expiry; approvals bind closure kind and interval |
+| Mark owner | Propose/apply/cancel required-probe drops | Named nonempty subset only; 48 h delay, seven-day expiry after ETA. Supported selectors remain inspected after dropping their required status |
+| Anyone | Observe unexpected corporate actions; acknowledge settled multiplier changes | Observation starts the conservative window when needed. Acknowledgment requires post-window, post-settle valid live feeds and issuer/sequencer checks. Ordinary feed updates need no transaction |
+
+Both owners use two-step handover with renounce disabled. Replacement restarts and handover preserves
+pending ETAs; current owner applies/cancels. Neither contract has custody, withdrawal permissions or
+authority over complete in-kind exits. Full operating semantics live in the
+[stock-lane specification](../rwa-on-engine.md#stock-lane).
 
 ## Adapters and Earn
 

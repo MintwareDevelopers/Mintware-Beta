@@ -62,13 +62,17 @@ export async function privyAccount(prefix) {
   return createViemAccount({ walletId, address, privy })
 }
 
-export async function createForgeRun({ chainId = Number(process.env.CHAIN), prefix, label, broadcast = false }) {
+export async function createForgeRun({ chainId = Number(process.env.CHAIN), prefix, label, broadcast = false, additionalPrefixes = [] }) {
   const rpc = rehearsalRpc(chainId, process.env.LAUNCH_REHEARSAL_RPC)
   const owner = seatAddress(prefix)
+  const seats = [prefix, ...additionalPrefixes].map(p => ({ prefix: p, owner: seatAddress(p) }))
+  if (new Set(seats.map(s => s.owner.toLowerCase())).size !== seats.length) throw Error('duplicate signing seat')
   const pub = createPublicClient({ transport: http(rpc) })
   mkdirSync(resolve(ROOT, 'tmp'), { recursive: true })
   const log = resolve(ROOT, 'tmp', `privy-forge-${label.replace(/[^a-z0-9-]/gi, '-')}-${Date.now()}-${process.pid}-${randomUUID()}.json`)
-  const lock = resolve(ROOT, 'tmp', `privy-forge-${chainId}-${owner.toLowerCase()}.lock`)
+  const locks = seats.map(s => resolve(ROOT, 'tmp', `privy-forge-${chainId}-${s.owner.toLowerCase()}.lock`))
+  const held = []
+  const release = () => { for (const lock of held.splice(0)) unlinkSync(lock) }
   const state = { chainId, owner, prefix, rpc, broadcast, steps: [], simulations: [] }
   const save = (extra = {}) => {
     Object.assign(state, extra)
@@ -80,25 +84,27 @@ export async function createForgeRun({ chainId = Number(process.env.CHAIN), pref
     save({ error: e.shortMessage ?? e.message, stopped: true })
     return Error(`${e.shortMessage ?? e.message}\nDon't run it again. Inspect and reconcile the step log: ${log}`)
   }
-  let held = false
   try {
-    try { closeSync(openSync(lock, 'wx')); held = true; writeFileSync(lock, log + '\n') }
-    catch { throw Error(`seat has a runner lock: ${lock}; reconcile the log named there before removing it`) }
-    privyConfig(prefix) // Preserve the original launchers' setup check even for a dry run.
+    for (const lock of locks) {
+      try { closeSync(openSync(lock, 'wx')); held.push(lock); writeFileSync(lock, log + '\n') }
+      catch { throw Error(`seat has a runner lock: ${lock}; reconcile the log named there before removing it`) }
+    }
+    for (const seat of seats) privyConfig(seat.prefix) // Preserve the original launchers' setup check even for a dry run.
     if (await pub.getChainId() !== chainId) throw Error(`RPC chain differs from expected ${chainId}`)
-    await idle()
-  } catch (e) { if (held) unlinkSync(lock); throw stop(e) }
+    for (const seat of seats) await idle(undefined, seat.owner)
+  } catch (e) { release(); throw stop(e) }
 
-  async function idle(expected) {
-    const latest = await pub.getTransactionCount({ address: owner, blockTag: 'latest' })
-    const pending = await pub.getTransactionCount({ address: owner, blockTag: 'pending' })
+  async function idle(expected, address = owner) {
+    const latest = await pub.getTransactionCount({ address, blockTag: 'latest' })
+    const pending = await pub.getTransactionCount({ address, blockTag: 'pending' })
     if (latest !== pending) throw Error(`seat has transactions in flight: latest ${latest}, pending ${pending}`)
     if (expected !== undefined && latest !== expected) throw Error(`seat nonce changed: expected ${expected}, got ${latest}`)
     return latest
   }
   async function simulate(script, env, marker = 'LAUNCH_OK') {
     if (Object.keys(env).some(k => /PRIVATE_KEY|AUTH_KEY|SECRET|PRIVY|FOUNDRY|RPC_URL/.test(k))) throw Error('secret or runtime override in Forge environment')
-    const nonce = await idle()
+    const nonces = Object.fromEntries(await Promise.all(seats.map(async s => [s.owner.toLowerCase(), await idle(undefined, s.owner)])))
+    const nonce = nonces[owner.toLowerCase()]
     const output = `${log}.simulation-${state.simulations.length}.txt`
     // Arguments are passed as argv, never interpolated into shell code. No wallet credentials reach Forge.
     const sim = spawnSync('bash', ['-c', 'export PATH="$HOME/.foundry/bin:$PATH"; output="$1"; shift; forge "$@" > "$output" 2>&1', 'privy-forge', output,
@@ -116,44 +122,71 @@ export async function createForgeRun({ chainId = Number(process.env.CHAIN), pref
       name: `${t.contractName ?? 'contract'}.${t.function ?? t.transactionType}`,
       predicted: t.transactionType === 'CREATE' ? t.contractAddress : null,
     }))
-    validateSteps(steps, { owner, chainId, nonce })
-    await idle(nonce)
+    validatePlan(steps, nonces)
+    for (const seat of seats) await idle(nonces[seat.owner.toLowerCase()], seat.owner)
     const fees = await pub.estimateFeesPerGas()
-    const cost = steps.reduce((n, s) => n + BigInt(s.gas) * 13n / 10n, 0n) * fees.maxFeePerGas
-    const balance = await pub.getBalance({ address: owner })
-    save({ plan: { script, said, steps, nonce, estimatedFeeWei: cost, balanceWei: balance } })
-    console.log(`${steps.length} simulated steps; gas budget ${cost} wei; seat balance ${balance} wei; log ${log}`)
-    if (balance < cost) throw Error(`test gas shortfall: need ${cost - balance} additional wei on chain ${chainId}`)
-    return { steps, said, nonce }
+    const gasFunding = []
+    for (const seat of seats) {
+      const cost = steps.filter(s => sameAddress(s.from, seat.owner)).reduce((n, s) => n + BigInt(s.gas) * 13n / 10n, 0n) * fees.maxFeePerGas
+      const balance = await pub.getBalance({ address: seat.owner })
+      gasFunding.push({ ...seat, estimatedFeeWei: cost, balanceWei: balance, shortfallWei: cost > balance ? cost - balance : 0n })
+    }
+    save({ plan: { script, said, steps, nonce, nonces, gasFunding } })
+    for (const row of gasFunding) console.log(`Gas funding: ${json(row)}`)
+    console.log(`${steps.length} simulated steps; log ${log}`)
+    if (gasFunding.some(f => f.shortfallWei > 0n)) throw Error('test gas shortfall: fund each seat by the additional wei printed above')
+    return { steps, said, nonce, nonces }
   }
+  function validatePlan(steps, nonces) {
+    if (!steps.length) throw Error('simulation produced no steps')
+    if (steps.some(s => !seats.some(seat => sameAddress(seat.owner, s.from)))) throw Error('sender differs from Privy seats')
+    for (const seat of seats) {
+      const own = steps.filter(s => sameAddress(s.from, seat.owner))
+      if (own.length) validateSteps(own, { owner: seat.owner, chainId, nonce: nonces[seat.owner.toLowerCase()] })
+    }
+  }
+
   async function execute(plan, verify, funding = []) {
     checkPreRunFunding(funding)
     const createdFunding = checkPlanFunding(plan, funding, owner)
     save({ createdFunding })
     if (!broadcast) { save({ dryRun: true }); return }
-    validateSteps(plan.steps, { owner, chainId, nonce: plan.nonce })
-    const account = await privyAccount(prefix)
+    const nonces = plan.nonces ?? { [owner.toLowerCase()]: plan.nonce }
+    validatePlan(plan.steps, nonces)
+    for (const seat of seats) await idle(nonces[seat.owner.toLowerCase()], seat.owner)
+    const currentFees = await pub.estimateFeesPerGas()
+    for (const seat of seats) {
+      const required = plan.steps.filter(s => sameAddress(s.from, seat.owner))
+        .reduce((n, s) => n + BigInt(s.gas) * 13n / 10n, 0n) * currentFees.maxFeePerGas
+      if (await pub.getBalance({ address: seat.owner }) < required) throw Error(`test gas shortfall before first send for ${seat.prefix}`)
+    }
+    const accounts = new Map()
     for (const [i, s] of plan.steps.entries()) {
-      await idle(plan.nonce + i)
+      const seat = seats.find(seat => sameAddress(seat.owner, s.from))
+      const sender = seat.owner
+      const nonce = Number(BigInt(s.nonce))
+      await idle(nonce, sender)
       if (await pub.getChainId() !== chainId) throw Error('RPC chain changed before send')
-      const tx = { to: s.to ?? undefined, data: s.input ?? s.data, value: BigInt(s.value ?? 0), nonce: plan.nonce + i }
+      const tx = { to: s.to ?? undefined, data: s.input ?? s.data, value: BigInt(s.value ?? 0), nonce }
       let est
       for (let attempt = 1; est === undefined; attempt++) {
-        try { est = await pub.estimateGas({ account: owner, ...tx }) }
+        try { est = await pub.estimateGas({ account: sender, ...tx }) }
         catch (e) { if (attempt === 6) throw e; await new Promise(r => setTimeout(r, 3000)) }
       }
       const fees = await pub.estimateFeesPerGas()
       const gas = est * 13n / 10n
-      const remainingGas = plan.steps.slice(i + 1).reduce((n, step) => n + BigInt(step.gas) * 13n / 10n, gas)
-      if (await pub.getBalance({ address: owner }) < remainingGas * fees.maxFeePerGas + tx.value) throw Error(`insufficient remaining gas balance before step ${i + 1}`)
-      await idle(tx.nonce)
-      const row = { name: s.name, nonce: tx.nonce, predicted: s.predicted, status: 'signing' }
+      const remainingGas = plan.steps.slice(i + 1).filter(step => sameAddress(step.from, sender)).reduce((n, step) => n + BigInt(step.gas) * 13n / 10n, gas)
+      if (await pub.getBalance({ address: sender }) < remainingGas * fees.maxFeePerGas + tx.value) throw Error(`insufficient remaining gas balance before step ${i + 1}`)
+      await idle(tx.nonce, sender)
+      const row = { name: s.name, seat: seat.prefix, from: sender, nonce: tx.nonce, predicted: s.predicted, status: 'signing' }
       state.steps.push(row); save()
+      if (!accounts.has(seat.prefix)) accounts.set(seat.prefix, await privyAccount(seat.prefix))
+      const account = accounts.get(seat.prefix)
       const raw = await account.signTransaction({ ...tx, chainId, type: 'eip1559', gas, maxFeePerGas: fees.maxFeePerGas, maxPriorityFeePerGas: fees.maxPriorityFeePerGas })
       const hash = keccak256(raw)
       Object.assign(row, { hash, status: 'signed' }); save()
-      if ((await recoverTransactionAddress({ serializedTransaction: raw })).toLowerCase() !== owner.toLowerCase()) throw Error('Privy wallet ID signed as a different address; transaction was not sent')
-      await idle(tx.nonce)
+      if ((await recoverTransactionAddress({ serializedTransaction: raw })).toLowerCase() !== sender.toLowerCase()) throw Error('Privy wallet ID signed as a different address; transaction was not sent')
+      await idle(tx.nonce, sender)
       await pub.sendRawTransaction({ serializedTransaction: raw })
       row.status = 'sent'; save()
       const rc = await pub.waitForTransactionReceipt({ hash, timeout: 180_000, confirmations: 2 })
@@ -175,8 +208,8 @@ export async function createForgeRun({ chainId = Number(process.env.CHAIN), pref
   }
   // One encompassing guard also handles post-send verification failures. Failed broadcast runs retain the lock.
   async function guard(work) {
-    try { const result = await work(); save({ complete: true }); unlinkSync(lock); return result }
-    catch (e) { if (!broadcast || state.steps.length === 0) unlinkSync(lock); throw stop(e) }
+    try { const result = await work(); save({ complete: true }); release(); return result }
+    catch (e) { if (!broadcast || state.steps.length === 0) release(); throw stop(e) }
   }
   return { pub, owner, rpc, log, save, simulate, execute, guard }
 }

@@ -3,7 +3,10 @@
 T14 source package, 2026-12-20. This inventory covers the **working-tree source**, including earlier
 uncommitted pre-audit tickets, not just HEAD or the assessment's `93624f611` baseline. Freeze a commit
 and rerun the commands below before handing the package to an auditor. No contract, deployment or
-key was changed for this documentation ticket.
+key was changed for that documentation ticket. T17 (2026-12-21) adds the stock session calendar
+and Robinhood stock mark to the inventory. T17e (2026-12-22) simplifies the mark to direct feed reads
+under owner decision 9. T18 (2026-12-22) adds session-aware liquid-hook fees and a bounded calendar
+reopen lookup; current stock evidence is recorded below.
 
 Read with the [owner decisions and ticket rules](../contracts-pre-audit-plan.md),
 [current-source role map](2026-12-role-map.md), and [static-analysis record](2026-12-static-analysis.md).
@@ -67,8 +70,8 @@ Paths below are relative to `contracts-v4/src/`.
 | [opening/MintwareOpeningMarketEngine.sol](../../../contracts-v4/src/opening/MintwareOpeningMarketEngine.sol) | 51 |
 | [payments/IYieldVault.sol](../../../contracts-v4/src/payments/IYieldVault.sol) | 7 |
 | [payments/MintwarePaymentGateway.sol](../../../contracts-v4/src/payments/MintwarePaymentGateway.sol) | 208 |
-| [payments/MintwareYieldVault.sol](../../../contracts-v4/src/payments/MintwareYieldVault.sol) | 251 |
-| [rwa/MintwareLiquidHook.sol](../../../contracts-v4/src/rwa/MintwareLiquidHook.sol) | 286 |
+| [payments/MintwareYieldVault.sol](../../../contracts-v4/src/payments/MintwareYieldVault.sol) | 258 |
+| [rwa/MintwareLiquidHook.sol](../../../contracts-v4/src/rwa/MintwareLiquidHook.sol) | 418 |
 | [rwa/MintwareRwaAppraisalHook.sol](../../../contracts-v4/src/rwa/MintwareRwaAppraisalHook.sol) | 579 |
 | [rwa/MintwareRwaWrapper.sol](../../../contracts-v4/src/rwa/MintwareRwaWrapper.sol) | 401 |
 | [vaults/ChainlinkUsdRatioMarketMark.sol](../../../contracts-v4/src/vaults/ChainlinkUsdRatioMarketMark.sol) | 102 |
@@ -84,7 +87,12 @@ Paths below are relative to `contracts-v4/src/`.
 | [vaults/MintwareMarketRecoveryModule.sol](../../../contracts-v4/src/vaults/MintwareMarketRecoveryModule.sol) | 80 |
 | [vaults/MintwareOwnedPoolMarketEngine.sol](../../../contracts-v4/src/vaults/MintwareOwnedPoolMarketEngine.sol) | 52 |
 | [vaults/MintwareV4PoolVault.sol](../../../contracts-v4/src/vaults/MintwareV4PoolVault.sol) | 20 |
-| **Total: 35 files** | **5,057** |
+| [vaults/MintwareMarketSessions.sol](../../../contracts-v4/src/vaults/MintwareMarketSessions.sol) | 322 |
+| [vaults/RobinhoodStockMarketMark.sol](../../../contracts-v4/src/vaults/RobinhoodStockMarketMark.sol) | 308 |
+| **Total: 37 files** | **5,826** |
+
+T18 reran the count recipe: the total includes the prior Earn change (258 lines), both stock-lane
+source files and the session-aware hook. Older runtime/test tables below remain dated T14 evidence.
 
 Third-party `contracts-v4/lib` dependencies (OpenZeppelin, Uniswap v4 core, permissioned periphery,
 permissions adapters/factory, routers and Permit2) are dependency trust boundaries, not included in
@@ -144,6 +152,19 @@ transfer source shares when redemption is unavailable. It does not certify the e
 to quote-per-whole-asset WAD and preserving the older observation time. Feed validity, staleness and
 sequencer recovery checks constrain admission; it has no local owner or feed-rotation setter.
 
+**MintwareMarketSessions / RobinhoodStockMarketMark.** Bounded governance-maintained UTC weekly/DST/
+closure calendar and direct-feed per-token stock/USDG mark. Calendar loosening waits 48 h; ordinary
+closure additions need at least 48 h notice. Emergency closures only subtract calendar session-time
+totals without extending freshness; the mark no longer consumes those totals. Schedule/removal
+proposals expire seven days after ETA. Immutable feeds, absolute bounds, age and quote-mode settings,
+L2 sequencer checks, required issuer probes and corporate-action settlement constrain deposits.
+Only corporate-action observation/acknowledgment retains state; ordinary prices require no writes.
+Required-probe drops wait 48 h with expiry; supported selectors remain inspected. The mark preserves
+original source times and never reapplies the issuer UI multiplier. Engine deposits require the
+independent spot/mark cross-check; simultaneous wrong feed and pool prices remain an accepted risk,
+bounded by engine caps and guardian pause. Complete in-kind exits remain price-free. Neither stock
+contract controls custody or exit callbacks. See the [stock-lane specification](../rwa-on-engine.md#stock-lane).
+
 **MintwareMarketOpening.** Team/community escrow coordinating commitment, deadline-based pro-rata
 fills, bounded close batches, independent refunds, engine setup, later matched adds and at least a
 90-day team-share lock. Its separate two-leg fee ledger assigns lock-period fees to community holders,
@@ -158,9 +179,11 @@ appraiser reports or an admitted outside oracle. It enforces observation freshne
 and rolling absolute drift, permission checks, swap bands and fees; owner source/config changes follow
 the documented delays. Full removal/collection does not require a price.
 
-**MintwareLiquidHook.** Separate open-pool hook with oracle-anchored dynamic fees and optional
-unavailable/outside-band swap blocking. It has no issuer/appraiser permission system, uses bounded
-outside reads, and leaves liquidity removal independent of pause or mark availability.
+**MintwareLiquidHook.** Separate open-pool hook with oracle-anchored dynamic fees. Stock marks
+select a five-entry session fee/band table and a bounded directional reopen surcharge; unavailable
+price/session reads always fail open to fees. Corporate-action pending gates only swaps and follows
+the mark signal independently of manual pause. Legacy non-stock marks retain optional unavailable/
+outside-band blocking. Bounded outside reads never enter add/remove/fee-collection callbacks.
 
 **MintwareRwaWrapper.** Custody-backed wrapper with issuer-controlled admission/freeze and sync or
 async redemption selected at construction. Async fulfilment reserves existing backing for claims;
@@ -454,6 +477,125 @@ Open handoff items: freeze the reviewed working tree, resolve concurrent T13 rev
 and choose/verify chain-specific Safe and operator addresses before redeployment. `RTK.md` referenced
 by the supplied AGENTS instruction was absent from this checkout and its parent directories.
 
+## T17e stock-lane simplification (2026-12-22)
+
+Owner decision 9 removes the stock mark's local movement memory after three repair rounds left
+ordinary reopen gaps blocking deposits. `latestMark()` now reads feeds directly; the existing real
+engine cross-check, caps and guardian pause govern deposit exposure. The rationale and accepted
+simultaneous-wrong-feed-and-pool residual live in the [stock-lane specification](../rwa-on-engine.md#stock-lane).
+Only `RobinhoodStockMarketMark` production source changes in T17e. `MintwareMarketSessions`, engines,
+hooks, lifecycle/recovery modules, pinned hashes and creation hex are unchanged. No deployment,
+config address, UI, TypeScript, checked-in ABI or installer changes.
+
+Removed intentionally: movement-only F4/G1/G2/H1 regressions, `StockMovementSequence.t.sol`, movement
+and re-anchor cases in the shared suites, and the entire `contracts-v4/test/review-t17d/` I1 review
+suite. These asserted machinery the owner explicitly retired. Earlier stock movement evidence is
+superseded by this direct-feed behavior; no movement protection is claimed.
+
+Retained and adapted:
+- F1 auto-switch, inclusive pre/post window, strict stock-feed settlement and unannounced/reverted
+  multiplier cases now use permissionless `acknowledgeCorporateAction()`. Only F1 action state is
+  retained. A regression preserves the acknowledged settle boundary when issuer effective time is absent.
+- F2 closure notice, freshness and calendar/expiry cases; emergency closures remain tightening-only
+  calendar operations and never extend mark freshness. Calendar source is unchanged.
+- F3 independent quote updates on quiet stock feeds, quote validity/absolute bounds, original source
+  timestamps, decimals, session/24x7 freshness, sequencer grace, required/optional probes and gas budgets.
+- Required-probe drops: authorization, 48 h delay, seven-day expiry including the deadline, replacement,
+  cancellation and ownership handoff. Supported selectors remain inspected.
+- Real-pool exits while issuer actions, stale/mismatched prices, missing probes, emergency closures or
+  engine/hook pauses prevent new risk. Full exits remain unpausable, in-kind and per-leg isolated.
+
+New integration evidence uses a real engine, liquid hook, PoolManager, idle adapters and an actual
+v4 swap to the feed price at reopen. Fresh 5% and 20% gaps deposit immediately; fuzzing covers both
+up/down gaps. Separate unit/fuzz integration cases require `PoolMarkDeviationExceeded` for feed/spot
+disagreement beyond the configured band and preserve user balances and share supply on rejection.
+Ordinary direct-read tests also verify that feed updates need no acknowledgment and cannot advance
+the corporate-action baseline. All fuzz cases use the repository's 256-run budget.
+
+G3's real-token cold-read fork test is retained unchanged: with `ROBINHOOD_TESTNET_RPC_URL` it uses
+the 150,000-gas hook budget and requires caller-side usage below 140,000. F1's real-token fork also
+remains opt-in; both self-skip without that RPC. Local F1 and mock cold-read coverage always run.
+
+`forge build --sizes` passes on the final T17e source (existing repository lint/config warnings remain):
+
+| Contract | Runtime bytes | EIP-170 headroom |
+|---|---:|---:|
+| `RobinhoodStockMarketMark` (changed) | 7,791 | 16,785 |
+| `MintwareMarketSessions` (unchanged) | 8,718 | 15,858 |
+
+The build also measures the stock fixture contracts: `StockToken` 2,782 bytes, `StockFeed` 626 bytes,
+and `HeavyProbeToken` 269 bytes. No pinned module or creation hex changed.
+
+The final required command
+`forge test --no-match-path 'contracts-v4/test/{self-audit-*,fork}/*'` passes **956 tests across
+124 suites, zero failures, two skipped opt-in forks** (958 total). Stock coverage is **58 passed,
+zero failures, two skipped across nine suites**. The final F1 acknowledgment cases, reopen/spot-band
+unit and fuzz integration tests, and existing module/creation-hex pin checks all pass. No live RPC
+or deep-profile run was performed.
+
+`pnpm exec tsc --noEmit`, `pnpm context:sync`, `pnpm context:check`, relative documentation links and
+`git diff --check` pass. No deployment, broadcast, key operation or commit was performed.
+
+Current authority is in the [role map](2026-12-role-map.md#stock-calendar-and-mark-t17e) and canonical
+rules. Verified feed/calendar selection, immutable bounds, action windows, quote mode and issuer
+selector requirements remain installation decisions. No production settings are selected by T17e.
+
+## T18 session-aware stock hook (2026-12-22)
+
+Production changes are limited to `MintwareLiquidHook` and a read-only `latestOpen` helper on
+`MintwareMarketSessions`. The latter finds actual reopen boundaries even without any closed-session
+trade. The stock mark, engines, lifecycle/recovery modules and pinned creation hex are unchanged.
+No deployment or configuration address changed. Detailed economics, defaults and operating limits
+live in the [stock hook specification](../rwa-on-engine.md#stock-hook-session-fees-t18-2026-12-22);
+configuration and pause authority live in the [canonical governance rules](../../../.claude/rules/smart-contracts.md#roles-and-governance-t3-2026-12-19).
+
+The hook discovers the immutable stock calendar/feed mode at construction, applies five session
+fee/band profiles with bounded surcharges, and enforces fail-open stock trading despite legacy
+blocking flags. Reopening uses calendar time and a post-reopen observation, with a capped toward-only
+fee. A positive corporate-action pending signal pauses swaps alone; clearing it automatically resumes
+the hook unless manually paused. T17's permissionless corporate-action acknowledgment remains required
+for changed multipliers; T18 does not change the mark or perform that transaction inside a swap.
+
+New evidence:
+
+- `stock/StockLiquidHook.t.sol`: session fee interpolation and widths, all five profiles, total/reopen
+  bounds and expiry (256-run fuzzing); stale/zero fallback by session; malformed/reverting/exhausted
+  outside reads; corporate pause/resume and independent manual pause; stock initialization band;
+  pre-initialization config, replacement ETA, ownership handoff, authorization and invalid configs.
+- `stock/MintwareMarketSessions.t.sol`: actual reopen boundaries across contiguous open labels,
+  holidays, adjacent closures, DST and emergency-closure independence; fuzz comparison with a
+  second-by-second reference around reopen. Existing calendar tests remain.
+- `stock/StockLiquidHookInvariant.t.sol`: real v4 PoolManager and settlement routers, both feed
+  modes, 12 seeded state classes plus randomized time jumps/manual pause. Every action donates LP
+  fees, collects a positive amount of both tokens, fully removes the position and re-adds it in the
+  same mark/session state. Failures are persisted, and counters/coverage assertions prevent discarded
+  reverts or vacuous success. Default campaign: 256 runs × 500 calls = 128,000 actions.
+
+No existing behavior tests were removed or relaxed. The non-stock hook suite and the existing
+stock engine integration tests remain the regression boundary for legacy policies and price-free exits.
+
+Final `forge build --sizes` passes (existing repository lint/config warnings remain):
+
+| Changed production contract | Runtime bytes | EIP-170 headroom |
+|---|---:|---:|
+| `MintwareLiquidHook` | 15,931 | 8,645 |
+| `MintwareMarketSessions` | 8,937 | 15,639 |
+
+The required `forge test --no-match-path 'contracts-v4/test/{self-audit-*,fork}/*'` command passes
+**972 tests across 126 suites, zero failures, two existing opt-in fork skips** (974 total).
+The new stock liquidity invariant passes **256 runs / 128,000 calls / zero reverts**; all 11 stock-hook
+unit/fuzz cases and the existing module-runtime/creation-hex pin regression pass. No live RPC or
+deep-profile run was performed.
+
+The session table fits inside the hook; no companion deployment is required. The unchanged stock
+mark remains 7,791 bytes. `pnpm exec tsc --noEmit`, context sync/check, relative documentation links
+and `git diff --check` pass. No TypeScript, checked-in ABI, script, UI, deployment, broadcast, key or
+commit changes were made for T18.
+
+The stock-reference default parameters still require installation/economic review; no production
+feed or parameter choice is approved by this ticket. Session/mark liveness cannot guarantee issuer
+ERC-20 transfer availability, and entry-direction fees can apply to a trade that crosses the mark.
+
 ## Out of scope and optional budget cuts
 
 - `MintwareMultiVenueYieldAdapter`: retained pending an owner decision; not deployed or admitted to
@@ -474,5 +616,5 @@ by the supplied AGENTS instruction was absent from this checkout and its parent 
 
 The estimates above came from the earlier assessment and are **not current measured savings**.
 Current measured RWA file total: **1,032 non-comment lines**.
-Current measured Liquid + Chainlink file total: **388 non-comment lines**.
+Current measured Liquid + Chainlink file total: **520 non-comment lines**.
 Neither optional cut is applied by T14; the complete inventory above is the default audit scope.

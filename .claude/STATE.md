@@ -177,11 +177,12 @@ _Source: `config/deployments.json` (the one committed deploy record). **No entry
 | `RwaOwnedPool_PermissionsAdapter` | testnet · base-sepolia | `0x256b86557F21fcFbF1ddd36713C2883fCd2c6390` | testnet |
 | `RwaOwnedPool_PermissionsAdapterFactory` | testnet · base-sepolia | `0xBE3367b32Ef35FB51400f7afe6eC7B93b1ed61a1` | testnet |
 | `RwaOwnedPool_PropertyTokenFixture` | testnet · base-sepolia | `0x0bf77eeF6C09E864523AF81a09DD6601A77090e0` | testnet |
+| `Stock_TSLA_tUSDG` | testnet · robinhood-testnet | `0x4A54c1a64d224611fD2DD04D1B52c27529ea1A5c` | testnet, internal-audit-only |
 | `ULVHook` | testnet · base-sepolia | `0x9f3c27B16e152f8dbf2A16Ce7DA4045Bd6100AC8` | deprecated |
 | `ULVVault` | testnet · base-sepolia | `0x6c0D6460b7Eb094864F6b557506f5519B0c75132` | deprecated |
 
-**72 recorded with a full address, 1 flagged as a GAP** (truncated in the rules — complete from the broadcast).
-**19 of 25 `src` contracts have NO deploy record** (testnet-only stack, libraries, abstracts, or genuinely undeployed — assume NOT deployed unless listed above).
+**73 recorded with a full address, 1 flagged as a GAP** (truncated in the rules — complete from the broadcast).
+**21 of 27 `src` contracts have NO deploy record** (testnet-only stack, libraries, abstracts, or genuinely undeployed — assume NOT deployed unless listed above).
 <!-- /AUTO:build-status -->
 
 ---

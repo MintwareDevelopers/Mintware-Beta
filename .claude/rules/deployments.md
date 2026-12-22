@@ -113,6 +113,75 @@ Claude records the verified addresses afterward. These commands never edit `conf
 Vercel, the app, or existing engines. The standalone historical lending launcher also now requires explicit
 `MARKET_LIFECYCLE_MODULE`; it still creates a new pool, so use this redeploy entrypoint for T16.
 
+## Stock testnet install and price pushes (T19, tooling only)
+
+`node scripts/ops/stock-testnet.mjs` reuses `privy-forge-run.mjs`. It defaults to a complete
+unsigned Forge simulation. `--broadcast` is for Claude's separately authorized execution; T19 does
+not broadcast, load keys or modify deployment records. Chain 46630 only. `LAUNCH_REHEARSAL_RPC`
+may select a local fork at `http://127.0.0.1:<port>` retaining chain ID 46630.
+
+The caller's environment supplies Privy app credentials and each sending seat's
+`<SEAT>_PRIVY_ADDRESS`, `<SEAT>_PRIVY_WALLET_ID`, and authorization key where needed. No `.env`
+file is loaded by these commands, and no wallet credentials reach Forge. Install needs both
+`RWA_ORACLE` and `GATEWAY_ORACLE`; `RWA_TRADER_PRIVY_ADDRESS` supplies the guardian and does not sign.
+
+```sh
+# Set STOCK_PRICE_USD to the desired TEST price, USD per raw stock token including its UI multiplier.
+node scripts/ops/stock-testnet.mjs install TSLA --price "$STOCK_PRICE_USD"
+# Same path for AMZN, PLTR, NFLX or AMD. Default stock seed: 5 tokens; optional smaller seed:
+node scripts/ops/stock-testnet.mjs install TSLA --price "$STOCK_PRICE_USD" --stock-seed 1
+# A verified external AggregatorV3 feed replaces the test feed at admission, with no contract changes:
+node scripts/ops/stock-testnet.mjs install TSLA --feed "$STOCK_CHAINLINK_FEED"
+# Owner price update, eight decimal places maximum, also simulate-first:
+node scripts/ops/stock-testnet.mjs push-price "$STOCK_TEST_FEED" --price "$STOCK_PRICE_USD"
+# Claude appends --broadcast to the exact reviewed command when authorized to send.
+```
+
+The current engine's live quote asset and manager must match `config/deployments.json`
+`robinhood-testnet.MintwareMarketEngine_v4`. The existing v4 module must match its recorded
+runtime pin. `RWA_ORACLE` deploys/owns the calendar, stock mark, optional TEST ONLY feed and
+liquid hook, initializes the open dynamic-fee pool through the existing `0x4e59` CREATE2 path,
+then transfers the selected faucet stock seed to `GATEWAY_ORACLE`. The gateway seat supplies
+matching tUSDG (integer ceiling at the feed price), deploys/owns the generic engine, new policy
+and two idle adapters, activates, receives all initial transferable shares, and deploys half
+of each seed into full-range liquidity. The quote is explicitly assumed to be USD 1. No stock
+wrapper, permissioned pool, old-engine withdrawal or keeper grant is involved.
+
+Dry runs print stock shortfall for RWA_ORACLE and tUSDG shortfall for GATEWAY_ORACLE, plus each
+seat's ETH shortfall against conservative 35M/15M gas preflight budgets. Stock is capped at one
+five-token faucet claim. Fund any token deficit first (tUSDG is the existing mintable test mock);
+these commands do not mint or claim tokens. A successful full simulation refines both ETH
+budgets to summed transaction gas plus 30% at the current maximum gas price. ETH funding for both
+seats is checked again before signing, and only simulated senders/nonces are accepted. Both
+seat locks are retained on a failed/uncertain send: inspect the recorded hashes and reconcile
+before retrying; never blindly rerun a partial install.
+
+The post-send readback checks runtime hashes, calendar entries and mark configuration, pool and
+mark bindings, owners/guardian, adapter bindings, activation, positive liquidity and seed-share
+ownership. It prints a `Stock_<TICKER>_tUSDG` record for review/pasting into deployments.json;
+it never edits that file. Fee recipient and reserve are **pending** GATEWAY_ORACLE proposals,
+not active roles. Fees start at zero. The policy owner must separately simulate and Privy-sign
+`configure(engine, 1, 0, 1)` / `configure(engine, 7, 0, 1)` after the recorded 48-hour ETAs.
+
+Calendar semantics and feed limits live in [the stock specification](../../docs/developers/rwa-on-engine.md#stock-testnet-tooling-t19).
+The fixture rejects mainnet deployment/updates. An external feed option does **not** authorize
+mainnet installation: this command remains testnet-only.
+
+```sh
+# Offline unit/fuzz tests and the same full installer against a local v4 fixture:
+bash -c 'export PATH="$HOME/.foundry/bin:$PATH"; forge test --match-path "contracts-v4/test/stock/Stock{TestnetTooling,InstallLocal}.t.sol" > /tmp/stock-local.txt 2>&1'
+# Opt-in RPC fork; unset RPC self-skips. No signatures or broadcasts.
+bash -c 'export PATH="$HOME/.foundry/bin:$PATH"; forge test --match-contract StockTestnetInstallForkTest -vv > /tmp/stock-fork.txt 2>&1'
+```
+
+Set `T19_ROBINHOOD_FORK_URL` for the fork test. It uses real TSLA, tUSDG, PoolManager, CREATE2
+proxy and the pinned module, with test-only balance funding and the T17 issuer-storage staging
+fixture. It exercises all four sessions, a split window refusing swaps/deposits, maximum-fee
+swaps at the exclusive deadline while deposits still require acknowledgment, deposits after
+acknowledgment, and a full in-kind exit with stale prices and both guardian pauses. This is
+functional integration coverage, not evidence of faucet availability or authority to change
+real issuer state.
+
 ## Other runtime settings
 
 - `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` configure browser Supabase access;
