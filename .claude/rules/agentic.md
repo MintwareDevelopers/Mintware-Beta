@@ -383,6 +383,13 @@ needs its own real appraiser key; never reuse this sample key for one.
   passes to `prepareLaunchTask` (`issuerWallet`, digest-bound in the stored package); a wallet in model output is
   never trusted on its own. Its validated output is the terms file for `scripts/ops/launch-market-opening.mjs`;
   approval grants no deployment or signing authority. Golden cases: `evals/agentic/launch/opening.ts`.
+- After intake approval the operator's issuer page shows an opening checklist (`lib/agentic/issuer/openingChecklist.ts`,
+  pure: approved → documents published → wallet and terms entered → package approved) and a "Prepare opening" form.
+  `POST /api/agentic/launch/prepare` (operators only, `AGENTIC_LAUNCH_ENABLED` + issuer flags, `lib/agentic/launch/openingIntake.ts`)
+  takes the token from the approved intake, USDC from the chain allowlist and the wallet a person typed, then calls
+  `prepareLaunchTask`; nothing is created on any refusal. No model call, no signing. Open gap (2026-12-22): hosted mode
+  still has no path to review/publish an intake dossier (the dossier route refuses it), so the form stays disabled
+  there until that path exists.
 - Hosted extraction uses exact labelled quotations and leaves unresolved fields as questions, without paid models
   or claimed chain verification. NAV/issuer-pack uploads remain unvalidated submissions until separate review.
 - Local test replay is not live acceptance: the owner must perform the invited issuer → upload → dossier/questions

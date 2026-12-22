@@ -32,6 +32,7 @@ it('imports all routes/pages against an empty database and refuses all default-p
       'app/api/agentic/dossier/[assetId]/route.ts',
       'app/api/agentic/journey/[taskId]/route.ts',
       'app/api/agentic/launch/[taskId]/route.ts',
+      'app/api/agentic/launch/prepare/route.ts',
       'app/api/agentic/monitor/route.ts',
       'app/api/agentic/monitor/run/route.ts',
       'app/api/agentic/onboarding/[assetId]/route.ts',
