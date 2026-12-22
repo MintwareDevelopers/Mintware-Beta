@@ -19,11 +19,18 @@ import {Currency}              from "@uniswap/v4-core/src/types/Currency.sol";
 import {MWBoundedMarkRead} from "../lib/MWBoundedMarkRead.sol";
 import {IMarketAssetMark} from "../vaults/IMarketAssetMark.sol";
 import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
+import {MintwareMarketSessions} from "../vaults/MintwareMarketSessions.sol";
+import {RobinhoodStockMarketMark} from "../vaults/RobinhoodStockMarketMark.sol";
+
+interface IStockLiquidMarkConfig {
+    function config() external view returns (RobinhoodStockMarketMark.Config memory);
+}
 
 /// @title MintwareLiquidHook
 /// @notice One open pool with oracle-anchored dynamic fees and unrestricted liquidity removal.
 /// @dev The owner initializes within the reference core band. Fees classify direction at entry;
-/// unavailable marks fall back to the maximum fee unless configured to block. Configuration is
+/// Stock sessions set fees, never price gates; unavailable stock marks always use the maximum fee.
+/// Legacy non-stock marks may opt into blocking. Configuration is
 /// instant before initialization and timelocked for 48 hours afterward. Guardian pause gates swaps only.
 contract MintwareLiquidHook is IHooks, Ownable2Step, IMarketAssetMark {
     using PoolIdLibrary for PoolKey;
@@ -33,12 +40,22 @@ contract MintwareLiquidHook is IHooks, Ownable2Step, IMarketAssetMark {
     uint24 public constant MAX_SPEC_BAND = 7_000;
     uint24 public constant MAX_FEE_PIPS = 50_000;
     uint32 public constant MAX_MARK_AGE = 400 days;
+    uint32 public constant MAX_REOPEN_WINDOW = 1 days;
+    uint256 private constant STOCK_READ_GAS = 150_000;
 
     IPoolManager public immutable poolManager;
     IMarketAssetMark public immutable liquidMark;
     address public immutable override asset;
     address public immutable override quoteAsset;
     bool public immutable quoteIsCurrency0;
+    MintwareMarketSessions public immutable marketSessions;
+    bool public immutable feed24x7;
+    // Same bounded duration as the mark's post-action window plus settlement delay (at most 14 days).
+    uint256 public immutable issuerPauseDuration;
+    // Post-action window, floored at one hour and capped at seven days at admission.
+    uint256 public immutable issuerPauseReobserveGrace;
+    uint256 public issuerPauseUntil;
+    bool private issuerPauseReobserved;
     uint8 private immutable assetDecimals;
     uint8 private immutable quoteDecimals;
     PoolId public poolId;
@@ -63,6 +80,23 @@ contract MintwareLiquidHook is IHooks, Ownable2Step, IMarketAssetMark {
     LiquidConfig public liquidConfig;
     LiquidConfig public pendingLiquidConfig;
     uint64 public pendingLiquidConfigEta;
+    // Indices 0..3 match MintwareMarketSessions.Session; index 4 is Closed with a 24/7 feed.
+    struct SessionFee {
+        uint24 baseFeePips;
+        uint24 bandTicks;
+        uint24 awaySurchargePips;
+    }
+    struct SessionConfig {
+        SessionFee[5] fees;
+        uint32 reopenWindow;
+        uint24 reopenSurchargePips;
+    }
+    SessionConfig private _sessionConfig;
+    SessionConfig private _pendingSessionConfig;
+    uint64 public pendingSessionConfigEta;
+    event SessionConfigProposed(SessionConfig config, uint64 eta);
+    event SessionConfigApplied(SessionConfig config);
+    error CorporateActionPending();
     error MarkUnavailable();
     event LiquidConfigProposed(LiquidConfig config, uint64 eta);
     event LiquidConfigApplied(LiquidConfig config);
@@ -72,6 +106,7 @@ contract MintwareLiquidHook is IHooks, Ownable2Step, IMarketAssetMark {
     event GuardianSet(address indexed guardian);
     event TradingPaused(address indexed by);
     event TradingResumed(address indexed by);
+    event IssuerPauseObserved(uint256 until);
 
     error RenounceDisabled();
     error OnlyPoolManager();
@@ -101,12 +136,31 @@ contract MintwareLiquidHook is IHooks, Ownable2Step, IMarketAssetMark {
         quoteDecimals = IERC20Metadata(quoteAsset).decimals();
         if (assetDecimals > 18 || quoteDecimals > 18) revert BadConfig();
         quoteIsCurrency0 = quoteAsset < asset;
+        address calendar = MWBoundedMarkRead.addressValue(address(mark_), bytes4(keccak256("calendar()")));
+        marketSessions = MintwareMarketSessions(calendar);
+        if (calendar != address(0)) {
+            if (calendar.code.length == 0) revert BadConfig();
+            RobinhoodStockMarketMark.Config memory stockConfig = IStockLiquidMarkConfig(address(mark_)).config();
+            feed24x7 = stockConfig.feed24x7;
+            issuerPauseDuration = uint256(stockConfig.corporateActionPostWindow)
+                + stockConfig.corporateActionSettleDelay;
+            issuerPauseReobserveGrace = stockConfig.corporateActionPostWindow < 1 hours
+                ? 1 hours : stockConfig.corporateActionPostWindow;
+            if (issuerPauseDuration > 14 days || issuerPauseReobserveGrace > 7 days) revert BadConfig();
+        }
         // Base admission requires the existing ratio adapter's sequencer safeguard.
         if (block.chainid == 8453 || block.chainid == 84532) {
             address sequencer = MWBoundedMarkRead.addressValue(address(mark_), bytes4(keccak256("sequencerUptimeFeed()")));
             if (sequencer.code.length == 0) revert BadConfig();
         }
         liquidConfig = LiquidConfig(500, 1500, 500, 3000, 10000, 50000, 90000, false, false, 0, 0);
+        _sessionConfig.fees[0] = SessionFee(3000, 500, 7000);
+        _sessionConfig.fees[1] = SessionFee(5000, 750, 9000);
+        _sessionConfig.fees[2] = SessionFee(8000, 1000, 12000);
+        _sessionConfig.fees[3] = SessionFee(20000, 3000, 30000);
+        _sessionConfig.fees[4] = SessionFee(12000, 1500, 18000);
+        _sessionConfig.reopenWindow = 1 hours;
+        _sessionConfig.reopenSurchargePips = 10000;
         Hooks.validateHookPermissions(this, getHookPermissions());
         emit GuardianSet(guardian_);
     }
@@ -179,7 +233,13 @@ contract MintwareLiquidHook is IHooks, Ownable2Step, IMarketAssetMark {
         (bool fresh, int24 referenceTick) = liquidReference();
         if (!fresh) revert MarkUnavailable();
         int24 liquidInitTick = TickMath.getTickAtSqrtPrice(sqrtPriceX96);
-        if (_absDiff(liquidInitTick, referenceTick) > liquidConfig.coreBandTicks) revert InitOutsideCoreBand();
+        uint24 band = liquidConfig.coreBandTicks;
+        if (address(marketSessions) != address(0)) {
+            (bool valid, uint256 index) = _sessionIndex();
+            if (!valid) revert MarkUnavailable();
+            band = _sessionConfig.fees[index].bandTicks;
+        }
+        if (_absDiff(liquidInitTick, referenceTick) > band) revert InitOutsideCoreBand();
         poolId = key.toId();
         expectedPoolId = poolId;
         poolBound = true;
@@ -206,10 +266,40 @@ contract MintwareLiquidHook is IHooks, Ownable2Step, IMarketAssetMark {
     {
         _checkPool(key);
         if (tradingPaused) revert TradingIsPaused();
+        if (address(marketSessions) != address(0)) {
+            (bool ok, uint256 until) = _stockWord(bytes4(keccak256("swapPauseUntil()")));
+            // A broken probe is unavailable data, not an automatic swap veto.
+            if (ok && block.timestamp < until) revert CorporateActionPending();
+            if (observeIssuerPause()) revert CorporateActionPending();
+        }
         (uint24 liquidFee, bool fresh, bool blocked) = liquidFeeState(params.zeroForOne);
         if (blocked) revert MarkUnavailable();
         if (!fresh) emit LiquidMarkUnavailable(poolId, liquidFee);
         return (IHooks.beforeSwap.selector, BeforeSwapDeltaLibrary.ZERO_DELTA, liquidFee | LPFeeLibrary.OVERRIDE_FEE_FLAG);
+    }
+
+    /// @notice Permissionless, non-reverting observation of the combined issuer pause flags.
+    /// @dev Call separately to persist the timer before swaps. A first successful swap may also
+    /// record it at the unavailable-mark max fee; reverting that swap would roll the timer back.
+    /// Repeated true reads cannot extend an active timer. After expiry plus grace, one new
+    /// window is allowed until a successful false read rearms both windows. Failures change nothing.
+    function observeIssuerPause() public returns (bool veto) {
+        if (address(marketSessions) == address(0)) return false;
+        (bool ok, uint256 paused) = _stockWord(bytes4(keccak256("issuerPaused()")));
+        if (!ok || paused > 1) return false;
+        if (paused == 0) {
+            delete issuerPauseUntil;
+            delete issuerPauseReobserved;
+            return false;
+        }
+        uint256 until = issuerPauseUntil;
+        if (until == 0 || (!issuerPauseReobserved && block.timestamp >= until + issuerPauseReobserveGrace)) {
+            if (until != 0) issuerPauseReobserved = true;
+            issuerPauseUntil = block.timestamp + issuerPauseDuration;
+            emit IssuerPauseObserved(issuerPauseUntil);
+            return false;
+        }
+        return block.timestamp < issuerPauseUntil;
     }
 
     function afterSwap(address, PoolKey calldata key, SwapParams calldata, BalanceDelta, bytes calldata)
@@ -227,6 +317,15 @@ contract MintwareLiquidHook is IHooks, Ownable2Step, IMarketAssetMark {
     }
 
     function liquidReferenceTick() external view returns (int24) {
+        (int24 tick,) = _referenceData();
+        return tick;
+    }
+
+    function liquidReferenceData() external view returns (int24, uint64) {
+        return _referenceData();
+    }
+
+    function _referenceData() private view returns (int24, uint64) {
         (uint256 price, uint64 at) = MWBoundedMarkRead.latestMark(liquidMark);
         if (price == 0 || at == 0 || at > block.timestamp || block.timestamp - at > liquidConfig.maxMarkAge) revert MarkUnavailable();
         int24 lo = TickMath.MIN_TICK + 1;
@@ -241,7 +340,7 @@ contract MintwareLiquidHook is IHooks, Ownable2Step, IMarketAssetMark {
             if (quoteIsCurrency0 ? value >= price : value <= price) lo = mid;
             else hi = mid - 1;
         }
-        return lo;
+        return (lo, at);
     }
 
     function _liquidPriceWad(int24 tick) private view returns (uint256) {
@@ -265,6 +364,7 @@ contract MintwareLiquidHook is IHooks, Ownable2Step, IMarketAssetMark {
     /// A toward trade is classified at entry, even if its size subsequently crosses the mark.
     function liquidFeeState(bool zeroForOne) public view returns (uint24 fee, bool fresh, bool blocked) {
         LiquidConfig memory c = liquidConfig;
+        if (address(marketSessions) != address(0)) return _stockFeeState(zeroForOne, c);
         int24 referenceTick;
         (fresh, referenceTick) = liquidReference();
         if (!fresh) return (c.maxFeePips, false, c.blockUnavailable);
@@ -276,6 +376,10 @@ contract MintwareLiquidHook is IHooks, Ownable2Step, IMarketAssetMark {
         else if (distance <= c.specBandTicks) fee = c.coreFeePips + uint24(
             uint256(c.specFeePips - c.coreFeePips) * (distance - c.coreBandTicks) / (c.specBandTicks - c.coreBandTicks));
         else { fee = c.maxFeePips; blocked = c.blockOutsideSpec; }
+        fee = _withMev(fee, c);
+    }
+
+    function _withMev(uint24 fee, LiquidConfig memory c) private view returns (uint24) {
         // Base's sequencer orders by priority fee. Disabled by default; no tax on other chains.
         if ((block.chainid == 8453 || block.chainid == 84532) && c.mevPipsPerGwei != 0) {
             uint256 tip = tx.gasprice > block.basefee ? tx.gasprice - block.basefee : 0;
@@ -284,6 +388,86 @@ contract MintwareLiquidHook is IHooks, Ownable2Step, IMarketAssetMark {
             uint256 total = uint256(fee) + tax;
             fee = uint24(total > c.maxFeePips ? c.maxFeePips : total);
         }
+        return fee;
+    }
+
+    function _stockWord(bytes4 selector) private view returns (bool ok, uint256 word) {
+        address source = address(liquidMark);
+        assembly ("memory-safe") {
+            let ptr := mload(0x40)
+            mstore(ptr, selector)
+            ok := staticcall(STOCK_READ_GAS, source, ptr, 4, ptr, 32)
+            ok := and(ok, eq(returndatasize(), 32))
+            if ok { word := mload(ptr) }
+        }
+    }
+
+    function _sessionIndex() private view returns (bool, uint256) {
+        (bool ok, uint256 kind) = _stockWord(bytes4(keccak256("session()")));
+        if (!ok || kind > uint256(MintwareMarketSessions.Session.Closed)) return (false, 0);
+        return (true, kind == 3 && feed24x7 ? 4 : kind);
+    }
+
+    function _stockFeeState(bool zeroForOne, LiquidConfig memory c)
+        private view returns (uint24 fee, bool fresh, bool blocked)
+    {
+        (bool valid, uint256 index) = _sessionIndex();
+        if (!valid) return (c.maxFeePips, false, false);
+        int24 referenceTick;
+        uint64 at;
+        try this.liquidReferenceData() returns (int24 t, uint64 time) {
+            referenceTick = t;
+            at = time;
+        } catch { return (c.maxFeePips, false, false); }
+        (, int24 spot,,) = poolManager.getSlot0(poolId);
+        bool toward = zeroForOne ? spot > referenceTick : spot < referenceTick;
+        SessionFee memory s = _sessionConfig.fees[index];
+        uint256 total = s.baseFeePips;
+        if (!toward) {
+            uint256 distance = _absDiff(spot, referenceTick);
+            total += uint256(s.awaySurchargePips) * (distance > s.bandTicks ? s.bandTicks : distance) / s.bandTicks;
+        } else if (index < 3 && _sessionConfig.reopenWindow != 0) {
+            // Calendar time, not first trade time: idle closures cannot skip or prolong this window.
+            try marketSessions.latestOpen{gas: 500_000}(block.timestamp, _sessionConfig.reopenWindow)
+                returns (uint256 openedAt)
+            {
+                if (openedAt != 0 && at >= openedAt) total += _sessionConfig.reopenSurchargePips;
+            } catch { return (c.maxFeePips, false, false); }
+        }
+        fee = uint24(total > c.maxFeePips ? c.maxFeePips : total);
+        return (_withMev(fee, c), true, false);
+    }
+
+    function sessionConfig() external view returns (SessionConfig memory) { return _sessionConfig; }
+    function pendingSessionConfig() external view returns (SessionConfig memory) { return _pendingSessionConfig; }
+
+    function proposeSessionConfig(SessionConfig calldata c) external onlyOwner {
+        if (address(marketSessions) == address(0) || c.reopenWindow > MAX_REOPEN_WINDOW
+            || c.reopenSurchargePips > MAX_FEE_PIPS) revert BadConfig();
+        for (uint256 i; i < 5; ++i) {
+            SessionFee calldata s = c.fees[i];
+            if (s.bandTicks == 0 || s.bandTicks > MAX_SPEC_BAND
+                || uint256(s.baseFeePips) + s.awaySurchargePips > MAX_FEE_PIPS) revert BadConfig();
+            if (i != 0) {
+                // Strength order: Regular, Extended, Overnight, Closed-24/7, Closed-24/5.
+                uint256 previous = i == 3 ? 4 : i == 4 ? 2 : i - 1;
+                SessionFee calldata p = c.fees[previous];
+                if (s.baseFeePips < p.baseFeePips || s.bandTicks < p.bandTicks
+                    || s.awaySurchargePips < p.awaySurchargePips) revert BadConfig();
+            }
+        }
+        if (!poolBound) { _sessionConfig = c; emit SessionConfigApplied(c); return; }
+        _pendingSessionConfig = c;
+        pendingSessionConfigEta = uint64(block.timestamp + TIMELOCK);
+        emit SessionConfigProposed(c, pendingSessionConfigEta);
+    }
+
+    function confirmSessionConfig() external onlyOwner {
+        if (pendingSessionConfigEta == 0) revert NothingPending();
+        if (block.timestamp < pendingSessionConfigEta) revert TimelockActive();
+        _sessionConfig = _pendingSessionConfig;
+        pendingSessionConfigEta = 0;
+        emit SessionConfigApplied(_sessionConfig);
     }
 
     function proposeLiquidConfig(LiquidConfig calldata c) external onlyOwner {

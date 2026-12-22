@@ -945,6 +945,74 @@
         "verified": "2026-12-21",
         "previousEngineUntouched": "0xC5d44829a719FC4A87bd29A32839c4d92610D8d8",
         "note": "Current-source engine on lifecycle module v4. Fee recipient/reserve proposed to GATEWAY_ORACLE (48 h ETA before confirm). No keeper granted."
+      },
+      "Stock_TSLA_tUSDG": {
+        "address": "0x4A54c1a64d224611fD2DD04D1B52c27529ea1A5c",
+        "deployTx": "0x60b432a286a15a36bacacb59ab2d1723afe7b86a2c829eb077057c0f20dd7d94",
+        "deployBlock": 167917711,
+        "chainId": 46630,
+        "status": "testnet, internal-audit-only",
+        "ticker": "TSLA",
+        "stock": "0xC9f9c86933092BbbfFF3CCb4b105A4A94bf3Bd4E",
+        "quoteAsset": "0x2A8C32E291BC90CEB8aE058B6A684be0312bb848",
+        "runtimeCodeHash": "0x2d7ea8e43da88d7531e960019f0202fb59c1b7747fc603496e2abc9a0783da3c",
+        "hookRuntimeCodeHash": "0x2e0529d3d148a9576d1ca5094604d936889db80528c0db5f911b4af93e3afb74",
+        "owner": "0xC468aaAe817b3dB66e4E7D2B6274FD7Ab2f25Ec8",
+        "guardian": "0x65398D823cB346aa4CCd4774223F96E303360bAC",
+        "marketOwner": "0xAF8ED12857DFceEEec769c2e0035f7afbDF9d5ca",
+        "policy": "0xB6598F86c15B98FF8d0Ae0c0d90cd6797D37A364",
+        "policyOwner": "0xC468aaAe817b3dB66e4E7D2B6274FD7Ab2f25Ec8",
+        "adapterOwner": "0xC468aaAe817b3dB66e4E7D2B6274FD7Ab2f25Ec8",
+        "hook": "0x1D185E9e867AF09406889Bb60C8E3a22F67B2aC0",
+        "mark": "0x361B5e427828A994891f763ba2384fA17e83Bf64",
+        "calendar": "0x716C82Bd49440cb3112D4A27ada8C51b99C53C44",
+        "feed": "0x090D687635a5928F6a8338390fF8bdB7F2A759D5",
+        "testOnlyFeed": true,
+        "quoteAssumption": "test tUSDG = USD 1",
+        "feed24x7": false,
+        "calendarThrough": "2027-12-31",
+        "lifecycleModule": "0xc203D43999D84A317690C0507Fd4178cEE6e7424",
+        "moduleCodeHash": "0x73f9526227553d3c05e051c3d7cfe7cfe889bb295c0e068b640037b272e19be1",
+        "adapter0": "0x0546E505b6FC600A512bE70d044CC8a14dD4E722",
+        "adapter1": "0xD2fbeb4b418a7B470363a64a932225D9879467c7",
+        "poolManager": "0x8366a39CC670B4001A1121B8F6A443A643e40951",
+        "poolKey": {
+          "currency0": "0x2A8C32E291BC90CEB8aE058B6A684be0312bb848",
+          "currency1": "0xC9f9c86933092BbbfFF3CCb4b105A4A94bf3Bd4E",
+          "fee": 8388608,
+          "tickSpacing": 60,
+          "hooks": "0x1D185E9e867AF09406889Bb60C8E3a22F67B2aC0"
+        },
+        "poolId": "0xdb8aab0d3c0903d0f7b6da4bbc95acae567fabf713f4465f57d7452eb57d5d12",
+        "activated": true,
+        "totalSupply": "4000000000000000000000",
+        "pendingPolicy": {
+          "feeRecipient": {
+            "address": "0xC468aaAe817b3dB66e4E7D2B6274FD7Ab2f25Ec8",
+            "eta": "1798128400",
+            "status": "pending-48h-confirmation"
+          },
+          "reserve": {
+            "address": "0xC468aaAe817b3dB66e4E7D2B6274FD7Ab2f25Ec8",
+            "eta": "1798128407",
+            "status": "pending-48h-confirmation"
+          }
+        },
+        "keeper": "not granted",
+        "configuration": {
+          "STOCK_PROTOCOL_OWNER": "0xC468aaAe817b3dB66e4E7D2B6274FD7Ab2f25Ec8",
+          "STOCK_MARKET_OWNER": "0xAF8ED12857DFceEEec769c2e0035f7afbDF9d5ca",
+          "STOCK_GUARDIAN": "0x65398D823cB346aa4CCd4774223F96E303360bAC",
+          "STOCK_ASSET": "0xC9f9c86933092BbbfFF3CCb4b105A4A94bf3Bd4E",
+          "STOCK_QUOTE": "0x2A8C32E291BC90CEB8aE058B6A684be0312bb848",
+          "STOCK_FEED": "0x0000000000000000000000000000000000000000",
+          "STOCK_INITIAL_ANSWER": "40000000000",
+          "STOCK_SEED": "5000000000000000000",
+          "STOCK_QUOTE_SEED": "2000000000"
+        },
+        "source": "scripts/ops/stock-testnet.mjs install TSLA --price 400 --broadcast (Privy RWA_ORACLE + GATEWAY_ORACLE, 33/33 confirmed); owner/guardian/activation/hook maxMarkAge/mark price/session read back on-chain",
+        "verified": "2026-12-22",
+        "note": "Always-tradeable stock lane (decision 9): unwrapped TSLA test token in an open v4 pool with the session-aware MintwareLiquidHook; generic engine on lifecycle module v4. TEST-ONLY price feed (owner RWA_ORACLE) must be pushed at least hourly during open sessions or deposits pause and swaps fall back to the max fee. Fee recipient/reserve pending 48h confirmation."
       }
     }
   }

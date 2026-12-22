@@ -259,3 +259,79 @@ describe('Privy Forge execution boundaries', () => {
     expect(state(r).error).toBe('wrong guardian')
   })
 })
+
+describe('two-seat stock install', () => {
+  const market = '0x2222222222222222222222222222222222222222'
+  const startTwo = broadcast => createForgeRun({ chainId: 84532, prefix: 'GATEWAY_ORACLE', additionalPrefixes: ['RWA_ORACLE'], label: 'stock', broadcast })
+  function twoSeats() {
+    process.env.RWA_ORACLE_PRIVY_ADDRESS = market
+    process.env.RWA_ORACLE_PRIVY_WALLET_ID = 'market-id'
+    const counts = { [owner]: 7, [market]: 12 }
+    mock.pub.getTransactionCount.mockImplementation(async ({ address }) => counts[address])
+    transactions.splice(0, transactions.length,
+      { transactionType:'CALL', transaction:{from:market,to:owner,nonce:12,chainId:84532,value:0,gas:80000,input:'0x12345678'} },
+      { transactionType:'CALL', transaction:{from:owner,to:market,nonce:7,chainId:84532,value:0,gas:80000,input:'0x12345678'} },
+      { transactionType:'CALL', transaction:{from:market,to:owner,nonce:13,chainId:84532,value:0,gas:80000,input:'0x12345678'} })
+    let sender
+    mock.account.mockImplementation(async ({address}) => ({signTransaction: async tx => {
+      sender = address; mock.sign(tx); return '0x1234'
+    }}))
+    mock.recover.mockImplementation(async () => sender)
+    mock.pub.waitForTransactionReceipt.mockImplementation(async () => {
+      counts[sender]++; return {status:'success',blockNumber:123n}
+    })
+    return counts
+  }
+  it('validates independent nonces and signs the global simulation order with the right seats', async () => {
+    twoSeats()
+    const r = await startTwo(true)
+    await r.guard(async () => r.execute(await plan(r)))
+    expect(mock.sign.mock.calls.map(([tx])=>tx.nonce)).toEqual([12,7,13])
+    expect(state(r).steps.map(s=>s.from)).toEqual([market,owner,market])
+    expect(mock.account.mock.calls.map(([a])=>a.address)).toEqual([market,owner])
+  })
+  it('dry run checks both seats and never loads a signing account', async () => {
+    twoSeats(); const r = await startTwo(false)
+    await r.guard(async () => r.execute(await plan(r)))
+    expect(state(r).plan.gasFunding).toHaveLength(2)
+    expect(mock.account).not.toHaveBeenCalled()
+    expect(mock.pub.sendRawTransaction).not.toHaveBeenCalled()
+  })
+  it.each(['nonce','sender','gas'])('rejects second-seat %s failure before any signature', async fault => {
+    twoSeats()
+    if (fault === 'nonce') transactions[2].transaction.nonce++
+    if (fault === 'sender') transactions[2].transaction.from = '0x3333333333333333333333333333333333333333'
+    if (fault === 'gas') mock.pub.getBalance.mockImplementation(async ({address})=>address === market ? 1n : 10n**18n)
+    const r = await startTwo(true)
+    await expect(r.guard(async () => r.execute(await plan(r)))).rejects.toThrow(/nonce|sender|gas shortfall/)
+    expect(mock.account).not.toHaveBeenCalled(); expect(mock.pub.sendRawTransaction).not.toHaveBeenCalled()
+  })
+  it('checks both nonces again before beginning sends', async () => {
+    const counts = twoSeats(); const r = await startTwo(true)
+    await expect(r.guard(async () => { const p=await plan(r); counts[market]++; await r.execute(p) })).rejects.toThrow(/nonce changed/)
+    expect(mock.sign).not.toHaveBeenCalled()
+  })
+  it('rechecks the other seat gas funding before the first signature', async () => {
+    twoSeats(); const r = await startTwo(true)
+    await expect(r.guard(async () => {
+      const p = await plan(r)
+      mock.pub.getBalance.mockImplementation(async ({address}) => address === market ? 1n : 10n**18n)
+      await r.execute(p)
+    })).rejects.toThrow(/gas shortfall before first send/)
+    expect(mock.sign).not.toHaveBeenCalled()
+  })
+  it('retains both locks after an uncertain send', async () => {
+    twoSeats(); const r = await startTwo(true)
+    mock.pub.sendRawTransaction.mockRejectedValue(Error('uncertain send'))
+    await expect(r.guard(async () => r.execute(await plan(r)))).rejects.toThrow(/uncertain send/)
+    await expect(startTwo(true)).rejects.toThrow(/runner lock/)
+    await expect(createForgeRun({chainId:84532,prefix:'RWA_ORACLE',label:'other'})).rejects.toThrow(/runner lock/)
+  })
+  it('does not remove somebody else’s lock when the second seat is already locked', async () => {
+    twoSeats(); const r = await createForgeRun({chainId:84532,prefix:'RWA_ORACLE',label:'other'})
+    await expect(startTwo(false)).rejects.toThrow(/runner lock/)
+    const single = await start(false); await single.guard(async()=>{})
+    await expect(createForgeRun({chainId:84532,prefix:'RWA_ORACLE',label:'another'})).rejects.toThrow(/runner lock/)
+    await r.guard(async()=>{})
+  })
+})
