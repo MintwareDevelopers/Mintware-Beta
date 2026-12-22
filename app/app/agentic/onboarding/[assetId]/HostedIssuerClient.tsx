@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { usePrivy } from '@privy-io/react-auth'
 import type { IssuerRecord } from '@/lib/agentic/issuer/model'
+import { OpeningPrepare } from './OpeningPrepare'
 export function HostedIssuerClient({ tenantId, assetId, initial, admin }: { tenantId: string; assetId: string; initial: IssuerRecord | null; admin: boolean }) {
   const { getAccessToken } = usePrivy()
   const [record, setRecord] = useState(initial)
@@ -55,6 +56,7 @@ export function HostedIssuerClient({ tenantId, assetId, initial, admin }: { tena
         <h2 className="text-xl font-semibold">Operator review</h2><select name="decision" className="border p-2"><option value="return">Return for evidence</option><option value="approve">Approve intake review</option></select>
         <textarea aria-label="Review note" name="note" required maxLength={2000} className="block w-full border p-2" /><button disabled={busy} className="rounded border p-2">Record review</button>
       </form>}
+      {admin && record.status === 'approved' && <OpeningPrepare tenantId={tenantId} assetId={assetId} record={record} />}
     </>}
   </main>
 }
