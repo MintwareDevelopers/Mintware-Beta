@@ -6,7 +6,9 @@ import { z } from 'zod'
 import { LaunchProposalSchema } from './types'
 import type { AssetVersion } from '../domain'
 export const LaunchArtifactSchema = z.object({ tenantId:z.string().uuid(), assetId:z.string().min(1), assetVersion:z.number().int().positive(),
-  dossierDigest:z.string().regex(/^[a-f0-9]{64}$/), proposal:LaunchProposalSchema }).strict()
+  dossierDigest:z.string().regex(/^[a-f0-9]{64}$/), proposal:LaunchProposalSchema,
+  // Openings only: the issuer wallet the operator recorded. Digest-bound, so review checks the same wallet.
+  issuerWallet:z.string().regex(/^0x[0-9a-fA-F]{40}$/).optional() }).strict()
 export type LaunchArtifact = z.infer<typeof LaunchArtifactSchema>
 export const digest = (value:unknown):string => createHash('sha256').update(canonicalJson(value)).digest('hex')
 export const dossierDigest = (dossier:AssetVersion) => digest(dossier)

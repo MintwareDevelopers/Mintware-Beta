@@ -4,10 +4,13 @@ import type { LaunchPackage } from './types'
 import { agenticChains } from '../chains'
 const abi = parseAbi(['function decimals() view returns (uint8)', 'function description() view returns (string)', 'function latestRoundData() view returns (uint80,int256,uint256,uint256,uint80)'])
 export type FeedFact = { address: string; code: boolean; description: string; decimals: number; roundId: string; answer: string; startedAt: number; updatedAt: number; answeredInRound: string }
-export type LaunchFacts = { chainId: number; block: string; timestamp: number; tokens: { address: string; decimals: number; code: boolean }[]; poolManagerCode: boolean; feeds: FeedFact[]; permissions?: { checker: string; checkerCode: boolean; adapter?: string; factory?: string; property?: string; adapterVerified?: boolean } }
+export type LaunchFacts = { chainId: number; block: string; timestamp: number; tokens: { address: string; decimals: number; code: boolean }[]; poolManagerCode: boolean; feeds: FeedFact[]; permissions?: { checker: string; checkerCode: boolean; adapter?: string; factory?: string; property?: string; adapterVerified?: boolean }
+  /** Openings: the issuer wallet a person recorded (never from a proposal) and its token balance. */
+  opening?: { issuerWallet: string | null; teamBalance: string } }
 /** Uses trusted chain RPC configuration; owned addresses come from a repository-bound package. Reads pin one block. */
-export async function readLaunchFacts(chainId: number, packageInput?: LaunchPackage): Promise<LaunchFacts> {
+export async function readLaunchFacts(chainId: number, packageInput?: LaunchPackage, trusted?: { issuerWallet?: string | null }): Promise<LaunchFacts> {
   if (packageInput && packageInput.chainId !== chainId) throw Error('package_chain_mismatch')
+  if (packageInput?.engineKind === 'opening') return readOpeningFacts(packageInput, trusted?.issuerWallet ?? null)
   const chain = agenticChains[chainId]; const cfg = chain?.launch
   if (packageInput?.engineKind === 'owned_pool') return readOwnedFacts(packageInput)
   if (!cfg || !chain.sequencerUptimeFeed) throw Error('launch_chain_unsupported')
@@ -47,4 +50,18 @@ async function readOwnedFacts(p: Extract<LaunchPackage, {engineKind: 'owned_pool
     Object.assign(permissions,{factory:factory.toLowerCase(),adapter:adapter.toLowerCase(),property:property.toLowerCase(),adapterVerified:factoryCode && adapterCode && factoryManager.toLowerCase()===cfg.poolManager && adapterManager.toLowerCase()===cfg.poolManager && property.toLowerCase()===p.asset.address && verified.toLowerCase()===p.asset.address && checker.toLowerCase()===p.permissions.allowlistChecker && !/^0x0{40}$/i.test(owner)})
   }
   return {chainId:p.chainId,block:String(block.number),timestamp:Number(block.timestamp),tokens,feeds:[],poolManagerCode:await code(cfg.poolManager), permissions}
+}
+
+/** The token and quote as deployed, and the recorded issuer wallet's balance. The wallet comes from the operator. */
+async function readOpeningFacts(p: Extract<LaunchPackage, {engineKind: 'opening'}>, issuerWallet: string | null): Promise<LaunchFacts> {
+  const chain = agenticChains[p.chainId]
+  if (!chain?.openingLaunch) throw Error('opening_launch_chain_unsupported')
+  const client = createPublicClient({ transport: agentRpcTransport(chain) })
+  if (await client.getChainId() !== p.chainId) throw Error('rpc_chain_mismatch')
+  const head = await client.getBlockNumber(); const block = await client.getBlock({blockNumber: head > 5n ? head-5n : head})
+  const code = async (address: Address) => { const value = await client.getCode({address, blockNumber: block.number}); return !!value && value !== '0x' }
+  const tokens = await Promise.all([p.asset,p.quote].map(async token => ({address: token.address, code: await code(token.address as Address), decimals: await client.readContract({address: token.address as Address, abi, functionName:'decimals',blockNumber:block.number})})))
+  const balanceAbi = parseAbi(['function balanceOf(address) view returns (uint256)'])
+  const teamBalance = issuerWallet ? String(await client.readContract({address: p.asset.address as Address, abi: balanceAbi, functionName: 'balanceOf', args: [issuerWallet as Address], blockNumber: block.number})) : '0'
+  return {chainId:p.chainId,block:String(block.number),timestamp:Number(block.timestamp),tokens,feeds:[],poolManagerCode:await code(chain.openingLaunch.poolManager),opening:{issuerWallet,teamBalance}}
 }

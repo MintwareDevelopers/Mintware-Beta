@@ -12,7 +12,9 @@ export async function reviewLaunch(credentials:{accessToken:string;wallet:string
   const artifact=await deps.artifact(task.plan.inputDigest)
   const asset=await deps.assets.read(credentials,{tenantId:scope.tenantId,assetId:task.plan.assetId,version:task.plan.assetVersion})
   if(!asset || artifact.tenantId!==scope.tenantId || artifact.assetId!==task.plan.assetId || artifact.assetVersion!==task.plan.assetVersion || artifact.dossierDigest!==dossierDigest(asset) || artifact.proposal.package.chainId!==task.plan.chainId)throw Error('launch_binding_mismatch')
-  const validation=validateLaunch(artifact.proposal.package,asset,await deps.facts(task.plan.chainId,artifact.proposal.package))
+  const pkg=artifact.proposal.package
+  const facts=pkg.engineKind==='opening'?await deps.facts(task.plan.chainId,pkg,{issuerWallet:artifact.issuerWallet??null}):await deps.facts(task.plan.chainId,pkg)
+  const validation=validateLaunch(pkg,asset,facts)
   if(approval){
     if(!validation.ok || task.revision!==approval.expectedRevision || task.plan_digest!==approval.planDigest)throw Error('launch_approval_invalid')
     const updated=await deps.tasks.mutate(credentials,scope,{operation:'approve',...approval,expiresAt:task.plan.expiresAt})

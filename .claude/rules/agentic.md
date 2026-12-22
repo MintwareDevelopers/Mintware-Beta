@@ -378,6 +378,11 @@ needs its own real appraiser key; never reuse this sample key for one.
   Disabled flags return 404 before store calls. There is no local-file fallback on Vercel.
 - Private bounded document storage, existing asset draft versions and T46 audit events commit through service-only
   RPCs. Issuer answers and intake approval confer no publication, launch, custody or transaction authority.
+- Launch packages have three kinds: `hookless` (MarketEngine), `owned_pool` (permissioned RWA) and `opening`
+  (`lib/agentic/launch/opening.ts`, Base Sepolia only). An opening's team must equal the issuer wallet the operator
+  passes to `prepareLaunchTask` (`issuerWallet`, digest-bound in the stored package); a wallet in model output is
+  never trusted on its own. Its validated output is the terms file for `scripts/ops/launch-market-opening.mjs`;
+  approval grants no deployment or signing authority. Golden cases: `evals/agentic/launch/opening.ts`.
 - Hosted extraction uses exact labelled quotations and leaves unresolved fields as questions, without paid models
   or claimed chain verification. NAV/issuer-pack uploads remain unvalidated submissions until separate review.
 - Local test replay is not live acceptance: the owner must perform the invited issuer → upload → dossier/questions

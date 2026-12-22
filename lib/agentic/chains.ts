@@ -26,6 +26,8 @@ export type AgenticChain = {
   knownTokens: readonly Address[]
   feeds?: Readonly<Record<string, FeedPolicy>>
   ownedLaunch?: { poolManager: Address; quote: Address; quoteDecimals: number; allowCreateFactory: boolean; factories: readonly Address[] }
+  /** Market openings: only where DeployMarketOpening.s.sol runs (its PoolManager and quote are pinned there). */
+  openingLaunch?: { poolManager: Address; quote: Address; quoteDecimals: number }
   launch?: { asset: Address; quote: Address; assetDecimals: number; quoteDecimals: number; paxgFeed: Address; xauFeed: Address; quoteFeed: Address; poolManager: Address }
   marketTrust: MarketTrust | null
   monitorMarket?: { tokens: readonly string[]; codeHash: string; bandBps: number; poolId: `0x${string}`; manager: string }
@@ -61,6 +63,7 @@ export const agenticChains: Readonly<Record<number, AgenticChain>> = {
     monitorMarket: { tokens: ['0x036cbd53842c5426634e7929541ec2318f3dcf7e', '0x4200000000000000000000000000000000000006'], codeHash: '0x8cc7f27ce99abf45456a24e61ffdd567b702aae0f601b2d6dc5cb05e05339b2f', bandBps: 500,
       poolId: '0x19f6446b131e273224f1ab9ade160960c47e174a3ef7ad1e00276717a377d45f', manager: '0x05e73354cfdd6745c338b50bcfdfa3aa6fa03408' },
     ownedLaunch: { poolManager: '0x05e73354cfdd6745c338b50bcfdfa3aa6fa03408', quote: '0x036cbd53842c5426634e7929541ec2318f3dcf7e', quoteDecimals: 6, allowCreateFactory: true, factories: [] },
+    openingLaunch: { poolManager: '0x05e73354cfdd6745c338b50bcfdfa3aa6fa03408', quote: '0x036cbd53842c5426634e7929541ec2318f3dcf7e', quoteDecimals: 6 },
     sequencerUptimeFeed: null, knownTokens: [],
     marketTrust: {
       engine: '0x582eB19E98E6EfA732C1D8065984dF5a8baF2ff6',

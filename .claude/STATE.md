@@ -55,6 +55,10 @@ redirect (see `next.config.mjs`). The canonical route inventory is the AUTO bloc
   only; the issuer's wallet is the team). It runs in two parts around the issuer committing its own tokens from the
   opening page ("Put up your tokens"), then `--finish <opening> --adapters <idle0>,<idle1>` (start deploys the idle adapters; the opening pins their code); it prints the deployments / `OPENINGS` /
   `operations.json` rows to add. Adding those rows is still a manual commit and deploy.
+  The terms can come from an agent: launch packages gained an `opening` kind (`lib/agentic/launch/opening.ts`) that the
+  wrap step drafts from a published dossier; validation accepts only the issuer wallet an operator recorded as the team,
+  checks its token balance, the lock, the minimum and the 100,000 USDC house cap, and an approved package's
+  installer output is the launcher's terms file. Turning an approved intake into that task is not wired yet.
 - **Agent layer** (`lib/agentic`, 2026-12) — policy-bounded agents for monitoring, capital operations,
   RWA appraisal preparation, onboarding, holder servicing and NAV reporting, with a supervisor inbox,
   operator console, MCP server and go-live preflight. **All flags default OFF; `/app/agentic` pages and
