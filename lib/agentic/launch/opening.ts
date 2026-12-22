@@ -1,8 +1,10 @@
 import { z } from 'zod'
-import { parseUnits } from 'viem'
 import { TokenIdentitySchema, type AssetVersion } from '../domain'
 import { agenticChains } from '../chains'
 import type { LaunchFacts } from './facts'
+import { openingAmounts } from './openingSummary'
+
+export { openingAmounts, openingSummary } from './openingSummary'
 
 /**
  * A market opening, in the same plain units as the launcher's terms file
@@ -65,16 +67,6 @@ export function validateOpeningLaunch(p: OpeningLaunchPackage, d: AssetVersion, 
     deploymentNote: 'Base Sepolia only. Save these terms as a file and run scripts/ops/launch-market-opening.mjs --terms <file>, with OPENING_LIFECYCLE_MODULE set by a person. The issuer commits its own tokens from the opening page before --finish.' }
 }
 
-/** Raw amounts: tokens in the asset's units, USDC in 6 dp. Cap = tokens × price, as the contract computes it. */
-export function openingAmounts(p: OpeningLaunchPackage) {
-  try {
-    const teamTokens = parseUnits(p.teamTokens, p.asset.decimals)
-    const price = parseUnits(p.priceUsdc, 6)
-    return { teamTokens, price, cap: teamTokens * price / 10n ** BigInt(p.asset.decimals),
-      minFill: parseUnits(p.minFillUsdc, 6), walletCap: parseUnits(p.walletCapUsdc, 6) }
-  } catch { return null }
-}
-
 /** The launcher's terms file. Derived only after validation. */
 export function openingTerms(p: OpeningLaunchPackage) {
   return {
@@ -88,15 +80,3 @@ export const openingGuidance = 'opening-v1: a market opening on Base Sepolia for
   'Use the issuer\'s stated terms only: tokens put up, price in USDC, the minimum to open, the per-wallet limit, days to pair (1–60) and the team lock (at least 90 days). ' +
   'The team is the issuer\'s own wallet as stated in reviewed evidence; never invent one. Do not raise the minimum above what can pair (tokens × price) and do not exceed 100,000 USDC. ' +
   'Explain the terms in plain words. Invalid proposals are surfaced unchanged, never repaired silently.'
-
-/** Plain-language lines for the reviewer. */
-export function openingSummary(p: OpeningLaunchPackage): string[] {
-  const t = openingAmounts(p)
-  const cap = t ? (Number(t.cap) / 1e6).toLocaleString('en-US', { maximumFractionDigits: 2 }) : '?'
-  return [
-    `${p.teamTokens} ${p.symbol} put up by the team at $${p.priceUsdc} each, so about $${cap} can pair.`,
-    `It opens if $${p.minFillUsdc} or more is paired within ${p.windowDays} days; otherwise everyone takes their money and tokens back.`,
-    `Each wallet can pair up to $${p.walletCapUsdc}.`,
-    `The team is ${p.team}. Only that wallet can put up the tokens, and its share stays locked for ${p.lockDays} days after opening.`,
-  ]
-}

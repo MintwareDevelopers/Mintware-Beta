@@ -4,7 +4,7 @@ import { usePrivy } from '@privy-io/react-auth'
 import { MwAuthGuard } from '@/components/web2/MwAuthGuard'
 import { useMintwareIdentity } from '@/lib/web3/useMintwareIdentity'
 import { ownedDisclosures } from '@/lib/agentic/launch/disclosures'
-import { openingSummary } from '@/lib/agentic/launch/opening'
+import { openingSummary } from '@/lib/agentic/launch/openingSummary'
 import type { reviewLaunch } from '@/lib/agentic/launch/review'
 type Review = Awaited<ReturnType<typeof reviewLaunch>>
 export default function LaunchPage({params}:{params:Promise<{taskId:string}>}) {
