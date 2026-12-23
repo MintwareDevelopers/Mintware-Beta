@@ -2,11 +2,14 @@
 import { useState } from 'react'
 import { usePrivy } from '@privy-io/react-auth'
 import type { IssuerRecord } from '@/lib/agentic/issuer/model'
+import { OpeningPrepare } from './OpeningPrepare'
+import { DocumentPublish } from './DocumentPublish'
 export function HostedIssuerClient({ tenantId, assetId, initial, admin }: { tenantId: string; assetId: string; initial: IssuerRecord | null; admin: boolean }) {
   const { getAccessToken } = usePrivy()
   const [record, setRecord] = useState(initial)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
+  const [publishedAt, setPublishedAt] = useState(0)
   async function send(command: object) {
     setBusy(true); setMessage('')
     try {
@@ -35,9 +38,15 @@ export function HostedIssuerClient({ tenantId, assetId, initial, admin }: { tena
         e.preventDefault(); const f = new FormData(e.currentTarget); const file = f.get('document') as File
         if (!file?.size || file.size > 128000) { setMessage('Choose a text or PDF document up to 128 KB.'); return }
         const bytes = new Uint8Array(await file.arrayBuffer()); let binary = ''; for (const byte of bytes) binary += String.fromCharCode(byte)
-        await send({ action: 'upload', revision: record.revision, name: file.name, format: file.name.toLowerCase().endsWith('.pdf') ? 'pdf' : 'text', purpose: f.get('purpose'), content: btoa(binary) })
+        const instrument = f.get('instrument')
+        await send({ action: 'upload', revision: record.revision, name: file.name, format: file.name.toLowerCase().endsWith('.pdf') ? 'pdf' : 'text', purpose: f.get('purpose'), content: btoa(binary),
+          ...(f.get('purpose') === 'dossier' && instrument ? { instrument } : {}) })
       }}>
         <label className="block">Document type <select name="purpose" className="border p-2"><option value="dossier">Dossier evidence</option><option value="nav">NAV report</option><option value="issuer_pack">Signed issuer pack</option></select></label>
+        <label className="block">What the token is (for dossier evidence) <select name="instrument" defaultValue="" className="border p-2">
+          <option value="">Not sure yet</option><option value="allocated_asset">A held asset, such as gold or property</option>
+          <option value="fund_share">A share in a fund</option><option value="debt_claim">A loan or note</option>
+          <option value="strategy_share">A share in a trading strategy</option><option value="synthetic">Tracks a price without holding the asset</option></select></label>
         <input type="file" name="document" accept=".txt,.pdf" required aria-label="Private document" />
         <button disabled={busy} className="rounded border p-2">Upload document</button>
         <p className="text-sm">Text or PDF, up to 128 KB; 20 documents per asset. Each dossier upload creates a new draft from that document and resets its questions. NAV reports and issuer packs await operator review.</p>
@@ -55,6 +64,8 @@ export function HostedIssuerClient({ tenantId, assetId, initial, admin }: { tena
         <h2 className="text-xl font-semibold">Operator review</h2><select name="decision" className="border p-2"><option value="return">Return for evidence</option><option value="approve">Approve intake review</option></select>
         <textarea aria-label="Review note" name="note" required maxLength={2000} className="block w-full border p-2" /><button disabled={busy} className="rounded border p-2">Record review</button>
       </form>}
+      {admin && record.status === 'approved' && <DocumentPublish key={`publish-${record.revision}`} tenantId={tenantId} assetId={assetId} record={record} onChange={() => setPublishedAt(Date.now())} />}
+      {admin && record.status === 'approved' && <OpeningPrepare key={`prepare-${record.revision}-${publishedAt}`} tenantId={tenantId} assetId={assetId} record={record} />}
     </>}
   </main>
 }
