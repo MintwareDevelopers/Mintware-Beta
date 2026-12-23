@@ -43,5 +43,12 @@ describe('RPC confinement', () => {
   it.each(['', 'https://127.0.0.1:8545', 'http://localhost:8545', 'http://127.0.0.1:8545/path', 'http://127.0.0.1:0', 'http://127.0.0.1:65536', 'https://mainnet.example', 'http://127.0.0.1:8545@evil.example'])('rejects %s', rpc => expect(() => rehearsalRpc(84532, rpc)).toThrow())
   it('refuses other chains including default Anvil chain ID', () => {
     for (const chain of [1, 8453, 4663, 31337, NaN]) expect(() => rehearsalRpc(chain)).toThrow(/CHAIN/)
+    expect(() => rehearsalRpc(4663, undefined, { allowMainnetReadOnly: false })).toThrow(/CHAIN/)
+    expect(rehearsalRpc(4663, undefined, { allowMainnetReadOnly: true })).toBe('https://rpc.mainnet.chain.robinhood.com')
+    expect(() => rehearsalRpc(4663, 'http://127.0.0.1:8545', { allowMainnetReadOnly: true })).toThrow(/mainnet/)
+    expect(() => rehearsalRpc(1, undefined, { allowMainnetReadOnly: true })).toThrow(/CHAIN/)
+    expect(() => validateSteps([], { owner: '0x' + '1'.repeat(40), chainId: 4663, nonce: 0 })).toThrow(/unsupported chain/)
+    expect(() => validateSteps([], { owner: '0x' + '1'.repeat(40), chainId: 4663, nonce: 0, allowMainnetReadOnly: true })).toThrow(/no steps/)
+    expect(() => validateSteps([], { owner: '0x' + '1'.repeat(40), chainId: 4663, nonce: 0, allowMainnetReadOnly: true, allowedValues: { 0: 1n } })).toThrow(/no value/)
   })
 })
