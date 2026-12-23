@@ -7,7 +7,9 @@ export const Command = z.discriminatedUnion('action', [
   z.object({ action: z.literal('start'), token: TokenIdentitySchema }).strict(),
   z.object({ action: z.literal('upload'), revision, name: z.string().trim().min(1).max(200),
     format: z.enum(['text', 'pdf']), purpose: z.enum(['dossier', 'nav', 'issuer_pack']),
-    content: z.string().min(1).max(180000) }).strict(),
+    content: z.string().min(1).max(180000),
+    // What the issuer says the token is. Only used for a dossier upload; a reviewer checks it before publishing.
+    instrument: z.enum(['allocated_asset', 'fund_share', 'debt_claim', 'strategy_share', 'synthetic']).optional() }).strict(),
   z.object({ action: z.literal('answer'), revision, question: z.string().max(100), value: z.string().trim().min(1).max(4000) }).strict(),
   z.object({ action: z.literal('review'), revision, decision: z.enum(['approve', 'return']), note: z.string().trim().min(1).max(2000) }).strict(),
 ])

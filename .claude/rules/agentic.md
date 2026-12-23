@@ -387,9 +387,13 @@ needs its own real appraiser key; never reuse this sample key for one.
   pure: approved → documents published → wallet and terms entered → package approved) and a "Prepare opening" form.
   `POST /api/agentic/launch/prepare` (operators only, `AGENTIC_LAUNCH_ENABLED` + issuer flags, `lib/agentic/launch/openingIntake.ts`)
   takes the token from the approved intake, USDC from the chain allowlist and the wallet a person typed, then calls
-  `prepareLaunchTask`; nothing is created on any refusal. No model call, no signing. Open gap (2026-12-22): hosted mode
-  still has no path to review/publish an intake dossier (the dossier route refuses it), so the form stays disabled
-  there until that path exists.
+  `prepareLaunchTask`; nothing is created on any refusal. No model call, no signing.
+- Hosted publishing (2026-12-22): the issuer states the token type at upload (`instrument` on the upload command;
+  default `unknown`, which SQL refuses to review). After intake approval an operator reviews then publishes the draft
+  from the issuer page (`DocumentPublish`) via the hosted dossier route, which calls the existing asset store; SQL
+  still requires an `agentic_asset_reviewers` grant for the org, a reviewer who didn't author the draft, current
+  evidence, and the same reviewer to publish. Issuers keep read-only access to their snapshot. Grants are an owner
+  database step; none are provisioned by code. Test: `lib/agentic/issuer/publish.test.ts` (PGlite, real migrations).
 - Hosted extraction uses exact labelled quotations and leaves unresolved fields as questions, without paid models
   or claimed chain verification. NAV/issuer-pack uploads remain unvalidated submissions until separate review.
 - Local test replay is not live acceptance: the owner must perform the invited issuer → upload → dossier/questions

@@ -22,9 +22,17 @@ export async function POST(request: Request, context: { params: Promise<{ assetI
       const identity = await issuerIdentity(request)
       if (!identity) return reply({ error: 'Not found' }, 404)
       const body = Body.parse(await boundedJson(request, 2048))
-      if (body.operation !== 'read') return reply({ error: 'Use the operator intake review' }, 404)
-      const record = await issuerRepository(identity).execute({ tenantId: body.tenantId, assetId: (await context.params).assetId }, { action: 'read' })
-      return record?.dossier && record.dossier.version === body.version ? reply({ asset: record.dossier, factDiagnostics: null }) : reply({ error: 'Not found' }, 404)
+      const assetId = (await context.params).assetId
+      const record = await issuerRepository(identity).execute({ tenantId: body.tenantId, assetId }, { action: 'read' })
+      if (!record?.dossier || record.dossier.version !== body.version) return reply({ error: 'Not found' }, 404)
+      // Issuers see their own draft. Operators act on the reviewed store, where SQL requires a reviewer grant for
+      // this org, a reviewer who didn't author the draft, a stated token type and current evidence; the same
+      // reviewer publishes. Intake approval is required first. Publishing still admits no market and signs nothing.
+      if (!identity.admin) return body.operation === 'read' ? reply({ asset: record.dossier, factDiagnostics: null }) : reply({ error: 'Not found' }, 404)
+      if (body.operation !== 'read' && record.status !== 'approved') return reply({ error: 'Approve the intake first' }, 409)
+      if (!identity.wallets.includes(wallet.toLowerCase())) return reply({ error: 'Not found' }, 404)
+      const asset = await createAssetRepository()[body.operation]({ accessToken: token, wallet }, { tenantId: body.tenantId, assetId, version: body.version })
+      return asset ? reply({ asset, factDiagnostics: null }) : reply({ error: 'Not found' }, 404)
     }
     const actor = await authenticateAssetActor(token,wallet)
     const now=Date.now()
