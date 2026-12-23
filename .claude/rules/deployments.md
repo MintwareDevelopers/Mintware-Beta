@@ -182,6 +182,31 @@ acknowledgment, and a full in-kind exit with stale prices and both guardian paus
 functional integration coverage, not evidence of faucet availability or authority to change
 real issuer state.
 
+### Real-price relay to the testnet TSLA feed (2026-12-22)
+
+`scripts/ops/stock-relay.mjs TSLA` copies the **real** Robinhood mainnet Chainlink `RHTSLA / USD`
+price (`0x4A1166a659A55625345e9515b32adECea5547C38`, 8 dp, 24h heartbeat / 0.5% deviation) into the
+testnet TEST ONLY feed `0x090D…A759D5` via `stock-testnet.mjs push-price` (RWA_ORACLE Privy seat,
+testnet gas only). It pushes on each new mainnet round; while the testnet market is in session it
+also re-sends the last price once the copy is 45 min old, unless the real round is older than 26h.
+Before any push it compares Chainlink with LI.FI's price for the mainnet token
+(`li.quest/v1/token?chain=4663`) and skips on a gap above 2%; if LI.FI is unreachable it pushes on
+Chainlink alone and logs that. Mainnet reads need no keys. Log: `tmp/stock-relay.log`; last mirrored
+round: `tmp/stock-relay-TSLA.json`. Scheduling is a launchd job on an operator Mac
+(`scripts/ops/launchd/finance.mintware.stock-relay.plist` template, every 15 min); it runs only
+while that machine is on. A failed push after send keeps the seat lock: reconcile before rerunning.
+
+### Read-only mainnet stock mark (prepared, not deployed)
+
+`scripts/ops/stock-mainnet-mark.mjs TSLA [--broadcast]` deploys `MintwareMarketSessions` + a
+`RobinhoodStockMarketMark` on Robinhood **mainnet (4663)** reading the real TSLA token
+(`0x322F0929c4625eD5bAd873c95208D54E1c003b2d`, verified on-chain and by LI.FI), the Chainlink feed
+above and real USDG (fixed $1). No pool, hook, engine or token transfer; nothing holds value. Mark
+limits follow the real feed: 26h in session, 4 days closed. Closures under 48h notice are skipped
+(the mark then refuses a stale price). The signing runner reaches mainnet only when a script
+passes `allowMainnetReadOnly`, and then rejects any step carrying value. Dry run 2026-12-22:
+14 steps, ~0.00021 ETH; blocked on RWA_ORACLE having no mainnet ETH.
+
 ## Other runtime settings
 
 - `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` configure browser Supabase access;

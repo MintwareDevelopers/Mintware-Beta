@@ -62,8 +62,8 @@ export async function privyAccount(prefix) {
   return createViemAccount({ walletId, address, privy })
 }
 
-export async function createForgeRun({ chainId = Number(process.env.CHAIN), prefix, label, broadcast = false, additionalPrefixes = [] }) {
-  const rpc = rehearsalRpc(chainId, process.env.LAUNCH_REHEARSAL_RPC)
+export async function createForgeRun({ chainId = Number(process.env.CHAIN), prefix, label, broadcast = false, additionalPrefixes = [], allowMainnetReadOnly = false }) {
+  const rpc = rehearsalRpc(chainId, process.env.LAUNCH_REHEARSAL_RPC, { allowMainnetReadOnly })
   const owner = seatAddress(prefix)
   const seats = [prefix, ...additionalPrefixes].map(p => ({ prefix: p, owner: seatAddress(p) }))
   if (new Set(seats.map(s => s.owner.toLowerCase())).size !== seats.length) throw Error('duplicate signing seat')
@@ -142,7 +142,7 @@ export async function createForgeRun({ chainId = Number(process.env.CHAIN), pref
     if (steps.some(s => !seats.some(seat => sameAddress(seat.owner, s.from)))) throw Error('sender differs from Privy seats')
     for (const seat of seats) {
       const own = steps.filter(s => sameAddress(s.from, seat.owner))
-      if (own.length) validateSteps(own, { owner: seat.owner, chainId, nonce: nonces[seat.owner.toLowerCase()] })
+      if (own.length) validateSteps(own, { owner: seat.owner, chainId, nonce: nonces[seat.owner.toLowerCase()], allowMainnetReadOnly })
     }
   }
 

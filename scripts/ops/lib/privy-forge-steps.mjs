@@ -3,8 +3,10 @@ import { getContractAddress, isAddress } from 'viem'
 const same = (a, b) => typeof a === 'string' && typeof b === 'string' && a.toLowerCase() === b.toLowerCase()
 
 /** Validate the complete unsigned plan before asking Privy to sign any transaction. */
-export function validateSteps(steps, { owner, chainId, nonce, allowedValues = {} }) {
-  if (!isAddress(owner) || ![84532, 46630].includes(Number(chainId))) throw Error('invalid seat or unsupported chain')
+export function validateSteps(steps, { owner, chainId, nonce, allowedValues = {}, allowMainnetReadOnly = false }) {
+  const mainnet = allowMainnetReadOnly && Number(chainId) === 4663
+  if (!isAddress(owner) || !(mainnet || [84532, 46630].includes(Number(chainId)))) throw Error('invalid seat or unsupported chain')
+  if (mainnet && Object.keys(allowedValues).length) throw Error('mainnet read-only steps carry no value')
   if (!Array.isArray(steps) || steps.length === 0) throw Error('simulation produced no steps')
   for (const [i, s] of steps.entries()) {
     const fail = (why) => { throw Error(`step ${i + 1} (${s.name}): ${why}`) }
@@ -29,7 +31,12 @@ export function validateCreateReceipt(step, receipt) {
   }
 }
 
-export function rehearsalRpc(chainId, local) {
+// Robinhood mainnet (4663) is reachable only for an explicitly read-only deploy (stock-mainnet-mark.mjs).
+export function rehearsalRpc(chainId, local, { allowMainnetReadOnly = false } = {}) {
+  if (Number(chainId) === 4663 && allowMainnetReadOnly) {
+    if (local !== undefined && local !== null) throw Error('no rehearsal RPC override on mainnet')
+    return 'https://rpc.mainnet.chain.robinhood.com'
+  }
   if (![84532, 46630].includes(Number(chainId))) throw Error('CHAIN must be 84532 or 46630')
   if (local !== undefined && local !== null) {
     const port = local.match(/^http:\/\/127\.0\.0\.1:([0-9]+)$/)?.[1]

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Testnet TSLA relay: every 15 min, mirror the real Robinhood mainnet Chainlink price into the
+     testnet TEST ONLY feed when a new round appears (or keep it alive in session). Template: replace
+     __NODE__ / __REPO__ / __ENV__ and copy to ~/Library/LaunchAgents/. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>finance.mintware.stock-relay</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__NODE__</string>
+    <string>--env-file=__ENV__</string>
+    <string>__REPO__/scripts/ops/stock-relay.mjs</string>
+    <string>TSLA</string>
+  </array>
+  <key>WorkingDirectory</key><string>__REPO__</string>
+  <key>EnvironmentVariables</key><dict><key>PATH</key><string>__PATH__</string></dict>
+  <key>StartInterval</key><integer>900</integer>
+  <key>RunAtLoad</key><true/>
+  <key>StandardOutPath</key><string>__REPO__/tmp/stock-relay.launchd.log</string>
+  <key>StandardErrorPath</key><string>__REPO__/tmp/stock-relay.launchd.log</string>
+</dict>
+</plist>
