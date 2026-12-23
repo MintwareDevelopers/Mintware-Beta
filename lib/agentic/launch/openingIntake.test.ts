@@ -23,7 +23,7 @@ describe('the opening checklist after approval', () => {
   it('ticks off from the real records: approval, publishing, then the package', () => {
     const before = openingChecklist(record(), 'draft')!
     expect(before.map(s => [s.key, s.done])).toEqual([['approved', true], ['published', false], ['terms', false], ['approval', false]])
-    expect(before[1].detail).toContain('A reviewer who didn’t write them')
+    expect(before[1].detail).toContain('A reviewer who didn’t upload them')
     expect(openingChecklist(record(), 'reviewed')![1].detail).toContain('same reviewer')
     const after = openingChecklist(record(), 'published', 'task-1')!
     expect(after.map(s => s.done)).toEqual([true, true, true, false])

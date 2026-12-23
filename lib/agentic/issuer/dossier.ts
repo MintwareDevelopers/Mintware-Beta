@@ -1,11 +1,12 @@
-import { AssetVersionSchema } from '../domain'
+import { AssetVersionSchema, type AssetVersion } from '../domain'
 import { fieldNames } from '../dossier/schema'
 import { verify } from '../dossier/verify'
 import { extractSource, sha256, type Source } from '../sources'
 import type { IssuerRecord } from './model'
 /** No network or model invocation. Labelled statements retain exact quotations; all other fields
  * remain unknown. This conservative intake draft never asserts token verification or publication. */
-export async function intakeDossier(record: IssuerRecord, bytes: Uint8Array, format: 'text' | 'pdf', id: string) {
+export async function intakeDossier(record: IssuerRecord, bytes: Uint8Array, format: 'text' | 'pdf', id: string,
+  instrument: AssetVersion['instrument'] = 'unknown') {
   const now = new Date().toISOString()
   const meta = { sourceId: id, url: `https://evidence.invalid/private/${id}`, fetchedAt: now }
   const source: Source = format === 'pdf' ? await extractSource(bytes, meta, 'pdf') : {
@@ -20,7 +21,7 @@ export async function intakeDossier(record: IssuerRecord, bytes: Uint8Array, for
   const evidence = { evidenceId: id, sourceId: id, contentHash: source.contentHash, locator: meta.url, observedAt: now,
     expiresAt: new Date(Date.now() + 30 * 86400000).toISOString(), visibility: 'issuer_private', review: null }
   const asset = AssetVersionSchema.parse({ tenantId: record.tenantId, assetId: record.assetId,
-    version: (record.dossier?.version ?? 0) + 1, status: 'draft', instrument: 'unknown', token: record.token,
+    version: (record.dossier?.version ?? 0) + 1, status: 'draft', instrument, token: record.token,
     facts: Object.fromEntries(['claim', 'backing', 'eligibility', 'redemption'].map(field => [field, {
       summary: dossier[field as keyof typeof dossier].value ?? 'Not established in the submitted document.', evidenceIds: [id],
     }])), evidence: [evidence], review: null, dossier })

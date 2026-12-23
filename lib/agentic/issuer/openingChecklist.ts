@@ -17,8 +17,8 @@ export function openingChecklist(r: Pick<IssuerRecord, 'status' | 'dossier'> | n
     { key: 'published', title: 'Publish the documents', done: published,
       detail: published ? `Version ${r.dossier?.version ?? ''} is published.`.replace(' .', '.')
         : assetStatus === 'reviewed' ? 'Reviewed. The same reviewer now publishes them.'
-        : assetStatus === 'draft' ? 'Still a draft. A reviewer who didn’t write them reviews, then publishes them.'
-        : 'Not readable with your access. A reviewer for this organization reviews and publishes them.' },
+        : assetStatus === 'draft' ? 'Still a draft. A reviewer who didn’t upload them reviews, then publishes them, in Publish the documents.'
+        : 'Not readable with your access. This needs a reviewer grant for this organization.' },
     { key: 'terms', title: 'Enter the issuer’s wallet and terms', done: !!taskId,
       detail: taskId ? 'Checked and saved as a launch package.'
         : 'The wallet that puts up the tokens, and the amount, price, minimum, per-wallet limit, days to pair and lock. Only a wallet a person enters here is trusted.' },

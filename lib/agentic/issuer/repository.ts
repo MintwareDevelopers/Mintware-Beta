@@ -32,7 +32,7 @@ export function issuerRepository(identity: IssuerIdentity, rpc: JournalRpc = (na
         if (!bytes.length || bytes.length > 128000 || bytes.toString('base64') !== command.content) throw Error('invalid_document')
         const id = randomUUID()
         payload = { ...command, id, contentHash: sha256(bytes) }
-        if (command.purpose === 'dossier') Object.assign(payload, await intakeDossier(current, bytes, command.format, id))
+        if (command.purpose === 'dossier') Object.assign(payload, await intakeDossier(current, bytes, command.format, id, command.instrument))
       }
       const event = { kind: 'issuer_change', ...s, action: command.action, actor: identity.userId,
         id: randomUUID(), createdAt: new Date().toISOString() }
