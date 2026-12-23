@@ -134,7 +134,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.contracts == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # The via-IR compile under swap plus the full suite now takes ~40 min before fork suites; 45 cut
+    # PR #650 and main's 61361ca8c mid-suite on 2026-12-23. 90 leaves room for both steps.
+    timeout-minutes: 90
     env:
       # LP-gateway fork suites (test/fork/MintwareLpGateway*, test/audit/RedTeamOnchainFork, HackenContracts) fork
       # Robinhood Chain TESTNET (46630) — a PUBLIC RPC, no secret. Locally they self-skip when this is unset; in CI
